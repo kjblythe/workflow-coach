@@ -24,7 +24,7 @@ This file decides how the board is made, read and changed. Where the two differ,
     the Whiteboard type here, which is not the same as the account lacking it, and use the Design
     artifact too.
 
-  Either way, follow the type's instructions for every file you write; the notes format below is the
+  Whichever it is, follow the type's instructions for every file you write; the notes format below is the
   Design canvas's.
 - **The "Your turn" panel.** One small artboard at the top left of the board's page, the only artboard
   there. It says, in two or three plain lines, what to do this round ("Move what's in the wrong order,

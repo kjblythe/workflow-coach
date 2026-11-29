@@ -130,12 +130,13 @@ Plans and proposals go in a commentable Claude Doc, not a long chat reply, writt
 has settled their shape (`planning-funnel.md`). Find the Docs type first: the Artifact tool's `list` with
 `scope: "types"`; if the listing says more types exist than it shows, page on or narrow it (`type_query`)
 before deciding. Three outcomes, each said in one line before going on:
-- **Listed:** write it in a Doc from that type.
+- **Listed:** write it in a Doc from that type. Its content goes through the Docs tools; if they aren't in
+  this session, say so in one line, since the account has Docs but this session can't write one.
 - **Not listed** (the listing worked and has no Docs type): this account doesn't have it.
 - **The listing failed,** or there is no Artifact tool in this session: say Claude couldn't check for
   Docs here, which is not the same as the account lacking it.
 
-Without a Doc, either way, write a Markdown file with the same sections, and ask the user to add
+Without a Doc, whichever the reason, write a Markdown file with the same sections, and ask the user to add
 `>> note` lines where they want changes.
 
 ## Working in a Doc the user comments on

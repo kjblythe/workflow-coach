@@ -13,10 +13,12 @@
    README.md; the README gallery and the Pages home each link to that folder; and nothing in it
    looks like an answer key, a run log, a local path, an email address or a mention of the plugin.
    Those files are published as they were given, so check 3 does not apply to them.
-7. Type lookups: every place in plugin/ that looks for an Artifact type (`list` with scope types) pages a
-   long listing (`type_query`) and names three outcomes: listed, not listed, and the listing failed
-   (Claude couldn't check). "Not on this account" and "the lookup failed" must never read the same.
-   Each type the skills fall back from (Whiteboard, Slides, Docs, Motion, Dashboard) has such a lookup.
+7. Type lookups: every lookup in plugin/ written as the Artifact tool's `list` with scope types pages a
+   long listing (`type_query`) and names three outcomes, in its own paragraph, list item or table row:
+   listed, not listed, and the listing failed (Claude couldn't check). Each type the skills fall back
+   from (Whiteboard, Slides, Docs, Motion, Dashboard) has such a lookup. It reads words, not meaning:
+   a line that mentions a type's absence without doing a lookup ("Without Docs, ...") isn't checked,
+   and a lookup with all the words that still merges the outcomes would pass.
 
 Prints one line per problem and exits 1 if there are any; says how much it checked either way.
 """
@@ -294,7 +296,10 @@ looked_up = set()
 for f in sorted(plugin_dir.rglob('*.md')):
     lines = f.read_text().splitlines()
     for n, line in enumerate(lines):
-        if not LOOKUP.search(line):
+        # a lookup wrapped across two lines ("scope:" at the end of one, "types" opening the next) counts once
+        wrapped = n + 1 < len(lines) and LOOKUP.search(line.rstrip() + ' ' + lines[n + 1].lstrip()) \
+            and not LOOKUP.search(lines[n + 1])
+        if not (LOOKUP.search(line) or wrapped):
             continue
         counts['type lookups'] += 1
         unit = lookup_unit(lines, n)
