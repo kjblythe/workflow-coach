@@ -51,25 +51,29 @@ setup, guide and check skills.
    run `python3` (it would open Apple's installer) and do steps 2 and 3 by reading the files yourself.
    Otherwise: `python3 -I "<this skill's folder>/scripts/prepare_copy.py" make "<page>" "<copy folder>"`.
    It copies the page and exactly the files it loads (no READMEs, check scripts, comments or caches)
-   and drops the page's own document skeleton, which the Artifact page adds. Where code builds a file
-   path from pieces, read that code and run `make` again with `--also <file>` for each file it can load,
-   and `--paths-read`. The copy folder is a folder in the session's scratchpad when it has one,
+   and drops the page's own document skeleton, which the Artifact page adds; classes on the page's
+   `html` tag go back on through a first-line script. Where code builds a file path from pieces, read
+   that code and run `make` again with `--also <file>` for each file it can load, and `--paths-read`.
+   Its FAIL lines block the publish as the check's do, and `check` repeats any about comments it
+   couldn't take out. `make` starts the copy afresh each time, so make every fix by hand in the copy
+   after the last `make`. The copy folder is a folder in the session's scratchpad when it has one,
    otherwise `.publish-copy/<page name>/` in the project, kept out of any snapshot. The user's files are
    never edited.
 3. **Check the copy:** the same script with `check "<copy folder>"`, adding `--term "<text>"` for each
    thing the watch-out list keeps confidential: names, each unpublished figure (it finds 4,213 written
    4213 or 4 213; give rounded forms like "4.2k" too), anything "not to share" or "internal only". It
-   can't read images: open each with the Read tool, look, then add `--images-seen`. Read the page's
-   text yourself for a figure the page works out from others (a total). `--no-phone` only for a page
-   made for paper. It checks:
+   can't read images, or a PDF or other file written into a page as base64 (fonts don't count): open
+   each with the Read tool, look, then add `--images-seen`. Read the page's text yourself for a figure the
+   page works out from others (a total). A page laid out for paper that scrolls sideways at phone width
+   gets `--fit-width` on `make`, as the FAIL line says, which scales it to the screen's width. It checks:
 
 | Rule | Fix in the copy |
 |---|---|
-| The page carries no skeleton of its own; a second linked page keeps its own | Done by `make`; add one to a second page |
+| The page carries no skeleton of its own; a second linked page keeps its own | Done by `make`, which puts the `html` tag's classes back with a first-line script; move any other `html` or `body` attribute onto a wrapper; add a skeleton to a second page |
 | Outside scripts only from cdnjs, jsDelivr, unpkg, the Tailwind or jQuery CDNs, at an exact version; outside stylesheets only from Google Fonts | Point it at the same library on cdnjs at an exact version, or use a local copy the project already has. Never download one without asking |
 | Dark colors follow the viewer's in-app choice as well as the computer's | Repeat the dark values under `:root[data-theme="dark"]`, and guard the system rule with `:root:not([data-theme="light"])` |
 | The page sets its own background | Add one to `body` |
-| No sideways scroll at phone width (375 pixels) | Put each wide table or chart in its own box that scrolls (`overflow-x: auto`); let a grid item that pushes out shrink (`min-width: 0`) |
+| No sideways scroll at phone width (375 pixels) | Put each wide table or chart in its own box that scrolls (`overflow-x: auto`); let a grid item that pushes out shrink (`min-width: 0`); a page laid out for paper: `make` again with `--fit-width` |
 | Under 16 MB for the page, 15 MB a file | Smaller images; otherwise say what's too big and stop |
 | Browser storage inside try/catch | Wrap it |
 | Nothing the watch-out list keeps confidential, and no data file with a row per person | Below |
@@ -77,7 +81,10 @@ setup, guide and check skills.
    Fix each FAIL in the copy and check again until it passes. Each NOTE goes in the recap in a line:
    the data files and a deck's speaker notes, which anyone with the link can read in the page's source;
    the part of an address after `?`, which never reaches the page (only the `#` part does); printing,
-   which is blocked. The NOTE that the page reads its own link is for step 5, not the recap.
+   which is blocked. The NOTE that the page reads its own link is for step 5, not the recap. The NOTE
+   that a deck's `deck.js` is from an older template goes in step 4's recap: its presenter view won't
+   open from the published link. Offer to copy `deck.js` from the template it names over the deck's
+   own, in the original, on the user's yes, then make the copy again.
    **Confidential material found:** don't publish it. Say what and where in a recap, then a card:
    "Leave it off the published copy (Recommended)" · "Don't publish yet". Leaving it off removes it
    from the copy only, and the recap says what the page loses. If the list itself is out of date, that
@@ -86,7 +93,9 @@ setup, guide and check skills.
    plain words, anything left off, and that the page is private until they share it. Then the approval
    card, with no option recommended: "Publish <the page's name> as a private claude.ai page?" with
    "Publish it" · "Change something first" · "Not now", each option's preview repeating the list. A
-   delegated answer ("your call") is not a yes; ask again.
+   delegated answer ("your call") is not a yes; ask again. Where this runs in a helper that can't show
+   the user a card, stop here: hand back the recap and the question for the session that can ask, and
+   publish only once the user's own yes comes back.
 5. **Publish.** The Artifact tool's publish with the copy's page as `file_path`, every other file in
    `files` at its same relative path, a one-word generic `icon` and a one-sentence `description`.
    Record the link in the README's line on how to open or share it, or for a one-off as a line in
@@ -97,6 +106,12 @@ setup, guide and check skills.
    `link "<copy folder>" "<the link>"`, then publish again to that `url` with the same files. It is
    the same yes, and the link stays the same. When publishing again, run `link` after `make` and
    before the one publish, since `make` starts the copy afresh.
+   **A `claude.ai/code/artifact/` link** is refused by `link`, which takes only the
+   `claude.ai/artifact/<id>` form, the one tested as a page's own. Then the link can't be written
+   in: don't publish again, since the page as published is complete. Its presenter view still works,
+   opened from a second tab at the deck's own link with `#presenter` at the end. In step 6, skip the
+   P check and open the second tab that way; in step 7, give that `#presenter` link, and say that
+   pressing **Presenter view** or P on this link only shows a notice saying the same.
    **Publishing again** (the page has a link in the README, `CLAUDE.md` or this session): read that
    artifact and list its files first, then publish to its `url` with every file in the copy, and `null`
    for each published file the copy no longer has, so nothing old stays readable at the link. Name each
@@ -106,14 +121,18 @@ setup, guide and check skills.
    slide), and at phone width nothing scrolls sideways. Without one, say which of those the copy's
    checks covered and that the user's own look is the rest.
    **A deck: the two views in step, before its link is handed over.** In that signed-in browser, open
-   the link (the audience view) and, in a second tab, the link with `#presenter` at the end. Open the
-   second tab by its address: a click on a link that Claude makes in a browser it drives may not open
-   a tab. Then:
-   - When the link was written in, the audience view's **Presenter view** control is a link to the
-     deck's own link with `#presenter`; read it to confirm.
-   - Inside an Artifact the keys reach the deck only after a click, and that first click doesn't move
-     it: click once in each tab before pressing keys, on the slide in the audience tab, and in the
-     presenter tab on its "Up next" line (not a button or a note, which move the deck).
+   the link (the audience view). Inside an Artifact the keys reach the deck only after a click, and
+   that first click doesn't move it: click once on the slide before pressing keys. Then:
+   - When the link was written in, press P there before opening a second tab, and look. Either a new
+     tab opens at the link with `#presenter` (the browser's tab list shows it), or the deck shows a
+     notice that the presenter view opens in a new tab, with that link written out in full. A notice
+     asking for the deck's link instead means the link isn't written in: run `link` and publish again.
+     The deck runs in a frame from another site, which reading the page may not reach, so judge by the
+     tab list or a screenshot.
+   - Open the presenter view in a second tab by its address, the link with `#presenter` at the end,
+     unless P just opened one: a click on a link that Claude makes in a browser it drives may not open
+     a tab. Click once in it on its "Up next" line before pressing keys (not a button or a note, which
+     move the deck).
    - In the presenter tab, press → twice and ← once, and note the slide and beat its bar shows. Then
      look at the audience tab: the same slide and beat. Press → there and look back: the presenter
      follows.

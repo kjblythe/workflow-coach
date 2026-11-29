@@ -2,20 +2,24 @@
 """Makes the copy of a finished HTML page that gets published as a Claude Artifact, and checks that copy
 against the Artifact rules. Standard library only; the user's own files are only ever read.
 
-    python3 -I prepare_copy.py make <page.html> <copy folder> [--also FILE ...] [--paths-read]
+    python3 -I prepare_copy.py make <page.html> <copy folder> [--also FILE ...] [--paths-read] [--fit-width]
         Copies the page and exactly the local files it loads (images, styles, scripts, data, linked pages)
         into the copy folder at the same relative paths, and drops the page's own document skeleton
-        (doctype, html, head and body tags), which the Artifact page adds itself. Prints the file list.
+        (doctype, html, head and body tags), which the Artifact page adds itself; the html tag's classes go
+        back on through a first-line script. Prints the file list.
         Rebuilt from the originals each time: an earlier copy in that folder is replaced.
         When code builds a file path from pieces, it fails until run again with --also <file> for each file
-        that code can load, and --paths-read. Comments are ignored, and dropped from the copy's pages, styles and
-        scripts, inline ones too; a script or style whose comments can't be taken out safely fails.
+        that code can load, and --paths-read. Comments are ignored, and dropped from the copy's pages, SVG and
+        XML files, styles and scripts, inline ones and style= and on*= values too; a <!-- or /* that is text (in
+        a title, a textarea, an attribute's value) stays. What may hold comments that can't be taken out safely
+        fails. --fit-width scales a page laid out for paper down to the screen's width on a narrow screen.
     python3 -I prepare_copy.py check <copy folder> [--term TEXT ...] [--images-seen] [--no-phone]
         Checks the copy. FAIL lines stop the publish; NOTE lines are said to the user. --term names
         something the folder's watch-out list keeps confidential; every text file going out is searched,
-        a figure in any written form (4,213 / 4213 / 4 213). Images can't be searched: with a --term, it
-        fails until --images-seen says each one was looked at. A data file (or data written into a script) with one
-        row per person fails.
+        a figure in any written form (4,213 / 4213 / 4 213), and base64 text written into a page, decoded. Images
+        (files, and base64 images, PDFs and downloads in a page) can't be searched: with a --term, it fails until --images-seen says each
+        one was looked at; fonts don't count. A data file (or data written into a script: records, a table of rows
+        or CSV text) with one row per person fails.
         The phone check renders the page 375 pixels wide in headless Chrome, Edge or Chromium (CHROME=/path wins);
         --no-phone for a page made only for paper. Exit 1 on any FAIL.
     python3 -I prepare_copy.py link <copy folder> <artifact link>
@@ -25,18 +29,32 @@ against the Artifact rules. Standard library only; the user's own files are only
         publish, and before every publish after that (make starts the copy afresh); then publish to that link.
     python3 -I prepare_copy.py prove
         Plants each fault in a scratch page and confirms its check fails (and a clean page passes)."""
-import html, io, json, os, re, shutil, subprocess, sys, tempfile
+import base64, html, io, json, os, re, shutil, subprocess, sys, tempfile, traceback
 
 MARK = '.publish-copy'   # written into every copy folder (JSON: the main page, code-built paths, extra files)
 SKIP_DIRS = {'.git', 'node_modules', '__pycache__', '.publish-copy'}
 SKIP_FILES = re.compile(r'^(README.*|CLAUDE\.md|\.DS_Store|.*\.(py|sh|pyc|log))$', re.I)
-TEXT_EXT = ('.html', '.htm', '.js', '.mjs', '.css', '.json', '.csv', '.tsv', '.txt', '.svg', '.xml', '.md')
+TEXT_EXT = ('.html', '.htm', '.js', '.mjs', '.jsx', '.ts', '.tsx', '.css', '.json', '.csv', '.tsv', '.txt', '.svg', '.xml', '.md')
 DATA_EXT = ('.json', '.csv', '.tsv', '.txt', '.xml', '.md')
 SCRIPT_HOSTS = ('https://cdnjs.cloudflare.com/', 'https://cdn.jsdelivr.net/npm/', 'https://unpkg.com/',
                 'https://cdn.tailwindcss.com', 'https://code.jquery.com/')
 STYLE_HOSTS = ('https://fonts.googleapis.com/',)
 OK_OTHER_HOSTS = ('https://fonts.gstatic.com/',)
 MB = 1024 * 1024
+FONT_EXT = ('.woff', '.woff2', '.ttf', '.otf', '.eot')   # a font draws the page's own text, which is searched
+# A file written into a page as base64: the confidential search reads its text, decoded, when it has any.
+TEXT_KIND = re.compile(r'text/|application/(?:json|javascript|ecmascript|xml|xhtml\+xml|ld\+json)$|image/svg', re.I)
+FONT_KIND = re.compile(r'font/|application/(?:x-)?font|application/vnd\.ms-fontobject', re.I)
+B64_URI = re.compile(r'data:([\w.+-]+/[\w.+-]+)?((?:;[\w.+-]+=[\w.+-]+)*);base64,([A-Za-z0-9+/=\\]*)', re.I)
+# A presenter view in a deck's script, as the deck template has had it.
+OLD_DECK = re.compile(r'''===?\s*["']presenter["']|[?&#]view=presenter|["']#presenter''')
+TEMPLATE_DECK = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'guide', 'templates',
+                                              'interactive-deck', 'deck.js'))
+# A page laid out for paper: outside its print rules, a width set in paper units (15 cm or more) or at A4 or
+# Letter's width in pixels.
+PRINT_RULES = re.compile(r'@media[^{]*\bprint\b[^{]*\{(?:[^{}]|\{[^{}]*\})*\}|@page\b[^{]*\{[^}]*\}', re.I)
+PAPER = re.compile(r'(?<![\w-])(?:min-|max-)?width\s*:\s*'
+                   r'(?:(?:1[5-9]\d|[2-4]\d\d)(?:\.\d+)?mm|(?:1[5-9]|[2-4]\d)(?:\.\d+)?cm|(?:[6-9]|1[0-7])(?:\.\d+)?in|79[345]px|816px)', re.I)
 # Where the phone check looks for a browser, as the deck's checks/run.py does; CHROME=/path/to/browser wins.
 BROWSERS = ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
             '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',
@@ -49,7 +67,7 @@ PERSON_COLUMNS = re.compile(r'^(e-?mail(_address)?|first_?name|last_?name|surnam
                             r'address|postcode|zip|dob|date_of_birth|(member|person|respondent|user|customer|patient|employee)_?id)$', re.I)
 # In a script's rows, the fields that say each row is a person; a phone, address or name field alone may be a
 # series or a place (a mobile share of visits, a zip code's total).
-SCRIPT_PERSON = re.compile(r'^(e-?mail(_address)?|first_?name|last_?name|surname|full_?name|dob|date_of_birth|'
+SCRIPT_PERSON = re.compile(r'e-?mail(_?addr(ess)?)?$|^(first_?name|last_?name|surname|full_?name|dob|date_?of_?birth|'
                            r'(member|person|respondent|user|customer|patient|employee)_?id)$', re.I)
 # A page's own Artifact link, written by link; a page that reads it says so with this name in its scripts.
 OWN_LINK_META = re.compile(r'<meta\b[^>]*\bname\s*=\s*["\']artifact-link["\'][^>]*>\s*', re.I)
@@ -63,13 +81,52 @@ def read(p):
     return open(p, encoding='utf-8', errors='replace').read()
 
 
+def raw_text(p):
+    """A file's text, read so that writing it back gives the same bytes, whatever its encoding or line ends."""
+    return open(p, encoding='utf-8', errors='surrogateescape', newline='').read()
+
+
+def write_raw(p, text):
+    open(p, 'w', encoding='utf-8', errors='surrogateescape', newline='').write(text)
+
+
+JS_EXT = ('.js', '.mjs', '.jsx', '.ts', '.tsx')
+STRIPPED_EXT = ('.html', '.htm', '.svg', '.xml', '.css', '.js', '.mjs', '.jsx', '.ts', '.tsx', '.md')
+
+
+def strip_file(text, ext, main=False):
+    """One file of the copy without its comments. Returns (text, problems): what may hold comments that
+    can't be taken out safely stays as written, and each problem says where."""
+    if main or ext in ('.html', '.htm'):
+        return strip_page(text)
+    if ext in ('.svg', '.xml'):
+        return strip_markup(text, xml=True)
+    if ext == '.md':   # an HTML comment in Markdown is hidden when it is shown, unless it sits in a code block
+        return text, (['a <!-- in it may be a comment, and Markdown can\'t be read for sure'] if '<!--' in text else [])
+    try:
+        if ext == '.css':
+            return strip_css_comments(text), []
+        try:
+            body = strip_js_comments(text)
+        except ValueError as e:   # JSX, TypeScript generics: fine when nothing in it could be a comment
+            if unsure_comments(text):
+                raise e
+            return text, []
+        if ext in ('.js', '.mjs') and not still_parses(text, body, ext == '.mjs'):
+            raise ValueError('with them out it no longer parses')
+        return body, []
+    except ValueError as e:
+        return text, [str(e)]
+
+
 def strip_comments(text, kind):
-    """Comments name old files and private notes; neither decides what the page loads."""
+    """Comments name old files and private notes; neither decides what the page loads. A quick version for
+    finding a script's or style's files; pages and SVG files are read with strip_markup."""
     if kind in ('.html', '.htm', '.svg', '.xml'):
         text = re.sub(r'<!--.*?-->', '', text, flags=re.S)
-    if kind in ('.html', '.htm', '.js', '.mjs', '.css'):
+    if kind in ('.html', '.htm', '.js', '.mjs', '.jsx', '.ts', '.tsx', '.css'):
         text = re.sub(r'/\*.*?\*/', '', text, flags=re.S)
-    if kind in ('.html', '.htm', '.js', '.mjs'):
+    if kind in ('.html', '.htm', '.js', '.mjs', '.jsx', '.ts', '.tsx'):
         text = re.sub(r'(?m)(^|[\s;{}>])//[^\n]*', r'\1', text)
     return text
 
@@ -192,7 +249,6 @@ def strip_js_comments(src):
 
 
 JS_TYPES = ('', 'text/javascript', 'application/javascript', 'module', 'text/ecmascript', 'application/ecmascript')
-INLINE_SCRIPT = r'(<script\b(?![^>]*(?<![\w-])src\s*=)[^>]*>)(.*?)(</script\s*>)'
 
 
 def still_parses(before, after, module=False):
@@ -209,18 +265,132 @@ def still_parses(before, after, module=False):
     return ok[1] or not ok[0]
 
 
-JS_LITERAL = r'''(?:-?\d[\d_.eE+-]*|"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|`(?:[^`\\$]|\\.|\$(?!\{))*`|true|false|null)'''
-JS_PAIR = r'''\s*["']?([A-Za-z_$][\w$]*)["']?\s*:\s*''' + JS_LITERAL + r'\s*'
-JS_RECORD = re.compile(r'\{(' + JS_PAIR + r'(?:,' + JS_PAIR + r')+),?\s*\}')
+def data_shapes(text):
+    """Data written as plain values in a script or a JSON file. Returns (records, tables, csvs): records counts
+    each set of fields seen on an object whose values are all plain ({ email: "a@b.c", tags: ["x"] }, nested
+    values too); tables and csvs are (column names, row count) for an array of rows whose first row names the
+    columns ([["email", "visits"], ["a@b.c", 3]]) and for CSV text in a string ("email,visits\\na@b.c,3"); emails
+    are the email addresses written as values inside an array (a row of a list). JSON text in a string is read too."""
+    records, tables, csvs, emails = {}, [], [], set()
+    stack = []   # one frame per open { [ (: [kind, keys, plain so far, items, a key comes next]
+    n, i = len(text), 0
+    escapes = {'n': '\n', 't': '\t', 'r': '\r'}
+
+    def code():   # something other than a plain value: the open object or array isn't data
+        if stack:
+            stack[-1][2] = False
+
+    def value(v):
+        if stack:
+            stack[-1][3].append(v)
+
+    def a_string(s):
+        if '\n' in s.strip('\n'):
+            lines = [l for l in s.strip('\n').split('\n') if l.strip()]
+            head = [c.strip().strip('"') for c in re.split(r'[,\t]', lines[0])]
+            if len(lines) >= 2 and len(head) >= 1 and all(re.fullmatch(r'[\w .-]+', c) for c in head):
+                csvs.append((tuple(head), len(lines) - 1))
+        if EMAIL.fullmatch(s.strip()) and any(f[0] == '[' for f in stack):
+            emails.add(s.strip().lower())
+        if s.strip()[:1] in ('[', '{') and len(s) < 20 * MB:   # JSON.parse(`[...]`)
+            r, t, c, e = data_shapes(s)
+            for k, v in r.items():
+                records[k] = records.get(k, 0) + v
+            tables.extend(t); csvs.extend(c); emails.update(e)
+        value(('str', s))
+
+    key_colon, double_colon = re.compile(r'\s*:'), re.compile(r'\s*::')
+    while i < n:
+        c = text[i]
+        if c.isspace() or c == ',' and not stack:
+            i += 1; continue
+        if text.startswith('//', i):
+            j = text.find('\n', i); i = n if j < 0 else j; continue
+        if text.startswith('/*', i):
+            j = text.find('*/', i + 2); i = n if j < 0 else j + 2; continue
+        if c in '"\'`':
+            j, buf = i + 1, []
+            while j < n and text[j] != c and (c == '`' or text[j] != '\n'):
+                if text[j] == '\\' and j + 1 < n:
+                    buf.append(escapes.get(text[j + 1], text[j + 1])); j += 2; continue
+                if c == '`' and text.startswith('${', j):
+                    break
+                buf.append(text[j]); j += 1
+            if j >= n or text[j] != c:   # not a string after all (a pattern, a template with ${}): code
+                code(); i += 1; continue
+            s, i = ''.join(buf), j + 1
+            m = key_colon.match(text, i)
+            if m and stack and stack[-1][0] == '{' and stack[-1][4]:
+                stack[-1][1].append(s); stack[-1][4] = False; i = m.end()
+            else:
+                a_string(s)
+            continue
+        w = JS_WORD.match(text, i)
+        if w or re.match(r'-\.?\d|\.\d', text[i:i + 3]):
+            if not w or c == '-':
+                w = re.compile(r'-?[\w.]+').match(text, i)
+            word, i = w.group(0), w.end()
+            m = key_colon.match(text, i)
+            if m and stack and stack[-1][0] == '{' and stack[-1][4] and not double_colon.match(text, i):
+                stack[-1][1].append(word); stack[-1][4] = False; i = m.end()
+            elif re.fullmatch(r'-?\.?\d[\w.]*|true|false|null|undefined|NaN|Infinity', word):
+                value(('lit', word))
+            else:
+                code()
+            continue
+        if c in '{[(':
+            stack.append([c, [], c != '(', [], True]); i += 1; continue
+        if c in '}])':
+            if not stack:
+                i += 1; continue
+            kind, keys, plain, items, _ = stack.pop()
+            i += 1
+            if kind == '{' and plain and keys:
+                fields = tuple(sorted(keys))
+                records[fields] = records.get(fields, 0) + 1
+                value(('obj', fields))
+            elif kind == '[' and plain:
+                rows = [v for v in items if v[0] == 'arr']
+                if len(items) >= 2 and items[0][0] == 'arr' and items[0][1] and len(rows) == len(items):
+                    tables.append((items[0][1], len(items) - 1))
+                value(('arr', tuple(v[1] for v in items) if items and all(v[0] == 'str' for v in items) else ()))
+            else:
+                code()
+            continue
+        if c == ',' and stack[-1][0] == '{':
+            stack[-1][4] = True
+        elif c != ',':
+            code()
+        i += 1
+    return records, tables, csvs, emails
 
 
-def js_records(text):
-    """How often each set of fields appears as an object of plain values ({ email: "a@b.c", visits: 3 }) in a script."""
-    counts = {}
-    for m in JS_RECORD.finditer(text):
-        keys = tuple(sorted(re.findall(JS_PAIR, m.group(1))))
-        counts[keys] = counts.get(keys, 0) + 1
-    return counts
+EMAIL = re.compile(r'[\w.+-]+@[\w-]+(?:\.[\w-]+)+')
+CONTACT = re.compile(r'^(name|full_?name|phone|mobile|tel|address|street|postcode|zip(_?code)?)$', re.I)
+
+
+def person_column(c):
+    """Whether a field or column name says the rows are people."""
+    c = c.strip().strip('"').replace(' ', '_')
+    return bool(PERSON_COLUMNS.match(c) or SCRIPT_PERSON.search(c))
+
+
+def person_fields(text, least=2):
+    """The fields that make data written in a script or JSON file one row per person: two (least) or more records
+    with a field that names a person, or two contact fields (a name and a phone); a table or CSV text whose
+    columns name a person; or two or more email addresses in a list."""
+    records, tables, csvs, emails = data_shapes(text)
+    norm = lambda c: c.strip().strip('"').replace(' ', '_')
+    found = set()
+    for fields, count in records.items():
+        if count >= least and (any(SCRIPT_PERSON.search(norm(f)) for f in fields) or sum(bool(CONTACT.match(norm(f))) for f in fields) >= 2):
+            found |= {f for f in fields if person_column(f)}
+    for head, rows in tables + csvs:
+        if rows >= 1 and any(SCRIPT_PERSON.search(norm(c)) for c in head):
+            found |= {c for c in head if person_column(c)}
+    if len(emails) >= 2:
+        found.add('email addresses')
+    return found, records, tables, csvs
 
 
 def strip_css_comments(src):
@@ -262,21 +432,111 @@ def strip_css_comments(src):
     return ''.join(out)
 
 
+TAG_NAME = re.compile(r'<(/?)([A-Za-z][^\s/>]*)')
+TAG_ATTR = re.compile(r'''([^\s"'<>/=][^\s"'<>/=]*)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?''')
+# Handlers a browser runs as JavaScript; another attribute that starts with "on" (one=, only=) is text.
+HANDLER = re.compile(r'^on(?:click|dblclick|auxclick|contextmenu|mouse\w*|pointer\w*|touch\w*|key\w*|drag\w*|drop|wheel|'
+                     r'scroll\w*|focus\w*|blur|input|beforeinput|change|submit|reset|invalid|select\w*|load\w*|unload|'
+                     r'beforeunload|error|abort|resize|hashchange|popstate|message\w*|storage|toggle|beforetoggle|'
+                     r'animation\w*|transition\w*|play\w*|pause|ended|timeupdate|volumechange|seek\w*|canplay\w*|'
+                     r'durationchange|ratechange|copy|cut|paste|begin(?:event)?|end(?:event)?|repeat(?:event)?|activate|'
+                     r'show|close|cancel|fullscreen\w*|visibilitychange|pageshow|pagehide|online|offline|print|'
+                     r'beforeprint|afterprint)$', re.I)
+SHOWN_AS_WRITTEN = ('title', 'textarea', 'xmp', 'plaintext')   # what's inside is text: a <!-- or /* there is shown
+
+
+def parse_tag(text, k):
+    """The tag starting at k: (closing, name, [(name, value, value start, value end, quote)], end), or None when
+    there's no tag there. A > inside a quoted value doesn't end the tag."""
+    m = TAG_NAME.match(text, k)
+    if not m:
+        return None
+    i, attrs, n = m.end(), [], len(text)
+    while i < n:
+        while i < n and (text[i].isspace() or text[i] == '/'):
+            i += 1
+        if i >= n:
+            return None
+        if text[i] == '>':
+            return m.group(1) == '/', m.group(2).lower(), attrs, i + 1
+        a = TAG_ATTR.match(text, i)
+        if not a:
+            i += 1; continue
+        g = 2 if a.group(2) is not None else 3 if a.group(3) is not None else 4 if a.group(4) is not None else 0
+        attrs.append((a.group(1).lower(), a.group(g) if g else None, a.start(g) if g else a.end(),
+                      a.end(g) if g else a.end(), '"' if g == 2 else "'" if g == 3 else ''))
+        i = a.end()
+    return None
+
+
+def attr(attrs, name):
+    """An attribute's value as written ('' when it has none), or None when the tag hasn't got it."""
+    for a in attrs:
+        if a[0] == name:
+            return a[1] or ''
+    return None
+
+
+def script_type(attrs):
+    return (attr(attrs, 'type') or '').strip().lower()
+
+
+def strip_handler_or_style(name, raw):
+    """A style= or on*= value without its comments, written back as the page wrote values. Raises ValueError
+    wherever it can't be sure."""
+    if not (re.search(r'/\*', raw) if name == 'style' else re.search(r'/[/*]', raw)):
+        return raw
+    if re.search(r'&[A-Za-z][A-Za-z0-9]*(?![A-Za-z0-9;])', raw):   # browsers and Python read this & differently
+        raise ValueError('an & in it that may or may not be read as a character')
+    val = html.unescape(raw)
+    if name == 'style':
+        new = strip_css_comments(val)
+    else:
+        new = strip_js_comments(val)
+        if not still_parses('(function (event) {\n' + val + '\n})', '(function (event) {\n' + new + '\n})'):
+            raise ValueError('with its comments out it no longer parses')
+    return raw if new == val else new
+
+
+def write_value(new, quote):
+    if quote:
+        return new.replace('&', '&amp;').replace(quote, '&quot;' if quote == '"' else '&#39;')
+    return '"' + new.replace('&', '&amp;').replace('"', '&quot;') + '"'
+
+
+def unsure_comments(body):
+    """Whether text in a language this script can't read holds something that may be a comment: a //, /* or
+    <!-- outside a double-quoted string and a web address. A ' may be an apostrophe, so it pairs nothing."""
+    body = re.sub(r'''"(?:[^"\\\n]|\\.)*"''', '', body)
+    body = re.sub(r'''\b[A-Za-z][\w+.-]*://[^\s"'<>]*''', '', body)
+    return bool(re.search(r'//|/\*|<!--', body))
+
+
+JS_LIKE = re.compile(r'^(?:text/(?:babel|jsx|typescript|tsx)|x-shader/[\w-]+|text/x-(?:vertex|fragment)-shader)$')
+
+
 def strip_script(attrs, body):
-    """An inline script's text without its comments (scripts typed as data or templates stay as written)."""
-    if re.search(r'(?<![\w-])src\s*=', attrs, re.I):
-        return body
-    t = re.search(r'''(?<![\w-])type\s*=\s*["']?\s*([^"'\s>]*)''', attrs, re.I)
-    t = t.group(1).lower() if t else ''
+    """A script element's text without its comments (scripts typed as data or templates stay as written).
+    Takes the tag's parsed attributes."""
+    if attr(attrs, 'src') is not None:   # a script with a src never runs its own text, which still ships
+        return body if not re.search(r'//|/\*|<!--', body) else ''
+    t = script_type(attrs)
     if t not in JS_TYPES:
         if re.search(r'template|html', t):   # markup kept for later: its HTML comments go as the page's do
             body, problems = strip_page(body)
             if problems:
                 raise ValueError(problems[0])
             return body
-        if re.search(r'json|importmap|speculationrules', t) or not re.search(r'//|/\*', body):
-            return body   # data or markup, which holds no script comments, or nothing that could be one
-        raise ValueError(f'a script of type {t}, which can\'t be read as plain JavaScript')
+        if re.search(r'json|importmap|speculationrules', t):
+            return body   # data, which holds no comments
+        if JS_LIKE.match(t):   # JSX, TypeScript and shaders comment as JavaScript does
+            try:
+                return strip_js_comments(body)
+            except ValueError:
+                pass
+        if unsure_comments(body):
+            raise ValueError(f'its type, {t}, isn\'t plain JavaScript, so a // or /* in it can\'t be read for sure')
+        return body
     stripped = strip_js_comments(body)
     if not still_parses(body, stripped, t == 'module'):
         raise ValueError('with its comments out it no longer parses')
@@ -284,9 +544,8 @@ def strip_script(attrs, body):
 
 
 def strip_style(attrs, body):
-    """An inline style's text without its comments."""
-    t = re.search(r'''(?<![\w-])type\s*=\s*["']?\s*([^"'\s>]*)''', attrs, re.I)
-    t = t.group(1).lower() if t else ''
+    """A style element's text without its comments. Takes the tag's parsed attributes."""
+    t = script_type(attrs)
     if t not in ('', 'text/css'):
         if '/*' not in body:
             return body
@@ -294,39 +553,111 @@ def strip_style(attrs, body):
     return strip_css_comments(body)
 
 
-def strip_page(text):
-    """The page without its HTML comments, and with comments taken out of each inline script and style.
-    Returns (page, problems): a script or style whose comments can't be taken out safely stays as written,
-    and each problem says where."""
-    out, problems, i = [], [], 0
+def strip_xml_text(tag, body):
+    """An SVG style's or script's text, read as XML: its <!-- --> comments go, and the CSS or JavaScript
+    comments in its text and CDATA sections."""
+    parts = re.split(r'(<!\[CDATA\[.*?\]\]>|<!--.*?-->)', body, flags=re.S)
+    strip = strip_css_comments if tag == 'style' else strip_js_comments
+    out = []
+    for p in parts:
+        if p.startswith('<!--'):
+            continue
+        cdata = p.startswith('<![CDATA[')
+        inner = p[9:-3] if cdata else p
+        if not cdata and '&' in inner and re.search(r'/[/*]', inner):
+            raise ValueError(f'an SVG {tag} whose text has an & beside what may be a comment')
+        if '<' in inner and not cdata:
+            raise ValueError(f'an SVG {tag} with markup in it')
+        inner = strip(inner)
+        out.append('<![CDATA[' + inner + ']]>' if cdata else inner)
+    return ''.join(out)
+
+
+def strip_markup(text, xml=False):
+    """The page (or, with xml, an SVG or XML file) without its comments: HTML comments, comments in each
+    script and style, and in style= and on*= values. A <!-- or /* that is text stays: in a title or
+    textarea, in an attribute's value, or in a CDATA section. Returns (text, problems): what can't be taken
+    out safely stays as written, and each problem says where."""
+    out, problems, i, n = [], [], 0, len(text)
+    foreign = 0   # inside an inline <svg> or <math>, which a page reads as XML: a title there is markup
     at = lambda k: text.count('\n', 0, k) + 1
-    opener = re.compile(r'<!--|<(script|style)(?=[\s/>])([^>]*)>', re.I)
     while True:
-        m = opener.search(text, i)
-        if not m:
+        k = text.find('<', i)
+        if k < 0:
             out.append(text[i:]); break
-        out.append(text[i:m.start()])
-        if not m.group(1):   # ends as a browser ends it: <!--> and <!---> at once, else at --> or --!>
-            j = re.compile(r'->|>|.*?--!?>', re.S).match(text, m.end())
+        out.append(text[i:k])
+        if text.startswith('<!--', k):
+            # HTML ends a comment as a browser does: <!--> and <!---> at once, else at --> or --!>
+            j = re.compile(r'.*?-->', re.S).match(text, k + 4) if xml else re.compile(r'->|>|.*?--!?>', re.S).match(text, k + 4)
             if not j:
-                problems.append(f'line {at(m.start())}: an HTML comment is never closed')
-                out.append(text[m.start():]); break
+                problems.append(f'line {at(k)}: a comment is never closed')
+                out.append(text[k:]); break
             i = j.end(); continue
-        tag = m.group(1).lower()
-        close = re.compile(r'</' + tag + r'\b[^>]*>', re.I).search(text, m.end())
+        if xml and (text.startswith('<![CDATA[', k) or text.startswith('<?', k) or text.startswith('<!', k)):
+            end = {'<![CDATA[': ']]>', '<?': '?>'}
+            close = next((e for s, e in end.items() if text.startswith(s, k)), '>')
+            if text.startswith('<!DOCTYPE', k) and '[' in text[k:text.find('>', k)]:
+                close = ']>'
+            j = text.find(close, k)
+            if j < 0:
+                out.append(text[k:]); break
+            out.append(text[k:j + len(close)]); i = j + len(close); continue
+        tag = parse_tag(text, k)
+        if not tag:
+            out.append('<'); i = k + 1; continue
+        closing, name, attrs, end = tag
+        rebuilt, pos = [], k
+        for aname, val, vs, ve, quote in attrs:
+            if val is None or not (aname == 'style' or HANDLER.match(aname)):
+                continue
+            try:
+                new = strip_handler_or_style(aname, val)
+            except ValueError as e:
+                problems.append(f'the {aname}= of a <{name}>, line {at(k)}: {e}'); continue
+            if new != val:
+                rebuilt += [text[pos:vs], write_value(new, quote)]; pos = ve
+        out.append(''.join(rebuilt) + text[pos:end])
+        i = end
+        if not xml and name in ('svg', 'math'):
+            foreign = max(0, foreign - 1) if closing else foreign + (text[end - 2:end] != '/>')
+        if closing or text[end - 2:end] == '/>' and (xml or foreign):
+            continue
+        raw = name in ('script', 'style') or (not xml and not foreign and name in SHOWN_AS_WRITTEN)
+        if not raw:
+            continue
+        close = re.compile(r'</' + re.escape(name) + r'\b[^>]*>', re.I).search(text, end)
         if not close:
-            problems.append(f'line {at(m.start())}: a <{tag}> is never closed')
-            out.append(text[m.start():]); break
-        body = text[m.end():close.start()]
-        try:
-            body = (strip_script if tag == 'script' else strip_style)(m.group(2), body)
-        except ValueError as e:   # its line counted in the page, not the script
-            w = re.match(r'line (\d+): (.*)', str(e), re.S)
-            where, why = (int(w.group(1)) + at(m.end()) - 1, w.group(2)) if w else (at(m.start()), str(e))
-            problems.append(f'an inline {tag}, line {where}: {why}')
-        out.append(m.group(0) + body + close.group(0))
+            problems.append(f'line {at(k)}: a <{name}> is never closed')
+            out.append(text[end:]); break
+        body = text[end:close.start()]
+        if name in ('script', 'style'):
+            try:
+                body = strip_xml_text(name, body) if xml or foreign else (strip_script if name == 'script' else strip_style)(attrs, body)
+            except ValueError as e:   # its line counted in the page, not the script
+                w = re.match(r'line (\d+): (.*)', str(e), re.S)
+                where, why = (int(w.group(1)) + at(end) - 1, w.group(2)) if w else (at(k), str(e))
+                problems.append(f'an inline {name}, line {where}: {why}')
+        out.append(body + close.group(0))
         i = close.end()
     return ''.join(out), problems
+
+
+def strip_page(text):
+    """The page without its comments (see strip_markup). Returns (page, problems)."""
+    return strip_markup(text)
+
+
+def scripts_in(text):
+    """Each script element in a page: (its parsed attributes, its text)."""
+    done = 0
+    for m in re.finditer(r'<script\b', text, re.I):
+        tag = parse_tag(text, m.start()) if m.start() >= done else None   # not text inside a script
+        if not tag:
+            continue
+        close = re.compile(r'</script\b[^>]*>', re.I).search(text, tag[3])
+        if close:
+            done = close.end()
+            yield tag[2], text[tag[3]:close.start()]
 
 
 def quoted_refs(text):
@@ -371,7 +702,7 @@ def needed_files(page, also=()):
         ext = os.path.splitext(f)[1].lower()
         if not f.endswith(TEXT_EXT) or f.endswith(DATA_EXT):
             continue
-        text = strip_comments(read(f), ext)
+        text = strip_markup(read(f), ext in ('.svg', '.xml'))[0] if ext in ('.html', '.htm', '.svg') else strip_comments(read(f), ext)
         built += [(os.path.relpath(f, base), l, s) for l, s in built_paths(text)]
         attr_refs = set(re.findall(r'''\b(?:src|href|poster|data)\s*=\s*\\?["']([^"'#?\\]+)''', text, re.I))
         for ref in set(quoted_refs(text)) | attr_refs:
@@ -397,14 +728,50 @@ SKELETON = [r'<!doctype[^>]*>', r'</?html\b[^>]*>', r'</?head\b[^>]*>', r'</?bod
             r'<meta\s+charset[^>]*>', r'<meta\s+name=["\']viewport["\'][^>]*>']
 
 
+RAW_SPANS = re.compile(r'<(script|style|textarea|title|template)\b.*?</\1\s*>', re.I | re.S)
+
+
 def drop_skeleton(text):
-    kept = [m.group(1).strip() for m in re.finditer(r'<(?:html|body)\b([^>]*)>', text, re.I)]
-    for pat in SKELETON:
-        text = re.sub(pat, '', text, flags=re.I)
-    return text.strip() + '\n', ' '.join(a for a in kept if a and not re.fullmatch(r'lang=["\'][\w-]+["\']', a))
+    """The page without its skeleton. Returns (page, the html and body tags' attributes that are lost with it,
+    the html tag's classes, which a first-line script adds back)."""
+    lost, classes = [], []
+    raw = [m.span() for m in RAW_SPANS.finditer(text)]   # a <html> in a script's string is text
+    for m in re.finditer(r'<(?:html|body)\b', text, re.I):
+        if any(a <= m.start() < b for a, b in raw):
+            continue
+        tag = parse_tag(text, m.start())
+        for name, val, *_ in (tag[2] if tag else []):
+            if tag[1] == 'html' and name == 'lang':   # the Artifact page sets its own
+                continue
+            if tag[1] == 'html' and name == 'class':
+                classes += (val or '').split()
+            else:
+                lost.append(name if val is None else f'{name}="{val}"')
+    parts, i = [], 0
+    for a, b in raw + [(len(text), len(text))]:
+        outside = text[i:a]
+        for pat in SKELETON:
+            outside = re.sub(pat, '', outside, flags=re.I)
+        parts += [outside, text[a:b]]; i = b
+    return ''.join(parts).strip() + '\n', ' '.join(lost), classes
 
 
-def make(page, out, also=(), paths_read=False):
+# Scales the whole page down to the screen's width where the screen is narrower than the page (a page laid out
+# for paper), as a first-line script; the page lays itself out as before, then shrinks to fit.
+FIT_WIDTH = ("(function () { var r = document.documentElement; function fit() { r.style.zoom = ''; "
+             "var w = Math.max(r.scrollWidth, document.body ? document.body.scrollWidth : 0); "
+             "r.style.zoom = w > innerWidth + 1 ? String(innerWidth / w) : ''; } "
+             "addEventListener('DOMContentLoaded', fit); addEventListener('load', fit); addEventListener('resize', fit); })();")
+
+
+def first_line_script(classes, fit):
+    """The script make puts first in the copy: the html tag's classes back on the page, and the fit to width."""
+    parts = (['document.documentElement.classList.add(' + ', '.join(json.dumps(c) for c in classes) + ');'] if classes else []) + \
+            ([FIT_WIDTH] if fit else [])
+    return ('<script>' + ' '.join(parts).replace('<', '\\u003c') + '</script>\n') if parts else ''
+
+
+def make(page, out, also=(), paths_read=False, fit_width=False):
     if not os.path.isfile(page):
         sys.exit(f'No page at {page}')
     if os.path.isdir(out) and os.listdir(out):
@@ -420,30 +787,17 @@ def make(page, out, also=(), paths_read=False):
         os.makedirs(os.path.dirname(dst), exist_ok=True)
         shutil.copy2(os.path.join(base, rel), dst)
         ext = os.path.splitext(rel)[1].lower()
-        if rel == files[0] or ext in ('.html', '.htm'):   # comments can carry private notes
-            body, problems = strip_page(read(dst))
+        if ext in STRIPPED_EXT or rel == files[0]:   # comments can carry private notes
+            before = raw_text(dst)
+            body, problems = strip_file(before, ext, rel == files[0])
             kept += [(rel, p) for p in problems]
-            open(dst, 'w', encoding='utf-8').write(body)
-        elif ext == '.css':
-            try:
-                body = strip_css_comments(read(dst))
-                open(dst, 'w', encoding='utf-8').write(body)
-            except ValueError as e:
-                kept.append((rel, e))
-        elif ext in ('.js', '.mjs'):
-            try:
-                before = read(dst)
-                body = strip_js_comments(before)
-                if not still_parses(before, body, ext == '.mjs'):
-                    raise ValueError('with them out it no longer parses')
-                open(dst, 'w', encoding='utf-8').write(body)
-            except ValueError as e:
-                kept.append((rel, e))
+            if body != before:   # a file with nothing to take out stays byte for byte as it was
+                write_raw(dst, body)
     main = os.path.join(out, files[0])
-    text, attrs = drop_skeleton(read(main))
-    open(main, 'w', encoding='utf-8').write(text)
+    text, attrs, classes = drop_skeleton(raw_text(main))
+    write_raw(main, first_line_script(classes, fit_width) + text)
     json.dump({'main': files[0], 'built_paths': [f'{f} line {l}: {s}' for f, l, s in built],
-               'paths_read': paths_read}, open(os.path.join(out, MARK), 'w'), indent=1)
+               'paths_read': paths_read, 'fit_width': fit_width}, open(os.path.join(out, MARK), 'w'), indent=1)
     print(f'Copy made in {out}')
     print(f'Page: {files[0]}')
     for rel in files[1:]:
@@ -452,6 +806,10 @@ def make(page, out, also=(), paths_read=False):
         print(f'FAIL loads a file from outside its folder, which can\'t be published with it: {ref}')
     for ref in missing:
         print(f'FAIL points at a file that isn\'t there: {ref}')
+    if classes:
+        print(f'Its html tag\'s classes ({" ".join(classes)}) are added back by a first-line script, since the html tag goes with the skeleton')
+    if fit_width:
+        print('A first-line script scales the page down to the screen\'s width where the screen is narrower than the page')
     if attrs:
         print(f'FAIL its html or body tag had attributes ({attrs}), now gone with the skeleton: move them onto a wrapper in the copy')
     if built and not paths_read:
@@ -459,8 +817,8 @@ def make(page, out, also=(), paths_read=False):
             print(f'FAIL code builds a file path, so the files it loads can\'t be found by reading: {f} line {l}: {s}')
         print('      Read that code, then run make again with --also <file> for each file it can load, and --paths-read.')
     for where, why in kept:
-        print(f'FAIL the comments in {where} couldn\'t be taken out safely ({why}), so the copy keeps them: '
-              f'take them out of the copy by hand before publishing')
+        print(f'FAIL {where} may hold comments that couldn\'t be taken out safely ({why}), so the copy keeps that part as '
+              f'written: take any comments out of the copy by hand before publishing')
     return 1 if (outside or missing or attrs or (built and not paths_read) or kept) else 0
 
 
@@ -476,8 +834,8 @@ def link(folder, url):
         return 1
     clean = m.group(0)               # never the ? part: a browser's address there can carry a private key
     main = os.path.join(folder, mark['main'])
-    text = OWN_LINK_META.sub('', read(main))
-    open(main, 'w', encoding='utf-8').write(f'<meta name="artifact-link" content="{clean}">\n' + text)
+    text = OWN_LINK_META.sub('', raw_text(main))
+    write_raw(main, f'<meta name="artifact-link" content="{clean}">\n' + text)
     mark['link'] = clean
     json.dump(mark, open(os.path.join(folder, MARK), 'w'), indent=1)
     print(f'Link written into {mark["main"]}: {clean}')
@@ -535,6 +893,17 @@ def phone_width(folder, page):
     return width, view, out
 
 
+def decoded(m):
+    """A base64 data: address as the text it holds: decoded when its type is text, else nothing (an image is
+    looked at instead)."""
+    if not TEXT_KIND.match(m.group(1) or 'text/plain'):
+        return 'data:,'
+    try:
+        return base64.b64decode(re.sub(r'[\s\\]', '', m.group(3)) + '==', validate=False).decode('utf-8', 'replace')
+    except ValueError:
+        return 'data:,'
+
+
 def term_pattern(t):
     """The term as written, plus each figure in it (three digits or more) in any written form:
     4,213 / 4213 / 4 213 / 4.213 / 4&nbsp;213."""
@@ -565,15 +934,25 @@ def check(folder, terms, phone=True, images_seen=False):
         print('FAIL no HTML page in the copy'); return 1
     if mark['built_paths'] and not mark['paths_read']:
         fails += ['code builds a file path, and make was not told the files it loads: ' + b for b in mark['built_paths']]
+    # 0. No comments left: what make couldn't take out, or anything put into the copy since.
+    for f in files:
+        ext = os.path.splitext(f)[1].lower()
+        if ext in STRIPPED_EXT or f == main:
+            text = raw_text(os.path.join(folder, f))
+            body, problems = strip_file(text, ext, f == main)
+            fails += [f'{f} may hold comments that couldn\'t be taken out safely ({p}): take any out of the copy by hand, '
+                      f'after the last make (make starts the copy afresh)' for p in problems]
+            if not problems and body != text:
+                fails.append(f'{f} still holds comments: make the copy again, or take them out by hand')
     texts = {f: read(os.path.join(folder, f)) for f in files if f.endswith(TEXT_EXT)}
     page = texts[main]
     css = ''.join(texts[f] for f in texts if f.endswith('.css')) + ''.join(
         re.findall(r'<style[^>]*>(.*?)</style>', ''.join(texts[p] for p in pages), re.S | re.I))
-    js = ''.join(texts[f] for f in texts if f.endswith(('.js', '.mjs'))) + ''.join(
+    js = ''.join(texts[f] for f in texts if f.endswith(JS_EXT)) + ''.join(
         re.findall(r'<script[^>]*>(.*?)</script>', ''.join(texts[p] for p in pages), re.S | re.I))
 
     # 1. The main page carries no skeleton; any other linked page keeps its own (it is served without one).
-    if re.search(r'<!doctype|<html\b|<head\b|<body\b', page, re.I):
+    if re.search(r'<!doctype|<html\b|<head\b|<body\b', RAW_SPANS.sub('', page), re.I):   # not text in a script
         fails.append(f'{main} still has its own document skeleton (doctype, html, head or body tags)')
     for p in pages:
         if p != main and not re.match(r'\s*<!doctype', texts[p], re.I):
@@ -618,37 +997,43 @@ def check(folder, terms, phone=True, images_seen=False):
     if sum(os.path.getsize(os.path.join(folder, f)) for f in files) > 64 * MB:
         fails.append('the files come to more than 64 MB, the most one publish takes')
     # 5. Confidential material named by the watch-out list, in every text file going out.
+    searched = {f: B64_URI.sub(decoded, s) for f, s in texts.items()}   # a base64 file inside a page: its text, if it has any
     for t in terms:
         pat = term_pattern(t)
-        for f, s in texts.items():
+        for f, s in searched.items():
             n = len(pat.findall(s))
             if n:
                 fails.append(f'"{t}", which the watch-out list keeps confidential, appears {n} time(s) in {f}')
-    unread = [f for f in files if not f.endswith(TEXT_EXT)]
+    unread = [f for f in files if not f.endswith(TEXT_EXT + FONT_EXT)]
+    unread += [f'the files written into {f} as base64 (images, PDFs, downloads)' for f, s in texts.items()
+               if any(not TEXT_KIND.match(k) and not FONT_KIND.match(k) for k in (m.group(1) or 'text/plain' for m in B64_URI.finditer(s)))]
     if terms and unread and not images_seen:
         fails.append(f'images and other non-text files can\'t be searched; open each one and look, then pass '
                      f'--images-seen: {", ".join(unread[:12])}{" and more" if len(unread) > 12 else ""}')
     data = [f for f in files if f.endswith(DATA_EXT)]
     for f in data:
-        head = texts[f].split('\n', 1)[0] if f.endswith(('.csv', '.tsv')) else ' '.join(re.findall(r'"(\w+)"\s*:', texts[f]))
-        cols = [c.strip().strip('"') for c in re.split(r'[,\t ]', head) if c.strip()]
-        person = [c for c in cols if PERSON_COLUMNS.match(c)]
+        if f.endswith(('.csv', '.tsv')):   # the first line names the columns
+            person = [c.strip().strip('"') for c in re.split(r'[,\t]', texts[f].split('\n', 1)[0]) if person_column(c)]
+        elif f.endswith('.json'):   # records, a table of rows, CSV text in a string, email addresses in a list
+            person = sorted(person_fields(texts[f], least=1)[0])   # a data file: even one record about a person
+        else:
+            person = []
         if person:
             fails.append(f'{f} looks like one row per person (columns: {", ".join(sorted(set(person)))}); it never goes out')
-    scripts = {f: texts[f] for f in texts if f.endswith(('.js', '.mjs'))}
-    scripts.update({f'{p} (its inline scripts)': ''.join(m[1] for m in re.findall(INLINE_SCRIPT, texts[p], re.S | re.I))
-                    for p in pages})
-    for f, s in scripts.items():   # data written into a script: the same set of fields, with plain values, row after row
-        rows = js_records(s)
-        person = {c for keys, k in rows.items() if k >= 2 and any(SCRIPT_PERSON.match(x) for x in keys)
-                  for c in keys if PERSON_COLUMNS.match(c)}
+    scripts = {f: texts[f] for f in texts if f.endswith(JS_EXT)}
+    scripts.update({f'{p} (its inline scripts)': '\n'.join(   # a script of CSV is read as CSV text
+        json.dumps(body) if re.search(r'csv|tab-separated', script_type(attrs)) else body
+        for attrs, body in scripts_in(texts[p]) if attr(attrs, 'src') is None) for p in pages})
+    for f, s in scripts.items():   # data written into a script: records, a table of rows or CSV text, in plain values
+        person, records, tables, csvs = person_fields(s)
         if person:
             fails.append(f'{f} holds data that looks like one row per person (fields: {", ".join(sorted(person))}); it never goes out')
-        if person or any(k >= 3 for k in rows.values()):
+        if person or any(rows >= 2 and len(head) >= 2 for head, rows in tables + csvs) or any(   # a deck's notes have a NOTE of their own
+                k >= 3 and not set(keys) <= {'note', 'notes'} for keys, k in records.items()):
             data.append(f)
     if data:
         notes.append(f'these data files go with the page and anyone who opens it can read them: {", ".join(data)}')
-    noted = [f for f in texts if f.endswith(('.js', '.mjs')) and re.search(r'''\bnotes?\s*["']?\s*:''', texts[f])]
+    noted = [f for f in texts if f.endswith(JS_EXT) and re.search(r'''\bnotes?\s*["']?\s*:''', texts[f])]
     if noted:
         notes.append(f'speaker notes in {", ".join(noted)} go with the link; anyone who opens it can read them in the page source')
     # 6. A page that reads its own Artifact link has it, and only the one link wrote.
@@ -657,6 +1042,10 @@ def check(folder, terms, phone=True, images_seen=False):
     if any(w != mark.get('link') for w in written) or len(written) > 1:
         fails.append(f'{main} names an Artifact link that link did not write for this copy ({", ".join(written)}); '
                      f'run link with this page\'s own link, which replaces it (and take it out of the original page if it is there)')
+    elif 'artifact-link' not in js and OLD_DECK.search(js) and any(os.path.basename(f) == 'deck.js' for f in files):
+        notes.append('this deck has a presenter view, but its deck.js is from an older deck template that can\'t open that view from an '
+                     f'Artifact link, so on the published page the presenter view won\'t open: with the user\'s yes, copy deck.js from the '
+                     f'plugin\'s template ({TEMPLATE_DECK}) over the deck\'s own in the original, then make the copy again')
     elif 'artifact-link' in js and not written:
         notes.append('the page reads its own Artifact link (a deck opens its presenter view from it), and none is written yet: '
                      'after the first publish, run link with the link it gets, then publish again to that same link')
@@ -678,8 +1067,13 @@ def check(folder, terms, phone=True, images_seen=False):
             fails.append('the phone render didn\'t finish, so phone width isn\'t checked; run the check again, '
                          'or for a page made only for paper pass --no-phone')
         elif r[0] > r[1] + 1:
+            screen = PRINT_RULES.sub('', css + page)   # a print stylesheet's paper width says nothing of the screen
+            paper = PAPER.search(screen)
+            fix = (f'it looks laid out for paper, as "{paper.group(0).strip()}" says: make the copy again with --fit-width, which scales the whole page '
+                   f'down to the screen\'s width on a narrow screen' if paper and not mark.get('fit_width') else
+                   'box wide tables and charts in their own scrolling box; let a grid item shrink with min-width: 0')
             fails.append(f'at phone width (375 pixels) the page is {r[0]} pixels wide and scrolls sideways; '
-                         f'what sticks out: {", ".join(r[2]) or "not found"} (box wide tables and charts in their own scrolling box; let a grid item shrink with min-width: 0)')
+                         f'what sticks out: {", ".join(r[2]) or "not found"} ({fix})')
     for f in fails:
         print('FAIL', f)
     for n in notes:
@@ -714,7 +1108,40 @@ NOTES_HTML = ('<!doctype html><meta charset="utf-8"><meta name="viewport" conten
               '<!--><p>kept text</p><script type="text/x-template"><!-- private note --><b>kept</b></script>')
 NOTES_CSS = '/* private note */\n.q::after{content:"/* kept too */"}\n'
 DRAFT_HTML = ('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width">\n'
+              '<script type="text/babel">const v = <p>Hi</p>; // private note\n</script>')
+# Comments in a separate SVG and XML file the page loads, beside a // and a <!-- that are text.
+DRAWING_SVG = ('<svg xmlns="http://www.w3.org/2000/svg"><!-- private note --><style>/* private note */ .a{fill:red}</style>'
+               '<text class="a" style="font-size:9px /* private note */">kept // text</text></svg>')
+FEED_XML = '<?xml version="1.0"?>\n<!-- private note -->\n<feed><item><![CDATA[<!-- kept -->]]></item></feed>\n'
+# Comments in style= and handler values, beside a // in a handler's string, written as the page writes quotes.
+ATTRS_HTML = ('<p style="color:red /* private note */">x</p><button onclick="go() // private note">Go</button>'
+              '<button onclick=\'alert(&quot;a//b&quot;) /* private note */\'>Say</button><x-a one="a//b"></x-a>')
+# A <!-- and /* that are text: in a title, a textarea and an attribute's value.
+SHOWN_HTML = '<textarea><!-- kept --> /* kept */</textarea><p title="<!-- kept too -->">x</p>'
+# Scripts in a language other than JavaScript: a shader's comment goes; a web address and a string are not comments.
+TYPED_HTML = ('<script type="text/plain">see https://example.org/a</script><script type="text/x-dc">"a // b"</script>'
+              '<script type="x-shader/x-fragment">// private note\nvoid main(){ gl_FragColor = vec4(1.0) / 2.0; }</script>'
               '<script type="text/babel">// private note\nconst v = 1;</script>')
+# One row per person in each shape data takes in a script, and the same shapes holding no one, which go out as data.
+PERSON_SHAPES = [('a table of rows', '[["email", "visits"], ["ann@example.org", 3]]'),
+                 ('CSV text in a string', '"Email,visits\\nann@example.org,3\\n"'),
+                 ('CSV text in a template literal', '`email,visits\nann@example.org,3`'),
+                 ('one-field records', '[{ email: "ann@example.org" }, { email: "bo@example.org" }]'),
+                 ('records with a nested value', '[{ email: "ann@example.org", visits: [1, 2] }, { email: "bo@example.org", visits: { w1: 3 } }]'),
+                 ('records with a camelCase email field, masked', '[{ emailAddress: "a***@example.org", visits: 3 }, { emailAddress: "b***@example.org", visits: 5 }]'),
+                 ('records with a value made by code', '[{ email: "ann@example.org", joined: new Date(2024, 1, 1) }, { email: "bo@example.org", joined: new Date(2024, 2, 1) }]'),
+                 ('records with an undefined value', '[{ user_id: "u1", team: undefined }, { user_id: "u2", team: undefined }]'),
+                 ('JSON text parsed in a script', 'JSON.parse(`[{"email": "ann@example.org", "visits": 3}, {"email": "bo@example.org", "visits": 5}]`)'),
+                 ('rows with no header row', '[["Ann Smith", "ann@example.org", 3], ["Bo Li", "bo@example.org", 5]]'),
+                 ('a contact list', '[{ name: "Ann Smith", phone: "0161 555 0101" }, { name: "Bo Li", phone: "0161 555 0102" }]')]
+DATA_SHAPES = [('a table of rows', '[["week", "visits"], [1, 3], [2, 5]]'),
+               ('CSV text in a string', '"week,visits\\n1,3\\n2,5"'),
+               ('one-field records', '[{ v: 1 }, { v: 2 }, { v: 3 }]'),
+               ('records with a nested value', '[{ week: 1, split: [40, 60] }, { week: 2, split: [45, 55] }, { week: 3, split: [50, 50] }]')]
+LATIN_SVG = '<svg xmlns="http://www.w3.org/2000/svg"><!-- private note --><text y="20">Café £120</text></svg>'.encode('latin-1')
+LATIN_XML = '<?xml version="1.0" encoding="ISO-8859-1"?>\r\n<items><item>Café Résumé £120</item></items>\r\n'.encode('latin-1')
+OLD_DECK_JS = "const ROLE = params.get('view') === 'presenter' ? 'presenter' : 'audience';"
+PAPER_PAGE = '<style>@page { size: A4 } .sheet{width:210mm;min-height:297mm}</style><div class="sheet">A report</div>'
 # (what is planted, the page change, how the copy is made and checked, what must happen). Most must FAIL with
 # the words given; a few are about which files the copy holds.
 CASES = [
@@ -755,8 +1182,10 @@ CASES = [
     ('data written into a script', lambda s: s + '<script src="visits.js"></script>', {}, ('note', 'visits.js')),
     ('a script whose comments can\'t be taken out safely', lambda s: s + '<script type="text/babel" src="view.js"></script>', {},
      ('makefail', 'couldn\'t be taken out safely')),
-    ('an inline script of a type that isn\'t plain JavaScript, with a comment',
-     lambda s: s + '<script type="text/babel">// private note\nconst v = 1;</script>', {}, ('makefail', 'couldn\'t be taken out safely')),
+    ('scripts in other languages: comments out, web addresses and strings kept', lambda s: s + TYPED_HTML, {},
+     ('tidy', {'page.html': ['https://example.org/a', '"a // b"', 'vec4(1.0) / 2.0', 'const v = 1;']})),
+    ('a script in a language it can\'t read, with what may be a comment', lambda s: s + '<script type="text/x-dc">x // private note</script>', {},
+     ('makefail', 'page.html may hold comments')),
     ('comments in a second page, its inline script and style, and its stylesheet', lambda s: s + '<a href="notes.html">Notes</a>', {},
      ('tidy', {'notes.html': ['"/* kept */ // kept"', 'url(https://example.org//a/*b.png)', '"<!-- kept -->"', 'body{background:#fff}',
                               '<p>kept text</p>', '<b>kept</b>'],
@@ -764,9 +1193,73 @@ CASES = [
     ('a comment in the main page\'s inline style', lambda s: s + '<style>/* private note */ .q::before{content:"/* kept */"}</style>', {},
      ('tidy', {'page.html': ['"/* kept */"']})),
     ('a second page whose script comments can\'t be taken out safely', lambda s: s + '<a href="draft.html">Draft</a>', {},
-     ('makefail', 'comments in draft.html couldn\'t')),
+     ('makefail', 'draft.html may hold comments')),
+    *[(f'one row per person as {what}, in an inline script', lambda s, d=d: s + f'<script>const D = {d};</script>', {}, ('fail', 'one row per person'))
+      for what, d in PERSON_SHAPES],
+    *[(f'data as {what}, in a script file', lambda s: s + '<script src="data.js"></script>', {'data_js': f'const D = {d};'}, ('note', 'data.js'))
+      for what, d in DATA_SHAPES],
+    ('one row per person as a table of rows, in a JSON file', lambda s: s + '<script>fetch("people.json")</script>', {}, ('fail', 'row per person')),
+    ('one row per person in a script of CSV', lambda s: s + '<script type="text/csv">email,visits\nann@example.org,3\nbo@example.org,5\n</script>', {},
+     ('fail', 'one row per person')),
+    ('one person\'s record in a JSON file', lambda s: s + '<script>fetch("profile.json")</script>', {}, ('fail', 'row per person')),
+    ('a paragraph of text in a script', lambda s: s + '<script>const intro = `Welcome to the board pack\nThis quarter went well\nRead on below`;</script>', {},
+     ('quiet', 'data files')),
+    ('a script tag written inside a script', lambda s: s + '<script>const t = \'<script>[{email:"a@x.org"},{email:"b@x.org"}]</scr\' + \'ipt>\';</script>', {},
+     ('quiet', 'row per person')),
+    ('chart data in a JSON file, with a name per series', lambda s: s + '<script>fetch("chart.json")</script>', {}, ('pass', 'chart.json')),
+    ('a count of emails sent, week by week', lambda s: s + '<script>const D = [{ week: 1, email_opens: 300 }, { week: 2, email_opens: 320 }];</script>', {},
+     ('pass', None)),
+    ('records filled in by code, not written as values', lambda s: s + '<script>const D = [{ email: u.email }, { email: v.email }];</script>', {}, ('pass', None)),
+    ('a deck on an older template, with a presenter view and no link reader', lambda s: s + '<script src="deck.js"></script>', {'deck_js': OLD_DECK_JS},
+     ('note', 'older deck template')),
+    ('a page that isn\'t a deck, with a presenter role', lambda s: s + '<script>' + OLD_DECK_JS + '</script>', {}, ('quiet', 'older deck template')),
+    ('a wide table on a page with a print stylesheet', lambda s: s + '<style>@media print { .sheet { width: 210mm } } @page { size: A4 }</style>'
+     '<table style="width:900px"><tr><td>x</td></tr></table>', {'phone': True}, ('fail', 'scrolling box')),
+    ('a page laid out for paper in pixels, at phone width', lambda s: s + '<div style="width:794px">A report</div>', {'phone': True}, ('fail', '--fit-width')),
+    ('<html> written in a script\'s string', lambda s: s + '<script>const S = \'<html class="print"><body>\';</script>', {'html': '<html class="no-js">'},
+     ('tidy', {'page.html': ['<script>document.documentElement.classList.add("no-js");</script>', "const S = '<html class=\"print\"><body>';"]})),
+    ('a figure that appears only inside a base64 font', lambda s: s + '<style>@font-face{font-family:B;src:url(data:font/woff2;base64,AAAA7391BBBB)}</style>',
+     {'terms': ['7391']}, ('pass', None)),
+    ('a figure in the text after a base64 image', lambda s: s + '<p>logo data:image/png;base64,iVBOR and revenue 7391 here</p>', {'terms': ['7391'], },
+     ('fail', 'confidential')),
+    ('a figure inside base64 text', lambda s: s + '<a href="data:text/plain;base64,TWVtYmVyczogNzM5MQ==">notes</a>', {'terms': ['7,391']}, ('fail', 'confidential')),
+    ('an image written into the page as base64', lambda s: s + '<img src="data:image/png;base64,iVBORw0KGgo=" alt="">', {'terms': ['zzz']},
+     ('fail', 'written into page.html as base64')),
+    ('a PDF written into the page as base64', lambda s: s + '<embed type="application/pdf" src="data:application/pdf;base64,JVBERi0xLjQ=">', {'terms': ['zzz']},
+     ('fail', 'written into page.html as base64')),
+    ('a font file beside a confidential search', lambda s: s + '<style>@font-face{font-family:B;src:url(brand.woff2)}</style>', {'terms': ['zzz']},
+     ('pass', 'brand.woff2')),
+    ('classes on the html tag, which its styles target', lambda s: s + '<style>html.dark p{color:#eee}</style>', {'html': '<html class="dark" lang="en">'},
+     ('first', '<script>document.documentElement.classList.add("dark");')),
+    ('attributes on the body tag', lambda s: s, {'html': '<html><body class="wide">'}, ('makefail', 'had attributes (class="wide")')),
+    ('a page laid out for paper, at phone width', lambda s: s + PAPER_PAGE, {'phone': True}, ('fail', '--fit-width')),
+    ('a page laid out for paper, fitted to the width', lambda s: s + PAPER_PAGE, {'phone': True, 'fit_width': True}, ('pass', None)),
+    ('what make couldn\'t take out, still in the copy at check', lambda s: s + '<script type="text/x-dc">x // private note</script>', {},
+     ('fail', 'after the last make')),
+    ('a comment put into the copy after make', lambda s: s, {'append': '<!-- private note -->'}, ('fail', 'still holds comments')),
+    ('a comment in a script of Markdown', lambda s: s + '<script type="text/markdown">\n# Notes\n<!-- private note -->\n</script>', {},
+     ('makefail', 'page.html may hold comments')),
+    ('a JSX comment after apostrophes', lambda s: s + '<script type="text/babel">const A = () => <h1>Kyle\'s view</h1>; // Q3\'s private note</script>', {},
+     ('makefail', 'page.html may hold comments')),
+    ('comments in an inline SVG\'s title and style', lambda s: s + '<svg><title>Chart<!-- private note --></title><style><!-- private note -->.a{fill:red}</style></svg>', {},
+     ('tidy', {'page.html': ['<svg><title>Chart</title><style>.a{fill:red}</style></svg>']})),
+    ('a comment in a Markdown file the page loads', lambda s: s + '<script>fetch("notes.md")</script>', {}, ('makefail', 'notes.md may hold comments')),
+    ('a comment in a JSX file the page loads', lambda s: s + '<script type="text/babel" src="app.jsx"></script>', {}, ('tidy', {'app.jsx': ['const A = 1;']})),
+    ('SVG and XML files that aren\'t UTF-8', lambda s: s + '<img src="latin.svg" alt=""><script>fetch("latin.xml")</script>', {},
+     ('bytes', {'latin.svg': LATIN_SVG.replace(b'<!-- private note -->', b''), 'latin.xml': LATIN_XML})),
     ('a style whose comments can\'t be taken out safely', lambda s: s + '<style>.q{margin:0/* private note */auto}</style>', {},
-     ('makefail', 'comments in page.html couldn\'t')),
+     ('makefail', 'page.html may hold comments')),
+    ('comments in style= and handler values', lambda s: s + ATTRS_HTML, {},
+     ('tidy', {'page.html': ['style="color:red "', 'onclick="go() "', 'onclick=\'alert("a//b")  \'', 'one="a//b"']})),
+    ('a handler with an & that can be read two ways', lambda s: s + '<p onclick="go(1) /* private note */ &amp x">x</p>', {},
+     ('makefail', 'page.html may hold comments')),
+    ('comments in an SVG file and an XML file the page loads', lambda s: s + '<img src="drawing.svg" alt=""><script>fetch("feed.xml")</script>', {},
+     ('tidy', {'drawing.svg': ['.a{fill:red}', 'kept // text', 'style="font-size:9px "'], 'feed.xml': ['<![CDATA[<!-- kept -->]]>', '<feed>']})),
+    ('the text of a script with a src, and src= in another script\'s attribute',
+     lambda s: s + '<script src="visits.js">/* private note */</script><script data-note="see src=x">// private note\nconst q = 1;</script>', {},
+     ('tidy', {'page.html': ['<script src="visits.js"></script>', 'const q = 1;']})),
+    ('a <!-- and /* that are text, in a title, a textarea and an attribute', lambda s: s.replace('<title>Test page', '<title>Test <!-- kept --> page') + SHOWN_HTML, {},
+     ('tidy', {'page.html': ['<title>Test <!-- kept --> page</title>', '<textarea><!-- kept --> /* kept */</textarea>', 'title="<!-- kept too -->"']})),
 ]
 
 
@@ -790,58 +1283,50 @@ def prove():
                            ('README.md', 'not published'), ('people.csv', 'email,visits\na@b.c,3\n'), ('about.html', ABOUT),
                            ('summary.json', '{"visits": 412}'), ('app.js', APP_JS), ('people.js', PEOPLE_JS),
                            ('visits.js', VISITS_JS), ('view.js', 'const v = <p>Hi</p>; // private note\n'),
-                           ('notes.html', NOTES_HTML), ('notes.css', NOTES_CSS), ('draft.html', DRAFT_HTML)]:
+                           ('notes.html', NOTES_HTML), ('notes.css', NOTES_CSS), ('draft.html', DRAFT_HTML),
+                           ('drawing.svg', DRAWING_SVG), ('feed.xml', FEED_XML),
+                           ('people.json', '[["email", "visits"], ["ann@example.org", 3]]\n'),
+                           ('notes.md', '# Notes\n<!-- private note -->\n'),
+                           ('profile.json', '{"email": "ann@example.org", "phone": "0161 555 0101"}\n'),
+                           ('chart.json', '{"series": [{"name": "Mobile", "data": [40, 45]}, {"name": "Desktop", "data": [60, 55]}]}\n'), ('app.jsx', '// private note\nconst A = 1;\n')]:
             open(os.path.join(src, name), 'w').write(body)
-        for name in ('chart.png', 'logo@2x.png'):
+        for name, body in [('latin.svg', LATIN_SVG), ('latin.xml', LATIN_XML)]:
+            open(os.path.join(src, name), 'wb').write(body)
+        for name in ('chart.png', 'logo@2x.png', 'brand.woff2'):
             open(os.path.join(src, name), 'wb').write(b'\x89PNG\r\n\x1a\n')
         for name, plant, how, (want, what) in CASES:
             if how.get('phone') and not browser():
                 print('SKIP', name, '(no Chrome)'); continue
-            open(os.path.join(src, 'page.html'), 'w').write('<!doctype html><html><head></head><body>' + plant(CLEAN) + '</body></html>')
+            top = how.get('html', '<html>') + ('' if '<body' in how.get('html', '') else '<head></head><body>')
+            open(os.path.join(src, 'page.html'), 'w').write('<!doctype html>' + top + plant(CLEAN) + '</body></html>')
+            open(os.path.join(src, 'data.js'), 'w').write(how.get('data_js', ''))
+            open(os.path.join(src, 'deck.js'), 'w').write(how.get('deck_js', ''))
             out = os.path.join(work, 'copy')
             real = sys.stdout
             sys.stdout = io.StringIO()
+            made, code, linked, crashed = 1, 1, [], False
             try:
-                made = make(os.path.join(src, 'page.html'), out)
+                made = make(os.path.join(src, 'page.html'), out, fit_width=how.get('fit_width', False))
                 if how.get('replant'):   # make drops the skeleton; plant it back in the copy
                     open(os.path.join(out, 'page.html'), 'w').write('<!doctype html><html><head></head><body>' + CLEAN + '</body></html>')
+                if how.get('append'):
+                    open(os.path.join(out, 'page.html'), 'a').write(how['append'])
                 linked = [link(out, how[k]) for k in ('link', 'relink') if k in how]
                 os.chdir(work)
                 code = check('copy' if how.get('relative') else out, how.get('terms', []), phone=how.get('phone', False))
-                text = sys.stdout.getvalue()
+            except Exception:   # a case that crashes is broken, and the rest still run
+                crashed = True
+                print(traceback.format_exc())
             finally:
+                text = sys.stdout.getvalue()
                 sys.stdout = real
                 os.chdir(here)
             copied = {os.path.relpath(os.path.join(d, f), out) for d, _, fs in os.walk(out) for f in fs}
             fails = [l for l in text.splitlines() if l.startswith('FAIL')]
-            if want == 'pass':
-                good = made == 0 and code == 0 and 'README.md' not in copied and 'logo.svg' in copied and (not what or what in copied)
-            elif want == 'fail':
-                good = code == 1 and any(what in l for l in fails)
-            elif want == 'note':
-                good = code == 0 and any(l.startswith('NOTE') and what in l for l in text.splitlines())
-            elif want == 'linked':   # one link, the clean one, no private key, and the check passes with no note on it
-                page = read(os.path.join(out, 'page.html'))
-                good = (linked[-1] == 0 and code == 0 and page.count('<meta name="artifact-link"') == 1
-                        and f'content="{what}"' in page and 'sk=' not in page and 'none is written' not in text)
-            elif want == 'stripped':   # no comment left, every // and /* that isn't one kept, and both scripts still run
-                app, page = read(os.path.join(out, 'app.js')), read(os.path.join(out, 'page.html'))
-                inline = re.findall(r'<script>(.*?)</script>', page, re.S)[-1]
-                kept = ['/*! lib 1.0 | MIT licence */', '"https://example.org//x"', '/\\/\\//g', '/[/]/', "`a // b ${'/*'} c`", '4 / 2',
-                        '/"/.test(site)']
-                good = (made == 0 and code == 0 and 'private note' not in app + page and all(k in app for k in kept)
-                        and '"a//b"' in inline and "'/* kept */'" in inline and parses(app, work) and parses(inline, work))
-            elif want == 'tidy':   # no comment left in these pages and styles, each /*, // and <!-- that isn't one kept, scripts still run
-                texts = {f: read(os.path.join(out, f)) for f in what}
-                good = (made == 0 and code == 0 and not any('private note' in t for t in texts.values())
-                        and all(k in texts[f] for f, ks in what.items() for k in ks)
-                        and all(parses(js, work) for t in texts.values() for js in re.findall(r'<script>(.*?)</script>', t, re.S)))
-            elif want == 'makefail':
-                good = made == 1 and any(what in l for l in fails)
-            elif want == 'refused':
-                good = linked == [1] and '<meta name="artifact-link"' not in read(os.path.join(out, 'page.html'))
-            else:
-                good = (what in copied) == (want == 'with')
+            try:
+                good = not crashed and judge(want, what, made, code, linked, text, fails, copied, out, work)
+            except (OSError, IndexError):   # the copy lacks what the case reads
+                good = False
             ok &= good
             print('PASS' if good else 'BROKEN', name, '' if good else '\n' + text)
     finally:
@@ -850,11 +1335,50 @@ def prove():
     return 0 if ok else 1
 
 
+def judge(want, what, made, code, linked, text, fails, copied, out, work):
+    """Whether one prove case came out as it must."""
+    if want == 'pass':
+        good = made == 0 and code == 0 and 'README.md' not in copied and 'logo.svg' in copied and (not what or what in copied)
+    elif want == 'fail':
+        good = code == 1 and any(what in l for l in fails)
+    elif want == 'note':
+        good = code == 0 and any(l.startswith('NOTE') and what in l for l in text.splitlines())
+    elif want == 'linked':   # one link, the clean one, no private key, and the check passes with no note on it
+        page = read(os.path.join(out, 'page.html'))
+        good = (linked[-1] == 0 and code == 0 and page.count('<meta name="artifact-link"') == 1
+                and f'content="{what}"' in page and 'sk=' not in page and 'none is written' not in text)
+    elif want == 'stripped':   # no comment left, every // and /* that isn't one kept, and both scripts still run
+        app, page = read(os.path.join(out, 'app.js')), read(os.path.join(out, 'page.html'))
+        inline = re.findall(r'<script>(.*?)</script>', page, re.S)[-1]
+        kept = ['/*! lib 1.0 | MIT licence */', '"https://example.org//x"', '/\\/\\//g', '/[/]/', "`a // b ${'/*'} c`", '4 / 2',
+                '/"/.test(site)']
+        good = (made == 0 and code == 0 and 'private note' not in app + page and all(k in app for k in kept)
+                and '"a//b"' in inline and "'/* kept */'" in inline and parses(app, work) and parses(inline, work))
+    elif want == 'tidy':   # no comment left in these pages and styles, each /*, // and <!-- that isn't one kept, scripts still run
+        texts = {f: read(os.path.join(out, f)) for f in what}
+        good = (made == 0 and code == 0 and not any('private note' in t for t in texts.values())
+                and all(k in texts[f] for f, ks in what.items() for k in ks)
+                and all(parses(js, work) for t in texts.values() for js in re.findall(r'<script>(.*?)</script>', t, re.S)))
+    elif want == 'first':   # the copy starts with this script, and makes and checks clean
+        good = made == 0 and code == 0 and read(os.path.join(out, 'page.html')).startswith(what)
+    elif want == 'quiet':   # makes and checks clean, with no NOTE about this
+        good = made == 0 and code == 0 and what not in text
+    elif want == 'bytes':   # these files come out exactly so, byte for byte
+        good = made == 0 and all(open(os.path.join(out, f), 'rb').read() == b for f, b in what.items())
+    elif want == 'makefail':
+        good = made == 1 and any(what in l for l in fails)
+    elif want == 'refused':
+        good = linked == [1] and '<meta name="artifact-link"' not in read(os.path.join(out, 'page.html'))
+    else:
+        good = (what in copied) == (want == 'with')
+    return good
+
+
 if __name__ == '__main__':
     a = sys.argv[1:]
     vals = lambda flag: [a[i + 1] for i, x in enumerate(a) if x == flag and i + 1 < len(a)]
     if a[:1] == ['make'] and len(a) >= 3:
-        sys.exit(make(a[1], a[2], vals('--also'), '--paths-read' in a))
+        sys.exit(make(a[1], a[2], vals('--also'), '--paths-read' in a, '--fit-width' in a))
     if a[:1] == ['check'] and len(a) >= 2:
         sys.exit(check(a[1], vals('--term'), phone='--no-phone' not in a, images_seen='--images-seen' in a))
     if a[:1] == ['link'] and len(a) == 3:
