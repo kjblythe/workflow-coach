@@ -6,7 +6,7 @@ the plan doc makes decisions visible. It doesn't replace the mechanical checks; 
 
 It is built with Claude's **Dashboard** artifact type. Before the first build, find the type: the
 Artifact tool's `list` with `scope: "types"`, and take the `type_url` of the type for dashboards from
-that listing (it has been titled Dashboard and Data; its description names dashboards), never one
+that listing (once titled "Dashboard", now "Data"; its description names dashboards), never one
 written down earlier. If the listing says more types exist than it shows, page on or narrow it (`type_query`) before deciding. Then read its instructions: the Artifact tool with `action: "read"` and that
 `type_url`. They are the contract; where this file and they differ on mechanics, they win. This file
 says what to show and how to keep it honest. If the listing worked and has no such type, the account
