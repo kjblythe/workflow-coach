@@ -12,12 +12,20 @@ This file decides how the board is made, read and changed. Where the two differ,
 
 ## Making the board
 
-- **The canvas.** A Whiteboard artifact when the account has the Whiteboard type (Artifact `list` with
-  scope `types`), following its instructions for stickies and layout; otherwise a Design artifact
-  (Artifact `quickstart` with intent `design`, passing `design_systems: false`). The Design canvas holds
-  the directions later, never the plan board when a whiteboard is available. The skill names the board.
-  Follow the type's instructions for every file you write; the notes format below is the Design
-  canvas's.
+- **The canvas.** Find the Whiteboard type first: the Artifact tool's `list` with `scope: "types"`; if
+  the listing says more types exist than it shows, page on or narrow it (`type_query`) before deciding.
+  The skill names the board. The Design canvas holds the directions later, never the plan board when a
+  whiteboard is available. Three outcomes, each said in one line before going on:
+  - **Listed:** the board is a Whiteboard artifact, following its instructions for stickies and layout.
+  - **Not listed** (the listing worked and has no Whiteboard type): this account doesn't have it; the
+    board goes on a Design artifact (Artifact `quickstart` with intent `design`, passing
+    `design_systems: false`).
+  - **The listing failed,** or there is no Artifact tool in this session: say Claude couldn't check for
+    the Whiteboard type here, which is not the same as the account lacking it, and use the Design
+    artifact too.
+
+  Whichever it is, follow the type's instructions for every file you write; the notes format below is the
+  Design canvas's.
 - **The "Your turn" panel.** One small artboard at the top left of the board's page, the only artboard
   there. It says, in two or three plain lines, what to do this round ("Move what's in the wrong order,
   cross out what doesn't belong, answer the orange questions"), then the canvas comment line (below),

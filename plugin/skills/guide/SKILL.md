@@ -10,7 +10,7 @@ metadata:
 # workflow-coach:guide
 
 Guide takes one piece of work, a deliverable, from first idea to finished build. It runs three stages,
-Plan, Design and Build. Each ends at a gate: a quick review by a fresh agent (two to three minutes), then the
+Plan, Design and Build. Each ends at a gate: a quick review by a fresh agent (about three minutes, five at most), then the
 user's approval. Check finds problems; guide fixes them. **Every deliverable takes this one path,
 a one-pager included:** the plugin is for rigor. A user who wants to skip ahead says so; skip exactly what
 they name, and say in one line what was skipped (a gate review first: Gates and reviews, below).
@@ -171,12 +171,12 @@ real one.
 Guide calls the check skill through the Skill tool (`workflow-coach:check`) with `gate` and the target. Check returns
 its report and stops; guide decides what happens next.
 
-**At each gate (two to three minutes):**
+**At each gate (about three minutes, five at most):**
 1. One plain line: "A fresh reviewer is taking a quick look at the plan before you approve it." Then
    `/workflow-coach:check gate <target>`: one reviewer, one read against the plan and the quality bar, given the
    pictures and check results you made, at most five findings that would break the deliverable or
    embarrass the user. If the user asks to skip it, say in one line that it takes
-   two to three minutes; if they still ask, skip it and say in one line what was skipped. At Design and Build, start it
+   about three minutes, five at most; if they still ask, skip it and say in one line what was skipped. At Design and Build, start it
    in the background when the work goes to the user for their look, so it reads while they do.
 2. Tell the user what it found in plain words, a line per finding (what's wrong, what you'll do), and fix
    each one. A finding you think is wrong: say why in one line and let the user decide. Every question the

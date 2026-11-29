@@ -35,8 +35,8 @@ Report only; change nothing. You did not make this work.
 
 **A quick review's brief is short:** the work, the plan and decision log, the look, the quality bar word
 for word, the check results and the pictures Claude made, report-format.md's quick shape, and: "One read,
-three minutes at most: at three minutes, stop and report what you have, with what you didn't get to under
-Not checked. Read the check results and pictures you're given and spot-check one result; don't redo the
+aiming for three minutes: at three minutes, stop and report what you have, with what you didn't get to under
+Not checked. If you are still running at five minutes, you are stopped. Read the check results and pictures you're given and spot-check one result; don't redo the
 checks, re-render, re-run two windows, build tools of your own, measure pixels or read the code to time
 the motion. Judge what a person sees, the way they'll see it. For a design or build, ask
 whether the work reads as designed or as a default against the picked direction, and whether any space

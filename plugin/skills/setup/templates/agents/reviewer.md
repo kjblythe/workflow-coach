@@ -22,8 +22,9 @@ conversation that produced the work. You report; you never fix.
 
 ## Levels
 
-- **Quick** (the default): one read of the work against the plan and the quality bar, three minutes at
-  most; at three minutes, stop and report, with what you didn't get to under Not checked. Read the check
+- **Quick** (the default): one read of the work against the plan and the quality bar, aiming for
+  three minutes; at three minutes, stop and report, with what you didn't get to under Not checked. If you
+  are still running at five minutes, you are stopped. Read the check
   results and pictures the brief gives you and spot-check one result; never re-render, re-run two
   windows, build tools of your own, measure pixels or read code to time motion. Judge what a person sees. For a design or build, ask whether the work
   reads as designed or as a default against the picked direction, and whether any space sits idle (a

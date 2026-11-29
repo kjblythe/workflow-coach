@@ -13,6 +13,12 @@
    README.md; the README gallery and the Pages home each link to that folder; and nothing in it
    looks like an answer key, a run log, a local path, an email address or a mention of the plugin.
    Those files are published as they were given, so check 3 does not apply to them.
+7. Type lookups: every lookup in plugin/ written as the Artifact tool's `list` with scope types pages a
+   long listing (`type_query`) and names three outcomes, in its own paragraph, list item or table row:
+   listed, not listed, and the listing failed (Claude couldn't check). Each type the skills fall back
+   from (Whiteboard, Slides, Docs, Motion, Dashboard) has such a lookup. It reads words, not meaning:
+   a line that mentions a type's absence without doing a lookup ("Without Docs, ...") isn't checked,
+   and a lookup with all the words that still merges the outcomes would pass.
 
 Prints one line per problem and exits 1 if there are any; says how much it checked either way.
 """
@@ -27,7 +33,7 @@ PAGES = 'https://kjblythe.github.io/workflow-coach/'
 REPO = 'https://github.com/kjblythe/workflow-coach/'
 SAMPLES = ROOT / 'docs' / 'samples'
 problems = []
-counts = {'links': 0, 'pages files': 0, 'loads': 0, 'plugin files': 0, 'source files': 0}
+counts = {'links': 0, 'pages files': 0, 'loads': 0, 'plugin files': 0, 'source files': 0, 'type lookups': 0}
 
 
 def problem(msg):
@@ -248,11 +254,70 @@ for sample in sorted(p for p in SAMPLES.iterdir() if p.is_dir()) if SAMPLES.is_d
                 if hit:
                     problem(f'sources: {rel}:{n}: {what}: "{hit.group(0)}"')
 
+# 7. Type lookups -------------------------------------------------------------------------------
+LOOKUP = re.compile(r'scope\W{0,4}types\b')
+OUTCOMES = [
+    (re.compile(r'type_query'), 'paging a long listing (`type_query`)'),
+    (re.compile(r'\bnot listed\b|\bhas no (?:such|\w+) type\b', re.I), '"not listed" (this account lacks the type)'),
+    (re.compile(r'\b(?:listing|lookup|call) failed\b', re.I), '"the listing failed"'),
+    (re.compile(r"couldn.t check", re.I), '"Claude couldn\'t check" (not the same as lacking it)'),
+]
+FALLBACK_TYPES = ['Whiteboard', 'Slides', 'Docs', 'Motion', 'Dashboard']
+ITEM = re.compile(r'^(\s*)(?:[-*]|\d+\.)\s')
+
+
+def lookup_unit(lines, i):
+    """The text a lookup on line i must answer within: its table row; its list item with what is nested
+    under it; or, outside a list item, the paragraph (up to a blank line or a heading)."""
+    if lines[i].lstrip().startswith('|'):
+        return lines[i]
+    start = i
+    while start > 0 and lines[start - 1].strip() and not lines[start - 1].lstrip().startswith('#') \
+            and not ITEM.match(lines[start]):
+        start -= 1
+    m = ITEM.match(lines[start])
+    end = i + 1
+    if m:
+        indent = len(m.group(1))
+        while end < len(lines) and lines[end].strip() and not lines[end].lstrip().startswith('#'):
+            nested = ITEM.match(lines[end])
+            if nested and len(nested.group(1)) <= indent:
+                break
+            if not nested and len(lines[end]) - len(lines[end].lstrip()) <= indent:
+                break
+            end += 1
+    else:
+        while end < len(lines) and lines[end].strip() and not lines[end].lstrip().startswith('#'):
+            end += 1
+    return '\n'.join(lines[start:end])
+
+
+looked_up = set()
+for f in sorted(plugin_dir.rglob('*.md')):
+    lines = f.read_text().splitlines()
+    for n, line in enumerate(lines):
+        # a lookup wrapped across two lines ("scope:" at the end of one, "types" opening the next) counts once
+        wrapped = n + 1 < len(lines) and LOOKUP.search(line.rstrip() + ' ' + lines[n + 1].lstrip()) \
+            and not LOOKUP.search(lines[n + 1])
+        if not (LOOKUP.search(line) or wrapped):
+            continue
+        counts['type lookups'] += 1
+        unit = lookup_unit(lines, n)
+        looked_up.update(t for t in FALLBACK_TYPES if re.search(rf'\b{t}\b(?: type)?', unit) and re.search(rf'\b(?:no|the) {t}\b|\b{t} (?:type|is not listed)\b', unit, flags=re.I))
+        for pat, what in OUTCOMES:
+            if not pat.search(unit):
+                problem(f'type lookups: {f.relative_to(ROOT)}:{n + 1}: the lookup never says {what}')
+for t in FALLBACK_TYPES:
+    if t not in looked_up:
+        problem(f'type lookups: no lookup in plugin/ names the {t} type, so nothing says how to tell '
+                'it missing from the lookup failing')
+
 print(f"Checked {counts['links']} links in {len(public_md)} pages, "
       f"{counts['loads']} loads in {counts['pages files']} sample files, "
       f"{counts['plugin files']} plugin files for fixed Artifact links, "
-      f"{counts['source files']} source files.")
-if counts['links'] == 0 or counts['loads'] == 0 or counts['plugin files'] == 0 or counts['source files'] == 0:
+      f"{counts['source files']} source files, {counts['type lookups']} type lookups.")
+if counts['links'] == 0 or counts['loads'] == 0 or counts['plugin files'] == 0 or counts['source files'] == 0 \
+        or counts['type lookups'] == 0:
     problem('check: nothing was checked, so nothing passed')
 for p in problems:
     print('  ' + p)

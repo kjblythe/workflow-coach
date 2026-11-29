@@ -46,7 +46,8 @@ Run planning-funnel.md stages 2 and 3 for the output. The goal question is alrea
 Follow [shared/plan-board.md](../../../shared/plan-board.md). What guide adds:
 
 - **The board.** On a whiteboard (plan-board.md, The canvas), create "<Deliverable> · Plan map"; the
-  Design canvas comes at Design. Without the Whiteboard type, create "<Deliverable> · Design" now and put
+  Design canvas comes at Design. When the Whiteboard type is not listed or the listing failed (say which
+  in one line, as plan-board.md, The canvas, says), create "<Deliverable> · Design" now and put
   the board on a page named "Plan map"; Design adds its pages to that canvas later (design.md, section
   3). Create the deliverable's folder and README at the same time, with the `Canvas:` line and
   `Stage: Plan` (start.md), so a later session can pick the board up; a one-off puts the `Canvas:` line in

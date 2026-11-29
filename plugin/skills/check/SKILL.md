@@ -1,6 +1,6 @@
 ---
 name: check
-description: Reviews a plan, a design, a data analysis or a build with a fresh agent that didn't make it. Quick by default (one reviewer, two to three minutes, at most five findings that matter); a thorough multi-reviewer pass only when the user asks for one. Reports findings with evidence and what wasn't checked. Use when the user asks to review, check or proof a Claude Doc, a folder, a page, a deck, a report or an analysis, and when the guide skill reaches a gate. A bare `/check` asks what to review. Also `/check feedback`. Finds problems only and never fixes them. Not for code changes proposed for merging (that is /code-review) and not for setting up a folder (that is the setup skill).
+description: Reviews a plan, a design, a data analysis or a build with a fresh agent that didn't make it. Quick by default (one reviewer for about three minutes, never more than five, reporting no more than five findings that matter); a thorough multi-reviewer pass only when the user asks for one. Reports findings with evidence and what wasn't checked. Use when the user asks to review, check or proof a Claude Doc, a folder, a page, a deck, a report or an analysis, and when the guide skill reaches a gate. A bare `/check` asks what to review. Also `/check feedback`. Finds problems only and never fixes them. Not for code changes proposed for merging (that is /code-review) and not for setting up a folder (that is the setup skill).
 allowed-tools: Read(/${CLAUDE_PLUGIN_ROOT}/**)
 metadata:
   version: "2.0.0"
@@ -10,7 +10,7 @@ metadata:
 # workflow-coach:check
 
 Check takes a quick, fresh look at work and reports what matters, with evidence: one reviewer that didn't
-make the work, two to three minutes, at most five findings. A thorough review (several reviewers and a verifier)
+make the work, about three minutes (never more than five), no more than five findings. A thorough review (several reviewers and a verifier)
 runs only when the user asks for one. Check finds problems; it never fixes them.
 Fixing belongs to the guide skill, or to ordinary work in the session when guide isn't installed.
 
@@ -25,7 +25,7 @@ This file calls them the setup, guide and check skills.
   nothing else. This skill's short name there is `check`; its stage and gate names are at the end of
   this file.
 - `thorough` asks for the thorough review. `gate` means the guide skill is at a gate: a quick review the
-  user may skip only after hearing it takes two to three minutes (Skips, below). `block`, `page` and `quick` all mean the quick review; `full` means thorough.
+  user may skip only after hearing it takes about three minutes, five at most (Skips, below). `block`, `page` and `quick` all mean the quick review; `full` means thorough.
 - Anything else names the target: a path, a Claude Doc link or title, a tab ("the Plan tab"), or words
   ("the board summary"). Nothing at all: ask (step 1).
 
@@ -64,7 +64,7 @@ else" so the card is still a real choice. Each option's description names the th
 and the level you would run on it ("A page read of the whole Plan tab: three sections changed today").
 The card has to make sense on its own (voice.md, Questions).
 
-### 2. Announce it
+### 2. Pick the level, and announce it
 
 The review is quick unless the user asked for a thorough one. Announce it in one plain line once the
 target is resolved (never name a target you haven't found): "A fresh reviewer is taking a quick look at
@@ -72,7 +72,7 @@ the plan. Say skip to skip it." At a gate, leave out "Say skip to skip it."
 
 **Skips.** A user who says skip cancels that review; say so in one line. A review the user asks for
 directly is never declined. At the guide skill's gate, if the user asks to skip it, say in one line that it takes
-two to three minutes; if they still ask, skip it and say in one line what was skipped. Approving the work is never this skill's to do.
+about three minutes, five at most; if they still ask, skip it and say in one line what was skipped. Approving the work is never this skill's to do.
 Never treat silence as a skip.
 
 ### 3. Gather the brief
@@ -107,8 +107,8 @@ lists it under Not checked.
    report-format.md's tests and severity definitions and never adds a finding (brief.md, The verifier). A quick review has no verifier: its reviewer applies the five tests itself.
 
 Wait for every helper's report before you report; a review that ends before its reviewers report has
-not happened. At a guide gate it may run in the background while the user looks. A quick reviewer still
-running five minutes after it started is stopped, and the review reports what it returned, saying it was
+not happened. At a guide gate it may run in the background while the user looks. A quick reviewer aims
+for three minutes (brief.md); one still running five minutes after it started is stopped, and the review reports what it returned, saying it was
 cut off at five minutes; a quick review never holds up the user longer than that.
 
 **You never edit the findings.** You may have made the work, so you are not the judge of its review: only
