@@ -6,8 +6,11 @@
                                     each one is caught; exit 1 if a check misses its fault
 
 The checks themselves live in checks.js and run against slides.js in a real browser, so they see
-the slides exactly as the deck builds them. One reads files instead, here: fonts, which fails when a
-font is loaded from outside the deck's folder, since the deck must run with no network. Set CHROME=/path/to/browser if none is found.
+the slides exactly as the deck builds them. Two run here instead: fonts reads the files, and fails when
+a font is loaded from outside the deck's folder, since the deck must run with no network; print prints
+the deck's print view to a PDF and fails unless it has exactly one page per slide (a stray element,
+such as a hidden notice fixed to the window, adds a blank page). Set CHROME=/path/to/browser if none is
+found.
 The browser runs with a fresh profile in a temporary folder, in its own process group; only that
 group is stopped, and the folder is deleted afterwards.
 """
@@ -55,6 +58,8 @@ FAULTS = [
      "DECK.minutes = 999;"),
     ("fonts", "a font loaded from a font service",
      "DECK.slides[0].css = (DECK.slides[0].css || '') + \" @import url('https://fonts.example.invalid/css2?family=Inter');\";"),
+    ("print", "a hidden notice fixed to the window, left in print, adding a page",
+     "DECK.slides[0].css = (DECK.slides[0].css || '') + ' @media print { .toast { display: block !important; } }';"),
 ]
 
 # A font from outside the folder: a font service, an @import of an outside address, or an @font-face
@@ -80,6 +85,39 @@ def fonts(deck_dir):
     return "PASS fonts: every font comes from inside the deck's folder"
 
 
+PAGE = re.compile(rb"/Type\s*/Page(?![A-Za-z])")
+COUNT = re.compile(rb"/Type\s*/Pages\b[^>]*?/Count\s+(\d+)|/Count\s+(\d+)[^>]*?/Type\s*/Pages\b", re.S)
+
+
+def print_pages(deck_dir, slides):
+    """Print the deck's print view to a PDF, headless, and compare its pages with the slides."""
+    if slides is None:
+        return "FAIL print: the slides could not be counted (slides.js did not load), so the PDF was not checked"
+    page = (Path(deck_dir) / "index.html").resolve().as_uri() + "#print"
+    out = Path(tempfile.mkdtemp(prefix="deck-print-"))
+    pdf = out / "deck.pdf"
+    ok, _ = headless(["--no-pdf-header-footer", "--virtual-time-budget=10000", "--print-to-pdf=" + str(pdf), page])
+    try:
+        data = pdf.read_bytes() if pdf.exists() else b""
+    finally:
+        shutil.rmtree(out, ignore_errors=True)
+    if not ok:
+        return "FAIL print: the browser did not finish printing within 90 s"
+    if not data.startswith(b"%PDF"):
+        return "FAIL print: the browser wrote no PDF (print the deck by hand: README, Export a PDF)"
+    n = len(PAGE.findall(data))
+    if not n:                      # page objects packed into object streams: read the page tree's count
+        m = COUNT.search(data)
+        n = int(m.group(1) or m.group(2)) if m else 0
+    if not n:
+        return "FAIL print: the PDF's pages could not be counted (open it and count them by hand)"
+    if n != slides:
+        return (f"FAIL print: the PDF has {n} page{'s' if n != 1 else ''} for {slides} slide{'s' if slides != 1 else ''}; "
+                f"each slide must print on exactly one page (look for an element outside the slides that prints, "
+                f"or a slide taller than 1600 x 900)")
+    return f"PASS print: the PDF has one page per slide ({n})"
+
+
 
 def browser():
     env = os.environ.get("CHROME")
@@ -102,12 +140,11 @@ def stop_group(proc):
         pass
 
 
-def run(deck_dir):
-    """Return (passed, lines) for the deck in deck_dir."""
-    page = (Path(deck_dir) / "checks" / "check.html").resolve().as_uri()
+def headless(args):
+    """Run headless Chrome with args on a fresh profile; return (finished, stdout)."""
     profile = tempfile.mkdtemp(prefix="deck-check-")
     cmd = [browser(), "--headless=new", "--disable-gpu", "--no-first-run", "--no-default-browser-check",
-           "--user-data-dir=" + profile, "--virtual-time-budget=10000", "--dump-dom", page]
+           "--user-data-dir=" + profile] + args
     kwargs = {"start_new_session": True} if os.name == "posix" else {}
     proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, **kwargs)
     out = None
@@ -119,7 +156,14 @@ def run(deck_dir):
         stop_group(proc)          # helpers of this browser only: its own process group
         proc.wait()
         shutil.rmtree(profile, ignore_errors=True)
-    if out is None:
+    return out is not None, out
+
+
+def run(deck_dir):
+    """Return (passed, lines) for the deck in deck_dir."""
+    page = (Path(deck_dir) / "checks" / "check.html").resolve().as_uri()
+    finished, out = headless(["--virtual-time-budget=10000", "--dump-dom", page])
+    if not finished:
         return False, ["FAIL run: the browser did not finish within 90 s"]
     text = out.decode("utf-8", "replace")
     m = re.search(r"==CHECKS==(.*?)==END==", text, re.S)
@@ -128,7 +172,10 @@ def run(deck_dir):
     lines = [re.sub(r"<[^>]+>", "", l).strip() for l in re.split(r"</div>|\n", m.group(1))]
     lines = [l.replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&").replace("&quot;", '"')
              for l in lines if l]
-    lines = [l for l in lines if not l.startswith("RESULT:")] + [fonts(deck_dir)]
+    counted = [l for l in lines if l.startswith("SLIDES: ")]
+    slides = int(counted[0].split()[1]) if counted and counted[0].split()[1].isdigit() else None
+    lines = [l for l in lines if not l.startswith(("RESULT:", "SLIDES: "))]
+    lines += [fonts(deck_dir), print_pages(deck_dir, slides)]
     failed = sorted({l.split(":")[0][5:] for l in lines if l.startswith("FAIL ")})
     lines.append("RESULT: FAIL (" + ", ".join(failed) + ")" if failed else "RESULT: PASS")
     return not failed, lines

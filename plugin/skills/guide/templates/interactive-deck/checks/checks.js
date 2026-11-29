@@ -8,6 +8,8 @@
    notes   every beat has a speaker note (or every slide, when DECK.notes is 'slide')
    timing  the notes, spoken, fit the planned length (DECK.minutes): not over, not well short
    fonts   (run.py) no font is loaded from outside the deck's folder
+   print   (run.py) the print view prints to a PDF with exactly one page per slide; the page
+           lists the slide count (SLIDES: n) for it
 
    Each check prints PASS or FAIL with the reason. run.py --prove plants a fault for each one and
    confirms it fails. Add a check here when the plan's quality bar names one, and a fault for it in
@@ -26,7 +28,7 @@
     const result = failed.size ? `RESULT: FAIL (${[...failed].join(', ')})` : 'RESULT: PASS';
     const pre = document.getElementById('result');
     pre.innerHTML = '';
-    ['==CHECKS==', ...lines, result, '==END=='].forEach((l) => {
+    ['==CHECKS==', ...lines, result, 'SLIDES: ' + (slides ? slides.length : '?'), '==END=='].forEach((l) => {
       const span = document.createElement('div');
       span.textContent = l;
       if (l.startsWith('FAIL') || l.startsWith('RESULT: FAIL')) span.className = 'fail';

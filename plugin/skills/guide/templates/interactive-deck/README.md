@@ -22,7 +22,10 @@ Each sits on a shared layout. Replace them with the deck's own.
 ## Run it
 
 Double-click `index.html`, or drag it into Chrome or Edge. Press **F** for fullscreen. Nothing sits
-on the slide but the slide and, when it takes more than one press, a row of beat marks.
+on the slide but the slide and, when it takes more than one press, a row of beat marks (the current
+one in `--pip`, the ink by default: never the accent, which means one thing). A copy opened from the
+folder or from a server on this machine behaves the same inside an editor's or an app's preview pane;
+only a deck served from elsewhere and shown inside another page, as an Artifact is, counts as hosted.
 
 | Key | Does |
 |---|---|
@@ -44,7 +47,8 @@ The older `?view=presenter` and `?print=1` still work from the folder.
 
 ## Present with two windows
 
-1. Open the deck, press **P**. The presenter view opens: this beat, the next press, every beat's note
+1. Open the deck, press **P**. The presenter view opens: this beat, the next press (after the last
+   beat, an end card), every beat's note
    for the slide (click one to show that beat), a jump list of slides, and a clock against the planned
    length with the time on this slide and whether the talk is on pace. The Next button says what the
    next press will do: Play, Finish or Next. The deck waits on slide 1 until the first press.
@@ -87,7 +91,8 @@ uses as its files, at the same paths: `deck.css`, `deck.js`, `slides.js`, and `p
    link from inside an Artifact, so publishing writes it into the published copy:
    `<meta name="artifact-link" content="https://claude.ai/artifact/<the deck's id>">` at the top of
    `index.html` (the plugin's publish skill does this after the first publish, then publishes again
-   to the same link). A notice with the link stays until the presenter tab opens, so where no tab
+   to the same link). Only that form of link is taken: a `claude.ai/code/artifact/` link hasn't been
+   tested as a deck's own link, so the deck ignores it and shows the notice below. A notice with the link stays until the presenter tab opens, so where no tab
    opened, the link is there to copy. **O** in a presenter tab opened first opens the audience view
    the same way. While the other view is open in a tab, **P** or **O** says so and opens no second one.
 
@@ -297,24 +302,31 @@ python3 checks/run.py --prove   # plant a fault for each check in a copy, confir
 | notes | A beat (or slide) has no note |
 | timing | The notes, spoken at a quick pace, run past `DECK.minutes`, or at a careful pace fall short of 85% of it |
 | fonts | A font is loaded from outside this folder (a font service, or an `@font-face` or `@import` of an outside address) |
+| print | The print view, printed to a PDF in headless Chrome, doesn't have exactly one page per slide (something outside the slides prints, such as a hidden notice fixed to the window, or a slide runs taller than its page) |
 
 They run in headless Chrome or Edge against the real `slides.js` (set `CHROME=` to point at another
 browser), or open `checks/check.html` in a browser to read them there. Run them after every change to
-`slides.js` and before every rehearsal. The fonts check reads the folder's files in `run.py`; the rest run
-in `checks.js`. A new check goes in `checks.js`, with a planted fault for it in `run.py`'s `FAULTS`, so
-`--prove` shows it catches what it should.
+`slides.js` and before every rehearsal. The fonts check reads the folder's files and the print check
+prints the deck, both in `run.py`; the rest run in `checks.js`. A new check goes in `checks.js`, with a
+planted fault for it in `run.py`'s `FAULTS`, so `--prove` shows it catches what it should.
 
 **The two-window check** runs the presenter view and the audience window together, served over http
 on this machine only, and checks they stay in step: slide 1 waiting, every press forward and back, a
-press that finishes a beat, quick presses with motion turned off, a window opened mid-talk, a reload,
+press that finishes a beat, the end card in the presenter's Next press box on the last beat (reached
+press by press or by a jump), quick presses with motion turned off, a window opened mid-talk, a reload,
 the presenter's notes showing the current note's first line on every move, a window that stops
-drawing, one that closes, **F** starting full screen with no notice, and **P** opening the presenter
-view. Then it runs the deck hosted, the way an Artifact shows it (inside another site's frame that
-gets only the `#` part of the address and no referrer, with pop-ups and full screen refused):
+drawing (waiting up to 4.5 s for the chip to say so), one that closes, **F** starting full screen with
+no notice, and **P** opening the presenter view. Then it frames the deck the way an editor's or an
+app's preview pane shows a local file, from this machine's server and from `file:`, and checks it
+isn't treated as hosted: no hosted controls or first-click line, printing offered, **E** opening the
+print view. Then it runs the deck hosted, the way an Artifact shows it (on a site of its own, inside
+another site's frame that gets only the `#` part of the address and no referrer, with pop-ups and full
+screen refused):
 `#presenter` opens the presenter view and the two tabs stay in step; the first click gives the keys
 focus without moving the deck; **P**, **F** and **E** each show their notice when refused, and **F**
 does too when the browser never answers; with pop-ups allowed, **P** and the Presenter view button
-still open no window and show the notice, and when the host passes its link on, one click copies it.
+still open no window and show the notice, and when the host passes its link on, one click copies it
+(a `claude.ai/code/artifact/` link is never taken as the deck's own).
 Last, a copy of the deck with its own link written in, on a stand-in for claude.ai that the browser
 answers itself (nothing leaves the machine): **Presenter view** is a real link to that link with
 `#presenter`; **P** and a click on it each open the presenter view in a new tab, in step; a presenter

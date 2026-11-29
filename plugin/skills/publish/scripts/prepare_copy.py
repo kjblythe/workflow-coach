@@ -53,7 +53,9 @@ SCRIPT_PERSON = re.compile(r'^(e-?mail(_address)?|first_?name|last_?name|surname
                            r'(member|person|respondent|user|customer|patient|employee)_?id)$', re.I)
 # A page's own Artifact link, written by link; a page that reads it says so with this name in its scripts.
 OWN_LINK_META = re.compile(r'<meta\b[^>]*\bname\s*=\s*["\']artifact-link["\'][^>]*>\s*', re.I)
-ARTIFACT_URL = re.compile(r'^https://claude\.ai/(?:code/)?artifact/[A-Za-z0-9_-]+')
+# only the form tested as a page's own link (#presenter reaches the frame, a link opens a tab);
+# a claude.ai/code/artifact/ link is refused until it has been tested the same way
+ARTIFACT_URL = re.compile(r'^https://claude\.ai/artifact/[A-Za-z0-9_-]+')
 ASSET = r'(?:json|csv|tsv|txt|md|svg|png|jpe?g|gif|webp|avif|mp4|webm|mp3|wav|woff2?|ttf|otf|js|mjs|css|html?)'
 
 
@@ -743,6 +745,8 @@ CASES = [
     ('its own link written twice', lambda s: s + READS_LINK, {'link': 'https://claude.ai/artifact/Old1', 'relink': 'https://claude.ai/artifact/New2'},
      ('linked', 'https://claude.ai/artifact/New2')),
     ('a link that is not a claude.ai Artifact link', lambda s: s + READS_LINK, {'link': 'https://example.org/artifact/x'}, ('refused', None)),
+    ('a claude.ai/code/artifact/ link, a form not tested as a page\'s own', lambda s: s + READS_LINK,
+     {'link': 'https://claude.ai/code/artifact/code-test-1'}, ('refused', None)),
     ('an Artifact link in the page that link did not write', lambda s: '<meta name="artifact-link" content="https://claude.ai/artifact/Other9">' + s + READS_LINK,
      {}, ('fail', 'did not write')),
     ('comments in a script file and an inline script', lambda s: s + '<script src="app.js"></script>' + INLINE_JS, {}, ('stripped', None)),

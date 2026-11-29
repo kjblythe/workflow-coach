@@ -17,6 +17,7 @@
   --muted: #5e6166;
   --faint: #c9cac7;
   --accent: #2f5bd3;          /* marks only what a beat is about, with one meaning */
+  --pip: var(--ink);          /* the current beat's pip: a neutral mark, never the accent, which means one thing */
   --letterbox: #d9d9d6;       /* around the slide when the window's shape differs */
 
   /* type (placeholders: the design contract names the faces and says why). A named face is copied
@@ -217,7 +218,7 @@ body.printing .slide .build-item.past { opacity: 1; }
 .pips { position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); display: flex; gap: 8px; z-index: 5; }
 .pips i { width: 22px; height: 3px; border-radius: 2px; background: var(--faint); transition: background .2s, width .2s; }
 .pips i.on { background: var(--muted); }
-.pips i.now { width: 40px; background: var(--accent); }
+.pips i.now { width: 40px; background: var(--pip); }
 .pips:empty { display: none; }
 
 /* ---------- the key list (?), shown only when asked for ---------- */
@@ -268,7 +269,7 @@ body.presenter { background: #17181a; color: #e9e9e7; }
 .pv-notes li.waiting::after { content: ' (waiting for the first press)'; color: #f2c46d; font-size: .7em; }
 .pv-notes .then { margin-top: 18px; padding-top: 14px; border-top: 1px solid #34373b; font-size: 17px; color: #9a9c9f; }
 .pv-notes .then b { font: 600 12px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; display: block; margin-bottom: 4px; }
-.pv-end { display: grid; place-items: center; height: 100%; font: 600 18px var(--font-mono); color: #9a9c9f; }
+.pv-end { position: absolute; inset: 0; display: none; place-items: center; font: 600 18px var(--font-mono); color: #9a9c9f; }   /* the next press after the last beat: nothing */
 
 /* a notice at the foot of the window (a blocked pop-up) */
 .toast { position: fixed; left: 50%; bottom: 24px; z-index: 20; transform: translateX(-50%); max-width: min(90vw, 640px); padding: 12px 18px; border-radius: 10px; font: 15px/1.4 var(--font-text); color: #f4f4f2; background: #2a2c2f; box-shadow: 0 8px 24px rgba(0, 0, 0, .3); visibility: hidden; opacity: 0; transition: opacity .2s; }

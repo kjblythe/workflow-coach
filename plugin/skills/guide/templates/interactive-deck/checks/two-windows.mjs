@@ -7,6 +7,7 @@
    drives the presenter with the keys' own functions and checks the audience follows:
      start      slide 1 waits for the first press in both windows
      forward    every press, every slide, both windows on the same beat
+     end        on the last beat the presenter's Next press box shows the end card, never a slide
      finish     a press mid-beat finishes it in both windows; the next press moves on
      back       every beat back to the start, at rest, both windows in step
      join       an audience window opened mid-talk lands where the talk is, at rest, and moves no one,
@@ -14,10 +15,14 @@
      quick      with motion turned off, every press moves on (none is spent finishing a still beat)
      reload     the presenter reloaded mid-talk comes back to the same beat
      drawing    an audience window that stops drawing shows as "not drawing" on the presenter
+                (waiting for it up to 4.5 s)
      gone       a closed audience window shows as "gone"
      notes      on every move the current note's first line is in view, with notes longer than the panel
      full screen  F where the browser allows it starts full screen, with no notice
      key P      P in the audience window opens the presenter view in a second window, in step
+   Then the deck from its folder inside another page, as an editor's or an app's preview pane shows it:
+     preview    from this machine's server and from file:, it is not hosted: no hosted controls, no
+                "click once" line, printing offered, E opens the print view, places written #2.2
    Then the same deck hosted, as a claude.ai Artifact shows it: inside another site's frame that is
    handed only the # part of the address, with pop-ups and full screen refused unless allowed:
      hosted     #presenter-1 opens the presenter view (opened first), #1 the audience; they stay in
@@ -45,7 +50,7 @@ import { spawn } from 'node:child_process';
 import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import net from 'node:net';
 import http from 'node:http';
 
@@ -118,6 +123,16 @@ async function click(win, x = 640, y = 400) {
   await cdp('Page.bringToFront', {}, win.sessionId);
   for (const type of ['mousePressed', 'mouseReleased']) await cdp('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 }, win.sessionId);
 }
+/* The browser answers https://deck.test/ itself, from a folder on this machine (nothing leaves it): a
+   deck there is on a site of its own, as an Artifact's files are, never this machine's own server */
+const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', woff2: 'font/woff2', mp4: 'video/mp4', json: 'application/json' };
+function fromFolder(dir, url) {
+  const file = join(dir, decodeURIComponent(new URL(url).pathname));
+  if (file.startsWith(dir) && existsSync(file)) return { code: 200, type: TYPES[file.split('.').pop()] || 'application/octet-stream', body: readFileSync(file) };
+  return { code: 404, type: 'text/plain', body: Buffer.from('not found') };
+}
+const answer = (p, { code, type, body }) => cdp('Fetch.fulfillRequest', { requestId: p.requestId, responseCode: code,
+  responseHeaders: [{ name: 'content-type', value: type }], body: body.toString('base64') }).catch(() => {});
 const pages = () => cdp('Target.getTargets').then((r) => r.targetInfos.filter((t) => t.type === 'page'));
 const toastText = (f) => ev(f, "(() => { const t = document.querySelector('.toast'); return t && t.classList.contains('open') ? t.textContent : ''; })()");
 async function ev(win, expression) {
@@ -220,6 +235,34 @@ async function main() {
   const pe = await pos(pres);
   if (!bad && pe.i === beats.length - 1 && pe.b === beats[pe.i]) pass('forward', `${presses} presses to the last beat, the audience on the same beat after each`);
   else if (!bad) fail('forward', `stopped on ${at(pe)}, not the last beat`);
+
+  /* end: on the last beat the presenter's Next press box shows the end card and no slide, whether the
+     talk got there press by press or by a jump from slide 1 (End); a beat back, the preview returns */
+  const nextBox = `(() => {
+      const box = document.querySelector('.pv-next');
+      const seen = (el) => el.checkVisibility({ visibilityProperty: true, opacityProperty: true });
+      const slide = [...box.querySelectorAll('.slide')].find(seen);
+      return { card: seen(box.querySelector('.pv-end')), slide: slide ? +slide.dataset.index + 1 : 0,
+        up: document.querySelector('.pv-upnext').textContent };
+    })()`;
+  const endMisses = [];
+  const atEnd = async (how) => {
+    const n = await ev(pres, nextBox);
+    if (!n.card || n.slide || n.up !== 'Up next: the end') endMisses.push(`${how}: the box shows ${n.slide ? 'slide ' + n.slide : n.card ? 'the end card' : 'nothing'} under "${n.up}"`);
+  };
+  await atEnd('press by press');
+  await ev(pres, 'deck.prev()');
+  await settle(300);
+  const back1 = await ev(pres, nextBox);
+  if (back1.card || back1.slide !== beats.length) endMisses.push(`a beat back from the end: the box shows ${back1.card ? 'the end card' : back1.slide ? 'slide ' + back1.slide : 'nothing'}, not slide ${beats.length}`);
+  await ev(pres, "deck.go(1, 1, 'rest')");
+  await settle(300);
+  await ev(pres, `deck.go(${beats.length}, ${beats[beats.length - 1]}, 'rest')`);
+  await settle(300);
+  await atEnd('jumped from slide 1');
+  if (!endMisses.length) pass('end', 'on the last beat the Next press box shows the end card and no slide, press by press or by a jump; a beat back it shows the last slide again');
+  else fail('end', endMisses.join('; '));
+  await settle(500);
 
   /* back: every beat back to the start, at rest */
   bad = 0;
@@ -336,11 +379,15 @@ async function main() {
   }
 
   /* drawing: the audience window stops drawing (as macOS does to a hidden window); timers keep running */
+  /* the deck needs 2 s with no frame, then its next once-a-second report, then the presenter's
+     quarter-second refresh: about 3.25 s at worst, so this waits for the chip up to 4.5 s */
   await ev(aud, 'window.requestAnimationFrame = () => 0; true');
-  await settle(3200);
-  const cq = await chip(pres);
-  if (cq === 'Audience not drawing') pass('drawing', 'an audience window that stopped drawing shows as "Audience not drawing"');
-  else fail('drawing', `the chip says "${cq}" 3 s after the audience window stopped drawing`);
+  const quietFrom = Date.now();
+  let cq = await chip(pres);
+  while (cq !== 'Audience not drawing' && Date.now() - quietFrom < 4500) { await sleep(100); cq = await chip(pres); }
+  const quietAfter = ((Date.now() - quietFrom) / 1000).toFixed(1);
+  if (cq === 'Audience not drawing') pass('drawing', `an audience window that stopped drawing shows as "Audience not drawing" (after ${quietAfter} s)`);
+  else fail('drawing', `the chip still says "${cq}" ${quietAfter} s after the audience window stopped drawing`);
 
   /* gone: the audience window closed */
   await cdp('Target.closeTarget', { targetId: aud.targetId });
@@ -391,18 +438,23 @@ async function main() {
   }
   await cdp('Target.closeTarget', { targetId: solo.targetId });
 
-  await hosted(port, beats);
+  await preview(port);
+  await hosted(beats);
   await linked();
   report();
 }
 
 /* ---- the deck hosted, as a claude.ai Artifact shows it ----
-   A host page on another site (localhost, where the deck is on 127.0.0.1) puts the deck in a frame and
-   hands it only its own # part, never its ?query, adding a query of its own the deck must keep. Like a
-   claude.ai Artifact's frame, it passes on no referrer, allows copying to the clipboard, and keeps any
-   window it opens in its sandbox; it refuses pop-ups unless ?popups=1 and full screen always. */
-async function hosted(port, beats) {
-  const deckAt = `http://127.0.0.1:${port}/index.html?host-token=a%2Fb`;
+   A host page on another site (localhost) puts the deck in a frame and hands it only its own # part,
+   never its ?query, adding a query of its own the deck must keep. The deck is answered from its folder
+   at https://deck.test/, a site of its own as an Artifact's files are (a deck on this machine's own
+   server counts as a local preview, never hosted). Like a claude.ai Artifact's frame, the host passes
+   on no referrer, allows copying to the clipboard, and keeps any window it opens in its sandbox; it
+   refuses pop-ups unless ?popups=1 and full screen always. */
+async function hosted(beats) {
+  const deckAt = 'https://deck.test/index.html?host-token=a%2Fb';
+  onPaused = (p) => answer(p, fromFolder(DECK, p.request.url));
+  await cdp('Fetch.enable', { patterns: [{ urlPattern: 'https://deck.test/*' }] });
   const page = `<!doctype html><meta charset="utf-8"><title>host</title>
 <style>html,body{margin:0;height:100%}iframe{display:block;border:0;width:100%;height:100%}</style>
 <iframe></iframe><script>
@@ -521,7 +573,7 @@ async function hosted(port, beats) {
     else fail('popup', `the Presenter view button opened ${nB} window(s); notice "${tB}"`);
     /* a host that passes its own Artifact link on: the notice shows it, never its ?sk= share key, and one click copies it */
     const link = 'https://claude.ai/artifact/test-id#presenter';
-    await cdp('Browser.grantPermissions', { permissions: ['clipboardReadWrite', 'clipboardSanitizedWrite'], origin: `http://127.0.0.1:${port}` });
+    await cdp('Browser.grantPermissions', { permissions: ['clipboardReadWrite', 'clipboardSanitizedWrite'], origin: 'https://deck.test' });
     await cdp('Browser.grantPermissions', { permissions: ['clipboardReadWrite', 'clipboardSanitizedWrite'], origin: host.replace(/\/$/, '') });
     await ev(of, "document.querySelector('.toast').classList.remove('open'); Object.defineProperty(document, 'referrer', { configurable: true, get: () => 'https://claude.ai/artifact/test-id?sk=private-key' }); true");
     await press(popHost, 'p');
@@ -535,9 +587,95 @@ async function hosted(port, beats) {
     try { pasted = await ev(popHost, 'navigator.clipboard.readText()'); } catch (e) { pasted = '(could not read: ' + e.message + ')'; }
     if (!nL && shown === link && label === 'Copied' && pasted === link) pass('popup', 'with the Artifact link known, the notice showed it without its ?sk= key and one click copied it');
     else fail('popup', `with the Artifact link known: ${nL} window(s), link shown "${shown}", button "${label}", clipboard "${pasted}"`);
+    /* only the tested link form counts as the deck's own: a claude.ai/code/artifact/ link is never shown */
+    await ev(of, "document.querySelector('.toast').classList.remove('open'); Object.defineProperty(document, 'referrer', { configurable: true, get: () => 'https://claude.ai/code/artifact/code-test-1' }); true");
+    await press(popHost, 'p');
+    await settle(400);
+    const codeShown = await ev(of, "(document.querySelector('.toast .toast-link') || {}).textContent || ''"), codeNotice = await toastText(of);
+    if (!codeShown && codeNotice.includes('#presenter')) pass('popup', 'a claude.ai/code/artifact/ link, an untested form, is not taken as the deck\'s own: the notice names no link');
+    else fail('popup', `with a claude.ai/code/artifact/ link passed on, the notice shows the link "${codeShown}"`);
     await ev(of, "delete document.referrer; true");
   } finally {
     hostServer.close();
+    try { await cdp('Fetch.disable'); } catch (e) { /* closed */ }
+    onPaused = null;
+  }
+}
+
+/* ---- the deck from its folder, shown inside another page, as an editor's or an app's preview pane
+   shows a local file: framed, but not hosted, from this machine's own server and from file: ----
+     preview    no hosted controls, no "click once" line, the key list offers printing, E opens the
+                print view, and the deck writes #2.2 (not the hosted #2-2) */
+async function preview(port) {
+  const frame = (src) => `<!doctype html><meta charset="utf-8"><title>preview pane</title>
+<style>html,body{margin:0;height:100%}iframe{display:block;border:0;width:100%;height:100%}</style>
+<iframe src="${src}"></iframe>`;
+  const LOOK = `JSON.stringify({ controls: !!document.querySelector('.controls'), hint: !!document.querySelector('.hint.open'),
+      print: /Every slide, ready to print/.test(document.querySelector('.help').textContent) })`;
+  const verdict = (where, seen, extra = '') => {
+    const bad = [seen.controls && 'the hosted controls show', seen.hint && 'the "click once" line shows',
+      !seen.print && 'the key list says print works only from the folder', extra].filter(Boolean);
+    if (!bad.length) pass('preview', `a deck ${where}, framed as a preview pane shows it, behaves as from its folder: no hosted controls or line, the key list offers printing`);
+    else fail('preview', `a deck ${where}, framed as a preview pane shows it: ${bad.join('; ')}`);
+  };
+
+  /* this machine's own server, framed by a page on another local address */
+  const hostServer = http.createServer((req, res) => { res.writeHead(200, { 'content-type': 'text/html' }); res.end(frame(`http://127.0.0.1:${port}/index.html#1`)); });
+  await new Promise((r) => hostServer.listen(0, '127.0.0.1', r));
+  const tabs = [];
+  try {
+    const win = await openWindow(`http://localhost:${hostServer.address().port}/`, { focus: false });
+    tabs.push(win);
+    const f = await frameOf(win);
+    if (!f) { fail('preview', 'the deck did not load inside the preview page'); return; }
+    await settle(1200);
+    const seen = JSON.parse(await ev(f, LOOK));
+    await ev(f, "deck.go(2, 2, 'rest'); true");
+    await settle(300);
+    const hash = await ev(f, 'location.hash');
+    await click(win);
+    await settle(300);
+    const before = new Set((await pages()).map((t) => t.targetId));
+    await press(win, 'e');
+    let printTab = null;
+    for (let k = 0; k < 30 && !printTab; k++) { await sleep(100); printTab = (await pages()).find((t) => !before.has(t.targetId)); }
+    if (printTab) tabs.push(printTab);
+    const notice = await toastText(f);
+    const extra = [hash.startsWith('#2.2') ? '' : `the deck wrote ${hash}, the hosted form`,
+      printTab && /#print$/.test(printTab.url) ? '' : `E opened ${printTab ? '"' + printTab.url + '"' : 'nothing'}${notice ? ' and said "' + notice + '"' : ''}`].filter(Boolean).join('; ');
+    verdict('on this machine\'s own server', seen, extra);
+    if (!extra) pass('preview', `there, E opened the print view (${printTab.url.split('/').pop()}) and the deck wrote ${hash}`);
+  } finally {
+    hostServer.close();
+    for (const t of tabs) { try { await cdp('Target.closeTarget', { targetId: t.targetId }); } catch (e) { /* gone */ } }
+  }
+
+  /* file:, framed by a page in another folder; read through the frame's own isolated world, since a
+     file: frame isn't a target of its own */
+  const dir = mkdtempSync(join(tmpdir(), 'deck-preview-'));
+  try {
+    writeFileSync(join(dir, 'pane.html'), frame(pathToFileURL(join(DECK, 'index.html')).href + '#1'));
+    const win = await openWindow(pathToFileURL(join(dir, 'pane.html')).href, { focus: false });
+    let seen = null, world = null;
+    for (let k = 0; k < 50 && !seen; k++) {
+      await sleep(100);
+      try {
+        if (!world) {
+          const tree = await cdp('Page.getFrameTree', {}, win.sessionId);
+          const child = (tree.frameTree.childFrames || [])[0];
+          if (!child || !child.frame.url.startsWith('file:')) continue;
+          world = (await cdp('Page.createIsolatedWorld', { frameId: child.frame.id, worldName: 'preview-check' }, win.sessionId)).executionContextId;
+        }
+        const r = await cdp('Runtime.evaluate', { expression: `document.querySelector('.stage') && document.querySelector('.help') ? ${LOOK} : ''`, contextId: world, returnByValue: true }, win.sessionId);
+        if (r.result && r.result.value) seen = JSON.parse(r.result.value);
+      } catch (e) { world = null; /* still loading: the frame's document was replaced */ }
+    }
+    await settle(800);
+    if (!seen) fail('preview', 'the deck did not load from file: inside the preview page');
+    else verdict('opened from its folder (file:)', seen);
+    await cdp('Target.closeTarget', { targetId: win.targetId });
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
   }
 }
 /* ---- the deck hosted with its own Artifact link written in, as /publish leaves it ----
@@ -567,17 +705,10 @@ async function linked() {
   f.setAttribute('allow', 'clipboard-write');
   f.src = 'https://deck.test/index.html?host-token=a%2Fb' + location.hash;
 </script>`;
-    const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', woff2: 'font/woff2', mp4: 'video/mp4', json: 'application/json' };
     onPaused = (p) => {
       const u = new URL(p.request.url);
-      let code = 200, type = 'text/html', body;
-      if (u.hostname === 'deck.test') {
-        const file = join(copy, decodeURIComponent(u.pathname));
-        if (file.startsWith(copy) && existsSync(file)) { body = readFileSync(file); type = TYPES[file.split('.').pop()] || 'application/octet-stream'; }
-        else { code = 404; body = Buffer.from('not found'); }
-      } else body = Buffer.from(page(u.searchParams.get('nopopups') !== '1'));
-      cdp('Fetch.fulfillRequest', { requestId: p.requestId, responseCode: code, responseHeaders: [{ name: 'content-type', value: type }],
-        body: body.toString('base64') }).catch(() => {});
+      answer(p, u.hostname === 'deck.test' ? fromFolder(copy, p.request.url)
+        : { code: 200, type: 'text/html', body: Buffer.from(page(u.searchParams.get('nopopups') !== '1')) });
     };
     await cdp('Fetch.enable', { patterns: [{ urlPattern: 'https://claude.ai/*' }, { urlPattern: 'https://deck.test/*' }] });
 

@@ -9,7 +9,8 @@
    its link (letters, digits and hyphens), so there the deck writes #3-2 and reads both. The older
    ?view=presenter and ?print=1 still work from a folder.
 
-   Hosted (inside another page's frame, as an Artifact is), a few things work differently, and the
+   Hosted (inside another page's frame, as an Artifact is; never a local copy shown in a preview
+   pane, which behaves as it does from the folder), a few things work differently, and the
    deck says so instead of failing quietly: no second window is opened (one opened from an Artifact
    comes up broken). When the page carries its own Artifact link (written by /publish as
    <meta name="artifact-link">), the other view opens from a real link to it in a new tab, which
@@ -40,14 +41,19 @@
       : params.has('print') || r === 'print' ? 'print' : 'audience';
   };
   const ROLE = roleIn(location.hash);
-  /* hosted: inside another page's frame, as a claude.ai Artifact is */
-  const FRAMED = (() => { try { return window.top !== window; } catch (e) { return true; } })();
+  /* hosted: inside another page's frame, as a claude.ai Artifact is. A deck opened from its folder
+     (file:) or from a server on this machine is never hosted, even framed (an editor's or an app's
+     preview pane): it keeps the folder's behaviour, printing included. */
+  const LOCAL = location.protocol === 'file:' ||
+    /^(?:localhost|127(?:\.\d{1,3}){3}|\[::1\]|[^/]+\.localhost)$/i.test(location.hostname);
+  const HOSTED = !LOCAL && (() => { try { return window.top !== window; } catch (e) { return true; } })();
   /* the deck's own Artifact link, hosted only: a hosted page can't read it, so the publishing step
-     writes it into the page, <meta name="artifact-link" content="https://claude.ai/artifact/<id>"> */
-  const ARTIFACT_LINK = /^https:\/\/[^/]+\/(?:.*\/)?artifact\/[^/#?]+/;
+     writes it into the page, <meta name="artifact-link" content="https://claude.ai/artifact/<id>">.
+     Only that form, the one tested end to end (the /code/artifact/ form is not accepted). */
+  const ARTIFACT_LINK = /^https:\/\/claude\.ai\/artifact\/[A-Za-z0-9_-]+/;
   const OWN_LINK = (() => {
     const m = document.querySelector('meta[name="artifact-link"]');
-    const found = FRAMED && m && String(m.content || '').trim().match(ARTIFACT_LINK);
+    const found = HOSTED && m && String(m.content || '').trim().match(ARTIFACT_LINK);
     return found ? found[0] : '';
   })();
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -596,7 +602,7 @@
 
   /* The address of this deck in another view. Only the deck's own ?view and ?print are dropped; any
      other part of the address (a hosted page's own) is kept exactly as it is. */
-  const SEP = FRAMED ? '-' : '.';   // a hosted page keeps only letters, digits and hyphens after the #
+  const SEP = HOSTED ? '-' : '.';   // a hosted page keeps only letters, digits and hyphens after the #
   const here = () => String(state.i + 1) + (state.b > 1 ? SEP + state.b : '');
   const hashFor = (role) => '#' + (role === 'presenter' ? 'presenter-' + here() : role === 'print' ? 'print' : here());
   function linkFor(role) {
@@ -622,13 +628,13 @@
     if (OWN_LINK) return OWN_LINK + tail;
     let ref = '';
     try { ref = document.referrer || ''; } catch (e) { /* none */ }
-    const known = FRAMED && ARTIFACT_LINK.test(ref);   // an Artifact's own link only
-    return known ? ref.split(/[?#]/)[0] + tail : '';   // never the ? part: it can carry a private share key
+    const known = HOSTED && ref.match(ARTIFACT_LINK);  // an Artifact's own link only
+    return known ? known[0] + tail : '';               // never the ? part: it can carry a private share key
   }
   function cantOpen(role) {
     const link = tabLink(role);
     const why = 'From a hosted link the deck doesn’t open a second window: it would come up broken.';
-    if (!FRAMED) notify('The browser blocked the new window. Allow pop-ups for this page, then press the key again.');
+    if (!HOSTED) notify('The browser blocked the new window. Allow pop-ups for this page, then press the key again.');
     else if (role === 'presenter') {
       notify(link ? why + ' Open this link in a new tab for the presenter view; the tabs stay in step:'
         : why + ' Open this deck’s link in a new tab with #presenter at the end (in place of any # part) for the presenter view; the tabs stay in step.',
@@ -684,7 +690,7 @@
      tab when it knows its own link, and otherwise says to open it in a second tab. */
   const wins = {};
   function openWindow(role, name, features) {
-    if (FRAMED) { if (OWN_LINK) openTab(role); else cantOpen(role); return null; }
+    if (HOSTED) { if (OWN_LINK) openTab(role); else cantOpen(role); return null; }
     const old = wins[name];
     if (old && !old.closed) { try { old.focus(); } catch (e) { /* not ours to focus */ } return old; }
     let w = null;
@@ -719,7 +725,7 @@
     if (toast.classList.contains('open') && toast.textContent === FS_TEXT) toast.classList.remove('open');
   });
   function printView() {
-    if (FRAMED) notify('Printing to PDF works from the deck’s own folder, not from a hosted link: open index.html there and press E.');
+    if (HOSTED) notify('Printing to PDF works from the deck’s own folder, not from a hosted link: open index.html there and press E.');
     else window.open(linkFor('print'), '_blank');
   }
 
@@ -733,7 +739,7 @@
   function dismissHint() { hint.classList.remove('open'); }
   function dismissHeld() { if (toast.classList.contains('held')) toast.classList.remove('open', 'held'); }
   let focusedAtPress = true;
-  if (FRAMED) {
+  if (HOSTED) {
     addEventListener('pointerdown', () => { focusedAtPress = document.hasFocus(); }, true);
     addEventListener('focus', dismissHint);
     addEventListener('keydown', dismissHint, true);
@@ -748,12 +754,12 @@
     <dt>Click</dt><dd>Next (Shift-click: back)</dd>
     <dt>Home End</dt><dd>First or last slide</dd>
     <dt>F</dt><dd>Fullscreen</dd>
-    <dt>P</dt><dd>${OWN_LINK ? 'Presenter view, in a new tab' : FRAMED ? 'Presenter view: says how to open it in a second tab (this link with #presenter)' : 'Presenter view, in a second window'}</dd>
-    <dt>O</dt><dd>${OWN_LINK ? 'Audience view, in a new tab (presenter view)' : FRAMED ? 'Audience view: says how to open it in a second tab (presenter view)' : 'Audience window, opened or brought forward (presenter view)'}</dd>
+    <dt>P</dt><dd>${OWN_LINK ? 'Presenter view, in a new tab' : HOSTED ? 'Presenter view: says how to open it in a second tab (this link with #presenter)' : 'Presenter view, in a second window'}</dd>
+    <dt>O</dt><dd>${OWN_LINK ? 'Audience view, in a new tab (presenter view)' : HOSTED ? 'Audience view: says how to open it in a second tab (presenter view)' : 'Audience window, opened or brought forward (presenter view)'}</dd>
     <dt>T</dt><dd>Start or pause the clock (presenter view)</dd>
     <dt>M</dt><dd>Presenter mirror: live or still</dd>
     <dt>H</dt><dd>High contrast</dd>
-    <dt>E</dt><dd>${FRAMED ? 'Print to PDF: from the deck’s own folder only' : 'Every slide, ready to print to PDF'}</dd>
+    <dt>E</dt><dd>${HOSTED ? 'Print to PDF: from the deck’s own folder only' : 'Every slide, ready to print to PDF'}</dd>
     <dt>?  Esc</dt><dd>This list, open or closed</dd></dl>`;
 
   function onKey(e) {
@@ -806,7 +812,7 @@
     stages.push(stage);
     document.body.append(help, toast);
     layOutForPrint(stage);
-    if (FRAMED) notify('Printing to PDF works from the deck’s own folder, not from a hosted link. This page shows every slide at its print beat.');
+    if (HOSTED) notify('Printing to PDF works from the deck’s own folder, not from a hosted link. This page shows every slide at its print beat.');
     const expected = SLIDES.filter((s) => s.piece).length;
     const started = Date.now();
     (function wait() {
@@ -830,7 +836,7 @@
     });
     /* hosted: full screen and the presenter view as visible controls, shown while the pointer moves; with
        the deck's own link known, Presenter view is a real link to it, and P clicks that same link */
-    if (FRAMED) {
+    if (HOSTED) {
       const bar = document.createElement('div');
       bar.className = 'controls';
       bar.innerHTML = (OWN_LINK ? '<a target="_blank" data-do="presenter">Presenter view</a>'
@@ -855,7 +861,7 @@
       idle = setTimeout(() => document.body.classList.add('idle'), 2000);
     };
     addEventListener('mousemove', wake);
-    if (FRAMED) wake();                 // the hosted controls fade on their own if the pointer never moves
+    if (HOSTED) wake();                 // the hosted controls fade on their own if the pointer never moves
     addEventListener('beforeprint', () => layOutForPrint(stage));
     addEventListener('afterprint', () => restoreFromPrint(stage));
     /* drawing detection: stamp each frame; the first frame after a gap sends the position at once */
@@ -1053,7 +1059,9 @@
       if (nb > n) { ni = state.i + 1; nb = 1; }
       const atEnd = ni > LAST;
       end.style.display = atEnd ? 'grid' : 'none';
-      nextStage.el.style.visibility = atEnd ? 'hidden' : 'visible';
+      /* past the last beat there is no next slide: the end card, and no preview at all (hiding the
+         stage alone isn't enough, since the slide it last showed keeps its own visibility) */
+      nextStage.el.style.display = atEnd ? 'none' : '';
       if (!atEnd) nextStage.show(ni, nb, 'rest');
       $('.pv-upnext').textContent = atEnd ? 'Up next: the end' :
         ni !== state.i ? `Up next: slide ${ni + 1}, ${titleOf(ni)}` : `Up next: beat ${nb} of ${n}`;
@@ -1105,7 +1113,7 @@
       if (m && m[2] && (+m[2] - 1 !== state.i || (+m[3] || 1) !== state.b)) go(+m[2] - 1, +m[3] || 1, 'rest', { move: false });
     });
     /* hosted: until the frame has focus, a line at the top says a click gives the keys focus */
-    if (FRAMED) {
+    if (HOSTED) {
       hint.textContent = ROLE === 'presenter' ? 'Click here once, then the keys work.' : 'Click the slide once, then the keys work.';
       document.body.appendChild(hint);
       if (!document.hasFocus()) {
