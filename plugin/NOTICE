@@ -1,6 +1,6 @@
 Workflow Coach is under the MIT License in LICENSE. It includes this third-party work:
 
-The plugin icon (.claude-plugin/icon.svg and icon.png) is the "route" icon from Lucide,
+The plugin icon (icon.svg and icon.png in the plugin's .claude-plugin folder) is the "route" icon from Lucide,
 taken unchanged from lucide-static 1.68.0 (https://lucide.dev) and set on a tile.
 
 ISC License
