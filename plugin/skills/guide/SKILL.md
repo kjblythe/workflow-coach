@@ -13,7 +13,7 @@ Guide takes one piece of work, a deliverable, from first idea to finished build.
 Plan, Design and Build. Each ends at a gate: a quick review by a fresh agent (two to three minutes), then the
 user's approval. Check finds problems; guide fixes them. **Every deliverable takes this one path,
 a one-pager included:** the plugin is for rigor. A user who wants to skip ahead says so; skip exactly what
-they name, and say in one line what was skipped.
+they name, and say in one line what was skipped (a gate review first: Gates and reviews, below).
 
 **The questions are the craft; everything after them stays light.** The time goes into
 asking well, planning together and settling the design. Once the design is settled, building is quick:
@@ -240,7 +240,7 @@ Each is called when installed; without it, guide does the same work itself:
 - a research-study planning skill, when one is installed and the deliverable is a research study;
 - `data:validate-data` inside reviews of an analysis (the check skill calls it).
 
-The `data:` and `design:` skills come from Anthropic's optional `data` and `design` plugins, in the `anthropics/knowledge-work-plugins` marketplace.
+The `data:` skill comes from Anthropic's optional `data` plugin, in the `anthropics/knowledge-work-plugins` marketplace.
 
 ## Reference files
 

@@ -68,12 +68,11 @@ The card has to make sense on its own (voice.md, Questions).
 
 The review is quick unless the user asked for a thorough one. Announce it in one plain line once the
 target is resolved (never name a target you haven't found): "A fresh reviewer is taking a quick look at
-the plan. Say skip to skip it." At a gate, the line also says it takes two to three minutes.
+the plan. Say skip to skip it." At a gate, leave out "Say skip to skip it."
 
 **Skips.** A user who says skip cancels that review; say so in one line. A review the user asks for
-directly is never declined. At the guide skill's gate, the first skip gets one line saying the review takes two
-to three minutes; if they still ask, skip it and say plainly, in one line, that the gate review was
-skipped. Approving the work is never this skill's to do.
+directly is never declined. At the guide skill's gate, if the user asks to skip it, say in one line that it takes
+two to three minutes; if they still ask, skip it and say in one line what was skipped. Approving the work is never this skill's to do.
 Never treat silence as a skip.
 
 ### 3. Gather the brief

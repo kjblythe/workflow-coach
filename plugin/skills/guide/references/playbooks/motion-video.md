@@ -14,7 +14,7 @@ live animation is matched to frame by frame; and as **a video embed** in a deck 
 **Find the Motion type first,** once per session: the Artifact tool's `list` with `scope: "types"`, and
 take the `type_url` of the type titled Motion (or, if it was renamed, the one whose description names
 animations and films) from that listing, never one written down earlier or in a
-file. Three outcomes, each said in one line before going on:
+file. If the listing says more types exist than it shows, page on or narrow it (`type_query`) before deciding. Three outcomes, each said in one line before going on:
 - **Listed:** create a film by publishing with that `type_url` and a `title` in the user's words. The
   type's own instructions come back with it; follow them on mechanics. This file decides what the film
   must be.

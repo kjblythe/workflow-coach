@@ -76,7 +76,8 @@ Ask these after the goal, one per question, your pick first; skip any answered, 
 
 **Find the Dashboard type first:** the Artifact tool's `list` with `scope: "types"`, and take the
 `type_url` of the type for dashboards from that listing (it has been titled Dashboard and Data; its
-description names dashboards), never one written down earlier or in a file. Say the outcome in one line:
+description names dashboards), never one written down earlier or in a file. If the listing says more types exist than it shows, page on or narrow it (`type_query`) before deciding. Say the
+outcome in one line:
 - **Listed:** read its instructions (Artifact `action: "read"` with that `type_url`); they win on
   mechanics, this file on content. Then the steps below.
 - **Not listed** (the listing worked and has no such type): this account doesn't have it; build the

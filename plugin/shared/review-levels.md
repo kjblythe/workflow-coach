@@ -20,7 +20,7 @@ own.
 
 ## When reviews run
 
-- **At each gate,** a quick review of two to three minutes, run unless the user asks to skip it.
+- **At each gate,** a quick review of two to three minutes, run unless the user asks to skip it (Announce, then run).
 - **Between gates, none,** unless the user asks. A notice after a Docs edit is answered by the next gate.
 - **The user asks:** a quick review, or a thorough one if they say so.
 
@@ -29,8 +29,9 @@ own.
 - Before any review, say in one plain line what's happening: "A fresh reviewer is taking a quick look at
   the plan. Say skip to skip it." No level names or reviewer labels in the chat; labels like "helper
   agent, effort not pinned" belong in a saved report.
-- The user can cancel any review. At a gate, first say in one line that it takes two to three minutes;
-  if they still ask, skip it and say plainly, in one line, what was skipped.
+- The user can cancel any review. At a gate, leave out "Say skip to skip it"; if the user asks to skip
+  it, say in one line that it takes two to three minutes; if they still ask, skip it and say in one line
+  what was skipped.
 
 ## Who reviews
 
