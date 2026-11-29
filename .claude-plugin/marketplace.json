@@ -1,0 +1,20 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "workflow-coach",
+  "description": "Workflow Coach: plan, design, build and review decks, reports, surveys, sites and dashboards with Claude.",
+  "owner": {
+    "name": "Kyle Blythe"
+  },
+  "plugins": [
+    {
+      "name": "workflow-coach",
+      "displayName": "Workflow Coach",
+      "description": "Make work you'd put in front of leadership: decks, one-pagers, reports, surveys, sites and dashboards. /setup gets a folder ready, /guide takes each piece from idea to finished build with a review at every stage, /check gives any work a fresh review, and /publish puts a finished page on a private claude.ai page you can share by link.",
+      "author": {
+        "name": "Kyle Blythe"
+      },
+      "source": "./",
+      "category": "productivity"
+    }
+  ]
+}

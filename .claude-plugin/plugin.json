@@ -1,0 +1,23 @@
+{
+  "name": "workflow-coach",
+  "displayName": "Workflow Coach",
+  "version": "2.0.0",
+  "description": "Make work you'd put in front of leadership: decks, one-pagers, reports, surveys, sites and dashboards. /setup gets a folder of your files ready and notes what to watch out for in them. /guide takes each piece from first idea to finished build: it asks the right questions, catches figures that don't add up, plans with you, shows real designs and has each stage reviewed. /check gives any plan, design, analysis or build a quick fresh review. /publish puts a finished page on a private claude.ai page you can share by link.",
+  "author": {
+    "name": "Kyle Blythe",
+    "url": "https://github.com/kjblythe"
+  },
+  "homepage": "https://github.com/kjblythe/workflow-coach",
+  "repository": "https://github.com/kjblythe/workflow-coach",
+  "license": "MIT",
+  "keywords": [
+    "presentations",
+    "reports",
+    "surveys",
+    "dashboards",
+    "design",
+    "review",
+    "planning",
+    "non-engineers"
+  ]
+}

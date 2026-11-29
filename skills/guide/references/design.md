@@ -1,0 +1,145 @@
+# Design (step 5)
+
+Explain the stage in one sentence when it starts: "Now we decide how it looks and feels, on a canvas you
+can comment on, before anything is built." For work with no visual layer: "Now we draft the
+[questionnaire | analysis plan | outline] itself, in the plan Doc, and get it right before it goes out."
+
+Read [shared/ethos.md](../../../shared/ethos.md) (References and directions) and
+[shared/banned-defaults.md](../../../shared/banned-defaults.md) before the first direction.
+
+## 1. References first, in the user's own words
+
+1. One card: "Do you have examples of work you'd like this to feel like, or a brand guide to follow?"
+   with "Yes, I'll share some" ·
+   "No, suggest starting points" · "Use what's in the folder" (only when the folder holds earlier work or
+   references). When the user's own files describe a look (a color, a typeface, "like our spring
+   deck"), the card offers it as the recommended option to confirm ("Start from the look in my
+   notes"), and names no reference the folder doesn't hold. When the canvas has an "Early sketches"
+   page from Plan (plan.md, On a canvas), those sketches are the user's first reference: start from
+   them, and the card asks only whether there are others.
+2. For each reference shared, ask what they like about it, in their words, before you offer any reading
+   of your own. Ask for one thing they dislike. Record both under "The look" in the plan Doc (likes and dislikes
+   in their words, the link or path, the date).
+3. With no references: contrast questions about how the subject could be shown, multiple choice with a
+   middle option, every option something Claude can make at full finish (Claude's lane, section 3): "Should
+   the full docks read as a grid of slots filling up, or as one number that grows?" Never a genre or a
+   trope label ("editorial", "midnight"), and never an option that needs a drawing of a thing, a person
+   or a scene. Never ask an open look question twice.
+4. A quality bar in the plan that names a reference the user won't share ("like our spring deck") is
+   reworded in the Doc the same turn ("the look in your notes"), and the change logged.
+
+## 2. A brand guide the user names
+
+A brand guide, template or earlier piece the user shares is a reference like any other, with more
+weight: use its colors, type and marks exactly, and copy what the build needs (fonts, logo files) into
+the deliverable's folder. Directions still differ, in composition, motion, visual vocabulary and how the
+subject is shown, never in what the guide fixes. Nothing is assumed: no brand is loaded unless the user
+names one. Never take an earlier deck's or page's content, only its styling.
+
+## 3. Distinct directions on the Design canvas
+
+Every visual deliverable's directions or layouts go on the Design canvas, a one-pager's layouts
+included. Images in chat are a preview beside the canvas link, never a substitute for it.
+
+- Create a Design artifact (Artifact `quickstart` with intent `design`, passing `design_systems: false`
+  unless the user named a design system, then the type's instructions),
+  titled "<Deliverable> · Design", and link it from the README and the plan Doc. When the plan board
+  was made on a Design canvas, that canvas already exists: put the directions on a new page of it, and
+  leave the "Plan map" and "Early sketches" pages as they are. A board on a whiteboard stays there.
+- **Early sketches from Plan:** one of the directions develops the user's sketch, drawn to the
+  same finish as the others; the rest stay distinct, so the choice is real.
+- **Claude's lane.** Every direction is made from what Claude does at the highest level: layout,
+  typography, color, motion, data visualization, diagrams, real interfaces recreated, and abstract forms,
+  up to generative and 3D surfaces, shaders, light and physics. Aim high in finish, not in metaphor: a count
+  that assembles itself one real unit at a time, the proposed part in the accent within the whole, a chart that
+  becomes the next slide. Literal depiction is out: no drawn objects, people, mascots or scenes, and no
+  clip art, unless the user supplies the images. The subject stays concrete, told through those means:
+  full docks as slots filling, not a drawn bike rack, and never a metaphor standing in for it (ripples,
+  rivers, journeys). A feel the user names ("a field notebook") is said back in one line as the type,
+  scale, grid, color and motion it means, before anything is drawn, never as props that imitate it.
+- **One direction is the plainest strong answer:** the content carried by type, scale, grid and motion
+  alone, at full finish. The others follow the brief.
+- **The user's visual language leads.** When the user names a look they want (a comic book, a field
+  notebook, a museum sign), that is their reference: the directions are two or three distinct takes on
+  it, each carrying the depth principles in ethos.md (one idea per unit, a clear hierarchy, real
+  content, nothing from banned-defaults.md), never a swap for a look you prefer. With no look named,
+  draw the directions from the subject.
+- **Two or three directions,** each a distinct idea, named for its idea, never a stock style label,
+  describable in one sentence without naming the others. If two can't be, replace one.
+- **Boards arrive at finished fidelity.** Each direction or layout is drawn the way the finished piece
+  will look, with the depth, texture, light and material the look calls for ("grit", "mechanical", "ink
+  marks" mean real surface and depth), never a flat illustration of the idea for the user to upgrade.
+  The user picks between finished-looking options; the build then goes past the board (ethos.md,
+  principle 11).
+- **Look before you send.** Render every board at its real size and look at it before the link goes
+  out; fix what you see first (a line that wraps, text that collides, an edge out of line, a surface that
+  reads flat). Write all the boards, then publish once. The message that sends the link says, per board,
+  what you saw in its render; a board you haven't looked at is never sent.
+- Show each on the same real content at the same size: the opening unit and one dense unit (a title slide
+  and a chart slide; a hero and a section; a scene and its hold). Real copy and real numbers from the
+  plan, never placeholder text.
+- Send the canvas link with the canvas comment line, on a line of its own in bold capitals
+  (planning-funnel.md, stage 5), then the conversation: one line per direction on what it's betting on, and an open
+  question on what would make the user pick one. Comments on boards are read before any rebrief: the
+  user's direction lives there.
+- **Iterate beat by beat.** After the pick, refine the chosen direction across every unit in the plan,
+  a few at a time, with a comment round each.
+- **Never offer a generic look as a direction of your own.** It appears only when the user asks for it.
+- **A user who insists on a generic look**: push once, showing the generic look beside two
+  directions drawn from the subject, with a one-line reason for the alternatives. Then build what they
+  pick, without arguing again.
+
+## 4. Motion, judged here
+
+When the user wants motion or flourish, settle a motion vocabulary with them here, not slide by slide in
+the build: how each kind of element arrives, how fast, and how one unit moves to the next. It goes under
+"The look" and the build applies it everywhere by default.
+
+Any animated beat (a step-in, a transition, a chart that draws itself, a scene) is drafted before
+anything is built, as a short Motion study when the Motion type is available (an HTML animation when it
+isn't). The user comments at the exact second ("0:04 lands too fast"); the message that sends the study ends on
+the comment line (planning-funnel.md, stage 5). Each hold lands; the final
+settle is clean; the resting frame matches the end of the motion. The approved study is the reference
+the live build is matched against, frame by frame. Answer Motion's own Style, Colors and
+Length questions from the direction being studied and the user's references (the design contract,
+once written), never Motion's defaults (motion-video.md).
+
+## 5. A real prototype when boards can't show it
+
+Boards are fixed and static. A decision about scroll, pinning, panels, paging, responsive layout or
+anything that depends on input gets a working slice instead: one real page or section, built only far
+enough to judge the behavior, tried on the user's own device and input (trackpad, touch). The slice is
+thrown away or kept as the build's first piece; say which.
+
+## 6. The design contract
+
+Once a direction is picked, write it down in a few lines in the plan Doc, under "The look": colors,
+type and where its fonts come from (settled at the pick for any piece that carries its fonts, a page,
+a PDF or a deck: fonts this computer lacks are downloaded into the work on the user's yes, asked on the
+pick card, never loaded from the internet when it is shown or printed), layout, what each kind of
+content looks like, motion, and what's ruled out. Big work with several builders gets a separate
+`design/contract.md` from [../templates/design-contract.md](../templates/design-contract.md). A change
+to the look is a decision: log it.
+
+## 7. Standing rules per piece
+
+Every note the user gives on a piece (a slide, a board, a chart, a section) is kept with it, dated, in
+their words: at the top of its file, or under "The look" in the plan Doc for a piece with no file. Before revising a piece, re-read them all.
+A "more polish" note never reopens what the user ruled out; "clean up" removes only what the user names
+(ethos.md, Edits keep what works).
+
+## Work with no visual layer
+
+The structure is designed in a "Design" tab of the plan Doc: the instrument draft, the analysis plan or
+the report outline, following the family's playbook. The same loop: draft, the least-sure calls as open
+questions, comment rounds, each draft sent with the Doc comment line (planning-funnel.md, stage 5). Every question or
+section traces to an objective in the plan.
+
+## Gate 2
+
+1. Before the gate, name any unit in the plan that hasn't been drawn ("the closing slide goes to the
+   build undrawn"), so the approval covers it knowingly.
+2. The quick gate review on the design (the canvas, or the Design tab), started in the background when
+   the picked direction goes to the user for their look; the fixes; then the approval card (SKILL.md,
+   Gates and reviews).
+3. On the yes: `Stage: Build`, mark the task done, snapshot.

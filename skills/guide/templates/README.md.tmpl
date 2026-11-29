@@ -1,0 +1,37 @@
+<!-- template: The deliverable's README. Replace every {{placeholder}}, then delete every comment that
+opens with "template:". The first part is for the user, in plain words; mechanics go under For Claude.
+Never type a count here; point to the check or file that holds it. -->
+# {{deliverable_title}}
+
+{{one_sentence_on_what_it_is_who_it_is_for_and_when}}
+
+Plan: {{plan_doc_link}}
+Canvas: {{design_canvas_link}}
+Stage: {{stage_and_step, e.g. "Design, step 2 of 4"}}, as of {{date, e.g. October 14, 2026}}
+<!-- template: The Canvas line holds the deliverable's Design canvas: from Plan when the plan was shaped on
+a board, otherwise from Design. Leave it out until there is one. -->
+
+## What's here
+
+| Folder or file | What it holds |
+|---|---|
+| `{{build_path}}` | {{the_deliverable_itself_in_plain_words}} |
+<!-- template: List a folder here only once it exists. `reviews/` is added when the check skill first
+saves a report in it. -->
+
+## How to open it
+
+{{how_to_open_present_or_share_it_in_plain_words}}
+
+## What the checks mean
+
+| Check | What it catches | When it runs | How to switch it off |
+|---|---|---|---|
+| All checks | Runs every check below, fastest first | After each piece is built, and before every review | Ask Claude to switch off the one you name |
+| {{check_name}} | {{what_it_catches}} | {{when}} | Ask Claude to switch off {{check_name}} |
+
+## For Claude
+
+- History: {{"Snapshots: git in this folder, made by guide" | "Separate branch: <name>, merge after Gate 3" | "The user's own history; guide makes no commits"}}
+- The look and the notes on each piece: the plan Doc. Run the check with `{{checks_command}}`.
+- Published as is: {{folder_that_ships, or "none"}} (never put reviews, briefs or notes in it)

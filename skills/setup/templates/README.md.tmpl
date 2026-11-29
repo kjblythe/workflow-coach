@@ -1,0 +1,129 @@
+<!-- template: Filling this file. Replace every {{placeholder}}. Once filled, delete every comment that
+opens with "template:" (like this one). One README per working folder, plus one at the project root;
+the data folder (research/) uses the research-db template's README instead. Two parts: the first is
+for the user, in plain words (what's here, how to add files, what the checks mean); the second, under
+"For Claude", carries the mechanics a Claude session needs (rules, traps, layout rules, switching checks
+off, script and table names). Keep technical terms out of the first part, or explain each in one
+sentence the first time it appears. Never type a count anywhere in this file
+(rows, people, a base): point to the data-quality flag, export or command that holds it. Name one row of
+the data in the words of its configured record key, as the user says it (a customer, a respondent; or a
+week and region, a brand); never "respondent" or "person" for data keyed by something else. -->
+# {{folder_title}}
+
+{{one_or_two_sentences_on_what_this_folder_is_for_and_who_uses_it}}
+
+Status as of {{as_of_date, e.g. October 11, 2026}}: {{one_line_state}}.
+<!-- template: Update this line whenever the state changes; a stale status line is worse than none. -->
+
+## What's here
+
+| Folder or file | What it holds |
+|---|---|
+| `raw/<source>/` | The inbox: files go in here exactly as they arrived, one folder per source |
+| `{{notes_path, e.g. notes/ or my notes.txt}}` | Your own working notes. Claude reads them and never edits them. Notes you collected from others (interview notes) go in the inbox instead |
+| `{{path}}` | {{what_it_holds_in_plain_words}} |
+<!-- template: Keep the raw/ row only in the README of the folder that holds the inbox; elsewhere, point
+to it in one line. Keep the notes row only in the project README, and only when the user has working
+notes of their own; they stay at the top level or in notes/, never in the inbox. Notes collected from
+others are source material, in the inbox (the setup skill's interview.md has the test). -->
+
+## Adding files
+
+Put new files in the inbox, `raw/{{source_folder}}/`, exactly as you received them. Never edit, rename or
+delete a file there; a corrected version goes in as a new file next to the old one. Then tell Claude:
+"New files are in the inbox; load them and run the checks." {{schedule_if_any, e.g. "A new pull arrives
+every Monday."}}
+<!-- template: Without a data layer, nothing is loaded: end with "tell Claude what arrived". -->
+
+## What the checks mean
+
+A check is a small script that looks for one known kind of mistake and says in one line whether it found
+it. None of them ever stops Claude mid-turn; a check that finds a problem says so, and what to fix. A
+problem already found and written down (in `checks/known.txt`) is reported as known each time, not as a
+failure; only a new case fails.
+
+| Check | What it catches | When it runs | How to switch it off |
+|---|---|---|---|
+| All checks | Runs every check below, fastest first, and says what broke and how to fix it | Before anything is shared, and whenever a review is called | Ask Claude to switch off the one you name |
+| {{check_name}} | {{what_it_catches_in_plain_words}} | {{when_it_runs}} | Ask Claude to switch off {{check_name}} |
+<!-- template: In the project README (at the root), list every gate here, in plain words: this list is
+the authority (a one-off lists its gates under Checks in CLAUDE.md instead). In a folder's README, describe
+only that folder's own checks and end with one line pointing to the project README's list. Each check
+must have been proved: plant the fault it should catch, see it fail, remove the fault, see it pass. A
+check with nothing to check yet says so on its line ("nothing to check yet: no tables"); it never passes
+in silence. Keep the sentence on checks/known.txt above, and its row under Layout rules, only when that
+file exists. -->
+
+## Claims to check
+
+<!-- template: Project README only, and only when there is no research/ folder (with one, its README holds
+this section). The claims setup's read checked, copied here once approved: what the note says · what the
+data shows · status. "What the data shows" is plain words with no typed count ("lower: the note counts
+one customer twice"); the command that gives the number goes under "For Claude". Delete the section when
+the notes state no claims. -->
+| What the note says | What the data shows | Status |
+|---|---|---|
+| {{claim_quoted_from_the_note}} | {{plain_words_finding}} | {{matches / differs / can't check yet}} |
+
+## Picking this up in a new session
+
+Tell Claude: "Read {{folder_path}}/README.md and {{the_plan_doc_link_or_file}}, then continue from the
+first step that isn't done."
+
+---
+
+## For Claude
+
+Everything below is for Claude sessions working here; you don't need to read it.
+
+### Read first
+
+- {{the_one_or_two_files_to_read_before_any_work_here, e.g. "the plan doc: <link>", "DECISIONS.md"}}
+- The decision log is read to the end of a topic: a later decision supersedes an earlier one.
+
+### Layout rules
+
+| Path | Rule |
+|---|---|
+| `raw/<source>/` | Never edited, renamed or deleted. New versions arrive as new files |
+| `{{notes_path}}` | The user's own working notes: read, never edited by Claude, never moved into `raw/`. Notes collected from others go in `raw/` |
+| `{{path}}` | {{the_rule_for_it, e.g. "generated; never edit by hand", "the only place to edit X"}} |
+| `checks/check.sh` | Run before sharing or committing |
+| `checks/known.txt` | Problems already found, one line each (id, file, what's wrong, decision or open, date). A check passes on a listed case with `known:` and fails on a new one; data problems with a database go in its flag log instead |
+
+### Rules
+
+<!-- template: Numbered, each one a rule someone could break by accident, with its reason where the reason
+isn't obvious. Five to ten is typical. Cut any rule nothing would go wrong without. -->
+1. **Files in `raw/` (the inbox) are never edited.** Work from copies; keep the originals as they arrived.
+2. **Every number comes from a script,** never typed by hand, and every percentage carries its base (the
+   count it is out of).
+3. **{{rule}}.** {{why}}
+4. **Decisions go in the decision log** with a number, a date and who decided. Claude's proposals are
+   labeled as proposals until the user accepts them.
+
+### The things most likely to cause a wrong answer
+
+<!-- template: The traps a newcomer, or a new session, would fall into. Concrete, each with what to do
+instead. These come from the material and from mistakes already made; add one each time a mistake
+recurs. -->
+- {{trap, e.g. "Two groups are counted here: everyone who signed up and everyone who finished (their
+  sizes are in the `bases` table, never typed here). Onboarding numbers use the first; everything else
+  uses the second. Never mix them." For data keyed by week and brand: "A brand's share is out of that
+  week's total mentions across all brands (its base in `bases`), never out of the month's."}}
+- {{trap}}
+
+### Switching checks off
+
+- A check in `checks/check.sh`: delete or comment out its `register` line, then remove its row from
+  "What the checks mean". To skip one for a single run: `SKIP="Name" checks/check.sh`.
+- {{how_to_switch_off_any_other_gate}}
+
+### Before you share or commit
+
+1. Run `checks/check.sh` and fix anything it refuses.
+2. Reread every passage you changed, in its full context, not only the lines you touched.
+3. For a milestone, have the reviewer agent run a full review, and reply to its findings with counts:
+   applied, partly applied, deliberately left (with a reason for each one left).
+4. {{anything_specific_to_this_folder, e.g. "Run python3 pipeline/export.py --check so the dashboard
+   isn't showing stale numbers."}}

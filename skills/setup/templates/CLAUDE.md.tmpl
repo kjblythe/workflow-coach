@@ -1,0 +1,131 @@
+<!-- template: Filling this file. Replace every {{placeholder}}. Once filled, delete every comment that
+opens with "template:" (like this one), and any section the user's setup doesn't need. Claude reads this file at the
+start of every session, so keep it lean: who the user is, the terms, a pointer per project, the practices,
+the checks. Status detail, rules and layouts belong in each folder's README, not here. Never type a
+count in this file (rows, people, a base): point to the data-quality flag, export or command that holds
+it.
+Short form (light mode, a one-off in a single folder): keep only the title, Me, The work, Watch out for
+(when the read found anything), Checks, the marker line and, for a user who isn't a developer, Practices
+with only its Explain before jargon line. -->
+# {{workspace_name}}
+
+## Me
+
+{{kind_of_work_or_role_in_their_words}}. {{one_line_on_what_they_work_on}}
+
+**How to speak to me:** {{how_they_like_to_be_spoken_to_in_their_words}}
+**How I like to plan:** {{talk_it_through_or_on_a_canvas}}
+{{writing_style_pointer}}
+<!-- template: Me holds only what the user actually said: their work, their role, how they want to be
+spoken to and how they like to shape a plan, in their words (a "plain words" answer stays here as they
+put it). Leave the plan line out until the guide skill asks it at the first plan and adds it. Never add a preference they
+didn't state; how Claude works in this folder goes under Practices. If a writing-style profile exists
+(from setup-claude), point to it in one line above. Otherwise delete the placeholder. -->
+
+## People
+<!-- template: Only when the user talked about the people around the work (interview.md, People).
+Otherwise delete this section. Roles and how to work with each, as working guidance, never a judgment
+of character. Anything candid lives in notes/people.md (out of git); point to it in one line. -->
+
+| Who | Role | Working with them |
+|---|---|---|
+| {{name}} | {{role}} | {{how_to_approach_them_in_plain_words}} |
+
+## Terms
+
+<!-- template: Only words Claude would get wrong without help: project names, acronyms, internal labels.
+Spell each one out. Delete the section if there are none. -->
+| Term | Meaning |
+|---|---|
+| {{term}} | {{meaning}} |
+
+## Projects
+
+<!-- template: One row per project; a home where the folder itself is the area has one row, named for
+the area, and its "What" says it is a home for ongoing work. "Current state" is one dated line at most, never a paragraph, and
+carries no count (point to where a number lives instead); detail lives in the README. Update the date
+whenever the line changes. -->
+| Project | What | Current state |
+|---|---|---|
+| **{{project_name}}** | {{what_it_is_in_one_line}} | {{as_of_date, e.g. October 11, 2026}}: {{one_line_state}} |
+
+<!-- template: The short form (a one-off) replaces Projects and Start here with this one section:
+## The work
+{{one_line_on_the_deliverable}}
+-->
+
+## Watch out for
+
+<!-- template: What the setup's read found, most harmful first, one line each naming its file, in plain
+words; no hand-typed counts. When data keeps arriving and there is no database, add the line "Check each
+new file against this list before any figure from it is used." Delete the section when the read found
+nothing. -->
+- {{watch_out_one, e.g. "`week-14.csv` repeats `week-13.csv`; count each week once"}}
+- {{watch_out_two}}
+
+Each piece of work checks the figures it uses against this list before anyone sees them.
+
+## Start here
+
+<!-- template: Paths start at this folder. In a home where the folder itself is the area of work (the
+usual case), use them as written. Only in a workspace that holds several projects, one per subfolder,
+title each block "{{project_name}}: start here", put the project's folder in front of every path
+(`{{project_folder}}/README.md`) and repeat the block per project. -->
+**Read `README.md` before answering anything about this work.**
+
+| Path | What |
+|---|---|
+| `README.md` | Rules, layout, gates, how to pick up in a new session |
+| `raw/` | The inbox: files go in here, one folder per source, and are never edited |
+| `{{path}}` | {{what}} |
+<!-- template: With a data layer, the inbox sits in the data folder: `research/raw/`. There is only ever
+one. Notes the user collected from others (interview notes) are in the inbox; the user's own working
+notes, if any, stay at the top level or in `notes/`: read, never edited. -->
+
+**Deliverable folders:** {{layout_rule_in_their_words, e.g. "one folder per report under reports/, drafts inside"}}. {{who_makes_them: "the guide skill creates each one when the deliverable starts." or, without the guide skill, "When a piece of work starts, Claude makes its folder by this rule, on request."}}
+<!-- template: When the user asked for a deliverable-folder layout during setup, in their words. When
+the guide skill isn't installed, keep this line even if they didn't ask, with the plan's rule (each output in
+its own folder inside its area's folder), since nothing else will make the folders. Delete it
+otherwise. Setup never creates these folders. -->
+
+**Status check:** `{{one_line_command_that_shows_whether_the_work_is_current}}`
+<!-- template: A good status check runs in seconds and prints one line, for example: checks/check.sh
+(in a several-project workspace: cd "{{project_folder}}" && checks/check.sh). -->
+
+## Practices
+
+<!-- template: The practices from the setup skill's work-types.md, in this order: how Claude works in this
+folder, not the user's preferences. A new setup keeps Talk a plan through first, Questions come as
+choices, Say what was and wasn't done and Keep this file lean, plus Explain before jargon for a user who
+isn't a developer or asked for plain words. The two helper-agent lines stay only when agent definitions
+were added (an audit's approved proposal, or the user asked). -->
+- **Helper agents do the work.** The main session plans and decides. Helper agents read, build and
+  check, each with a complete brief, and report back only what matters. Re-check any claim a helper
+  reports with a command before telling me.
+- **Route by kind of work.** Plans go to the `planner` agent, building to the `builder` agent (both on
+  Opus, Claude's most capable model, at high effort), reviews to the `reviewer` agent (never the agent
+  that made the work): plan reviews on Sonnet, design and build reviews on the session's model, set per
+  review. The definitions in `.claude/agents/` set the rest.
+- **Talk a plan through first.** Talk a plan through in short turns; once its shape is settled, it
+  goes in a short Claude Doc that can be commented on, with a note on what happens next; chat carries
+  that note and the link.
+- **Questions come as choices.** Where an answer can be picked, ask a multiple-choice question, with
+  the recommended option first.
+- **Say what was and wasn't done.** Never word a message as if a result is known before it has been
+  checked.
+- **Explain before jargon.** No jargon and no invented shorthand: use the user's words for their work.
+  A technical term gets one plain sentence the first time it comes up, then it can be used freely.
+- **Keep this file lean.** Add a line here only if Claude would get something wrong without it every
+  session. Prune what no longer earns its place. Status is one dated line per project at most; detail
+  goes in a README.
+
+## Checks
+
+<!-- template: For a one-off with no README, list the deliverable's gates here, one row each. In an
+ongoing project, replace the table with one line: "Every check and hook is listed in `README.md`, under
+What the checks mean." (with the project's folder in front in a several-project workspace). -->
+| Check | What it checks | When it runs | How to switch it off |
+|---|---|---|---|
+| {{check_name}} | {{what_it_checks_in_plain_words}} | {{when, e.g. "before sharing: run checks/check.sh"}} | {{how, e.g. "delete its register line in checks/check.sh"}} |
+
+<!-- workflow-coach-setup: v1 -->

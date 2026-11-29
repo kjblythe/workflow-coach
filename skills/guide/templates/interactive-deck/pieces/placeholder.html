@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Placeholder piece</title>
+<style>
+  /* A stand-in for a live piece: a working app slice, a chart to explore, a prototype.
+     It shows the protocol a piece speaks (README, "A live piece"). Replace it with the real page,
+     keeping the block marked "the protocol" at the bottom. */
+  :root {
+    --surface: #f8f8f6; --card: #e6e6e3; --bar: #cfd0cc; --ink: #1d1e20; --muted: #5e6166;
+    --accent: #2f5bd3; --change: 800ms; --ease: cubic-bezier(.2, .7, .2, 1);
+    --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--surface); color: var(--ink); overflow: hidden; }
+  .app { position: absolute; inset: 0; padding: 36px; display: grid; grid-template-rows: auto 1fr auto; gap: 26px; }
+  .top { display: flex; gap: 12px; align-items: center; }
+  .top i { height: 12px; border-radius: 6px; background: var(--bar); }
+  .top i:first-child { width: 120px; } .top i:nth-child(2) { width: 64px; margin-left: auto; }
+  .cards { display: flex; gap: 18px; min-height: 0; }
+  .card {
+    flex: 1; border-radius: 18px; background: var(--card); padding: 22px; display: grid; align-content: start; gap: 12px;
+    transition: flex var(--change) var(--ease), opacity var(--change) var(--ease), padding var(--change) var(--ease);
+    box-shadow: 0 1px 2px rgba(20, 22, 26, .05), 0 12px 30px -16px rgba(20, 22, 26, .3);
+    overflow: hidden;
+  }
+  .card i { display: block; height: 10px; border-radius: 5px; background: var(--bar); }
+  .card i:nth-child(1) { width: 70%; } .card i:nth-child(2) { width: 45%; }
+  .card .fill { height: 14px; border-radius: 7px; background: var(--bar); margin-top: 18px; overflow: hidden; }
+  .card .fill b { display: block; height: 100%; width: 0; background: var(--accent); transition: width var(--change) var(--ease); }
+  /* step 2: the middle card takes the space, in place */
+  [data-step="2"] .card:not(.mid), [data-step="3"] .card:not(.mid) { flex: 0.0001; opacity: 0; padding-left: 0; padding-right: 0; }
+  [data-step="2"] .mid, [data-step="3"] .mid { flex: 1; }
+  /* step 3: its measure fills */
+  [data-step="3"] .mid .fill b { width: 72%; }
+  .rest * { transition: none !important; }
+  @media print { .card { box-shadow: 0 0 0 1px rgba(20, 22, 26, .1); } }   /* soft shadows print as grey boxes in macOS Preview */
+  .label { font: 500 13px/1 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="app" data-step="1">
+  <div class="top"><i></i><i></i></div>
+  <div class="cards">
+    <div class="card"><i></i><i></i><div class="fill"><b></b></div></div>
+    <div class="card mid"><i></i><i></i><div class="fill"><b></b></div></div>
+    <div class="card"><i></i><i></i><div class="fill"><b></b></div></div>
+  </div>
+  <div class="label">Placeholder piece · step <span class="n">1</span> of 3</div>
+</div>
+<script>
+  /* ---- the piece's own state ---- */
+  const STEPS = 3;
+  const app = document.querySelector('.app');
+  function setStep(step, mode) {
+    step = Math.max(1, Math.min(STEPS, step | 0));
+    const rest = mode !== 'play' || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (rest) app.classList.add('rest');
+    app.dataset.step = step;
+    document.querySelector('.n').textContent = step;
+    if (rest) { void app.offsetWidth; app.classList.remove('rest'); }
+  }
+
+  /* ---- the protocol: keep this block in any piece the deck embeds ---- */
+  const inDeck = window.parent !== window;
+  if (inDeck) {
+    window.parent.postMessage({ type: 'piece:ready', steps: STEPS }, '*');
+    addEventListener('message', (e) => {
+      const d = e.data || {};
+      if (d.type === 'deck:step') setStep(d.step, d.mode);
+      /* d.type === 'deck:visible': pause any loop while d.visible is false */
+    });
+    /* keys pressed while focus is inside the piece go back to the deck */
+    addEventListener('keydown', (e) => {
+      window.parent.postMessage({ type: 'piece:key', key: e.key, shiftKey: e.shiftKey }, '*');
+    });
+  } else {
+    /* opened on its own: the arrows step it, for building and checking the piece alone */
+    let s = 1;
+    addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') setStep(s = Math.min(STEPS, s + 1), 'play');
+      if (e.key === 'ArrowLeft') setStep(s = Math.max(1, s - 1), 'rest');
+    });
+  }
+</script>
+</body>
+</html>

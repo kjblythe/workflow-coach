@@ -1,0 +1,707 @@
+#!/usr/bin/env node
+/* two-windows.mjs: the presenter view and the audience window, together, the way the talk runs.
+
+     node checks/two-windows.mjs
+
+   Serves the deck over http on this machine only, opens both windows in headless Chrome (or Edge),
+   drives the presenter with the keys' own functions and checks the audience follows:
+     start      slide 1 waits for the first press in both windows
+     forward    every press, every slide, both windows on the same beat
+     finish     a press mid-beat finishes it in both windows; the next press moves on
+     back       every beat back to the start, at rest, both windows in step
+     join       an audience window opened mid-talk lands where the talk is, at rest, and moves no one,
+                even one opened on slide 1 just after the first press
+     quick      with motion turned off, every press moves on (none is spent finishing a still beat)
+     reload     the presenter reloaded mid-talk comes back to the same beat
+     drawing    an audience window that stops drawing shows as "not drawing" on the presenter
+     gone       a closed audience window shows as "gone"
+     notes      on every move the current note's first line is in view, with notes longer than the panel
+     full screen  F where the browser allows it starts full screen, with no notice
+     key P      P in the audience window opens the presenter view in a second window, in step
+   Then the same deck hosted, as a claude.ai Artifact shows it: inside another site's frame that is
+   handed only the # part of the address, with pop-ups and full screen refused unless allowed:
+     hosted     #presenter-1 opens the presenter view (opened first), #1 the audience; they stay in
+                step; the addresses the deck writes keep to letters, digits and hyphens
+     keys       a line says a click gives the keys focus; that click doesn't move the deck; then a
+                real key press does
+     refused    P with pop-ups refused, F with full screen refused or never answered, E (print): each
+                shows a notice saying what to do instead, and opens nothing; the P notice closes once a
+                presenter tab opens
+     popup      P and the Presenter view button with pop-ups allowed still open no window (one opened
+                from an Artifact comes up broken) and show the notice; when the host passes on its
+                Artifact link, the notice shows it and one click copies it
+   Then a copy of the deck with its own Artifact link written in, as /publish leaves it, on a host
+   that stands in for claude.ai (the browser answers every https://claude.ai/ address itself, so
+   nothing leaves this machine):
+     linked     the Presenter view control is a real link to the deck's link with #presenter; P and a
+                click on that control each open it in one new tab, which comes up as the presenter view,
+                in step, and P again opens no second one; a presenter tab opened first opens the
+                audience the same way with O; with pop-ups refused nothing opens and the notice keeps
+                the link, until a presenter tab opens
+   Each prints PASS or FAIL with the reason. Needs Node 22 or later. Set CHROME=/path/to/browser if
+   none is found. The browser and the server run with a fresh profile in a temporary folder and are
+   stopped by the process ids this script holds, never by name. */
+import { spawn } from 'node:child_process';
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import net from 'node:net';
+import http from 'node:http';
+
+const DECK = join(dirname(fileURLToPath(import.meta.url)), '..');
+const BROWSERS = [
+  process.env.CHROME,
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',
+  '/Applications/Chromium.app/Contents/MacOS/Chromium',
+  '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser',
+].filter(Boolean);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const lines = [];
+const failed = new Set();
+const pass = (c, m) => lines.push(`PASS ${c}: ${m}`);
+const fail = (c, m) => { failed.add(c); lines.push(`FAIL ${c}: ${m}`); };
+
+const children = [];
+const profile = mkdtempSync(join(tmpdir(), 'deck-two-'));
+function cleanup() {
+  for (const p of children) { try { process.kill(-p.pid, 'SIGKILL'); } catch (e) { try { p.kill('SIGKILL'); } catch (e2) { /* gone */ } } }
+  rmSync(profile, { recursive: true, force: true });
+}
+for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => { cleanup(); process.exit(130); });   // Ctrl-C leaves nothing running
+const limit = setTimeout(() => { fail('run', 'did not finish within 240 s'); report(); }, 240000);
+function report() {
+  const result = failed.size ? `RESULT: FAIL (${[...failed].join(', ')})` : 'RESULT: PASS';
+  console.log([...lines, result].join('\n'));
+  clearTimeout(limit);
+  cleanup();
+  process.exit(failed.size ? 1 : 0);
+}
+
+const freePort = () => new Promise((r) => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => r(p)); }); });
+
+/* ---- a minimal DevTools protocol client over the browser's own WebSocket ---- */
+let ws, seq = 0;
+const pending = new Map();
+const attached = [];                    // frames attached as their own targets: { parent, sessionId, url }
+let onPaused = null;                    // answers a request the browser holds (Fetch), for the stand-in claude.ai
+function cdp(method, params = {}, sessionId) {
+  const id = ++seq;
+  ws.send(JSON.stringify({ id, method, params, sessionId }));
+  return new Promise((res, rej) => pending.set(id, { res, rej }));
+}
+async function openWindow(url, { focus = true } = {}) {
+  const { targetId } = await cdp('Target.createTarget', { url, newWindow: true });
+  const { sessionId } = await cdp('Target.attachToTarget', { targetId, flatten: true });
+  if (focus) await cdp('Emulation.setFocusEmulationEnabled', { enabled: true }, sessionId);
+  return { targetId, sessionId };
+}
+/* The deck inside a host page's frame: the frame is another site, so it is its own target */
+async function frameOf(host) {
+  await cdp('Target.setAutoAttach', { autoAttach: true, waitForDebuggerOnStart: false, flatten: true }, host.sessionId);
+  for (let k = 0; k < 100; k++) {
+    const f = attached.filter((a) => a.parent === host.sessionId).pop();
+    if (f && (await ready(f))) return f;
+    await sleep(100);
+  }
+  return null;
+}
+async function press(win, key) {
+  const named = { ArrowRight: 39, ArrowLeft: 37 };
+  const base = named[key] ? { key, code: key, windowsVirtualKeyCode: named[key] }
+    : { key, code: 'Key' + key.toUpperCase(), text: key, windowsVirtualKeyCode: key.toUpperCase().charCodeAt(0) };
+  await cdp('Input.dispatchKeyEvent', Object.assign({ type: named[key] ? 'rawKeyDown' : 'keyDown' }, base), win.sessionId);
+  await cdp('Input.dispatchKeyEvent', Object.assign({ type: 'keyUp' }, base), win.sessionId);
+}
+async function click(win, x = 640, y = 400) {
+  await cdp('Page.bringToFront', {}, win.sessionId);
+  for (const type of ['mousePressed', 'mouseReleased']) await cdp('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 }, win.sessionId);
+}
+const pages = () => cdp('Target.getTargets').then((r) => r.targetInfos.filter((t) => t.type === 'page'));
+const toastText = (f) => ev(f, "(() => { const t = document.querySelector('.toast'); return t && t.classList.contains('open') ? t.textContent : ''; })()");
+async function ev(win, expression) {
+  const r = await cdp('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true }, win.sessionId);
+  if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception ? r.exceptionDetails.exception.description : r.exceptionDetails.text);
+  return r.result.value;
+}
+async function ready(win) {
+  for (let k = 0; k < 100; k++) {
+    try { if (await ev(win, 'window.__deckReady === true')) return true; } catch (e) { /* loading */ }
+    await sleep(100);
+  }
+  return false;
+}
+const pos = (win) => ev(win, 'JSON.stringify(deck.state)').then(JSON.parse);
+const chip = (win) => ev(win, "(document.querySelector('.pv .chip') || { textContent: '(no presenter view)' }).textContent");
+const at = (s) => `${s.i + 1}.${s.b}`;
+async function settle(ms = 250) { await sleep(ms); }
+
+async function main() {
+  const exe = BROWSERS.find((p) => existsSync(p));
+  if (!exe) { fail('run', 'no Chrome, Edge or Chromium found; set CHROME=/path/to/browser'); return report(); }
+  const port = await freePort();
+  const server = spawn('python3', ['-m', 'http.server', String(port), '--bind', '127.0.0.1', '--directory', DECK],
+    { stdio: 'ignore', detached: true });
+  children.push(server);
+  const browser = spawn(exe, ['--headless=new', '--no-first-run', '--no-default-browser-check',
+    '--user-data-dir=' + profile, '--remote-debugging-port=0', '--window-size=1280,800',
+    '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding',
+    '--disable-background-timer-throttling', '--block-new-web-contents=false', 'about:blank'],
+  { stdio: 'ignore', detached: true });
+  children.push(browser);
+
+  let wsUrl = '';
+  for (let k = 0; k < 100 && !wsUrl; k++) {
+    const f = join(profile, 'DevToolsActivePort');
+    if (existsSync(f)) {
+      const [p, path] = readFileSync(f, 'utf8').trim().split('\n');
+      if (p && path) wsUrl = `ws://127.0.0.1:${p}${path}`;
+    }
+    if (!wsUrl) await sleep(100);
+  }
+  if (!wsUrl) { fail('run', 'the browser did not start'); return report(); }
+  ws = new WebSocket(wsUrl);
+  await new Promise((r, j) => { ws.onopen = r; ws.onerror = j; });
+  ws.onmessage = (m) => {
+    const d = JSON.parse(m.data);
+    if (d.id && pending.has(d.id)) { const p = pending.get(d.id); pending.delete(d.id); d.error ? p.rej(new Error(d.error.message)) : p.res(d.result); }
+    if (d.method === 'Target.attachedToTarget' && d.params.targetInfo.type === 'iframe') attached.push({ parent: d.sessionId, sessionId: d.params.sessionId, url: d.params.targetInfo.url });
+    if (d.method === 'Fetch.requestPaused' && onPaused) onPaused(d.params);
+  };
+  for (let k = 0; k < 50; k++) { try { await fetch(`http://127.0.0.1:${port}/index.html`); break; } catch (e) { await sleep(100); } }
+
+  const url = `http://127.0.0.1:${port}/index.html`;
+  const aud = await openWindow(url + '#1');
+  const pres = await openWindow(url + '?view=presenter#1');
+  if (!(await ready(aud)) || !(await ready(pres))) { fail('run', 'a window did not load the deck'); return report(); }
+  await settle(1200);
+
+  const beats = await ev(pres, 'JSON.stringify(DECK.slides.map((s) => Math.max(1, (s.beats || []).length)))').then(JSON.parse);
+  const total = beats.reduce((a, n) => a + n, 0);
+
+  /* start */
+  const a0 = await pos(aud), p0 = await pos(pres);
+  if (a0.mode === 'start' && p0.mode === 'start' && a0.i === 0 && p0.i === 0) pass('start', 'slide 1 waits in both windows');
+  else fail('start', `expected both waiting on slide 1; audience ${at(a0)} ${a0.mode}, presenter ${at(p0)} ${p0.mode}`);
+  const c0 = await chip(pres);
+  if (c0 === 'Audience in step') pass('start', 'the presenter says "Audience in step"');
+  else fail('start', `the presenter's chip says "${c0}" with the audience window open`);
+
+  /* join, early: the first press made, then a window opened on slide 1 must not play it again */
+  await ev(pres, 'deck.next()');
+  await settle(300);
+  const early = await openWindow(url + '#1');
+  await ready(early);
+  await settle(1500);
+  const e1 = await pos(early);
+  const eMoving = await ev(early, "document.querySelectorAll('.enter').length");
+  if (e1.i === 0 && e1.b === 1 && e1.mode === 'rest' && !eMoving) pass('join', 'a window opened on slide 1 after the first press arrived at rest, with no replay');
+  else fail('join', `a window opened after the first press is on ${at(e1)} in mode ${e1.mode}, ${eMoving} element(s) replaying`);
+  await cdp('Target.closeTarget', { targetId: early.targetId });
+
+  /* forward: press until the end, each press waiting for the beat to settle (up to 5 s) */
+  let bad = 0, presses = 0;
+  for (let k = 0; k < total + 5; k++) {
+    const before = await pos(pres);
+    if (before.i === beats.length - 1 && before.b === beats[before.i] && before.mode !== 'start') break;
+    await ev(pres, 'deck.next()');
+    presses++;
+    for (let w = 0; w < 50 && await ev(pres, 'deck.pressWill()') === 'finish'; w++) await sleep(100);
+    await settle(200);
+    const p = await pos(pres), a = await pos(aud);
+    if (p.i !== a.i || p.b !== a.b) { bad++; if (bad < 4) fail('forward', `after press ${presses} the presenter is on ${at(p)}, the audience on ${at(a)}`); }
+    if (await ev(pres, 'deck.pressWill()') === 'finish') {
+      bad++;
+      const what = await ev(aud, `deck.stage.running().map((x) => (x.animationName || x.transitionProperty || 'animation') + ' on ' + (x.effect.target ? x.effect.target.tagName.toLowerCase() + '.' + [...x.effect.target.classList].join('.') : '?') + ' (' + Math.round(x.effect.getComputedTiming().endTime) + ' ms)').join('; ') || 'nothing in the audience window'`);
+      fail('forward', `after press ${presses} the beat on ${at(p)} still counts as playing after 5 s: ${what}`);
+    }
+  }
+  const pe = await pos(pres);
+  if (!bad && pe.i === beats.length - 1 && pe.b === beats[pe.i]) pass('forward', `${presses} presses to the last beat, the audience on the same beat after each`);
+  else if (!bad) fail('forward', `stopped on ${at(pe)}, not the last beat`);
+
+  /* back: every beat back to the start, at rest */
+  bad = 0;
+  for (let k = 0; k < total + 2; k++) {
+    const before = await pos(pres);
+    if (before.i === 0 && before.b === 1) break;
+    await ev(pres, 'deck.prev()');
+    await settle(200);
+    const p = await pos(pres), a = await pos(aud);
+    if (p.i !== a.i || p.b !== a.b || a.mode !== 'rest') { bad++; if (bad < 4) fail('back', `the presenter on ${at(p)}, the audience on ${at(a)} (${a.mode})`); }
+  }
+  if (!bad) pass('back', 'every beat back to slide 1, both windows at rest and in step');
+
+  /* finish: find a beat that moves, press into it, press again at once */
+  let found = false;
+  for (let i = 0; i < beats.length && !found; i++) {
+    for (let b = 1; b < beats[i] && !found; b++) {
+      await ev(pres, `deck.go(${i + 1}, ${b}, 'rest')`);
+      await settle(300);
+      await ev(pres, 'deck.next()');
+      await settle(60);
+      if (!(await ev(aud, 'deck.stage.playing()'))) continue;
+      found = true;
+      const will = await ev(pres, 'deck.pressWill()');
+      await ev(pres, 'deck.next()');
+      await settle(500);
+      const a = await pos(aud), p = await pos(pres);
+      const still = await ev(aud, 'deck.stage.playing()');
+      if (will === 'finish' && a.fin === a.play && p.fin === p.play && !still && a.b === b + 1) pass('finish', `a second press finished slide ${i + 1}'s beat ${b + 1} in both windows without moving on`);
+      else fail('finish', `press during the beat: label "${will}", audience fin ${a.fin === a.play}, presenter fin ${p.fin === p.play}, audience still moving ${still}, audience on ${at(a)}`);
+      await ev(pres, 'deck.next()');
+      await settle(200);
+      const p2 = await pos(pres);
+      if (p2.b === b + 2 || (b + 1 === beats[i] && p2.i === i + 1)) pass('finish', 'the next press moved on');
+      else fail('finish', `after the finish, the next press left the presenter on ${at(p2)}`);
+    }
+  }
+  if (!found) pass('finish', 'no beat in this deck moves past its first frame; nothing to finish');
+
+  /* join: the talk mid-way, a second audience window opened at slide 1 */
+  const mid = Math.min(1, beats.length - 1);
+  await ev(pres, `deck.go(${mid + 1}, ${beats[mid]}, 'rest')`);
+  await settle(1200);
+  const late = await openWindow(url + '#1');
+  await ready(late);
+  await settle(1800);
+  const l = await pos(late), pj = await pos(pres), aj = await pos(aud);
+  if (l.i === mid && l.b === beats[mid] && l.mode === 'rest' && pj.i === mid && aj.i === mid) pass('join', `a window opened mid-talk landed on ${at(l)} at rest and moved no one`);
+  else fail('join', `late window on ${at(l)} (${l.mode}); presenter ${at(pj)}, audience ${at(aj)}`);
+  await cdp('Target.closeTarget', { targetId: late.targetId });
+
+  /* reload: the presenter reloaded mid-talk */
+  await cdp('Page.reload', {}, pres.sessionId);
+  await settle(300);
+  await ready(pres);
+  await settle(1800);
+  const pr = await pos(pres), ar = await pos(aud);
+  if (pr.i === mid && pr.b === beats[mid] && ar.i === mid && ar.b === beats[mid]) pass('reload', `the presenter came back on ${at(pr)}; the audience stayed`);
+  else fail('reload', `after a reload the presenter is on ${at(pr)}, the audience on ${at(ar)}`);
+
+  /* quick: motion off, presses 400 ms apart; each one moves on */
+  const reduce = { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] };
+  await cdp('Emulation.setEmulatedMedia', reduce, aud.sessionId);
+  await cdp('Emulation.setEmulatedMedia', reduce, pres.sessionId);
+  await ev(pres, "deck.go(1, 1, 'rest')");
+  await settle(1200);
+  const flat = (s) => beats.slice(0, s.i).reduce((a, n) => a + n, 0) + s.b;
+  const q0 = flat(await pos(pres));
+  const want = Math.min(3, total - q0);
+  for (let k = 0; k < want; k++) { await ev(pres, 'deck.next()'); await settle(400); }
+  const q1 = await pos(pres), qa = await pos(aud);
+  if (flat(q1) - q0 === want && qa.i === q1.i && qa.b === q1.b) pass('quick', `${want} presses 400 ms apart moved ${want} beats in both windows`);
+  else fail('quick', `${want} presses moved the presenter ${flat(q1) - q0} beat(s) to ${at(q1)}; the audience is on ${at(qa)}`);
+  await cdp('Emulation.setEmulatedMedia', { features: [] }, aud.sessionId);
+  await cdp('Emulation.setEmulatedMedia', { features: [] }, pres.sessionId);
+  await ev(pres, `deck.go(${mid + 1}, ${beats[mid]}, 'rest')`);
+  await settle(1200);
+
+  /* notes: notes longer than the panel, the panel scrolled to its foot before each move (as a
+     presenter reading ahead leaves it); after the move the current note's first line is in view */
+  if (beats.length > 1) {
+    const k = Math.min(mid, beats.length - 2);
+    await ev(pres, `window.__notes = DECK.slides.map((s) => (s.beats || []).map((b) => b.note));
+      [${k}, ${k + 1}].forEach((i) => DECK.slides[i].beats.forEach((b, j) => { b.note = 'Beat ' + (j + 1) + ' starts here. ' + 'A long note that runs past the foot of the panel. '.repeat(40); }));
+      true`);
+    await ev(pres, `deck.go(${k + 1}, 1, 'rest')`);
+    await settle(400);
+    const firstLine = `(() => {
+      const box = document.querySelector('.pv-notes'), cur = box.querySelector('li.now, li.waiting');
+      if (!cur) return 'no current note';
+      const b = box.getBoundingClientRect(), top = cur.getBoundingClientRect().top - b.top - box.clientTop;
+      const line = parseFloat(getComputedStyle(cur).lineHeight) || 30;
+      if (box.scrollHeight <= box.clientHeight) return 'the notes fit the panel, so nothing was tested';
+      return top >= -1 && top + line <= box.clientHeight ? '' :
+        'beat ' + cur.dataset.beat + "'s note starts " + Math.round(top) + ' px from the top of a ' + box.clientHeight + ' px panel (scrolled ' + Math.round(box.scrollTop) + ' px)';
+    })()`;
+    const misses = [];
+    for (let n = 0; n < beats[k] + 1; n++) {
+      await ev(pres, "(() => { const box = document.querySelector('.pv-notes'); box.scrollTop = box.scrollHeight; return true; })()");
+      if (n < beats[k]) {
+        await ev(pres, 'deck.next()');
+        for (let w = 0; w < 50 && await ev(pres, 'deck.pressWill()') === 'finish'; w++) await sleep(100);
+      } else await ev(pres, 'deck.prev()');
+      await settle(200);
+      const where = at(await pos(pres));
+      const miss = await ev(pres, firstLine);
+      if (miss) misses.push(`on ${where}, ${miss}`);
+    }
+    if (!misses.length) pass('notes', `with notes longer than the panel, every move from ${k + 1}.1 to ${k + 2}.1 and back showed the current note's first line`);
+    else fail('notes', `the current note's first line was out of view after a move: ${misses.slice(0, 3).join('; ')}`);
+    await ev(pres, `DECK.slides.forEach((s, i) => (s.beats || []).forEach((b, j) => { b.note = window.__notes[i][j]; })); true`);
+    await ev(pres, `deck.go(${mid + 1}, ${beats[mid]}, 'rest')`);
+    await settle(1200);
+  }
+
+  /* drawing: the audience window stops drawing (as macOS does to a hidden window); timers keep running */
+  await ev(aud, 'window.requestAnimationFrame = () => 0; true');
+  await settle(3200);
+  const cq = await chip(pres);
+  if (cq === 'Audience not drawing') pass('drawing', 'an audience window that stopped drawing shows as "Audience not drawing"');
+  else fail('drawing', `the chip says "${cq}" 3 s after the audience window stopped drawing`);
+
+  /* gone: the audience window closed */
+  await cdp('Target.closeTarget', { targetId: aud.targetId });
+  await settle(800);
+  const cg = await chip(pres);
+  if (cg === 'Audience window gone') pass('gone', 'a closed audience window shows as "Audience window gone"');
+  else fail('gone', `the chip says "${cg}" after the audience window closed`);
+
+  /* key P: the presenter view opened from the audience window, as a presenter does */
+  const solo = await openWindow(url + '#1');
+  await ready(solo);
+  await settle(800);
+
+  /* full screen: F where the browser allows it starts full screen, and no notice ever shows (headless
+     Chrome refuses full screen until it is granted) */
+  await cdp('Browser.setPermission', { permission: { name: 'fullscreen', allowWithoutGesture: true }, setting: 'granted', origin: `http://127.0.0.1:${port}` });
+  await click(solo);
+  await ev(solo, `window.__fsNotice = false; new MutationObserver(() => {
+      if (/full screen/i.test(document.querySelector('.toast').textContent) && document.querySelector('.toast').classList.contains('open')) window.__fsNotice = true;
+    }).observe(document.querySelector('.toast'), { attributes: true, childList: true, subtree: true }); true`);
+  await press(solo, 'f');
+  await settle(3000);
+  const fsOn = await ev(solo, '!!document.fullscreenElement'), fsNotice = await ev(solo, 'window.__fsNotice');
+  if (fsOn && !fsNotice) pass('full screen', 'F started full screen, and no notice showed');
+  else fail('full screen', `after F, full screen ${fsOn ? 'started' : 'did not start'} and ${fsNotice ? 'a notice showed' : 'no notice showed'}`);
+  if (fsOn) { await press(solo, 'f'); await settle(400); }
+  await ev(solo, "deck.go(1, 1, 'rest'); true");
+  await settle(400);
+
+  const seen = new Set((await pages()).map((t) => t.targetId));
+  await click(solo);
+  await press(solo, 'p');
+  let popup = null;
+  for (let k = 0; k < 30 && !popup; k++) { await sleep(100); popup = (await pages()).find((t) => !seen.has(t.targetId)); }
+  if (!popup) fail('key P', 'P in the audience window opened no window');
+  else {
+    const { sessionId } = await cdp('Target.attachToTarget', { targetId: popup.targetId, flatten: true });
+    const pw = { targetId: popup.targetId, sessionId };
+    await ready(pw);
+    await settle(1200);
+    await ev(pw, 'deck.next()');
+    await settle(700);
+    const role = await ev(pw, "document.body.classList.contains('presenter')");
+    const sp = await pos(pw), sa = await pos(solo), sc = await chip(pw);
+    if (role && sp.i === sa.i && sp.b === sa.b && sc === 'Audience in step') pass('key P', 'P opened the presenter view in a second window, in step with the audience');
+    else fail('key P', `P opened the ${role ? 'presenter' : 'audience'} view; presenter on ${at(sp)}, audience on ${at(sa)}, chip "${sc}"`);
+    await cdp('Target.closeTarget', { targetId: popup.targetId });
+  }
+  await cdp('Target.closeTarget', { targetId: solo.targetId });
+
+  await hosted(port, beats);
+  await linked();
+  report();
+}
+
+/* ---- the deck hosted, as a claude.ai Artifact shows it ----
+   A host page on another site (localhost, where the deck is on 127.0.0.1) puts the deck in a frame and
+   hands it only its own # part, never its ?query, adding a query of its own the deck must keep. Like a
+   claude.ai Artifact's frame, it passes on no referrer, allows copying to the clipboard, and keeps any
+   window it opens in its sandbox; it refuses pop-ups unless ?popups=1 and full screen always. */
+async function hosted(port, beats) {
+  const deckAt = `http://127.0.0.1:${port}/index.html?host-token=a%2Fb`;
+  const page = `<!doctype html><meta charset="utf-8"><title>host</title>
+<style>html,body{margin:0;height:100%}iframe{display:block;border:0;width:100%;height:100%}</style>
+<iframe></iframe><script>
+  const f = document.querySelector('iframe');
+  const popups = new URLSearchParams(location.search).get('popups') === '1';
+  f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-pointer-lock' + (popups ? ' allow-popups' : ''));
+  f.setAttribute('referrerpolicy', 'no-referrer');
+  f.setAttribute('allow', 'clipboard-write');
+  f.src = ${JSON.stringify(deckAt)} + location.hash;
+</script>`;
+  const hostServer = http.createServer((req, res) => { res.writeHead(200, { 'content-type': 'text/html' }); res.end(page); });
+  await new Promise((r) => hostServer.listen(0, '127.0.0.1', r));
+  const host = `http://localhost:${hostServer.address().port}/`;
+  try {
+    /* hosted: the presenter view opened first, then the audience */
+    const presHost = await openWindow(host + '#presenter-1', { focus: false });
+    const pf = await frameOf(presHost);
+    const audHost = await openWindow(host + '#1', { focus: false });
+    const af = await frameOf(audHost);
+    if (!pf || !af) { fail('hosted', 'the deck did not load inside the host page'); return; }
+    await settle(1500);
+    const pRole = await ev(pf, "document.body.classList.contains('presenter')");
+    const aRole = await ev(af, "document.body.classList.contains('presenter')");
+    if (pRole && !aRole) pass('hosted', 'the host link ending #presenter-1 opened the presenter view; #1 the audience view');
+    else fail('hosted', `the host link ending #presenter-1 opened ${pRole ? 'the presenter' : 'the audience'} view; #1 opened ${aRole ? 'the presenter' : 'the audience'} view`);
+
+    /* keys: the hint, the click that gives focus, then a real key press */
+    const hinted = await ev(af, "document.querySelector('.hint') ? document.querySelector('.hint').classList.contains('open') : false");
+    await click(audHost);
+    await settle(300);
+    const k1 = await pos(af);
+    const hintGone = await ev(af, "!document.querySelector('.hint') || !document.querySelector('.hint').classList.contains('open')");
+    await press(audHost, 'ArrowRight');
+    await settle(400);
+    const k2 = await pos(af), kp = await pos(pf);
+    if (hinted && hintGone && k1.mode === 'start') pass('keys', 'the line "click once" showed until the click, and the click that gave focus left slide 1 waiting');
+    else fail('keys', `line shown at first ${hinted}, gone after the click ${hintGone}; after the click the deck is on ${at(k1)} in mode ${k1.mode}`);
+    if (k2.mode === 'play' && k2.i === 0 && kp.mode === 'play' && kp.i === 0 && kp.b === k2.b) pass('keys', 'after that click a real key press played the first beat, and the presenter followed');
+    else fail('keys', `after a key press the audience is on ${at(k2)} (${k2.mode}), the presenter on ${at(kp)} (${kp.mode})`);
+
+    /* hosted: in step across the two tabs, and the addresses written */
+    let bad = 0;
+    for (let k = 0; k < Math.min(4, beats.reduce((a, n) => a + n, 0) - 1); k++) {
+      await ev(pf, 'deck.next()');
+      for (let w = 0; w < 50 && await ev(pf, 'deck.pressWill()') === 'finish'; w++) await sleep(100);
+      await settle(300);
+      const p = await pos(pf), a = await pos(af);
+      if (p.i !== a.i || p.b !== a.b) { bad++; fail('hosted', `after a press the presenter is on ${at(p)}, the audience on ${at(a)}`); }
+    }
+    const multi = beats.findIndex((n) => n > 1);
+    if (multi >= 0) { await ev(pf, `deck.go(${multi + 1}, 2, 'rest')`); await settle(1300); }
+    const ph = await ev(pf, 'location.hash'), ah = await ev(af, 'location.hash');
+    if (!bad) pass('hosted', 'the presenter and audience tabs stayed in step press by press');
+    if (/^#presenter-\d+(-\d+)?$/.test(ph) && /^#\d+(-\d+)?$/.test(ah)) pass('hosted', `the deck writes addresses a host keeps: ${ph} and ${ah}`);
+    else fail('hosted', `the deck wrote ${ph} and ${ah}; a host keeps only letters, digits and hyphens after the #`);
+
+    /* refused: P with pop-ups refused, F with full screen refused, E */
+    const before = (await pages()).length;
+    await press(audHost, 'p');
+    await settle(400);
+    const tP = await toastText(af);
+    if (tP.includes('#presenter') && (await pages()).length === before) pass('refused', 'P with pop-ups refused says to open the link with #presenter in a second tab');
+    else fail('refused', `P with pop-ups refused shows "${tP}"; pages ${before} before, ${(await pages()).length} after`);
+    const second = await openWindow(host + '#presenter-1', { focus: false });
+    await frameOf(second);
+    await settle(800);
+    const tAfter = await toastText(af);
+    if (!tAfter) pass('refused', 'the notice closed once a presenter tab was opened');
+    else fail('refused', `a presenter tab opened, and the audience still shows "${tAfter}"`);
+    await cdp('Target.closeTarget', { targetId: second.targetId });
+    await ev(af, "document.querySelector('.toast').classList.remove('open')");
+    await press(audHost, 'f');
+    await settle(400);
+    const tF = await toastText(af), fsNow = await ev(af, '!!document.fullscreenElement');
+    const control = await ev(af, "!!document.querySelector('.controls [data-do=\"fullscreen\"]') && !!document.querySelector('.controls [data-do=\"presenter\"]')");
+    if (!fsNow && /full screen/i.test(tF) && control) pass('refused', 'F with full screen refused names the browser\'s own full screen; the visible controls are there');
+    else fail('refused', `F with full screen refused: notice "${tF}", controls ${control}`);
+    await ev(af, "document.querySelector('.toast').classList.remove('open')");
+    /* a browser that offers full screen but never answers the request (seen in an embedded browser) */
+    await ev(af, `window.__fs = Element.prototype.requestFullscreen;
+      Object.defineProperty(document, 'fullscreenEnabled', { configurable: true, get: () => true });
+      Element.prototype.requestFullscreen = () => new Promise(() => {}); true`);
+    await press(audHost, 'f');
+    await settle(2600);
+    const tSilentF = await toastText(af);
+    if (/full screen/i.test(tSilentF)) pass('refused', 'F when the browser never answers shows the same notice shortly after');
+    else fail('refused', `2.6 s after F, with the browser never answering, the notice says "${tSilentF}"`);
+    await ev(af, `delete document.fullscreenEnabled; Element.prototype.requestFullscreen = window.__fs;
+      document.querySelector('.toast').classList.remove('open'); true`);
+    await press(audHost, 'e');
+    await settle(400);
+    const tE = await toastText(af);
+    if (/folder/.test(tE) && (await pages()).length === before) pass('refused', 'E says printing works from the deck\'s folder and opens nothing');
+    else fail('refused', `E shows "${tE}"; pages ${before} before, ${(await pages()).length} after`);
+    const helpE = await ev(af, "document.querySelector('.help').textContent");
+    if (/folder only/.test(helpE)) pass('refused', 'the key list says print is for the deck\'s folder');
+    else fail('refused', 'the key list still offers print from a hosted link');
+
+    /* popup: P with pop-ups allowed, as a claude.ai Artifact allows them to its owner: a window opened
+       from there comes up broken, so the deck opens none and shows the notice instead */
+    const popHost = await openWindow(host + '?popups=1#1', { focus: false });
+    const of = await frameOf(popHost);
+    await settle(1500);
+    await click(popHost);
+    await settle(200);
+    const seen = new Set((await pages()).map((t) => t.targetId));
+    const opened = async () => { await sleep(1500); return (await pages()).filter((t) => !seen.has(t.targetId)).length; };
+    await press(popHost, 'p');
+    const nP = await opened(), tPop = await toastText(of);
+    const copyNone = await ev(of, "!document.querySelector('.toast .toast-copy')");
+    if (!nP && tPop.includes('#presenter') && copyNone) pass('popup', 'P with pop-ups allowed opened no window and said to open the link with #presenter in a second tab');
+    else fail('popup', `P with pop-ups allowed opened ${nP} window(s); notice "${tPop}"`);
+    await ev(of, "document.querySelector('.toast').classList.remove('open'); document.querySelector('.controls [data-do=\"presenter\"]').click(); true");
+    const nB = await opened(), tB = await toastText(of);
+    if (!nB && tB.includes('#presenter')) pass('popup', 'the Presenter view button opened no window and showed the same notice');
+    else fail('popup', `the Presenter view button opened ${nB} window(s); notice "${tB}"`);
+    /* a host that passes its own Artifact link on: the notice shows it, never its ?sk= share key, and one click copies it */
+    const link = 'https://claude.ai/artifact/test-id#presenter';
+    await cdp('Browser.grantPermissions', { permissions: ['clipboardReadWrite', 'clipboardSanitizedWrite'], origin: `http://127.0.0.1:${port}` });
+    await cdp('Browser.grantPermissions', { permissions: ['clipboardReadWrite', 'clipboardSanitizedWrite'], origin: host.replace(/\/$/, '') });
+    await ev(of, "document.querySelector('.toast').classList.remove('open'); Object.defineProperty(document, 'referrer', { configurable: true, get: () => 'https://claude.ai/artifact/test-id?sk=private-key' }); true");
+    await press(popHost, 'p');
+    await settle(400);
+    const nL = (await pages()).filter((t) => !seen.has(t.targetId)).length;
+    const shown = await ev(of, "(document.querySelector('.toast .toast-link') || {}).textContent || ''");
+    const box = await ev(of, "(() => { const b = document.querySelector('.toast .toast-copy'); if (!b) return null; const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()");
+    if (box) { await click(popHost, box.x, box.y); await settle(500); }
+    const label = box ? await ev(of, "document.querySelector('.toast .toast-copy').textContent") : '(no Copy button)';
+    let pasted = '';
+    try { pasted = await ev(popHost, 'navigator.clipboard.readText()'); } catch (e) { pasted = '(could not read: ' + e.message + ')'; }
+    if (!nL && shown === link && label === 'Copied' && pasted === link) pass('popup', 'with the Artifact link known, the notice showed it without its ?sk= key and one click copied it');
+    else fail('popup', `with the Artifact link known: ${nL} window(s), link shown "${shown}", button "${label}", clipboard "${pasted}"`);
+    await ev(of, "delete document.referrer; true");
+  } finally {
+    hostServer.close();
+  }
+}
+/* ---- the deck hosted with its own Artifact link written in, as /publish leaves it ----
+   A copy of the deck carries <meta name="artifact-link" content="https://claude.ai/artifact/test-id">.
+   The browser answers every https://claude.ai/ address itself with a host page like the one above that
+   frames the copy, so a tab the deck's link opens lands on the same kind of host, and the tabs share
+   one host site as two claude.ai tabs do. The copy's own files are answered the same way, at
+   https://deck.test/ (Chrome won't let an https page frame this machine's own server). ?nopopups=1
+   makes the host refuse pop-ups. Like claude.ai, the host catches a click on a link that opens a new
+   tab before the deck sees it, and opens the tab itself, so the deck can't cancel such a click. Real
+   claude.ai opens that tab outside the Artifact's sandbox; this host lets it keep the sandbox, which
+   is stricter. */
+async function linked() {
+  const LINK = 'https://claude.ai/artifact/test-id';
+  const copy = mkdtempSync(join(tmpdir(), 'deck-linked-'));
+  const tabs = [];
+  try {
+    cpSync(DECK, copy, { recursive: true });
+    const idx = join(copy, 'index.html');
+    writeFileSync(idx, readFileSync(idx, 'utf8').replace(/<head>/i, `<head>\n<meta name="artifact-link" content="${LINK}">`));
+    const page = (popups) => `<!doctype html><meta charset="utf-8"><title>host</title>
+<style>html,body{margin:0;height:100%}iframe{display:block;border:0;width:100%;height:100%}</style>
+<iframe></iframe><script>
+  const f = document.querySelector('iframe');
+  f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-pointer-lock${popups ? ' allow-popups' : ''}');
+  f.setAttribute('referrerpolicy', 'no-referrer');
+  f.setAttribute('allow', 'clipboard-write');
+  f.src = 'https://deck.test/index.html?host-token=a%2Fb' + location.hash;
+</script>`;
+    const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', woff2: 'font/woff2', mp4: 'video/mp4', json: 'application/json' };
+    onPaused = (p) => {
+      const u = new URL(p.request.url);
+      let code = 200, type = 'text/html', body;
+      if (u.hostname === 'deck.test') {
+        const file = join(copy, decodeURIComponent(u.pathname));
+        if (file.startsWith(copy) && existsSync(file)) { body = readFileSync(file); type = TYPES[file.split('.').pop()] || 'application/octet-stream'; }
+        else { code = 404; body = Buffer.from('not found'); }
+      } else body = Buffer.from(page(u.searchParams.get('nopopups') !== '1'));
+      cdp('Fetch.fulfillRequest', { requestId: p.requestId, responseCode: code, responseHeaders: [{ name: 'content-type', value: type }],
+        body: body.toString('base64') }).catch(() => {});
+    };
+    await cdp('Fetch.enable', { patterns: [{ urlPattern: 'https://claude.ai/*' }, { urlPattern: 'https://deck.test/*' }] });
+
+    const CATCH = `document.addEventListener('click', (e) => {
+        const a = e.target.closest && e.target.closest('a[href]');
+        if (a && a.target === '_blank') { e.preventDefault(); window.open(a.href, '_blank'); }
+      }, true); true`;
+    const caught = async (frame) => { if (frame) await ev(frame, CATCH); return frame; };
+    const open = async (url) => { const t = await openWindow(url, { focus: false }); tabs.push(t); return { tab: t, frame: await caught(await frameOf(t)) }; };
+    const newTab = async (seen, ms = 3000) => {
+      for (let k = 0; k < ms / 100; k++) {
+        const t = (await pages()).find((x) => !seen.has(x.targetId));
+        if (t) { await sleep(300); return (await pages()).find((x) => x.targetId === t.targetId) || t; }
+        await sleep(100);
+      }
+      return null;
+    };
+    const adopt = async (t) => {
+      const { sessionId } = await cdp('Target.attachToTarget', { targetId: t.targetId, flatten: true });
+      const tab = { targetId: t.targetId, sessionId };
+      tabs.push(tab);
+      return { tab, frame: await caught(await frameOf(tab)) };
+    };
+    const opened = async (seen) => { await sleep(1000); return (await pages()).filter((t) => !seen.has(t.targetId)).length; };
+    const ids = async () => new Set((await pages()).map((t) => t.targetId));
+    const roleOf = (f) => ev(f, "document.body.classList.contains('presenter') ? 'presenter' : 'audience'");
+    const closeAll = async () => { while (tabs.length) { try { await cdp('Target.closeTarget', { targetId: tabs.pop().targetId }); } catch (e) { /* gone */ } } await settle(500); };
+    const inStep = async (driver, follower) => {
+      await ev(driver, 'deck.next()');
+      for (let w = 0; w < 50 && await ev(driver, 'deck.pressWill()') === 'finish'; w++) await sleep(100);
+      await settle(700);
+      const d = await pos(driver), f = await pos(follower);
+      return d.i === f.i && d.b === f.b && (d.i > 0 || d.b > 1 || d.mode === 'play') ? '' : `the driving tab is on ${at(d)} (${d.mode}), the other on ${at(f)}`;
+    };
+
+    /* the audience tab, pop-ups allowed: the visible control, then P */
+    const A = await open(LINK + '#1');
+    if (!A.frame) { fail('linked', 'the copy with its link written in did not load inside the stand-in claude.ai'); return; }
+    await settle(1500);
+    const ctl = await ev(A.frame, "(() => { const a = document.querySelector('.controls a[data-do=\"presenter\"]'); return a ? { href: a.href, target: a.target } : null; })()");
+    if (ctl && ctl.href === LINK + '#presenter' && ctl.target === '_blank') pass('linked', `the Presenter view control is a real link to ${ctl.href}, opening a new tab`);
+    else fail('linked', `the Presenter view control is ${ctl ? `a link to "${ctl.href}" (target "${ctl.target}")` : 'not a link'}`);
+    const help = await ev(A.frame, "document.querySelector('.help').textContent");
+    if (/Presenter view, in a new tab/.test(help)) pass('linked', 'the key list says P opens the presenter view in a new tab');
+    else fail('linked', 'the key list does not say P opens the presenter view in a new tab');
+    await click(A.tab);
+    await settle(200);
+    let seen = await ids();
+    await press(A.tab, 'p');
+    const t1 = await newTab(seen);
+    if (!t1) fail('linked', 'P opened no tab');
+    else {
+      const n1 = await opened(seen);
+      const P = await adopt(t1);
+      await settle(1500);
+      const role = P.frame ? await roleOf(P.frame) : '(no deck)';
+      const off = P.frame ? await inStep(P.frame, A.frame) : 'no deck in the new tab';
+      const left = await toastText(A.frame);
+      if (n1 === 1 && t1.url === LINK + '#presenter' && role === 'presenter' && !off && !left) pass('linked', `P opened ${t1.url} in one new tab: the presenter view, in step, and the audience's notice closed`);
+      else fail('linked', `P opened ${n1} tab(s), "${t1.url}" as the ${role} view; ${off || 'in step'}; audience notice "${left}"`);
+      /* P again, with the presenter tab open: no second presenter tab */
+      seen = await ids();
+      await press(A.tab, 'p');
+      const again = await opened(seen), said = await toastText(A.frame);
+      if (!again && /already open/.test(said)) pass('linked', 'P again, with the presenter tab open, opened no second tab and said it is already open');
+      else fail('linked', `P again, with the presenter tab open, opened ${again} tab(s); notice "${said}"`);
+      await cdp('Target.closeTarget', { targetId: P.tab.targetId });
+      tabs.splice(tabs.indexOf(P.tab), 1);
+      await settle(3500);              // the closed presenter tab no longer counts as open
+    }
+    const box = await ev(A.frame, "(() => { const r = document.querySelector('.controls a').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()");
+    await cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: box.x, y: box.y }, A.tab.sessionId);
+    await settle(200);
+    seen = await ids();
+    await click(A.tab, box.x, box.y);
+    const t2 = await newTab(seen);
+    const n2 = await opened(seen);
+    if (t2) tabs.push({ targetId: t2.targetId });
+    if (t2 && n2 === 1 && t2.url === LINK + '#presenter') pass('linked', 'a click on the Presenter view control opened it in one new tab');
+    else fail('linked', `a click on the Presenter view control opened ${n2} tab(s)${t2 ? ', "' + t2.url + '"' : ''}`);
+    await closeAll();
+
+    /* the presenter tab opened first: O opens the audience from the link, in step */
+    const P = await open(LINK + '#presenter-1');
+    await settle(1500);
+    const where = await ev(P.frame, "(() => { const r = document.querySelector('.pv-upnext').getBoundingClientRect(); return { x: r.left + 4, y: r.top + r.height / 2 }; })()");
+    await click(P.tab, where.x, where.y);
+    await settle(200);
+    seen = await ids();
+    await press(P.tab, 'o');
+    const t3 = await newTab(seen);
+    if (!t3) fail('linked', 'O in a presenter tab opened first opened no tab');
+    else {
+      const A2 = await adopt(t3);
+      await settle(1500);
+      const role = A2.frame ? await roleOf(A2.frame) : '(no deck)';
+      const off = A2.frame ? await inStep(P.frame, A2.frame) : 'no deck in the new tab';
+      if (t3.url === LINK && role === 'audience' && !off && await opened(seen) === 1) pass('linked', `a presenter tab opened first: O opened ${t3.url} as the audience view, in step`);
+      else fail('linked', `a presenter tab opened first: O opened "${t3.url}" as the ${role} view; ${off || 'in step'}`);
+    }
+    await closeAll();
+
+    /* pop-ups refused: nothing opens, and the notice keeps the link until a presenter tab opens */
+    const R = await open(LINK + '?nopopups=1#1');
+    await settle(1500);
+    await click(R.tab);
+    await settle(200);
+    seen = await ids();
+    await press(R.tab, 'p');
+    const t4 = await newTab(seen, 1500);
+    const shown = await ev(R.frame, "(document.querySelector('.toast.open .toast-link') || {}).textContent || ''");
+    const copyBtn = await ev(R.frame, "!!document.querySelector('.toast.open .toast-copy')");
+    if (!t4 && shown === LINK + '#presenter' && copyBtn) pass('linked', 'with pop-ups refused, P opened nothing and the notice kept the presenter link, with Copy link');
+    else fail('linked', `with pop-ups refused: ${t4 ? 'a tab opened' : 'no tab'}, notice link "${shown}", copy button ${copyBtn}`);
+    await open(LINK + '?nopopups=1#presenter-1');
+    await settle(1000);
+    const after = await toastText(R.frame);
+    if (!after) pass('linked', 'the notice closed once a presenter tab was opened by hand');
+    else fail('linked', `a presenter tab opened, and the audience still shows "${after}"`);
+  } finally {
+    for (const t of tabs) { try { await cdp('Target.closeTarget', { targetId: t.targetId }); } catch (e) { /* gone */ } }
+    try { await cdp('Fetch.disable'); } catch (e) { /* closed */ }
+    onPaused = null;
+    rmSync(copy, { recursive: true, force: true });
+  }
+}
+main().catch((e) => { fail('run', e.message); report(); });

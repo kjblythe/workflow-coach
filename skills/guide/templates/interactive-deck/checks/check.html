@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Deck checks</title>
+<link rel="icon" href="data:,">
+<style>
+  body { font: 15px/1.5 ui-monospace, Menlo, monospace; margin: 32px; background: #f4f4f2; color: #1d1e20; }
+  .fail { color: #b3261e; } .pass { color: #1f6b3a; }
+  #frames { position: absolute; left: -9999px; top: 0; width: 800px; height: 600px; }
+</style>
+</head>
+<body>
+<p>The deck's quick checks. Run them with <code>python3 checks/run.py</code>, or open this page in a browser.</p>
+<pre id="result">running...</pre>
+<div id="frames"></div>
+<script src="../slides.js"></script>
+<script src="checks.js"></script>
+</body>
+</html>
