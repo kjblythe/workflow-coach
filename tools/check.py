@@ -170,9 +170,9 @@ for md in public_md + [ROOT / 'docs' / 'index.html']:
 
 # 5. Plugin links -------------------------------------------------------------------------------
 # A real Artifact id is long; short placeholders in the publish script's self-tests (AbC123) don't match.
-FIXED_ARTIFACT = re.compile(r'https://claude\.ai/(?:code/)?artifact/[A-Za-z0-9_-]{16,}')
+FIXED_ARTIFACT = re.compile(r'(?:https?://)?claude\.ai/(?:code/)?artifact/[A-Za-z0-9_-]{16,}')
 for f in sorted(plugin_dir.rglob('*')):
-    if not f.is_file() or f.suffix.lower() in {'.png', '.svg'}:
+    if not f.is_file() or f.suffix.lower() == '.png':
         continue
     counts['plugin files'] += 1
     for n, line in enumerate(f.read_text(errors='replace').splitlines(), 1):

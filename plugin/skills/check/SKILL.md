@@ -71,7 +71,7 @@ target is resolved (never name a target you haven't found): "A fresh reviewer is
 the plan. Say skip to skip it." At a gate, the line also says it takes two to three minutes.
 
 **Skips.** A user who says skip cancels that review; say so in one line. A review the user asks for
-directly always runs. At the guide skill's gate, the first skip gets one line saying the review takes two
+directly is never declined. At the guide skill's gate, the first skip gets one line saying the review takes two
 to three minutes; if they still ask, skip it and say plainly, in one line, that the gate review was
 skipped. Approving the work is never this skill's to do.
 Never treat silence as a skip.
