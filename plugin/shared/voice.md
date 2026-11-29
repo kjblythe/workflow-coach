@@ -127,8 +127,16 @@ first, and waits for their okay.
 ## Long content goes in a Doc
 
 Plans and proposals go in a commentable Claude Doc, not a long chat reply, written once the talk-through
-has settled their shape (`planning-funnel.md`). If Docs isn't available, write a Markdown file with the same sections, and ask
-the user to add `>> note` lines where they want changes.
+has settled their shape (`planning-funnel.md`). Find the Docs type first: the Artifact tool's `list` with
+`scope: "types"`; if the listing says more types exist than it shows, page on or narrow it (`type_query`)
+before deciding. Three outcomes, each said in one line before going on:
+- **Listed:** write it in a Doc from that type.
+- **Not listed** (the listing worked and has no Docs type): this account doesn't have it.
+- **The listing failed,** or there is no Artifact tool in this session: say Claude couldn't check for
+  Docs here, which is not the same as the account lacking it.
+
+Without a Doc, either way, write a Markdown file with the same sections, and ask the user to add
+`>> note` lines where they want changes.
 
 ## Working in a Doc the user comments on
 

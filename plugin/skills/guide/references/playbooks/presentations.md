@@ -39,7 +39,7 @@ clicker is used. These set the sizes and hardware you test on, so never skip it.
 | A presenter view, any beat that animates, live pieces, notes per beat, or the deck is the team's showcase | Interactive deck |
 | Must ship as PowerPoint, or will be edited there | Slides |
 | Static slides, notes per slide at most, a PDF or a PPTX, and the user picked "simpler" | Slides |
-| The Slides type isn't available to this user | Interactive deck, one beat per slide where nothing moves |
+| Slides is not listed (the Artifact tool's `list` with `scope: "types"` worked, paged on or narrowed with `type_query` when it says more types exist, and has no Slides type), or the listing failed and Claude couldn't check, which is not the same as the account lacking it: say which in one line | Interactive deck, one beat per slide where nothing moves |
 
 Offer the interactive deck up front for any talk it would help; don't wait to be asked. In its option
 description, say what it gives that Slides doesn't, in the user's terms ("each point animates in as you
@@ -92,7 +92,7 @@ The Plan tab carries a slide list, one row per slide:
   comment on each step. One large object per slide; change in place; the accent only on what the slide is about (ethos principle 6).
 - **Judge motion before building.** A board can't show motion. Draft each animated beat as a short
   Motion study the user comments on at the exact second ("0:04 lands too fast"). The approved film is
-  the reference the live beat is built to match. Without Motion, build that one slide in the starter
+  the reference the live beat is built to match. Find the Motion type as `motion-video.md` says (listed, not listed, or the listing failed, said in one line); when it isn't listed or couldn't be checked, build that one slide in the starter
   and let the user press through it. Pace for landing: hold after each act, settle in 500 ms or less,
   and cut a scene from a long beat rather than speed it up.
 - **Live pieces get a working slice** in their window or device frame before they are designed around.

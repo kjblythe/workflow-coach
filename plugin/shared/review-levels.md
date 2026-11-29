@@ -6,7 +6,7 @@ merging (the built-in `/code-review` does that).
 
 | Level | Who and how long | When |
 |---|---|---|
-| **Quick** (the default) | One fresh reviewer, one read of the work against the plan and the quality bar, three minutes at most, stopping there with what it didn't get to under Not checked. It reads the pictures and check results Claude already made, spot-checks one result, and never re-renders, re-runs two windows, builds its own tools, measures pixels or reads code to time motion: it judges what a person sees. At most five findings, only ones that would break the work or embarrass its owner. No verifier | Every gate; any review the user asks for without saying "thorough" |
+| **Quick** (the default) | One fresh reviewer, one read of the work against the plan and the quality bar, aiming for three minutes and stopped at five, with what it didn't get to under Not checked. It reads the pictures and check results Claude already made, spot-checks one result, and never re-renders, re-runs two windows, builds its own tools, measures pixels or reads code to time motion: it judges what a person sees. At most five findings, only ones that would break the work or embarrass its owner. No verifier | Every gate; any review the user asks for without saying "thorough" |
 | **Thorough** (rare) | Up to three fresh reviewers, each from one angle, then a verifier that tests every finding. 15 to 20 minutes | Only when the user chooses it: at the final gate of genuinely massive work (a many-chapter report with its own site, say), offered as a question with Quick recommended, or when they ask for "a thorough review" |
 
 A one-pager, a short deck or a leadership summary gets the quick review. Process scales with the work;
@@ -20,7 +20,7 @@ own.
 
 ## When reviews run
 
-- **At each gate,** a quick review of two to three minutes, run unless the user asks to skip it (Announce, then run).
+- **At each gate,** a quick review of about three minutes (five at most), run unless the user asks to skip it (Announce, then run).
 - **Between gates, none,** unless the user asks. A notice after a Docs edit is answered by the next gate.
 - **The user asks:** a quick review, or a thorough one if they say so.
 
@@ -30,7 +30,7 @@ own.
   the plan. Say skip to skip it." No level names or reviewer labels in the chat; labels like "helper
   agent, effort not pinned" belong in a saved report.
 - The user can cancel any review. At a gate, leave out "Say skip to skip it"; if the user asks to skip
-  it, say in one line that it takes two to three minutes; if they still ask, skip it and say in one line
+  it, say in one line that it takes about three minutes, five at most; if they still ask, skip it and say in one line
   what was skipped.
 
 ## Who reviews
