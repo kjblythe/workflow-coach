@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Workflow Coach samples</title>
+<meta name="description" content="Three samples made with Workflow Coach, a Claude Code plugin: a launch review deck, a branch dashboard and a board pack.">
+<link rel="icon" href="data:,">
+<style>
+:root {
+  color-scheme: light dark;
+  --ground: linear-gradient(160deg, #F4F6F9 0%, #EDF0F4 55%, #E6EAF0 100%);
+  --title: #0F1A2C; --body: #3A4558; --mute: #5A6579; --hair: rgba(15,26,44,.12);
+  --coral: #BD4C36; --grid: rgba(15,26,44,.06);
+  --lift: 0 0 0 1px rgba(15,26,44,.08), 0 24px 48px rgba(15,26,44,.14), 0 6px 16px rgba(15,26,44,.10);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: linear-gradient(160deg, #13203A 0%, #0D1729 55%, #0A111E 100%);
+    --title: #EDF1F7; --body: #BFC9D8; --mute: #8592A6; --hair: rgba(190,205,230,.12);
+    --coral: #F39A7C; --grid: rgba(173,196,232,.07);
+    --lift: 0 0 0 1px rgba(255,255,255,.07), 0 30px 64px rgba(0,0,0,.5), 0 8px 22px rgba(0,0,0,.34);
+  }
+}
+* { box-sizing: border-box; }
+html { background: #E6EAF0; }
+@media (prefers-color-scheme: dark) { html { background: #0A111E; } }
+body {
+  margin: 0; min-height: 100vh; background: var(--ground); color: var(--body);
+  font: 17px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+main { max-width: 960px; margin: 0 auto; padding: 32px 16px 64px; }
+.hero { display: block; width: 100%; height: auto; border-radius: 14px; box-shadow: var(--lift); }
+h1 { margin: 40px 0 8px; color: var(--title); font-size: 28px; line-height: 1.2; letter-spacing: -0.01em; }
+.lede { margin: 0 0 40px; max-width: 46em; }
+.samples { list-style: none; margin: 0; padding: 0; display: grid; gap: 48px; }
+.sample a.tile { display: block; border-radius: 12px; outline-offset: 4px; }
+.sample a.tile:focus-visible { outline: 2px solid var(--coral); }
+.sample img { display: block; width: 100%; height: auto; border-radius: 12px; }
+.sample h2 { margin: 16px 0 4px; color: var(--title); font-size: 20px; line-height: 1.3; }
+.sample p { margin: 0; }
+.sample p a { color: var(--coral); font-weight: 600; text-underline-offset: 3px; }
+footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--hair); color: var(--mute); font-size: 15px; }
+footer a { color: inherit; }
+</style>
+</head>
+<body>
+<main>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="images/hero-dark.webp">
+    <img class="hero" src="images/hero-light.webp" width="2560" height="1280" alt="Workflow Coach, a Claude Code plugin. Claude works best with you. You work best with Claude. A terraced terrain with a rough dotted path across it and a smooth path lifted above, marked at Plan, Design and Build.">
+  </picture>
+
+  <h1>Samples made with Workflow Coach</h1>
+  <p class="lede">Each began as a fictional brief and a folder of messy source files.</p>
+
+  <ul class="samples">
+    <li class="sample">
+      <a class="tile" href="samples/lamelle-launch-review/" aria-label="Open the live Lamelle launch review deck">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="images/tile-lamelle-dark.webp">
+          <img src="images/tile-lamelle-light.webp" width="1920" height="1080" alt="A slide from the Lamelle launch review: a beam of light stopped by a wall of plates.">
+        </picture>
+      </a>
+      <h2>Should Lamelle launch Synthesis in January?</h2>
+      <p>A launch review built from customer interviews, survey answers and beta data. <a href="samples/lamelle-launch-review/">Open the live deck →</a></p>
+    </li>
+    <li class="sample">
+      <a class="tile" href="samples/halvercombe-dashboard/" aria-label="Open the live Halvercombe branch dashboard">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="images/tile-dashboard-dark.webp">
+          <img src="images/tile-dashboard-light.webp" width="1920" height="1080" alt="The Halvercombe branch dashboard: a summary sentence beside five figures.">
+        </picture>
+      </a>
+      <h2>How are Halvercombe's eight branches doing?</h2>
+      <p>A branch dashboard built from a year of weekly exports. <a href="samples/halvercombe-dashboard/">Open the live dashboard →</a></p>
+    </li>
+    <li class="sample">
+      <a class="tile" href="samples/halvercombe-board-pack/" aria-label="Open the live Halvercombe board pack deck">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="images/tile-board-pack-dark.webp">
+          <img src="images/tile-board-pack-light.webp" width="1920" height="1080" alt="A slide from the Halvercombe board pack: Saturday visitors as spheres in glass tubes.">
+        </picture>
+      </a>
+      <h2>What should Halvercombe's trustees decide?</h2>
+      <p>A board pack from the same library service: the year in review and four decisions. <a href="samples/halvercombe-board-pack/">Open the live deck →</a></p>
+    </li>
+  </ul>
+
+  <footer>
+    Workflow Coach is a Claude Code plugin. <a href="https://github.com/kjblythe/workflow-coach">See it on GitHub</a>.
+    Halvercombe and Lamelle are fictional.
+  </footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sources</title>
+<meta name="description" content="Lamelle, Synthesis launch review: too few people start. The Connect sources panel splits into two workspaces; their connected sources light the people below, and with two or more sources nearly three times as many keep using Synthesis.">
+<style>
+:root{--sans:"Instrument Sans","Helvetica Neue",Arial,sans-serif;--mono:"Azeret Mono",Menlo,Consolas,monospace}
+html,body{margin:0;background:#15171c;font-family:var(--sans)}
+.wrap{width:1600px;transform-origin:0 0}
+.slide{position:relative;width:1600px;height:900px;overflow:hidden;font-family:var(--sans);
+  --ink:#1B1E25;--ink2:#4A4F5C;--cap:#5E6370;--win:#FFFFFF;--winHi:#FFF7F8;--hair:#D3D8E2;--bar:#D2D7E0;--sunk:#E4E7EE;
+  --on:#8C1237;--onGlow:rgba(200,35,76,.45);--off:#C9CDD5;--cone:rgba(255,190,204,.55);--coneEdge:rgba(200,35,76,0);
+  --pDim:#C3C8D1;--pDim2:#A9AFBA;--pLit1:#F27896;--pLit2:#B5163F;--pGlow:rgba(200,35,76,.45);--shelf:rgba(27,30,37,.10);
+  --gridl:rgba(92,107,133,.10);--watch:#87570E;--labBg:rgba(255,255,255,.82);
+  background:radial-gradient(ellipse 980px 760px at 1120px 420px,#FFFFFF 0%,#EEF0F4 52%,#E0E3EA 100%);color:var(--ink)}
+.slide[data-theme="dark"]{--ink:#F3F1F4;--ink2:#E3D8DD;--cap:#D2C2CA;--win:#4A1D35;--winHi:#56223F;--hair:rgba(255,255,255,.11);--bar:rgba(255,255,255,.20);--sunk:rgba(255,255,255,.08);
+  --on:#FF8FA6;--onGlow:rgba(255,143,166,.8);--off:rgba(255,255,255,.18);--cone:rgba(255,170,190,.30);--coneEdge:rgba(255,143,166,0);
+  --pDim:rgba(255,255,255,.16);--pDim2:rgba(255,255,255,.08);--pLit1:#FFFFFF;--pLit2:#FF9DB3;--pGlow:rgba(255,143,166,.75);--shelf:rgba(0,0,0,.25);
+  --gridl:rgba(255,201,207,.07);--watch:#E0A443;--labBg:rgba(58,20,40,.78);
+  background:radial-gradient(ellipse 1000px 780px at 1120px 420px,#7A1640 0%,#561934 38%,#3A1428 70%,#280D1B 100%)}
+.grid{position:absolute;left:640px;top:0;right:0;bottom:0;background-image:linear-gradient(var(--gridl) 1px,transparent 1px),linear-gradient(90deg,var(--gridl) 1px,transparent 1px);background-size:24px 24px;
+  -webkit-mask-image:radial-gradient(ellipse 55% 60% at 52% 50%,#000 30%,transparent 88%);mask-image:radial-gradient(ellipse 55% 60% at 52% 50%,#000 30%,transparent 88%)}
+.words{position:absolute;left:96px;top:120px;width:470px;z-index:3}
+.eyebrow{margin:0;font:500 14px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--cap)}
+.status{display:inline-flex;align-items:center;gap:9px;margin:28px 0 0;height:34px;padding:0 15px 0 12px;border-radius:17px;font:600 14px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--watch);box-shadow:inset 0 0 0 1.5px var(--watch)}
+.status svg{width:13px;height:13px;display:block}
+.title{margin:22px 0 0;font:600 68px/1.03 var(--sans);font-stretch:87.5%;letter-spacing:-.02em;text-wrap:balance}
+.lead{margin:26px 0 0;font:400 23px/1.5 var(--sans);color:var(--ink2)}
+.hero{position:absolute;left:96px;top:572px;display:flex;align-items:baseline;gap:18px;z-index:3}
+.hero .v{font:600 92px/1 var(--sans);font-stretch:87.5%;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.hero .u{font:400 20px/1.4 var(--sans);color:var(--ink2)}.hero .u b{font-weight:600;color:var(--ink)}
+.source{position:absolute;left:96px;width:540px;bottom:62px;margin:0;font:500 12px/1.55 var(--mono);letter-spacing:.04em;color:var(--cap);z-index:3}
+.foot{position:absolute;left:96px;right:96px;bottom:22px;display:flex;justify-content:space-between;align-items:center;z-index:3}
+.foot .mk{width:32px;height:32px;display:block}.foot .num{font:500 13px var(--mono);letter-spacing:.08em;color:var(--cap)}
+/* the product: Connect your sources */
+.panel{position:absolute;left:0;top:0;width:400px;border-radius:14px;transform-origin:50% 0;background:linear-gradient(180deg,var(--winHi),var(--win));z-index:2;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 0 0 1px var(--hair),0 30px 60px -24px rgba(90,15,46,.38)}
+.slide[data-theme="dark"] .panel{box-shadow:inset 0 1px 0 rgba(255,201,207,.35),0 0 0 1px rgba(255,177,185,.22),0 30px 70px -24px rgba(10,2,6,.7)}
+.panel .hd{padding:18px 20px 12px;border-bottom:1px solid var(--hair)}
+.panel .hd b{display:block;font:600 19px var(--sans);font-stretch:87.5%;color:var(--ink)}
+.panel .hd span{display:block;margin-top:4px;font:500 11.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--cap)}
+.src{display:flex;align-items:center;gap:12px;height:46px;padding:0 20px;border-bottom:1px solid var(--hair)}
+.src:last-child{border-bottom:0}
+.src .ic{width:24px;height:24px;border-radius:6px;background:var(--sunk);display:grid;place-items:center;color:var(--cap)}
+.src .nm{flex:1;font:500 16px var(--sans);color:var(--ink)}
+.tg{position:relative;width:38px;height:22px;border-radius:11px;background:var(--off)}
+.tg i{position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.tg .fill{position:absolute;inset:0;border-radius:11px;background:var(--on);opacity:0;box-shadow:0 0 14px var(--onGlow)}
+.wlab{position:absolute;font:600 13px/1.3 var(--mono);padding:6px 10px;border-radius:8px;background:var(--labBg);letter-spacing:.07em;text-transform:uppercase;color:var(--ink);white-space:nowrap;text-align:center;z-index:3}
+.wlab small{display:block;font:500 12px var(--mono);letter-spacing:.04em;text-transform:none;color:var(--cap);margin-top:2px}
+.pct{position:absolute;font:600 64px/1 var(--sans);font-stretch:87.5%;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--ink);text-align:center;width:200px;z-index:3}
+.pct small{display:block;font:500 12.5px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--cap);margin-top:8px}
+svg.stage{position:absolute;left:0;top:0;width:1600px;height:900px;overflow:visible;z-index:1}
+.ctl{height:84px;display:flex;align-items:center;gap:14px;padding:0 32px;background:#1d2028}
+.ctl button{font:600 15px var(--sans);color:#fff;background:#8C1237;border:0;border-radius:8px;height:44px;padding:0 18px;cursor:pointer}
+.ctl button.g{background:transparent;color:#e9eaee;border:1px solid #4a4f5c}
+.ctl input{flex:1;accent-color:#C8234C}.ctl .time{font:500 15px var(--mono);color:#e9eaee;width:70px;text-align:right}
+@media (prefers-reduced-motion:reduce){.ctl{display:none}}
+</style><style>@font-face{font-family:"Instrument Sans";font-style:normal;font-weight:400 700;font-stretch:75% 100%;font-display:block;src:url("../fonts/instrument-sans-latin.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Instrument Sans";font-style:normal;font-weight:400 700;font-stretch:75% 100%;font-display:block;src:url("../fonts/instrument-sans-latin-ext.woff2") format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Azeret Mono";font-style:normal;font-weight:400 600;font-display:block;src:url("../fonts/azeret-mono-latin.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Azeret Mono";font-style:normal;font-weight:400 600;font-display:block;src:url("../fonts/azeret-mono-latin-ext.woff2") format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap">
+<div class="slide" id="slide">
+  <div class="grid"></div>
+  <svg class="stage" id="stage"></svg>
+  <div id="panels"></div>
+  <div class="wlab" id="lA"></div><div class="wlab" id="lB"></div>
+  <div class="pct" id="pA"></div><div class="pct" id="pB"></div>
+  <div class="words">
+    <p class="eyebrow" data-in="0">Synthesis launch review · Activation</p>
+    <span class="status" id="status" data-in="7300"></span>
+    <h1 class="title" data-in="80">Sources decide who keeps using it</h1>
+    <p class="lead" data-in="240">Too few people start. Of those who do, nearly three times as many keep going where two or more sources are connected.</p>
+  </div>
+  <div class="hero" data-in="7200"><span class="v">19.8%</span><span class="u">of enabled seats active<br>in the best week.<br><b>Target: 30%.</b></span></div>
+  <p class="source" data-in="7500">Each group shown per 100 people. Customer workspaces; people who first ran Synthesis in beta weeks 1–4: 54 of 243 still active four weeks later with 0–1 sources, 543 of 886 with 2+. Week 8: 915 active of 4,631 enabled seats. Panel shown with placeholder names. Source: Synthesis exports, Oct 14, 2026.</p>
+  <div class="foot"><img class="mk" src="../media/lamelle-mark-small.svg" alt="Lamelle"></div>
+</div>
+<div class="ctl"><button id="replay">Replay</button><button class="g" id="skip">Skip</button><button class="g" id="theme">Light / dark</button><input id="scrub" type="range" min="0" max="8400" step="10" value="0"><span class="time" id="time">0.0 s</span></div>
+</div>
+<script>
+const Q=new URLSearchParams(location.search), DARK=Q.get('theme')==='dark'||location.hash==='#dark';
+document.getElementById('slide').dataset.theme=DARK?'dark':'light';
+document.getElementById('status').innerHTML='<svg viewBox="0 0 14 14"><path d="M7 1.8l5.6 10H1.4z" fill="currentColor"/></svg>Not yet';
+const NS='http://www.w3.org/2000/svg'; function el(p,t,a){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e}
+const SOURCES=['Support tickets','Call recordings','Sales notes','App reviews','Survey answers','Interview notes'];
+const ICON='<svg viewBox="0 0 14 14" width="12" height="12"><rect x="2" y="3" width="10" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M4.5 6h5M4.5 8.2h3" stroke="currentColor" stroke-width="1.2"/></svg>';
+// two copies of the same panel: workspace A connects one source, B connects three
+const ON={A:[0],B:[0,1,3]};
+const panels={};
+['A','B'].forEach(w=>{const d=document.createElement('div');d.className='panel';
+  d.innerHTML=`<div class="hd"><b>Connect your sources</b><span>Synthesis · workspace settings</span></div>`+SOURCES.map((n,i)=>`<div class="src"><span class="ic">${ICON}</span><span class="nm">${n}</span><span class="tg" data-i="${i}"><span class="fill"></span><i></i></span></div>`).join('');
+  document.getElementById('panels').appendChild(d); panels[w]={el:d,tg:[...d.querySelectorAll('.tg')]};});
+// the people: 100 under each workspace; lit = still using Synthesis four weeks later (22 and 61 per 100)
+const svg=document.getElementById('stage');
+const defs=el(svg,'defs',{}); defs.innerHTML=`
+ <radialGradient id="pl" cx=".38" cy=".3" r=".75"><stop offset="0" stop-color="${DARK?'#FFFFFF':'#F79AB0'}"/><stop offset=".55" stop-color="${DARK?'#FFB8C8':'#D63A5E'}"/><stop offset="1" stop-color="${DARK?'#FF7F9C':'#8C1237'}"/></radialGradient>
+ <radialGradient id="pd" cx=".38" cy=".3" r=".75"><stop offset="0" stop-color="${DARK?'rgba(255,255,255,.30)':'#D9DDE4'}"/><stop offset="1" stop-color="${DARK?'rgba(255,255,255,.10)':'#A6ACB8'}"/></radialGradient>
+ <linearGradient id="cone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${DARK?'rgba(255,170,190,.42)':'rgba(214,58,94,.32)'}"/><stop offset="1" stop-color="${DARK?'rgba(255,170,190,0)':'rgba(214,58,94,0)'}"/></linearGradient>
+ <filter id="pg" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
+const G={A:{cx:880,lit:22},B:{cx:1310,lit:61}}, ROWS=10, COLS=10, FY0=400, FY1=660;
+const people={A:[],B:[]}, beams={A:[],B:[]}, floors={};
+let seed=3; const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const rowY=r=>FY0+(FY1-FY0)*Math.pow(r/(ROWS-1),1.25), rowS=r=>.62+.38*(r/(ROWS-1));   // perspective: rows recede toward the top
+['A','B'].forEach(w=>{
+  const fl=el(svg,'g',{opacity:0}); floors[w]=fl;
+  const half=r=>150*rowS(r);
+  el(fl,'polygon',{points:`${G[w].cx-half(0)-18} ${FY0-14} ${G[w].cx+half(0)+18} ${FY0-14} ${G[w].cx+half(ROWS-1)+22} ${FY1+18} ${G[w].cx-half(ROWS-1)-22} ${FY1+18}`,
+    fill:DARK?'rgba(255,255,255,.05)':'rgba(255,255,255,.65)',stroke:DARK?'rgba(255,201,207,.22)':'rgba(140,18,55,.18)','stroke-width':1});
+  for(let r=0;r<ROWS;r+=3) el(fl,'line',{x1:G[w].cx-half(r)-14,x2:G[w].cx+half(r)+14,y1:rowY(r)+9*rowS(r),y2:rowY(r)+9*rowS(r),stroke:DARK?'rgba(255,201,207,.10)':'rgba(92,107,133,.12)'});
+  // one beam per connected source, each the same strength
+  ON[w].forEach((i,j)=>{const g=el(svg,'polygon',{fill:'url(#cone)',opacity:0}); beams[w].push({g,i});});
+  const order=[...Array(100).keys()].sort(()=>rnd()-.5), litSet=new Set(order.slice(0,G[w].lit));
+  for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){
+    const i=r*COLS+c, sc=rowS(r), x=G[w].cx+(c-(COLS-1)/2)*30*sc, y=rowY(r), rad=8.5*sc;
+    const g=el(svg,'g',{opacity:0});
+    el(g,'ellipse',{cx:x+1,cy:y+rad*.95,rx:rad*1.05,ry:rad*.3,fill:DARK?'rgba(0,0,0,.35)':'rgba(58,20,40,.16)'});
+    el(g,'circle',{cx:x,cy:y,r:rad,fill:'url(#pd)'});
+    const L=el(g,'circle',{cx:x,cy:y,r:rad,fill:'url(#pl)',filter:'url(#pg)',opacity:0});
+    people[w].push({g,L,lit:litSet.has(i),r,c});
+  }
+});
+// layout over time
+const END=8400, T={in:300,flip:1000,split:1900,flipB:2500,pull:3500,pullD:1300,crowd:4900,light:4900,lightD:700,stay:6400,num:6600};
+const clamp=x=>Math.max(0,Math.min(1,x)), p=(t,s,d)=>clamp((t-s)/d), ease=x=>1-Math.pow(1-x,3), io=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const reg=t=>{const c=[.2,.7,.1,1];let lo=0,hi=1;for(let k=0;k<22;k++){const m=(lo+hi)/2,bx=3*c[0]*m*(1-m)**2+3*c[2]*m*m*(1-m)+m**3;bx<t?lo=m:hi=m;}const m=(lo+hi)/2;return 3*c[1]*m*(1-m)**2+3*c[3]*m*m*(1-m)+m**3;};
+const ins=[...document.querySelectorAll('[data-in]')];
+const lA=document.getElementById('lA'), lB=document.getElementById('lB'), pA=document.getElementById('pA'), pB=document.getElementById('pB');
+lA.innerHTML='0–1 sources connected<small>per 100 of 243 people</small>'; lB.innerHTML='2+ sources connected<small>per 100 of 886 people</small>';
+function setToggle(t,k){t.querySelector('.fill').style.opacity=k; t.querySelector('i').style.transform=`translateX(${16*k}px)`;}
+function render(t){
+  ins.forEach(e=>{const k=ease(p(t,+e.dataset.in,520));e.style.opacity=k;e.style.transform=`translate(${(1-k)*-8}px,${(1-k)*-8}px)`;});
+  const a=reg(p(t,T.in,700)), sp=io(p(t,T.split,900)), pl=io(p(t,T.pull,T.pullD));
+  // 1 one panel, large; 2 it splits into two workspaces; 3 the camera pulls back and they rise to the top, becoming the light above their people
+  const big=1.25, mid=.92, small=.70;
+  ['A','B'].forEach((w,wi)=>{
+    const P=panels[w].el, s=(big+(mid-big)*sp)+(small-mid)*pl;
+    const x0=1095-200, x1=G[w].cx-200;
+    const x=x0+(x1-x0)*sp, y=150+(1-a)*-24+(40-150)*pl;
+    P.style.transform=`translate(${x+(1-a)*-24}px,${y}px) scale(${s})`; P.style.transformOrigin='50% 0';
+    P.style.opacity=wi?Math.min(1,sp*2)*Math.min(1,a*1.4):Math.min(1,a*1.4);
+    panels[w].tg.forEach((tg,i)=>{let k=0; if(ON[w].includes(i)){ k = i===0? ease(p(t,T.flip,320)) : ease(p(t,T.flipB+ON[w].indexOf(i)*220,320)); } setToggle(tg,k);});
+    // a beam leaves each connected toggle and falls to the crowd; the people appear where it lands
+    const lk=ease(p(t,T.light,T.lightD));
+    const pr=P.getBoundingClientRect(), wr=document.getElementById('wrap').getBoundingClientRect(), k=wr.width/1600;
+    beams[w].forEach((bm,j)=>{const tg=panels[w].tg[bm.i].getBoundingClientRect();
+      const tx=(tg.left+tg.width/2-wr.left)/k, ty=(tg.bottom-wr.top)/k, spread=150, n=ON[w].length, off=(j-(n-1)/2)*44;
+      bm.g.setAttribute('points',`${tx-4} ${ty} ${tx+4} ${ty} ${G[w].cx+off+spread*.55} ${FY1+18} ${G[w].cx+off-spread*.55} ${FY1+18}`);
+      bm.g.setAttribute('opacity',lk*(DARK?.55:.6));});
+    floors[w].setAttribute('opacity',ease(p(t,T.light+200,600)));
+    people[w].forEach(o=>{const born=T.light+300+(o.r*45+o.c*8);
+      o.g.setAttribute('opacity',ease(p(t,born,320)));
+      o.L.setAttribute('opacity',o.lit?ease(p(t,born+700,360)):0);});
+  });
+  const lab=ease(p(t,T.crowd+300,420));
+  [[lA,G.A.cx],[lB,G.B.cx]].forEach(([e,cx])=>{e.style.left=(cx-130)+'px';e.style.width='260px';e.style.top=(FY0-66)+'px';e.style.opacity=lab;});
+  const nk=ease(p(t,T.num,700));
+  [[pA,G.A.cx,22],[pB,G.B.cx,61]].forEach(([e,cx,v])=>{e.style.left=(cx-100)+'px';e.style.top=(FY1+34)+'px';e.style.opacity=Math.min(1,nk*2);
+    e.innerHTML=Math.round(v*nk)+'%<small>still using it<br>4 weeks later</small>';});
+  scrub.value=t; time.textContent=(t/1000).toFixed(1)+' s';
+}
+const scrub=document.getElementById('scrub'), time=document.getElementById('time');
+let t0,raf; function play(){cancelAnimationFrame(raf);t0=performance.now();const fr=n=>{const t=Math.min(END,n-t0);render(t);if(t<END)raf=requestAnimationFrame(fr)};raf=requestAnimationFrame(fr);}
+document.getElementById('replay').onclick=play; document.getElementById('skip').onclick=()=>{cancelAnimationFrame(raf);render(END)};
+document.getElementById('theme').onclick=()=>{location.hash=DARK?'light':'dark';location.reload();};
+scrub.oninput=()=>{cancelAnimationFrame(raf);render(+scrub.value)};
+function fit(){document.getElementById('wrap').style.transform=`scale(${Math.min(1,innerWidth/1600)})`}addEventListener('resize',fit);fit();
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.fonts.ready.then(()=>{ if(Q.has('rest')||reduce) render(END); else if(Q.has('t')) render(+Q.get('t')); else play(); });
+</script>
+
+<style>.ctl,.bar{display:none!important}</style>
+<script>
+(function(){
+  if (window.parent === window) return;
+  const say = (m) => parent.postMessage(m, '*');
+  let loop = null, tv = 0, last = 0, rate = 1, drawing = false;
+  const setDrawing = (v) => { if (drawing !== v) { drawing = v; say({ type: 'piece:playing', playing: v }); } };
+  const stop = () => { cancelAnimationFrame(loop); try { cancelAnimationFrame(raf); } catch (e) {} };
+  function frame(n) {
+    tv = Math.min(END, tv + (n - last) * rate); last = n; render(tv); say({ type: 'piece:clock', t: tv });
+    if (tv < END) loop = requestAnimationFrame(frame); else setDrawing(false);
+  }
+  function play(from = 0) { stop(); tv = Math.max(0, Math.min(END, from)); rate = 1; render(tv); last = performance.now(); setDrawing(true); loop = requestAnimationFrame(frame); }
+  function rest() { stop(); render(END); setDrawing(false); }
+  /* a press mid-drawing: the rest of it plays fast, never a jump */
+  function finish() { if (drawing) rate = Math.max(rate, (END - tv) / 260); }
+  /* the study sets itself up once its fonts are in (positions read from the text); a step sent
+     before then waits for it */
+  let ready = false, pending = null;
+  const apply = (d) => {
+    if (d.type === 'deck:step') d.mode === 'play' ? play() : rest();
+    if (d.type === 'deck:finish') finish();
+    if (d.type === 'deck:resume') play(d.t);            /* the same moment, redrawn in the other palette */
+  };
+  addEventListener('message', (e) => { const d = e.data || {}; if (ready) apply(d); else if (d.type === 'deck:step' || d.type === 'deck:resume') pending = d; });
+  addEventListener('keydown', (e) => { if (!/^[fFpP]$/.test(e.key)) say({ type: 'piece:key', key: e.key, shiftKey: e.shiftKey }); });   /* no full screen or presenter view */
+  /* a click on the slide is a press, as it is on the deck */
+  addEventListener('click', (e) => say({ type: 'piece:key', key: ' ', shiftKey: e.shiftKey }));
+  document.fonts.ready.then(() => { ready = true; say({ type: 'piece:ready', steps: 1 }); if (pending) apply(pending); });
+})();
+</script>
+</body></html>

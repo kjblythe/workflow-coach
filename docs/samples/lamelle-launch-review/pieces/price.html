@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Price</title>
+<meta name="description" content="Lamelle, Synthesis launch review: the price test can't pick a price. The pricing cards rise to their conversion; the $20 card's lift came from a trial campaign, and each price ran in a different region.">
+<style>
+:root{--sans:"Instrument Sans","Helvetica Neue",Arial,sans-serif;--mono:"Azeret Mono",Menlo,Consolas,monospace}
+html,body{margin:0;background:#15171c;font-family:var(--sans)}
+.wrap{width:1600px;transform-origin:0 0}
+.slide{position:relative;width:1600px;height:900px;overflow:hidden;font-family:var(--sans);
+  --ink:#1B1E25;--ink2:#4A4F5C;--cap:#5E6370;--win:#FFFFFF;--winHi:#FFF7F8;--hair:#D3D8E2;--bar:#D2D7E0;--sunk:#E4E7EE;--garnet:#8C1237;
+  --col:linear-gradient(90deg,rgba(255,255,255,.75),rgba(236,239,245,.45) 60%,rgba(255,255,255,.7));--colEdge:rgba(140,18,55,.22);--colRim:rgba(255,255,255,1);
+  --trial:repeating-linear-gradient(135deg,rgba(135,87,14,.30) 0 6px,rgba(135,87,14,.10) 6px 12px);--trialEdge:#87570E;--trialInk:#6B4409;
+  --floor:rgba(27,30,37,.10);--gridl:rgba(92,107,133,.10);--status:#5E6370;--tagBg:rgba(255,255,255,.85);
+  background:radial-gradient(ellipse 980px 760px at 1120px 470px,#FFFFFF 0%,#EEF0F4 52%,#E0E3EA 100%);color:var(--ink)}
+.slide[data-theme="dark"]{--ink:#F3F1F4;--ink2:#E3D8DD;--cap:#D2C2CA;--win:#4A1D35;--winHi:#56223F;--hair:rgba(255,255,255,.11);--bar:rgba(255,255,255,.20);--sunk:rgba(255,255,255,.08);--garnet:#FF8FA6;
+  --col:linear-gradient(90deg,rgba(255,220,228,.18),rgba(255,220,228,.06) 60%,rgba(255,220,228,.16));--colEdge:rgba(255,177,185,.30);--colRim:rgba(255,201,207,.7);
+  --trial:repeating-linear-gradient(135deg,rgba(224,164,67,.40) 0 6px,rgba(224,164,67,.14) 6px 12px);--trialEdge:#E0A443;--trialInk:#F2C27A;
+  --floor:rgba(0,0,0,.30);--gridl:rgba(255,201,207,.07);--status:#B3A4AC;--tagBg:rgba(58,20,40,.80);
+  background:radial-gradient(ellipse 1000px 780px at 1120px 470px,#7A1640 0%,#561934 38%,#3A1428 70%,#280D1B 100%)}
+.grid{position:absolute;left:640px;top:0;right:0;bottom:0;background-image:linear-gradient(var(--gridl) 1px,transparent 1px),linear-gradient(90deg,var(--gridl) 1px,transparent 1px);background-size:24px 24px;
+  -webkit-mask-image:radial-gradient(ellipse 55% 60% at 52% 50%,#000 30%,transparent 88%);mask-image:radial-gradient(ellipse 55% 60% at 52% 50%,#000 30%,transparent 88%)}
+.words{position:absolute;left:96px;top:120px;width:470px;z-index:3}
+.eyebrow{margin:0;font:500 14px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--cap)}
+.status{display:inline-flex;align-items:center;gap:9px;margin:28px 0 0;height:34px;padding:0 15px 0 12px;border-radius:17px;font:600 14px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--status);box-shadow:inset 0 0 0 1.5px var(--status)}
+.status svg{width:13px;height:13px;display:block}
+.title{margin:22px 0 0;font:600 64px/1.04 var(--sans);font-stretch:87.5%;letter-spacing:-.02em;text-wrap:balance}
+.lead{margin:24px 0 0;font:400 22px/1.5 var(--sans);color:var(--ink2)}
+.hero{position:absolute;left:96px;top:592px;display:flex;align-items:baseline;gap:18px;z-index:3}
+.hero .v{font:600 62px/1 var(--sans);font-stretch:87.5%;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.hero .u{font:400 20px/1.4 var(--sans);color:var(--ink2)}.hero .u b{font-weight:600;color:var(--ink)}
+.source{position:absolute;left:96px;width:540px;bottom:62px;margin:0;font:500 12px/1.55 var(--mono);letter-spacing:.04em;color:var(--cap);z-index:3}
+.foot{position:absolute;left:96px;right:96px;bottom:22px;display:flex;justify-content:space-between;align-items:center;z-index:3}
+.foot .mk{width:32px;height:32px;display:block}.foot .num{font:500 13px var(--mono);letter-spacing:.08em;color:var(--cap)}
+/* the product: the add-on's pricing cards */
+.page{position:absolute;left:640px;top:120px;width:840px;height:560px;border-radius:16px;background:linear-gradient(180deg,var(--winHi),var(--win));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 0 0 1px var(--hair),0 30px 60px -24px rgba(90,15,46,.38)}
+.slide[data-theme="dark"] .page{box-shadow:inset 0 1px 0 rgba(255,201,207,.35),0 0 0 1px rgba(255,177,185,.22),0 30px 70px -24px rgba(10,2,6,.7)}
+.page .ph{padding:28px 32px 0;font:600 26px var(--sans);font-stretch:87.5%;color:var(--ink)}
+.page .ps{padding:6px 32px 0;font:500 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--cap)}
+.card{position:absolute;width:220px;height:250px;border-radius:14px;background:linear-gradient(180deg,var(--winHi),var(--win));z-index:2;transform-origin:50% 100%;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 0 0 1px var(--hair),0 18px 34px -16px rgba(90,15,46,.45)}
+.slide[data-theme="dark"] .card{box-shadow:inset 0 1px 0 rgba(255,201,207,.40),0 0 0 1px rgba(255,177,185,.25),0 18px 34px -16px rgba(10,2,6,.8)}
+.card .tier{padding:18px 20px 0;font:500 11.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--cap)}
+.card .pr{padding:8px 20px 0;font:600 52px/1 var(--sans);font-stretch:87.5%;letter-spacing:-.02em;color:var(--ink)}
+.card .pr small{font:500 14px var(--sans);letter-spacing:0;color:var(--cap);margin-left:6px}
+.card .ln{margin:14px 20px 0;height:7px;border-radius:4px;background:var(--bar)}
+.card .btn{position:absolute;left:20px;right:20px;bottom:18px;height:38px;border-radius:10px;background:var(--garnet);opacity:.9}
+.card .rate{position:absolute;left:0;right:0;top:-54px;text-align:center;font:600 34px/1 var(--sans);font-stretch:87.5%;font-variant-numeric:tabular-nums;color:var(--ink)}
+.card .rate small{display:block;font:500 11.5px var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--cap);margin-top:5px}
+.colm{position:absolute;width:150px;border-radius:4px 4px 0 0;background:var(--col);box-shadow:inset 0 1px 0 var(--colRim),inset 1px 0 0 var(--colRim),0 0 0 1px var(--colEdge);z-index:1}
+.trial{position:absolute;width:150px;background:var(--trial);box-shadow:0 0 0 1.4px var(--trialEdge);z-index:1;border-radius:2px}
+.trialghost{position:absolute;width:220px;height:250px;border:1.5px dashed var(--trialEdge);box-sizing:border-box;z-index:1;border-radius:14px}
+.tlab{position:absolute;font:600 12.5px/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--trialInk);white-space:nowrap;z-index:4}
+.tlab small{display:block;font:500 12px var(--mono);letter-spacing:.03em;text-transform:none;margin-top:2px}
+.reg{position:absolute;width:220px;text-align:center;padding:8px 0;border-radius:9px;background:var(--tagBg);box-shadow:inset 0 0 0 1px var(--hair);font:600 12.5px/1.3 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--ink);z-index:4}
+.reg small{display:block;font:500 11.5px var(--mono);letter-spacing:.03em;text-transform:none;color:var(--cap);margin-top:2px}
+.floor{position:absolute;left:640px;width:840px;height:30px;border-radius:50%;background:radial-gradient(closest-side,var(--floor),transparent)}
+.ctl{height:84px;display:flex;align-items:center;gap:14px;padding:0 32px;background:#1d2028}
+.ctl button{font:600 15px var(--sans);color:#fff;background:#8C1237;border:0;border-radius:8px;height:44px;padding:0 18px;cursor:pointer}
+.ctl button.g{background:transparent;color:#e9eaee;border:1px solid #4a4f5c}
+.ctl input{flex:1;accent-color:#C8234C}.ctl .time{font:500 15px var(--mono);color:#e9eaee;width:70px;text-align:right}
+
+.scene3{position:absolute;inset:0;perspective:1800px;perspective-origin:66% 40%;z-index:2}
+.fc{position:absolute;width:250px;height:340px;transform-style:preserve-3d}
+.fc .face{position:absolute;inset:0;border-radius:16px;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:linear-gradient(180deg,var(--winHi),var(--win));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 0 0 1px var(--hair),0 24px 44px -20px rgba(90,15,46,.45)}
+.slide[data-theme="dark"] .fc .face{box-shadow:inset 0 1px 0 rgba(255,201,207,.40),0 0 0 1px rgba(255,177,185,.25),0 24px 44px -20px rgba(10,2,6,.8)}
+.fc .back{transform:rotateY(180deg)}
+.fc .tier{padding:22px 22px 0;font:500 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--cap)}
+.fc .pr{padding:10px 22px 0;font:600 64px/1 var(--sans);font-stretch:87.5%;letter-spacing:-.02em;color:var(--ink)}
+.fc .pr small{font:500 15px var(--sans);letter-spacing:0;color:var(--cap);margin-left:6px}
+.fc .ln{margin:16px 22px 0;height:8px;border-radius:4px;background:var(--bar)}
+.fc .btn{position:absolute;left:22px;right:22px;bottom:22px;height:44px;border-radius:11px;background:var(--garnet);opacity:.9;display:grid;place-items:center;font:600 15px var(--sans);color:#fff}
+.fc .bk{padding:22px}
+.fc .bk .k{font:500 11.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--cap)}
+.fc .bk .rg{margin-top:6px;font:600 26px/1.1 var(--sans);font-stretch:87.5%;color:var(--ink)}
+.fc .bk .of{margin-top:4px;font:500 15px var(--sans);color:var(--ink2)}
+.fc .bk .cv{margin-top:26px;font:600 72px/1 var(--sans);font-stretch:87.5%;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--ink)}
+.fc .bk .cvl{margin-top:6px;font:500 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--cap)}
+.fc .bk .pp{position:absolute;left:22px;bottom:22px;font:600 22px var(--sans);font-stretch:87.5%;color:var(--cap)}
+.camp{position:absolute;width:236px;height:150px;border-radius:12px;z-index:3;padding:16px 18px;box-sizing:border-box;
+  background:linear-gradient(180deg,#FFF6E3,#FBE8C3);box-shadow:0 0 0 1.5px #87570E,0 18px 30px -14px rgba(90,60,10,.5);color:#4A3006;transform-origin:20% 0}
+.slide[data-theme="dark"] .camp{background:linear-gradient(180deg,#5A4114,#3F2C0B);box-shadow:0 0 0 1.5px #E0A443,0 18px 30px -14px rgba(0,0,0,.6);color:#F7DDA6}
+.camp b{display:block;font:600 12.5px/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.camp span{display:block;margin-top:8px;font:500 15px/1.4 var(--sans)}
+.camp .pin{position:absolute;right:14px;top:12px;width:10px;height:10px;border-radius:50%;background:#87570E}
+.slide[data-theme="dark"] .camp .pin{background:#E0A443}
+@media (prefers-reduced-motion:reduce){.ctl{display:none}}
+</style><style>@font-face{font-family:"Instrument Sans";font-style:normal;font-weight:400 700;font-stretch:75% 100%;font-display:block;src:url("../fonts/instrument-sans-latin.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Instrument Sans";font-style:normal;font-weight:400 700;font-stretch:75% 100%;font-display:block;src:url("../fonts/instrument-sans-latin-ext.woff2") format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Azeret Mono";font-style:normal;font-weight:400 600;font-display:block;src:url("../fonts/azeret-mono-latin.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Azeret Mono";font-style:normal;font-weight:400 600;font-display:block;src:url("../fonts/azeret-mono-latin-ext.woff2") format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap">
+<div class="slide" id="slide">
+  <div class="grid"></div>
+  <div class="page" id="page"><div class="ph">Add Synthesis to your plan</div><div class="ps">Per editor seat, per month · price test, Aug 24 – Sep 20</div></div>
+  <div class="floor" id="floor"></div>
+  <div class="scene3" id="cols"></div>
+  
+  <div class="words">
+    <p class="eyebrow" data-in="0">Synthesis launch review · Price</p>
+    <span class="status" id="status" data-in="7600"></span>
+    <h1 class="title" data-in="80">The price test can’t pick a price</h1>
+    <p class="lead" data-in="240">Each price was tested in a different region, and $20 also had a sales campaign behind it. Without the campaign, conversion falls as price rises, but region is still tangled in.</p>
+  </div>
+  <div class="hero" data-in="7500"><span class="v">12.0→5.1%</span><span class="u">at $20, campaign and<br>CSM-owned accounts out</span></div>
+  <p class="source" data-in="7700">Conversion = offered accounts that paid after a free trial. Raw: 42/320, 45/540, 84/700. Without the campaign and CSM-owned accounts: 36/279, 39/462, 27/529. Pricing page shown with placeholder text. Source: price test export and readout, Oct 12, 2026.</p>
+  <div class="foot"><img class="mk" src="../media/lamelle-mark-small.svg" alt="Lamelle"></div>
+</div>
+<div class="ctl"><button id="replay">Replay</button><button class="g" id="skip">Skip</button><button class="g" id="theme">Light / dark</button><input id="scrub" type="range" min="0" max="8600" step="10" value="0"><span class="time" id="time">0.0 s</span></div>
+</div>
+<script>
+const Q=new URLSearchParams(location.search), DARK=Q.get('theme')==='dark'||location.hash==='#dark';
+document.getElementById('slide').dataset.theme=DARK?'dark':'light';
+document.getElementById('status').innerHTML='<svg viewBox="0 0 14 14"><rect x="2" y="6" width="10" height="2.2" rx="1.1" fill="currentColor"/></svg>Can’t tell';
+const ARMS=[{p:8,raw:13.1,clean:12.9,reg:'APAC & LATAM',off:'320 offered'},{p:14,raw:8.3,clean:8.4,reg:'EMEA',off:'540 offered'},{p:20,raw:12.0,clean:5.1,reg:'North America',off:'700 offered'}];
+const CX=[790,1065,1340], CY=250, cols=document.getElementById('cols');
+ARMS.forEach((a,i)=>{
+  const c=document.createElement('div'); c.className='fc';
+  c.innerHTML=`<div class="face front"><div class="tier">Synthesis add-on</div><div class="pr">$${a.p}<small>/ seat / mo</small></div><div class="ln" style="width:70%"></div><div class="ln" style="width:52%"></div><div class="ln" style="width:62%"></div><div class="btn">Start free trial</div></div>
+   <div class="face back"><div class="bk"><div class="k">Tested in</div><div class="rg">${a.reg}</div><div class="of">${a.off}</div><div class="cv"><span class="cvv">${a.raw.toFixed(1)}%</span></div><div class="cvl">paid after the trial</div></div><div class="pp">$${a.p} / seat</div></div>`;
+  cols.appendChild(c); Object.assign(a,{c,cvv:c.querySelector('.cvv')});
+});
+const camp=document.createElement('div'); camp.className='camp'; camp.innerHTML='<i class="pin"></i><b>Sales campaign · NA only</b><span>Early-access call and a 30-day trial for 122 accounts: 52 of the 84 sales at $20.</span>';
+cols.appendChild(camp);
+const END=8600, T={in:300,flip:1900,flipD:900,camp:3000,peel:4600,peelD:1000,settle:4800};
+const clamp=x=>Math.max(0,Math.min(1,x)), p=(t,s,d)=>clamp((t-s)/d), ease=x=>1-Math.pow(1-x,3), io=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const reg=t=>{const c=[.2,.7,.1,1];let lo=0,hi=1;for(let k=0;k<22;k++){const m=(lo+hi)/2,bx=3*c[0]*m*(1-m)**2+3*c[2]*m*m*(1-m)+m**3;bx<t?lo=m:hi=m;}const m=(lo+hi)/2;return 3*c[1]*m*(1-m)**2+3*c[3]*m*m*(1-m)+m**3;};
+const ins=[...document.querySelectorAll('[data-in]')], page=document.getElementById('page'), floor=document.getElementById('floor');
+function render(t){
+  ins.forEach(e=>{const k=ease(p(t,+e.dataset.in,520));e.style.opacity=k;e.style.transform=`translate(${(1-k)*-8}px,${(1-k)*-8}px)`;});
+  const a=reg(p(t,T.in,700)), lift=ease(p(t,T.flip-500,600));
+  page.style.opacity=Math.min(1,a*1.4)*(1-lift); page.style.transform=`translate(${(1-a)*-24}px,${(1-a)*-24}px)`;
+  floor.style.display='none';
+  const settle=io(p(t,T.settle,800));
+  ARMS.forEach((m,i)=>{
+    const f=io(p(t,T.flip+i*140,T.flipD));
+    const y=CY+(1-a)*-24-lift*10;
+    m.c.style.transform=`translate3d(${CX[i]-125}px,${y}px,${lift*30}px) rotateY(${180*f}deg) rotateX(${4*lift}deg)`;
+    m.c.style.opacity=Math.min(1,a*1.4);
+    m.cvv.textContent=(m.raw+(m.clean-m.raw)*settle).toFixed(1)+'%';
+  });
+  // the campaign card lands on the back of the $20 card, then peels away and is set aside, still readable
+  const cp=reg(p(t,T.camp,560)), pl=io(p(t,T.peel,T.peelD));
+  const bx=CX[2]-118, by=CY+205;
+  camp.style.transform=`translate(${bx + pl*14}px,${by + (1-cp)*-30 + pl*190}px) rotate(${pl*3 - Math.sin(pl*Math.PI)*8}deg) scale(${1-.06*pl})`;
+  camp.style.opacity=cp;
+  scrub.value=t; time.textContent=(t/1000).toFixed(1)+' s';
+}
+const scrub=document.getElementById('scrub'), time=document.getElementById('time');
+let t0,raf; function play(){cancelAnimationFrame(raf);t0=performance.now();const fr=n=>{const t=Math.min(END,n-t0);render(t);if(t<END)raf=requestAnimationFrame(fr)};raf=requestAnimationFrame(fr);}
+document.getElementById('replay').onclick=play; document.getElementById('skip').onclick=()=>{cancelAnimationFrame(raf);render(END)};
+document.getElementById('theme').onclick=()=>{location.hash=DARK?'light':'dark';location.reload();};
+scrub.oninput=()=>{cancelAnimationFrame(raf);render(+scrub.value)};
+function fit(){document.getElementById('wrap').style.transform=`scale(${Math.min(1,innerWidth/1600)})`}addEventListener('resize',fit);fit();
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.fonts.ready.then(()=>{ if(Q.has('rest')||reduce) render(END); else if(Q.has('t')) render(+Q.get('t')); else play(); });
+</script>
+
+<style>.ctl,.bar{display:none!important}</style>
+<script>
+(function(){
+  if (window.parent === window) return;
+  const say = (m) => parent.postMessage(m, '*');
+  let loop = null, tv = 0, last = 0, rate = 1, drawing = false;
+  const setDrawing = (v) => { if (drawing !== v) { drawing = v; say({ type: 'piece:playing', playing: v }); } };
+  const stop = () => { cancelAnimationFrame(loop); try { cancelAnimationFrame(raf); } catch (e) {} };
+  function frame(n) {
+    tv = Math.min(END, tv + (n - last) * rate); last = n; render(tv); say({ type: 'piece:clock', t: tv });
+    if (tv < END) loop = requestAnimationFrame(frame); else setDrawing(false);
+  }
+  function play(from = 0) { stop(); tv = Math.max(0, Math.min(END, from)); rate = 1; render(tv); last = performance.now(); setDrawing(true); loop = requestAnimationFrame(frame); }
+  function rest() { stop(); render(END); setDrawing(false); }
+  /* a press mid-drawing: the rest of it plays fast, never a jump */
+  function finish() { if (drawing) rate = Math.max(rate, (END - tv) / 260); }
+  /* the study sets itself up once its fonts are in (positions read from the text); a step sent
+     before then waits for it */
+  let ready = false, pending = null;
+  const apply = (d) => {
+    if (d.type === 'deck:step') d.mode === 'play' ? play() : rest();
+    if (d.type === 'deck:finish') finish();
+    if (d.type === 'deck:resume') play(d.t);            /* the same moment, redrawn in the other palette */
+  };
+  addEventListener('message', (e) => { const d = e.data || {}; if (ready) apply(d); else if (d.type === 'deck:step' || d.type === 'deck:resume') pending = d; });
+  addEventListener('keydown', (e) => { if (!/^[fFpP]$/.test(e.key)) say({ type: 'piece:key', key: e.key, shiftKey: e.shiftKey }); });   /* no full screen or presenter view */
+  /* a click on the slide is a press, as it is on the deck */
+  addEventListener('click', (e) => say({ type: 'piece:key', key: ' ', shiftKey: e.shiftKey }));
+  document.fonts.ready.then(() => { ready = true; say({ type: 'piece:ready', steps: 1 }); if (pending) apply(pending); });
+})();
+</script>
+</body></html>

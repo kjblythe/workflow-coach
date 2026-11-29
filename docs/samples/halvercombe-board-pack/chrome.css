@@ -1,0 +1,85 @@
+/* chrome.css: the reader's controls, placed as the interactive CV places them.
+   Top right: the theme switch (when the deck has two palettes), with Replay / Skip under it.
+   Bottom centre: progress marks and the counter. Bottom right: Replay / Skip, then back and next. Everything sits inside the 1600 x 900 slide, so it scales with it.
+   Colours come from the deck's own tokens (--ch-*), set in its theme file. */
+
+.chrome { position: absolute; inset: 0; z-index: 6; pointer-events: none; font-family: var(--ch-font); transition: opacity .4s ease; }
+.chrome > * { pointer-events: auto; }
+body.printing .chrome, body.fs.idle .chrome { opacity: 0; }
+body.fs.idle .chrome > * { pointer-events: none; }
+.controls { display: none !important; }              /* the template's own hosted bar: its jobs moved here */
+
+.ch-btn {
+  width: 44px; height: 44px; flex: 0 0 auto; padding: 0; border-radius: 22px;
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+  border: 1px solid var(--ch-border); background: var(--ch-bg); color: var(--ch-icon);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  transition: background .2s, color .2s, border-color .2s, opacity .2s;
+}
+.ch-btn:hover { background: var(--ch-bg-hover); }
+.ch-btn:disabled { opacity: .35; cursor: default; }
+.ch-btn:disabled:hover { background: var(--ch-bg); }
+.chrome button:focus-visible { outline: 2px solid var(--ch-accent); outline-offset: 3px; }
+
+/* bottom right: Replay / Skip, a hairline, then back and next */
+.ch-nav { position: absolute; right: 48px; bottom: 26px; display: flex; align-items: center; gap: 10px; }
+.ch-nav .ch-sep { width: 1px; height: 24px; margin: 0 6px; background: var(--ch-border); }
+.ch-next { color: var(--ch-accent); }
+
+/* bottom centre: where we are */
+.ch-progress { position: absolute; left: 0; right: 0; bottom: 40px; display: flex; justify-content: center; align-items: center; gap: 18px; pointer-events: none; }
+.ch-marks { display: flex; align-items: center; gap: 6px; }
+.ch-marks i { display: block; width: 24px; height: 2px; border-radius: 1px; background: var(--ch-mark); transition: width .4s cubic-bezier(.2,.7,.2,1), background .4s; }
+.ch-marks i.past { background: var(--ch-mark-past); }
+.ch-marks i.now { width: 44px; background: var(--ch-accent); }
+.ch-counter { font: 500 13px var(--ch-mono); letter-spacing: .12em; color: var(--ch-mute); font-variant-numeric: tabular-nums; }
+
+/* bottom right, first in the row: Replay, which reads Skip while a slide draws, and waits unseen until the first slide starts.
+   Words and glyphs sit stacked in one cell each, so the pill keeps one size whatever it says. */
+.ch-replay {
+  height: 44px; padding: 0 14px 0 11px; border-radius: 17px; display: flex; align-items: center; gap: 8px; cursor: pointer;
+  border: 1px solid var(--ch-border); background: var(--ch-bg); color: var(--ch-mute);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  font: 500 13px var(--ch-mono); letter-spacing: .12em; text-transform: uppercase;
+  transition: background .2s, color .2s;
+}
+.ch-replay:hover { background: var(--ch-bg-hover); color: var(--ch-icon); }
+.ch-replay .g, .ch-replay .w { display: grid; }
+.ch-replay .w { justify-items: center; }
+.ch-replay .g > *, .ch-replay .w > * { grid-area: 1 / 1; opacity: 0; transition: opacity .25s; }
+.ch-replay[data-s="replay"] .s-replay, .ch-replay[data-s="skip"] .s-skip { opacity: 1; }
+.ch-replay { transition: background .2s, color .2s, opacity .4s; }
+.ch-replay[data-s="wait"] { opacity: 0; pointer-events: none; }
+
+/* the theme switch: its own control, two icons, the chosen one filled */
+.ch-theme {
+  position: absolute; right: 40px; top: 32px; display: flex; gap: 2px; padding: 3px; border-radius: 22px;
+  border: 1px solid var(--ch-border); background: var(--ch-bg);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+.ch-theme button {
+  width: 38px; height: 34px; border-radius: 17px; border: 0; padding: 0; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  background: transparent; color: var(--ch-mute); transition: background .3s, color .3s, box-shadow .3s;
+}
+.ch-theme button:hover { color: var(--ch-icon); }
+.ch-theme button[aria-pressed="true"] { background: var(--ch-on-bg); color: var(--ch-on-ink); box-shadow: var(--ch-on-shadow); }
+
+/* a piece swapping palettes fades through, rather than flashing */
+.piece-full iframe { transition: opacity .22s ease; }
+.piece-full iframe.swapping { opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) { .chrome, .chrome * { transition: none !important; } }
+
+/* a small screen: the controls leave the slide for a bar of their own under it (chrome.js, place) */
+body.ch-out .chrome {
+  position: fixed; inset: auto 0 auto 0; height: 44px; z-index: 20; padding: 0 16px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+body.ch-out .ch-theme, body.ch-out .ch-nav, body.ch-out .ch-progress { position: static; }
+body.ch-out .ch-theme { order: 0; }
+body.ch-out .ch-progress { order: 1; flex: 1; }
+body.ch-out .ch-nav { order: 2; gap: 8px; }
+body.ch-out .ch-marks, body.ch-out .ch-sep { display: none; }
+body.ch-out .ch-replay .w { display: none; }
+body.ch-out .ch-replay { padding: 0; width: 44px; justify-content: center; }
