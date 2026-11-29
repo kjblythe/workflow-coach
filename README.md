@@ -3,9 +3,7 @@
   <img alt="Workflow Coach, a Claude Code plugin. Claude works best with you. You work best with Claude. A terraced terrain with a rough dotted path across it and a smooth path lifted above, marked at Plan, Design and Build." src="docs/images/hero-light.webp">
 </picture>
 
-Workflow Coach makes Claude work best with you, and makes you work best with Claude, so that what you
-make together is the best it can be. It's a Claude Code plugin for decks, reports, surveys, one-pagers,
-sites, dashboards and short videos.
+Workflow Coach makes Claude work best with you, and makes you work best with Claude, so that what you make together is the best it can be. It's a Claude Code plugin for decks, reports, surveys, one-pagers, sites, dashboards and short videos.
 
 ## Quick start
 
@@ -73,18 +71,15 @@ Samples made with Workflow Coach. Each began as a fictional brief and a folder o
 
 <a href="https://kjblythe.github.io/workflow-coach/samples/lamelle-launch-review/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/tile-lamelle-dark.webp"><img alt="A slide from the Lamelle launch review: a beam of light stopped by a wall of plates. Play live." src="docs/images/tile-lamelle-light.webp"></picture></a>
 
-**Should Lamelle launch Synthesis in January?** A launch review built from customer interviews, survey
-answers and beta data. [Open the live deck →](https://kjblythe.github.io/workflow-coach/samples/lamelle-launch-review/)
+**Should Lamelle launch Synthesis in January?** A launch review built from customer interviews, survey answers and beta data. [Open the live deck →](https://kjblythe.github.io/workflow-coach/samples/lamelle-launch-review/)
 
 <a href="https://kjblythe.github.io/workflow-coach/samples/halvercombe-dashboard/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/tile-dashboard-dark.webp"><img alt="The Halvercombe branch dashboard: a summary sentence beside five figures. Play live." src="docs/images/tile-dashboard-light.webp"></picture></a>
 
-**How are Halvercombe's eight branches doing?** A branch dashboard built from a year of weekly exports.
-[Open the live dashboard →](https://kjblythe.github.io/workflow-coach/samples/halvercombe-dashboard/)
+**How are Halvercombe's eight branches doing?** A branch dashboard built from a year of weekly exports. [Open the live dashboard →](https://kjblythe.github.io/workflow-coach/samples/halvercombe-dashboard/)
 
 <a href="https://kjblythe.github.io/workflow-coach/samples/halvercombe-board-pack/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/tile-board-pack-dark.webp"><img alt="A slide from the Halvercombe board pack: Saturday visitors as spheres in glass tubes. Play live." src="docs/images/tile-board-pack-light.webp"></picture></a>
 
-**What should Halvercombe's trustees decide?** A board pack from the same library service: the year in
-review and four decisions. [Open the live deck →](https://kjblythe.github.io/workflow-coach/samples/halvercombe-board-pack/)
+**What should Halvercombe's trustees decide?** A board pack from the same library service: the year in review and four decisions. [Open the live deck →](https://kjblythe.github.io/workflow-coach/samples/halvercombe-board-pack/)
 
 ---
 
