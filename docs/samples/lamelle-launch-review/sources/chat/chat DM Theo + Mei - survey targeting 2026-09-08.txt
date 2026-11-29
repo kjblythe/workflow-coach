@@ -1,0 +1,31 @@
+Direct message · Theo Marchetti, Mei Tanaka · Tue Sep 8, 2026 (ET)
+
+Mei Tanaka  2:12 PM
+targeting q for the in-app survey. Amara wants "engaged users only" (3+ runs in 14 days). I get it, but then we only hear from people who already like it. The people who tried it once and left are the interesting ones for GA
+
+Theo Marchetti  2:15 PM
+yeah. Her worry is people who ran it once answering "how much time did it save you" with a shrug
+
+Mei Tanaka  2:16 PM
+which is... also an answer 😅
+
+Theo Marchetti  2:18 PM
+could we do a second, shorter version for lapsed users? like 3 questions
+
+Mei Tanaka  2:19 PM
+the survey tool can only show it inside Synthesis, and lapsed people don't open Synthesis. we'd have to email them. CS won't let us email beta admins' teams directly without asking each CSM
+
+Theo Marchetti  2:21 PM
+ok. engaged-only for the survey, and we make sure the interviews include people who stopped. Pocketloom, Tarrow, maybe one more
+
+Mei Tanaka  2:21 PM
+👍 I'll put the targeting in the doc so nobody reads the survey as "all beta users"
+
+Theo Marchetti  2:22 PM
+thank you. also should we exclude our own workspaces?
+
+Mei Tanaka  2:24 PM
+tool can't filter by account in targeting, only by user property. we can drop them from the export after
+
+Theo Marchetti  2:24 PM
+ok, note it somewhere so we remember 🙏

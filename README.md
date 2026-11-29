@@ -80,15 +80,15 @@ Samples made with Workflow Coach. Each began as a fictional brief and a folder o
 
 <a href="https://kjblythe.github.io/workflow-coach/samples/lamelle-launch-review/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/tile-lamelle-dark.webp"><img alt="A slide from the Lamelle launch review: a beam of light stopped by a wall of plates. Play live." src="docs/images/tile-lamelle-light.webp"></picture></a>
 
-**Should Lamelle launch Synthesis in January?** A launch review built from customer interviews, survey answers and beta data. [Open the live deck →](https://kjblythe.github.io/workflow-coach/samples/lamelle-launch-review/)
+**Should Lamelle launch Synthesis in January?** A launch review built from customer interviews, survey answers and beta data. [Open the live deck →](https://kjblythe.github.io/workflow-coach/samples/lamelle-launch-review/) · [See the files it started from →](https://github.com/kjblythe/workflow-coach/tree/main/docs/samples/lamelle-launch-review/sources)
 
 <a href="https://kjblythe.github.io/workflow-coach/samples/halvercombe-dashboard/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/tile-dashboard-dark.webp"><img alt="The Halvercombe branch dashboard: a summary sentence beside five figures. Play live." src="docs/images/tile-dashboard-light.webp"></picture></a>
 
-**How are Halvercombe's eight branches doing?** A branch dashboard built from a year of weekly exports. [Open the live dashboard →](https://kjblythe.github.io/workflow-coach/samples/halvercombe-dashboard/)
+**How are Halvercombe's eight branches doing?** A branch dashboard built from a year of weekly exports. [Open the live dashboard →](https://kjblythe.github.io/workflow-coach/samples/halvercombe-dashboard/) · [See the files it started from →](https://github.com/kjblythe/workflow-coach/tree/main/docs/samples/halvercombe-dashboard/sources)
 
 <a href="https://kjblythe.github.io/workflow-coach/samples/halvercombe-board-pack/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/tile-board-pack-dark.webp"><img alt="A slide from the Halvercombe board pack: Saturday visitors as spheres in glass tubes. Play live." src="docs/images/tile-board-pack-light.webp"></picture></a>
 
-**What should Halvercombe's trustees decide?** A board pack from the same library service: the year in review and four decisions. [Open the live deck →](https://kjblythe.github.io/workflow-coach/samples/halvercombe-board-pack/)
+**What should Halvercombe's trustees decide?** A board pack from the same library service: the year in review and four decisions. [Open the live deck →](https://kjblythe.github.io/workflow-coach/samples/halvercombe-board-pack/) · [See the files it started from →](https://github.com/kjblythe/workflow-coach/tree/main/docs/samples/halvercombe-board-pack/sources)
 
 ## Who it's for
 
@@ -119,5 +119,7 @@ All work, a one-pager included, goes through three stages. Each ends with a revi
 - **It costs** more time and more of your plan's usage than asking Claude directly, because it asks questions and reviews every stage.
 - **It leaves** a `CLAUDE.md`, a folder for each piece of work, and snapshots so a bad edit can be undone. Plans and designs are private pages in your Claude account. It never shares, pushes or changes your settings without asking.
 - **It runs** in Claude Code only.
+- **On your machine,** one small script runs after each reply: if it ends on "Next card", it moves you on; otherwise it does nothing. It writes nothing and never goes online.
+- **It reads** your folder and your `~/.claude/CLAUDE.md`. `/guide` starts with about 8,000 words of instructions; anything else a skill runs asks through your Claude Code permissions.
 - **Feedback:** run any skill with `feedback` (such as `/guide feedback`) for a ready-made note to paste into a [GitHub issue](https://github.com/kjblythe/workflow-coach/issues).
 - **License:** MIT. Not affiliated with or endorsed by Anthropic.

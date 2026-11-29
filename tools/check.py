@@ -9,6 +9,10 @@
 4. Wording: no claims of better, unique or first on the public pages.
 5. Plugin links: no fixed claude.ai Artifact link in plugin/. Artifact types differ by account, so the
    skills find a type at run time (Artifact list, scope types) instead of carrying its link.
+6. Sources: each sample keeps the files it started from in docs/samples/<sample>/sources/, with a
+   README.md; the README gallery and the Pages home each link to that folder; and nothing in it
+   looks like an answer key, a run log, a local path, an email address or a mention of the plugin.
+   Those files are published as they were given, so check 3 does not apply to them.
 
 Prints one line per problem and exits 1 if there are any; says how much it checked either way.
 """
@@ -20,8 +24,10 @@ from urllib.parse import urlsplit, unquote
 
 ROOT = Path(__file__).resolve().parent.parent
 PAGES = 'https://kjblythe.github.io/workflow-coach/'
+REPO = 'https://github.com/kjblythe/workflow-coach/'
+SAMPLES = ROOT / 'docs' / 'samples'
 problems = []
-counts = {'links': 0, 'pages files': 0, 'loads': 0, 'plugin files': 0}
+counts = {'links': 0, 'pages files': 0, 'loads': 0, 'plugin files': 0, 'source files': 0}
 
 
 def problem(msg):
@@ -83,20 +89,31 @@ def anchors_of(md_path):
     return out
 
 
+def repo_target(url):
+    """A github.com/.../tree/main/<path> or blob/main/<path> link: the folder or file it shows, or None."""
+    m = re.match(r'^(tree|blob)/main/(.+?)/?$', unquote(urlsplit(url).path)[len(urlsplit(REPO).path):])
+    if not m:
+        return None
+    t = ROOT / m.group(2)
+    return t if (t.is_dir() if m.group(1) == 'tree' else t.is_file()) else None
+
+
 def pages_target(url):
     rel = unquote(urlsplit(url).path)[len(urlsplit(PAGES).path):]
     t = ROOT / 'docs' / rel
     return t / 'index.html' if rel == '' or rel.endswith('/') else t
 
 
-public_md = [ROOT / 'README.md', ROOT / 'CONTRIBUTING.md'] + sorted((ROOT / 'docs').glob('*.md'))
+public_md = ([ROOT / 'README.md', ROOT / 'CONTRIBUTING.md'] + sorted((ROOT / 'docs').glob('*.md'))
+             + sorted(SAMPLES.glob('*/sources/README.md')))
 for md in public_md:
     if not md.is_file():
         problem(f'links: {md.relative_to(ROOT)} is missing')
         continue
     text = re.sub(r'```.*?```', '', md.read_text(), flags=re.S)
     text = re.sub(r'`[^`\n]*`', '', text)  # examples in inline code aren't links
-    targets = re.findall(r'\]\(([^)\s]+)\)', text)
+    targets = re.findall(r'\]\(([^)\s<]+)\)', text)
+    targets += re.findall(r'\]\(<([^>]+)>\)', text)  # a link whose target has spaces
     targets += re.findall(r'(?:src|srcset|href)="([^"]+)"', text)
     for t in targets:
         counts['links'] += 1
@@ -104,6 +121,9 @@ for md in public_md:
         if t.startswith(PAGES):
             if not pages_target(t).is_file():
                 problem(f'links: {where}: no matching file under docs/')
+            continue
+        if re.match(r'^(tree|blob)/', t[len(REPO):]) and t.startswith(REPO) and repo_target(t) is None:
+            problem(f'links: {where}: no matching file or folder in the repo')
             continue
         if re.match(r'^(https?:|mailto:)', t):
             continue
@@ -124,8 +144,12 @@ LOADS = [
     r'@import\s+["\']([^"\']+)["\']',
     r'\bfetch\(\s*["\']([^"\']+)["\']',
 ]
+def in_sources(f):
+    return f.is_relative_to(SAMPLES) and len(f.relative_to(SAMPLES).parts) > 2 and f.relative_to(SAMPLES).parts[1] == 'sources'
+
+
 for f in sorted((ROOT / 'docs').rglob('*')):
-    if f.suffix.lower() not in {'.html', '.css', '.js'}:
+    if f.suffix.lower() not in {'.html', '.css', '.js'} or in_sources(f):
         continue
     counts['pages files'] += 1
     text = f.read_text(errors='replace')
@@ -152,6 +176,8 @@ home = ROOT / 'docs' / 'index.html'
 if home.is_file():
     for ref in re.findall(r'<a\b[^>]*?\shref="([^"]+)"', home.read_text()):
         counts['links'] += 1
+        if ref.startswith(REPO) and re.match(r'^(tree|blob)/', ref[len(REPO):]) and repo_target(ref) is None:
+            problem(f'links: docs/index.html -> {ref}: no matching file or folder in the repo')
         if re.match(r'^(https?:|mailto:|#)', ref):
             continue
         t = home.parent / unquote(ref.split('#')[0])
@@ -180,10 +206,53 @@ for f in sorted(plugin_dir.rglob('*')):
             problem(f'plugin links: {f.relative_to(ROOT)}:{n}: fixed Artifact link {hit}; '
                     'find the type at run time instead')
 
+# 6. Sources ------------------------------------------------------------------------------------
+LEAK_NAME = re.compile(r'answer[-_ ]?key|^scenario\.md$|rubric|grading|planted|\.(log|err|jsonl?)$', re.I)
+TEXT_SUFFIXES = {'.md', '.txt', '.csv', '.svg', '.html', '.css'}  # the scan below can read these
+LEAKS = [
+    (re.compile(r'answer[ -]key|planted|rubric|grader|grading|seeded (?:error|problem)', re.I), 'scenario design'),
+    (re.compile(r'\b(?:claude|anthropic|workflow[ -]coach)\b', re.I), 'the plugin or its maker'),
+    (re.compile(r'/Users/|/home/|\b[A-Z]:\\|~/'), 'a local path'),
+    (re.compile(r'[\w.+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}\b'), 'an email address'),
+]
+home_text = home.read_text() if home.is_file() else ''
+readme_text = (ROOT / 'README.md').read_text() if (ROOT / 'README.md').is_file() else ''
+if not SAMPLES.is_dir():
+    problem('sources: docs/samples/ is missing')
+for sample in sorted(p for p in SAMPLES.iterdir() if p.is_dir()) if SAMPLES.is_dir() else []:
+    src = sample / 'sources'
+    name = sample.name
+    if not (src / 'README.md').is_file():
+        problem(f'sources: docs/samples/{name}/sources/README.md is missing')
+    url = f'{REPO}tree/main/docs/samples/{name}/sources'
+    for page, text in [('README.md', readme_text), ('docs/index.html', home_text)]:
+        if not re.search(re.escape(url) + r'/?[)"]', text):
+            problem(f'sources: {page} has no link to {url}')
+    for f in sorted(src.rglob('*')) if src.is_dir() else []:
+        rel = f.relative_to(ROOT)
+        if f.name.startswith('.'):
+            problem(f'sources: hidden file {rel}')
+        if not f.is_file():
+            continue
+        counts['source files'] += 1
+        if LEAK_NAME.search(f.name):
+            problem(f'sources: {rel}: the name looks like a scenario, answer or log file')
+        if f.suffix.lower() not in TEXT_SUFFIXES:
+            problem(f'sources: {rel}: not a text file, so it can\'t be scanned; look at it, then add its type')
+            continue
+        if f == src / 'README.md':
+            continue  # written for the reader, so it names the plugin
+        for n, line in enumerate(f.read_text(errors='replace').splitlines(), 1):
+            for pat, what in LEAKS:
+                hit = pat.search(line)
+                if hit:
+                    problem(f'sources: {rel}:{n}: {what}: "{hit.group(0)}"')
+
 print(f"Checked {counts['links']} links in {len(public_md)} pages, "
       f"{counts['loads']} loads in {counts['pages files']} sample files, "
-      f"{counts['plugin files']} plugin files for fixed Artifact links.")
-if counts['links'] == 0 or counts['loads'] == 0 or counts['plugin files'] == 0:
+      f"{counts['plugin files']} plugin files for fixed Artifact links, "
+      f"{counts['source files']} source files.")
+if counts['links'] == 0 or counts['loads'] == 0 or counts['plugin files'] == 0 or counts['source files'] == 0:
     problem('check: nothing was checked, so nothing passed')
 for p in problems:
     print('  ' + p)

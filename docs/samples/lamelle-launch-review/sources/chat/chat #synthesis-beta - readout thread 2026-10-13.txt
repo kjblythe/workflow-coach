@@ -1,0 +1,51 @@
+#synthesis-beta · thread export · Tue Oct 13, 2026 (ET)
+
+Kieran Shaw  9:14 AM
+Readout v0.3 is in the drive (speaker notes too). TL;DR for anyone who won't open it:
+• 62% weekly active (target was 30%) 📈
+• NPS +42, 57% "very disappointed" without it (PMF bar is 40%)
+• ~4 hrs/week saved per user
+• Citation flag rate 0.6%, well under the 2% guardrail
+• Price test says $20/seat is the winner
+Recommending broad GA Jan 26 at $20. Taking it to exec staff Thursday.
+    👀 6   🚀 9   🙌 4
+
+Grant Fuller  9:20 AM
+This is the one. Already have two enterprise prospects asking when. Jan 26 works for SKO 🔥
+
+Simone Achterberg  9:41 AM
+Great to see. Kieran, can you send me the revenue tab so I can check it against the FY27 plan ($1.8M)?
+
+Kieran Shaw  9:43 AM
+On it 👍
+
+Ana Lucía Ferreira  10:02 AM
+Quick one on the 62%. Is that the "Weekly active" tile on the Synthesis Beta dashboard? That tile is WAU ÷ 28-day actives, and the dashboard filter is "all accounts with the beta flag", so it includes our dogfood workspaces, QA and the sales demo sandbox. Happy to cut it customer-only if useful.
+
+Kieran Shaw  10:05 AM
+Yep that's the tile. WAU/MAU is the standard stickiness metric, I'll add a footnote. Internal is a rounding error vs ~5,000 seats tbh
+
+Amara Osei  10:11 AM
+The PRD primary metric is weekly active ÷ *enabled seats*, customer workspaces only, at week 8. Not the same thing. Can someone pull that before Thursday?
+
+Ana Lucía Ferreira  10:14 AM
+Can do, but probably not before Thursday, I'm on month-end reporting until Wed night.
+
+Tobias Brandt  10:30 AM
+fwiw the Tarrow merge bug isn't fixed yet. ETA end of Nov. Wouldn't call it "in flight" in front of Helena 🙂
+
+Kieran Shaw  10:32 AM
+fair, will reword
+
+Mei Tanaka  10:47 AM
+Reminder the survey only went to people with 3+ runs in the last 14 days. It's a "people who use it a lot" survey, not a "beta users" survey. Might be worth saying on the slide.
+
+Kieran Shaw  10:49 AM
+good shout, will add to the footnote
+
+Grant Fuller  11:03 AM
+Can we get a one-pager for sales by next week? Prospects are asking about pricing already.
+
+Helena Varga  2:16 PM
+Thanks Kieran. Let's not take this to exec staff Thursday. I want a proper launch review first, with everything in one place. Will set something up.
+    👍 3
