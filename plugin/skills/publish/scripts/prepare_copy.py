@@ -45,14 +45,15 @@ FONT_EXT = ('.woff', '.woff2', '.ttf', '.otf', '.eot')   # a font draws the page
 # A file written into a page as base64: the confidential search reads its text, decoded, when it has any.
 TEXT_KIND = re.compile(r'text/|application/(?:json|javascript|ecmascript|xml|xhtml\+xml|ld\+json)$|image/svg', re.I)
 FONT_KIND = re.compile(r'font/|application/(?:x-)?font|application/vnd\.ms-fontobject', re.I)
-B64_URI = re.compile(r'data:([\w.+-]+/[\w.+-]+)?((?:;[\w.+-]+=[\w.+-]+)*);base64,([A-Za-z0-9+/=\s\\]*)', re.I)
+B64_URI = re.compile(r'data:([\w.+-]+/[\w.+-]+)?((?:;[\w.+-]+=[\w.+-]+)*);base64,([A-Za-z0-9+/=\\]*)', re.I)
 # A presenter view in a deck's script, as the deck template has had it.
 OLD_DECK = re.compile(r'''===?\s*["']presenter["']|[?&#]view=presenter|["']#presenter''')
 TEMPLATE_DECK = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'guide', 'templates',
                                               'interactive-deck', 'deck.js'))
-# A page laid out for paper: a paper size for printing, or a width set in paper units (15 cm or more) or at A4 or
+# A page laid out for paper: outside its print rules, a width set in paper units (15 cm or more) or at A4 or
 # Letter's width in pixels.
-PAPER = re.compile(r'@page\b[^{]*\{[^}]*\bsize\s*:\s*(?:A[3-5]|letter|legal)\b|(?<![\w-])(?:min-|max-)?width\s*:\s*'
+PRINT_RULES = re.compile(r'@media[^{]*\bprint\b[^{]*\{(?:[^{}]|\{[^{}]*\})*\}|@page\b[^{]*\{[^}]*\}', re.I)
+PAPER = re.compile(r'(?<![\w-])(?:min-|max-)?width\s*:\s*'
                    r'(?:(?:1[5-9]\d|[2-4]\d\d)(?:\.\d+)?mm|(?:1[5-9]|[2-4]\d)(?:\.\d+)?cm|(?:[6-9]|1[0-7])(?:\.\d+)?in|79[345]px|816px)', re.I)
 # Where the phone check looks for a browser, as the deck's checks/run.py does; CHROME=/path/to/browser wins.
 BROWSERS = ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
@@ -372,15 +373,15 @@ def person_column(c):
     return bool(PERSON_COLUMNS.match(c) or SCRIPT_PERSON.search(c))
 
 
-def person_fields(text):
-    """The fields that make data written in a script or JSON file one row per person: two or more records
+def person_fields(text, least=2):
+    """The fields that make data written in a script or JSON file one row per person: two (least) or more records
     with a field that names a person, or two contact fields (a name and a phone); a table or CSV text whose
     columns name a person; or two or more email addresses in a list."""
     records, tables, csvs, emails = data_shapes(text)
     norm = lambda c: c.strip().strip('"').replace(' ', '_')
     found = set()
     for fields, count in records.items():
-        if count >= 2 and (any(SCRIPT_PERSON.search(norm(f)) for f in fields) or sum(bool(CONTACT.match(norm(f))) for f in fields) >= 2):
+        if count >= least and (any(SCRIPT_PERSON.search(norm(f)) for f in fields) or sum(bool(CONTACT.match(norm(f))) for f in fields) >= 2):
             found |= {f for f in fields if person_column(f)}
     for head, rows in tables + csvs:
         if rows >= 1 and any(SCRIPT_PERSON.search(norm(c)) for c in head):
@@ -646,12 +647,14 @@ def strip_page(text):
 
 def scripts_in(text):
     """Each script element in a page: (its parsed attributes, its text)."""
+    done = 0
     for m in re.finditer(r'<script\b', text, re.I):
-        tag = parse_tag(text, m.start())
+        tag = parse_tag(text, m.start()) if m.start() >= done else None   # not text inside a script
         if not tag:
             continue
         close = re.compile(r'</script\b[^>]*>', re.I).search(text, tag[3])
         if close:
+            done = close.end()
             yield tag[2], text[tag[3]:close.start()]
 
 
@@ -1010,7 +1013,7 @@ def check(folder, terms, phone=True, images_seen=False):
         if f.endswith(('.csv', '.tsv')):   # the first line names the columns
             person = [c.strip().strip('"') for c in re.split(r'[,\t]', texts[f].split('\n', 1)[0]) if person_column(c)]
         elif f.endswith('.json'):   # records, a table of rows, CSV text in a string, email addresses in a list
-            person = sorted(person_fields(texts[f])[0])
+            person = sorted(person_fields(texts[f], least=1)[0])   # a data file: even one record about a person
         else:
             person = []
         if person:
@@ -1023,7 +1026,7 @@ def check(folder, terms, phone=True, images_seen=False):
         person, records, tables, csvs = person_fields(s)
         if person:
             fails.append(f'{f} holds data that looks like one row per person (fields: {", ".join(sorted(person))}); it never goes out')
-        if person or any(rows >= 2 for _, rows in tables + csvs) or any(   # a deck's notes have a NOTE of their own
+        if person or any(rows >= 2 and len(head) >= 2 for head, rows in tables + csvs) or any(   # a deck's notes have a NOTE of their own
                 k >= 3 and not set(keys) <= {'note', 'notes'} for keys, k in records.items()):
             data.append(f)
     if data:
@@ -1062,7 +1065,8 @@ def check(folder, terms, phone=True, images_seen=False):
             fails.append('the phone render didn\'t finish, so phone width isn\'t checked; run the check again, '
                          'or for a page made only for paper pass --no-phone')
         elif r[0] > r[1] + 1:
-            paper = PAPER.search(css) or PAPER.search(page)
+            screen = PRINT_RULES.sub('', css + page)   # a print stylesheet's paper width says nothing of the screen
+            paper = PAPER.search(screen)
             fix = (f'it looks laid out for paper, as "{paper.group(0).strip()}" says: make the copy again with --fit-width, which scales the whole page '
                    f'down to the screen\'s width on a narrow screen' if paper and not mark.get('fit_width') else
                    'box wide tables and charts in their own scrolling box; let a grid item shrink with min-width: 0')
@@ -1193,6 +1197,11 @@ CASES = [
     ('one row per person as a table of rows, in a JSON file', lambda s: s + '<script>fetch("people.json")</script>', {}, ('fail', 'row per person')),
     ('one row per person in a script of CSV', lambda s: s + '<script type="text/csv">email,visits\nann@example.org,3\nbo@example.org,5\n</script>', {},
      ('fail', 'one row per person')),
+    ('one person\'s record in a JSON file', lambda s: s + '<script>fetch("profile.json")</script>', {}, ('fail', 'row per person')),
+    ('a paragraph of text in a script', lambda s: s + '<script>const intro = `Welcome to the board pack\nThis quarter went well\nRead on below`;</script>', {},
+     ('quiet', 'data files')),
+    ('a script tag written inside a script', lambda s: s + '<script>const t = \'<script>[{email:"a@x.org"},{email:"b@x.org"}]</scr\' + \'ipt>\';</script>', {},
+     ('quiet', 'row per person')),
     ('chart data in a JSON file, with a name per series', lambda s: s + '<script>fetch("chart.json")</script>', {}, ('pass', 'chart.json')),
     ('a count of emails sent, week by week', lambda s: s + '<script>const D = [{ week: 1, email_opens: 300 }, { week: 2, email_opens: 320 }];</script>', {},
      ('pass', None)),
@@ -1200,11 +1209,15 @@ CASES = [
     ('a deck on an older template, with a presenter view and no link reader', lambda s: s + '<script src="deck.js"></script>', {'deck_js': OLD_DECK_JS},
      ('note', 'older deck template')),
     ('a page that isn\'t a deck, with a presenter role', lambda s: s + '<script>' + OLD_DECK_JS + '</script>', {}, ('quiet', 'older deck template')),
+    ('a wide table on a page with a print stylesheet', lambda s: s + '<style>@media print { .sheet { width: 210mm } } @page { size: A4 }</style>'
+     '<table style="width:900px"><tr><td>x</td></tr></table>', {'phone': True}, ('fail', 'scrolling box')),
     ('a page laid out for paper in pixels, at phone width', lambda s: s + '<div style="width:794px">A report</div>', {'phone': True}, ('fail', '--fit-width')),
     ('<html> written in a script\'s string', lambda s: s + '<script>const S = \'<html class="print"><body>\';</script>', {'html': '<html class="no-js">'},
      ('tidy', {'page.html': ['<script>document.documentElement.classList.add("no-js");</script>', "const S = '<html class=\"print\"><body>';"]})),
     ('a figure that appears only inside a base64 font', lambda s: s + '<style>@font-face{font-family:B;src:url(data:font/woff2;base64,AAAA7391BBBB)}</style>',
      {'terms': ['7391']}, ('pass', None)),
+    ('a figure in the text after a base64 image', lambda s: s + '<p>logo data:image/png;base64,iVBOR and revenue 7391 here</p>', {'terms': ['7391'], },
+     ('fail', 'confidential')),
     ('a figure inside base64 text', lambda s: s + '<a href="data:text/plain;base64,TWVtYmVyczogNzM5MQ==">notes</a>', {'terms': ['7,391']}, ('fail', 'confidential')),
     ('an image written into the page as base64', lambda s: s + '<img src="data:image/png;base64,iVBORw0KGgo=" alt="">', {'terms': ['zzz']},
      ('fail', 'written into page.html as base64')),
@@ -1270,6 +1283,7 @@ def prove():
                            ('drawing.svg', DRAWING_SVG), ('feed.xml', FEED_XML),
                            ('people.json', '[["email", "visits"], ["ann@example.org", 3]]\n'),
                            ('notes.md', '# Notes\n<!-- private note -->\n'),
+                           ('profile.json', '{"email": "ann@example.org", "phone": "0161 555 0101"}\n'),
                            ('chart.json', '{"series": [{"name": "Mobile", "data": [40, 45]}, {"name": "Desktop", "data": [60, 55]}]}\n'), ('app.jsx', '// private note\nconst A = 1;\n')]:
             open(os.path.join(src, name), 'w').write(body)
         for name, body in [('latin.svg', LATIN_SVG), ('latin.xml', LATIN_XML)]:
