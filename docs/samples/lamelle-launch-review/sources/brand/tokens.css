@@ -1,0 +1,260 @@
+/*
+ * Lamelle design tokens
+ * v3.0 · September 2026 · Brand & Design Systems · see brand.md for how to use them
+ *
+ * Fonts (Google Fonts, SIL Open Font License). Put this in the page <head>:
+ * <link rel="preconnect" href="https://fonts.googleapis.com">
+ * <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+ * <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wdth,wght@75..100,400..700&family=Azeret+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+ *
+ * Two themes, named after the two ways a microscope lights a thin section:
+ *   Brightfield (default) – cool Porcelain ground, Graphite ink. Reports, memos, dashboards, working decks.
+ *   Darkfield             – deep wine ground, the specimen lit from the side. Keynotes, exec reviews, covers.
+ *   Set data-theme="darkfield" on <html> or any container. data-theme="brightfield" forces the light theme.
+ */
+
+:root {
+  /* ── Core palette ─────────────────────────────────────────── */
+  --lm-porcelain: #EEF0F4;      /* the ground: cool, backlit. Never pure white for a page */
+  --lm-plate: #FFFFFF;          /* a plate (raised surface) */
+  --lm-plate-lit: linear-gradient(180deg, #FFFFFF, #FFF7F8); /* the front plate's backlit fill */
+  --lm-plate-sunk: #E4E7EE;     /* wells, inputs, table header band */
+  --lm-graphite: #1B1E25;       /* ink. 14.6:1 on Porcelain */
+  --lm-graphite-2: #4A4F5C;     /* secondary text. 7.2:1 on Porcelain */
+  --lm-graphite-3: #5E6370;     /* captions, axis labels. 5.3:1 on Porcelain, 4.9:1 on Plate Sunk */
+  --lm-hairline: #D3D8E2;       /* 1px rules and borders */
+  --lm-garnet: #8C1237;         /* primary brand colour: links, active UI, the glass of the mark. 8.2:1 on Porcelain */
+  --lm-ruby: #C8234C;           /* THE LIGHT on Brightfield: the focus mark, focus line, the beam's exit. 4.8:1 on Porcelain */
+  --lm-ruby-lit: #D63A5E;       /* the glass of the mark on dark grounds, and the focus series on Darkfield */
+  --lm-rose: #FFB1B9;           /* the beam and the glow */
+  --lm-blush: #F7E9EB;          /* halo tint: selection, focus row, focus fill */
+  --lm-wine: #3A1428;           /* Darkfield ground (Lab L 13: wine, not black) */
+  --lm-wine-plate: #4A1D35;     /* a plate on Darkfield */
+  --lm-wine-deep: #6B1236;      /* where the Darkfield wash is brightest */
+  --lm-mist: #B9BDC6;           /* context: everything in a chart that isn't the point. 1.9:1 on Plate, always labelled */
+  --lm-steel: #5C6B85;          /* cool counterweight: diagrams, illustration, dashboard magnitude */
+
+  /* ── Semantic roles: Brightfield (default) ────────────────── */
+  --lm-bg: var(--lm-porcelain);
+  --lm-surface: var(--lm-plate);
+  --lm-surface-front: var(--lm-plate-lit);
+  --lm-surface-sunk: var(--lm-plate-sunk);
+  --lm-text: var(--lm-graphite);
+  --lm-text-2: var(--lm-graphite-2);
+  --lm-text-3: var(--lm-graphite-3);
+  --lm-heading: var(--lm-graphite);
+  --lm-link: var(--lm-garnet);
+  --lm-accent: var(--lm-garnet);
+  --lm-signal: var(--lm-ruby);           /* the focus mark in a chart, the beam's exit, the point */
+  --lm-glow: rgba(200, 35, 76, .16);
+  --lm-border: var(--lm-hairline);
+  --lm-grid-line: rgba(47, 58, 84, .09); /* the measuring grid */
+  --lm-grid-tick: rgba(47, 58, 84, .32);
+  --lm-focus-ring: var(--lm-garnet);
+  --lm-focus-halo: var(--lm-blush);
+  --lm-selection: var(--lm-blush);
+  --lm-row-focus: var(--lm-blush);
+
+  /* ── Type ──────────────────────────────────────────────────── */
+  --lm-font-sans: "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
+  --lm-font-mono: "Azeret Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+  --lm-display-stretch: 87.5%; /* font-stretch for headings and big numbers = the installable "SemiCondensed" instance */
+  --lm-numeric: tabular-nums;  /* font-variant-numeric for every number in a table, axis, KPI or stat */
+
+  /* Scale: 16px base, ratio 1.25. Nothing below 13px, anywhere, after scaling */
+  --lm-text-2xs: 0.8125rem; /* 13  mono labels, eyebrows, axis ticks, source lines: the floor */
+  --lm-text-xs: 0.875rem;   /* 14  captions, table meta */
+  --lm-text-s: 1rem;        /* 16  body, UI */
+  --lm-text-m: 1.25rem;     /* 20  lead, H5, quotes */
+  --lm-text-l: 1.5625rem;   /* 25  H4 */
+  --lm-text-xl: 1.9375rem;  /* 31  H3 */
+  --lm-text-2xl: 2.4375rem; /* 39  H2 */
+  --lm-text-3xl: 3.0625rem; /* 49  H1 */
+  --lm-text-4xl: 3.8125rem; /* 61  display */
+  --lm-text-5xl: 4.75rem;   /* 76  slide title */
+  --lm-text-6xl: 6rem;      /* 96  hero number */
+
+  --lm-weight-body: 400;
+  --lm-weight-medium: 500;
+  --lm-weight-heading: 600;
+  --lm-leading-body: 1.55;
+  --lm-leading-heading: 1.08;
+  --lm-tracking-heading: -0.02em;
+  --lm-tracking-label: 0.08em;  /* mono labels, uppercase */
+  --lm-measure: 68ch;
+
+  /* ── Space and grid: 8px base ─────────────────────────────── */
+  --lm-unit: 8px;
+  --lm-space-1: 4px;
+  --lm-space-2: 8px;
+  --lm-space-3: 12px;
+  --lm-space-4: 16px;
+  --lm-space-5: 24px;
+  --lm-space-6: 32px;
+  --lm-space-7: 48px;
+  --lm-space-8: 64px;
+  --lm-space-9: 96px;
+  --lm-space-10: 128px;
+  --lm-grid-cell: 24px;     /* the visible measuring grid; a + tick every 4 cells (96px) */
+  --lm-columns: 12;
+  --lm-gutter: 24px;
+  --lm-max-width: 80rem;    /* 1280px */
+
+  /* ── Shape ─────────────────────────────────────────────────── */
+  --lm-radius-s: 4px;       /* chips, inputs, bar ends */
+  --lm-radius-m: 10px;      /* plates */
+  --lm-radius-l: 16px;      /* hero plates, slide panels */
+  --lm-plate-angle: 8 / 18; /* plates in the mark and the stack rise 8 units over 18 */
+
+  /* ── Depth: four planes. Shadows are always tinted wine, never grey ── */
+  --lm-depth-0: 0 0 0 1px var(--lm-hairline);
+  --lm-depth-1: inset 0 1px 0 rgba(255, 255, 255, .95), 0 0 0 1px rgba(47, 58, 84, .08), 0 1px 2px rgba(58, 20, 40, .06), 0 10px 24px -14px rgba(90, 15, 46, .26);
+  --lm-depth-2: inset 0 1px 0 #FFC9CF, 0 0 0 1px rgba(140, 18, 55, .16), 0 2px 4px rgba(58, 20, 40, .06), 0 24px 48px -20px rgba(140, 18, 55, .36);
+  --lm-depth-3: 0 0 0 1px rgba(47, 58, 84, .10), 0 12px 32px -8px rgba(58, 20, 40, .28);
+
+  /* Light */
+  --lm-glow-signal: radial-gradient(60% 60% at 50% 40%, rgba(200, 35, 76, .14), rgba(200, 35, 76, 0) 70%);
+  --lm-beam: linear-gradient(90deg, rgba(200, 35, 76, 0) 0%, rgba(200, 35, 76, .55) 70%, #C8234C 100%);
+  --lm-glass: linear-gradient(135deg, rgba(140, 18, 55, .72), #8C1237);
+  --lm-wash: radial-gradient(90% 70% at 78% 18%, #6B1236 0%, #3A1428 62%);
+
+  /* ── Motion: "into register" ──────────────────────────────── */
+  --lm-ease-register: cubic-bezier(.2, .7, .1, 1);
+  --lm-ease-out: cubic-bezier(.3, 0, .1, 1);
+  --lm-dur-fast: 140ms;
+  --lm-dur-base: 240ms;
+  --lm-dur-register: 520ms;
+  --lm-dur-beam: 900ms;
+  --lm-stagger: 50ms;
+  --lm-register-offset: 10px; /* plates start this far up-and-left of where they land */
+
+  /* ── Data: categorical (fixed order, never cycled) ──────── */
+  /* Validated with the dataviz CVD checker (OKLab ΔE×100, Machado 2009) on Plate and Porcelain:
+     worst adjacent pair 9.6; slots 1–3 pass all-pairs (10.2). */
+  --lm-series-1: #C8234C;  /* ruby: the focus series */
+  --lm-series-2: #2F64B5;  /* cobalt */
+  --lm-series-3: #B87A12;  /* bronze */
+  --lm-series-4: #7B5EA7;  /* dusk */
+  --lm-series-5: #2F7D3F;  /* moss */
+  --lm-series-6: #B0408A;  /* orchid */
+  --lm-context: var(--lm-mist);
+  --lm-context-strong: #7F8491;        /* context lines that must be seen: 3.3:1 on Porcelain, 3.7:1 on Plate */
+
+  /* Sequential: STEEL for dashboards and anything with a status nearby; GARNET for decks and covers only.
+     Ordinal steps start at 300. */
+  --lm-seq-steel-100: #E3E8F0;
+  --lm-seq-steel-200: #C5CFDE;
+  --lm-seq-steel-300: #A2B1C9;
+  --lm-seq-steel-400: #8093B3;
+  --lm-seq-steel-500: #62769A;
+  --lm-seq-steel-600: #4A5E80;
+  --lm-seq-steel-700: #364866;
+  --lm-seq-steel-800: #25334B;
+  --lm-seq-garnet-100: #F7E9EB;
+  --lm-seq-garnet-200: #F4C6CF;
+  --lm-seq-garnet-300: #EC97A9;
+  --lm-seq-garnet-400: #DD6283;
+  --lm-seq-garnet-500: #C8234C;
+  --lm-seq-garnet-600: #A3173E;
+  --lm-seq-garnet-700: #7E1033;
+  --lm-seq-garnet-800: #5A0F2E;
+
+  /* Diverging: cobalt (below) ↔ neutral ↔ bronze (above). No garnet: the light never means a direction */
+  --lm-div-neg-3: #1E4A8C;
+  --lm-div-neg-2: #4F7FC7;
+  --lm-div-neg-1: #A9C2E6;
+  --lm-div-mid: #E3E6EC;
+  --lm-div-pos-1: #EBCF9C;
+  --lm-div-pos-2: #C48A2A;
+  --lm-div-pos-3: #84570C;
+
+  /* Status: reserved, always with an icon and a word. Ruby is never a status */
+  --lm-status-good: #1E7B4F;      /* ✓ On track · 4.6:1 on Porcelain, 5.3:1 on Plate */
+  --lm-status-watch: #87570E;     /* ▲ Watch    · 5.4:1 on Porcelain */
+  --lm-status-critical: #1B1E25;  /* ■ Off track · solid Graphite chip, Porcelain text */
+  --lm-status-none: #5E6370;      /* – No data */
+
+  /* Chart anatomy */
+  --lm-chart-axis: var(--lm-graphite-3);
+  --lm-chart-gridline: rgba(47, 58, 84, .12);
+  --lm-chart-gap: 2px;          /* surface gap between adjacent bars and stacked segments */
+  --lm-chart-line: 2px;
+  --lm-chart-focus-line: 3px;
+  --lm-bar-end: 4px;            /* rounded data end, square at the baseline */
+  --lm-hatch: repeating-linear-gradient(45deg, var(--lm-context-strong) 0 2px, transparent 2px 6px); /* partial or missing periods */
+}
+
+/* ── Darkfield ─────────────────────────────────────────────── */
+[data-theme="darkfield"] {
+  color-scheme: dark;
+  --lm-bg: var(--lm-wine);
+  --lm-surface: var(--lm-wine-plate);
+  --lm-surface-front: linear-gradient(180deg, #57223F, #4A1D35);
+  --lm-surface-sunk: #2F1020;
+  --lm-text: #F3F1F4;               /* 14.3:1 on Wine */
+  --lm-text-2: #D6C8CF;             /* 9.9:1 */
+  --lm-text-3: #B3A4AC;             /* 6.7:1 on Wine, 5.8:1 on Wine Plate */
+  --lm-heading: #F3F1F4;
+  --lm-link: var(--lm-rose);
+  --lm-accent: var(--lm-rose);
+  --lm-signal: #FFFFFF;             /* on Darkfield the light is literally white, with a Ruby glow */
+  --lm-glow: rgba(229, 72, 111, .45);
+  --lm-border: rgba(255, 255, 255, .12);
+  --lm-grid-line: rgba(255, 255, 255, .06);
+  --lm-grid-tick: rgba(255, 255, 255, .26);
+  --lm-focus-ring: var(--lm-rose);
+  --lm-focus-halo: rgba(255, 177, 185, .25);
+  --lm-selection: rgba(255, 177, 185, .3);
+  --lm-row-focus: rgba(255, 177, 185, .12);
+
+  --lm-depth-0: 0 0 0 1px rgba(255, 255, 255, .10);
+  --lm-depth-1: inset 0 1px 0 rgba(255, 255, 255, .10), 0 0 0 1px rgba(255, 255, 255, .08), 0 16px 32px -16px rgba(20, 4, 12, .6);
+  --lm-depth-2: inset 0 1px 0 rgba(255, 201, 207, .35), 0 0 0 1px rgba(255, 177, 185, .24), 0 28px 56px -20px rgba(20, 4, 12, .65), 0 0 80px -20px rgba(229, 72, 111, .4);
+  --lm-depth-3: 0 0 0 1px rgba(255, 255, 255, .12), 0 12px 32px -8px rgba(20, 4, 12, .6);
+  --lm-glow-signal: radial-gradient(60% 60% at 50% 40%, rgba(229, 72, 111, .32), rgba(229, 72, 111, 0) 70%);
+  --lm-beam: linear-gradient(90deg, rgba(255, 177, 185, 0) 0%, rgba(255, 177, 185, .85) 70%, #FFFFFF 100%);
+
+  /* Darkfield series: same hues, stepped for the dark ground. Validated on Wine: worst adjacent 8.6; slots 1–3 all-pairs 9.8 */
+  --lm-series-1: #D63A5E;
+  --lm-series-2: #4F82D6;
+  --lm-series-3: #BC8A2A;
+  --lm-series-4: #9174CC;
+  --lm-series-5: #4C9A62;
+  --lm-series-6: #C25BA0;
+  --lm-context: #7A6070;              /* 2.9:1 on Wine, labelled */
+  --lm-context-strong: #9A8592;       /* 4.7:1 on Wine */
+  --lm-seq-steel-100: #3E2A3A;
+  --lm-seq-steel-200: #4B3D52;
+  --lm-seq-steel-300: #5A536D;
+  --lm-seq-steel-400: #6B6B8A;
+  --lm-seq-steel-500: #7F85A6;
+  --lm-seq-steel-600: #98A1C0;
+  --lm-seq-steel-700: #B6BFD8;
+  --lm-seq-steel-800: #D6DCEC;
+  --lm-div-neg-3: #8FB1EA;
+  --lm-div-neg-2: #5E8BD4;
+  --lm-div-neg-1: #3F5C8E;
+  --lm-div-mid: #55384A;
+  --lm-div-pos-1: #8A6528;
+  --lm-div-pos-2: #C4932F;
+  --lm-div-pos-3: #EDC27A;
+  --lm-status-good: #4FBF86;        /* 7.0:1 on Wine */
+  --lm-status-watch: #E0A443;       /* 7.3:1 on Wine */
+  --lm-status-critical: #F3F1F4;    /* drawn as an OUTLINE chip on Darkfield, so it never outshines the light */
+  --lm-status-none: #B3A4AC;
+  --lm-chart-axis: #B3A4AC;
+  --lm-chart-gridline: rgba(255, 255, 255, .10);
+  --lm-hatch: repeating-linear-gradient(45deg, #9A8592 0 2px, transparent 2px 6px);
+}
+
+/* Themes are chosen, not inherited from the OS: a keynote is Darkfield on purpose, a report is Brightfield on purpose.
+   Dashboards are Brightfield only. */
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --lm-dur-register: 0ms;
+    --lm-dur-beam: 0ms;
+    --lm-stagger: 0ms;
+    --lm-register-offset: 0px;
+  }
+}

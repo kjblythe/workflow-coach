@@ -1,0 +1,39 @@
+#growth-experiments · export · Aug 21 – Sep 2, 2026 (ET)
+
+── Fri Aug 21 ──
+
+Kieran Shaw  11:02 AM
+Synthesis add-on price test goes live Mon Aug 24 🎉
+Setup: non-beta Team + Business admins get an in-app offer for Synthesis as a paid add-on, 21-day free trial, then paid.
+Arms: A $8 / B $14 / C $20 per editor seat per month.
+Assignment is by region: APAC + LATAM → $8, EMEA → $14 (€13 / £11), NA → $20. Billing can only do one add-on price per price book and price books are per currency, so per-account randomisation needs a billing project we can't get until Q4.
+Readout ~Oct 12 when the last trials have ended.
+
+Ravi Menon  11:20 AM
+Dumb question from data science: aren't the regions pretty different? NA has most of the CSM coverage and the bigger accounts. Anything that differs by region will look like a price effect.
+
+Kieran Shaw  11:24 AM
+Not dumb! They're all big enough samples that it should wash out. And we'll look at Team vs Business separately.
+
+Ravi Menon  11:25 AM
+👍 ok. Might be worth a holdout per region at least. Happy to help set it up.
+
+Kieran Shaw  11:31 AM
+Let's see how v1 goes
+
+── Wed Sep 2 ──
+
+Bree Callahan  3:47 PM
+FYI from CS NA: when the Synthesis offer shows up for one of our accounts, me, Marcus T and Joy have been calling the admin. 20-min walkthrough, and we can extend the trial to 30 days (product said that's ok?). Admins love it. A bunch have already added a card on the call 💳
+
+Kieran Shaw  3:52 PM
+Love this 🙌 keep going!
+
+Joy Abernethy  3:55 PM
+We've done ~40 between us so far. Tagging them "CS-NA early access call + 30-day trial" in the CRM so you can see which ones.
+
+Ravi Menon  4:10 PM
+Just flagging: that's only NA, which is only the $20 arm.
+
+Kieran Shaw  4:12 PM
+It's a small number of accounts vs 700 in the arm. Shouldn't move it much

@@ -1,0 +1,27 @@
+From: Raj Dasgupta
+To: Alex Marlow
+Date: Thu 15 Oct 2026 11:03
+Subject: RE: Saltry door counter - gap in figures
+
+Hi Alex, sorry, no, I never did get round to estimating those weeks. Too much going on with the system update in the summer. The weekly export just skips weeks with no counter data, so Saltry has 46 weeks not 52. If you need a figure I'd take the average of the weeks either side, but it's your call. Loans for those weeks are in the LMS if you want them, just not in that export.
+
+Also FYI the system update in June renamed Oxlade Green to "Oxlade Grn" in some reports until I spotted it in August. Same branch code (OXG) so should be fine if you go by code.
+
+Raj
+
+-----Original message-----
+From: Raj Dasgupta
+To: Alex Marlow; Gareth Lunn
+Date: Tue 24 Mar 2026 15:40
+Subject: Saltry door counter - gap in figures
+
+Hi both,
+
+The door counter at Saltry finally has its replacement sensor (fitted yesterday, Monday 23rd). For the record, the old one stopped sending data on Monday 9 February, so we have no visitor counts for Saltry for the weeks commencing 9 Feb to 16 Mar inclusive (6 weeks). Branch was open as normal throughout.
+
+Gareth, you mentioned staff did a tally sheet for a couple of days? If you can send it I'll see whether we can estimate something for the annual figures.
+
+Raj
+
+Raj Dasgupta
+Systems and Facilities Officer | Halvercombe Libraries

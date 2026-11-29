@@ -1,0 +1,201 @@
+/*
+ * Halvercombe Libraries: design tokens
+ * Version 1.0 · October 2026 · see brand.md for how to use them.
+ *
+ * Load the fonts in the page <head>:
+ * <link rel="preconnect" href="https://fonts.googleapis.com">
+ * <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+ * <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,700;1,400&family=Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400&display=swap" rel="stylesheet">
+ *
+ * Light ("Paper") is the default. Add data-theme="night" to <html> (or any container) for the dark "Night" theme,
+ * which is the theme for projected slides.
+ */
+
+:root {
+  /* ── Core palette ─────────────────────────────────────────────── */
+  --hl-river: #14504E;        /* primary: logo, headings, links, key UI */
+  --hl-river-night: #0C3536;  /* dark surface, projected slides */
+  --hl-river-600: #0B6E64;
+  --hl-lamplight: #EFA62F;    /* signature accent: the lit spine. Shapes and highlights, never text on Paper */
+  --hl-lamplight-deep: #B97A0C; /* lamplight for marks on Paper (charts, rules) */
+  --hl-paper: #F6F2E9;        /* default background */
+  --hl-linen: #ECE5D6;        /* secondary surface, table stripes, panels */
+  --hl-card: #FFFDF8;         /* raised surface on Paper */
+  --hl-rule: #D3C9B5;         /* hairlines, dividers, gridlines */
+  --hl-ink: #17201F;          /* body text */
+  --hl-ink-2: #4B5654;        /* secondary text */
+  --hl-ink-3: #5C6563;        /* captions, axis labels: 5.4:1 on Paper, 4.8:1 on Linen */
+  --hl-heather: #7A4D78;      /* secondary: section colour, illustration */
+  --hl-bracken: #A9502C;      /* secondary: section colour, illustration, "down" in diverging data */
+  --hl-mist: #B9CFCB;         /* secondary text on Night */
+
+  /* ── Semantic roles (light / Paper) ───────────────────────────── */
+  --hl-bg: var(--hl-paper);
+  --hl-surface: var(--hl-card);
+  --hl-surface-2: var(--hl-linen);
+  --hl-text: var(--hl-ink);
+  --hl-text-2: var(--hl-ink-2);
+  --hl-text-3: var(--hl-ink-3);
+  --hl-heading: var(--hl-river);
+  --hl-link: var(--hl-river);
+  --hl-accent: var(--hl-river);
+  --hl-highlight: var(--hl-lamplight);
+  --hl-highlight-mark: var(--hl-lamplight-deep);
+  --hl-border: var(--hl-rule);
+  --hl-focus: var(--hl-river);
+  --hl-focus-halo: var(--hl-lamplight);
+  --hl-logo-spines: var(--hl-river);
+  --hl-logo-word: var(--hl-river);
+
+  /* ── Typography ───────────────────────────────────────────────── */
+  --hl-font-display: "Literata", Georgia, "Times New Roman", serif;
+  --hl-font-text: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", "Segoe UI", Arial, sans-serif;
+  --hl-numeric: tabular-nums lining-nums;   /* font-variant-numeric for every table, axis and stat */
+  /* Numbers 22px and larger (stats, KPIs, hero numbers) are set in the display face: Atkinson's zero is slashed. */
+
+  /* Type scale: 18px base (many readers are over 65), ratio 1.25 */
+  --hl-text-xs: 0.875rem;   /* 14px  captions, axis labels: minimum size */
+  --hl-text-s: 1rem;        /* 16px  UI, table cells */
+  --hl-text-m: 1.125rem;    /* 18px  body */
+  --hl-text-l: 1.375rem;    /* 22px  lead paragraph, H4 */
+  --hl-text-xl: 1.75rem;    /* 28px  H3 */
+  --hl-text-2xl: 2.1875rem; /* 35px  H2 */
+  --hl-text-3xl: 2.75rem;   /* 44px  H1 */
+  --hl-text-4xl: 3.4375rem; /* 55px  display */
+  --hl-text-5xl: 4.75rem;   /* 76px  hero number, slide title */
+  --hl-leading-tight: 1.1;
+  --hl-leading-heading: 1.2;
+  --hl-leading-body: 1.55;
+  --hl-tracking-label: 0.14em;   /* small caps labels ("LIBRARIES", eyebrows) */
+  --hl-measure: 66ch;
+
+  /* ── Space (4px base) ─────────────────────────────────────────── */
+  --hl-space-1: 0.25rem;  /* 4  */
+  --hl-space-2: 0.5rem;   /* 8  */
+  --hl-space-3: 0.75rem;  /* 12 */
+  --hl-space-4: 1rem;     /* 16 */
+  --hl-space-5: 1.5rem;   /* 24 */
+  --hl-space-6: 2rem;     /* 32 */
+  --hl-space-7: 3rem;     /* 48 */
+  --hl-space-8: 4rem;     /* 64 */
+  --hl-space-9: 6rem;     /* 96 */
+  --hl-spine-gap: 2px;    /* the gap between spines: bars, stacked segments, tiles */
+
+  /* ── Shape, depth, motion ─────────────────────────────────────── */
+  --hl-radius-s: 2px;     /* bars, tags */
+  --hl-radius-m: 4px;     /* inputs, buttons */
+  --hl-radius-l: 8px;     /* cards, panels */
+  --hl-shadow: 0 1px 0 rgba(23, 32, 31, 0.06), 0 6px 18px -10px rgba(23, 32, 31, 0.25);
+  --hl-ease-settle: cubic-bezier(0.2, 0.7, 0.2, 1);   /* "like pages settling" */
+  --hl-dur-quick: 180ms;
+  --hl-dur-base: 420ms;
+  --hl-dur-slow: 750ms;
+  --hl-stagger: 60ms;     /* delay between spines/bars as they rise */
+  --hl-max-width: 72rem;
+
+  /* ── Data palette (validated: colour-blind safe on adjacent pairs; slots 1–3 safe in any combination) ── */
+  --hl-series-1: #0A8C80;  /* river (light). Single-series charts use --hl-accent instead */
+  --hl-series-2: #B97A0C;  /* lamplight (deep) */
+  --hl-series-3: #4A63C0;  /* estuary blue */
+  --hl-series-4: #C25A2E;  /* bracken */
+  --hl-series-5: #9A4E95;  /* heather */
+  --hl-series-6: #5C8C3E;  /* moss */
+  --hl-context: #948E82;   /* everything that isn't the focus: 2.9:1 on Paper, 3.3:1 on white */
+  --hl-gridline: #E2DBCC;
+  --hl-axis: #68716F;
+
+  /* Sequential: river, light → dark. Ordinal (ranked, discrete) uses 400–800 only. */
+  --hl-seq-100: #D5EEEA;
+  --hl-seq-200: #A9DAD2;
+  --hl-seq-300: #6FC0B3;
+  --hl-seq-400: #33A393;
+  --hl-seq-500: #0A8C80;
+  --hl-seq-600: #0B6E64;
+  --hl-seq-700: #0D5550;
+  --hl-seq-800: #0C3B39;
+
+  /* Diverging: heather (below) ↔ neutral ↔ river (above). Not bracken, which sits too close to status-serious */
+  --hl-div-neg-3: #6B3E69;
+  --hl-div-neg-2: #9A4E95;
+  --hl-div-neg-1: #CFA3CB;
+  --hl-div-mid: #E4DED2;
+  --hl-div-pos-1: #8CCBC0;
+  --hl-div-pos-2: #0A8C80;
+  --hl-div-pos-3: #0D5550;
+
+  /* Status: reserved, always with an icon and a word, never colour alone */
+  --hl-status-good: #2A6E33;
+  --hl-status-warning: #8F5C00;
+  --hl-status-serious: #B03A0B;
+  --hl-status-critical: #A8251A;
+  --hl-status-info: #3F5BA9;
+}
+
+/* ── Night theme: projected slides, dark mode ─────────────────── */
+[data-theme="night"] {
+  --hl-bg: var(--hl-river-night);
+  --hl-surface: #123F40;
+  --hl-surface-2: #174A4A;
+  --hl-text: var(--hl-paper);
+  --hl-text-2: var(--hl-mist);
+  --hl-text-3: #9DBDB8;
+  --hl-heading: var(--hl-paper);
+  --hl-link: var(--hl-lamplight);
+  --hl-accent: var(--hl-lamplight);
+  --hl-highlight: var(--hl-lamplight);
+  --hl-highlight-mark: var(--hl-lamplight);
+  --hl-border: #3A6F6D;
+  --hl-focus: var(--hl-lamplight);
+  --hl-focus-halo: var(--hl-paper);
+  --hl-logo-spines: var(--hl-paper);
+  --hl-logo-word: var(--hl-paper);
+
+  --hl-series-1: #159C8D;
+  --hl-series-2: #C2861A;
+  --hl-series-3: #6F84DA;
+  --hl-series-4: #D06A3E;
+  --hl-series-5: #B266AB;
+  --hl-series-6: #6FA350;
+  --hl-context: #668C89;
+  --hl-gridline: #1E4D4D;
+  --hl-axis: #9DBDB8;
+  --hl-div-mid: #2F5554;
+  --hl-status-good: #6CC070;
+  --hl-status-warning: #F39A5B;   /* orange, deliberately not Lamplight */
+  --hl-status-serious: #F0745F;
+  --hl-status-critical: #FF7A93;
+  --hl-status-info: #8EA6F0;
+}
+
+/* ── Base styles that put the tokens to work ──────────────────── */
+.hl {
+  background: var(--hl-bg);
+  color: var(--hl-text);
+  font-family: var(--hl-font-text);
+  font-size: var(--hl-text-m);
+  line-height: var(--hl-leading-body);
+  -webkit-font-smoothing: antialiased;
+}
+.hl h1, .hl h2, .hl h3 {
+  font-family: var(--hl-font-display);
+  font-weight: 600;
+  color: var(--hl-heading);
+  line-height: var(--hl-leading-heading);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.hl h4, .hl h5 { font-family: var(--hl-font-text); font-weight: 700; color: var(--hl-text); }
+.hl .hl-eyebrow {
+  font-family: var(--hl-font-text);
+  font-weight: 700;
+  font-size: var(--hl-text-xs);
+  letter-spacing: var(--hl-tracking-label);
+  text-transform: uppercase;
+  color: var(--hl-text-2);
+}
+.hl a { color: var(--hl-link); text-decoration-thickness: 1.5px; text-underline-offset: 0.18em; }
+.hl :focus-visible { outline: 3px solid var(--hl-focus); outline-offset: 2px; box-shadow: 0 0 0 6px var(--hl-focus-halo); }
+.hl table, .hl .hl-num { font-variant-numeric: var(--hl-numeric); }
+@media (prefers-reduced-motion: reduce) {
+  .hl *, .hl *::before, .hl *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; animation-delay: 0ms !important; }
+}

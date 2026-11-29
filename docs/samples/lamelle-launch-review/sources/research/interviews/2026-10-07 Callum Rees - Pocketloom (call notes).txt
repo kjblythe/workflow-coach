@@ -1,0 +1,27 @@
+Call: Callum Rees, Head of Product, Pocketloom
+Wed Oct 7 2026, 6:30pm ET (Thu 9:30am Melbourne), 30 min, video
+Theo. Notes typed during the call, not cleaned up.
+
+Pocketloom = budgeting app for families, Melbourne, ~35 people. Team plan, 9 editor seats. 1 workspace. No sources connected (they write feedback into Lamelle by hand + paste from a shared inbox).
+
+- opted in because "AI thing, free, why not". 4 of them tried it in the first week or two.
+- ran it over ~40 notes they'd typed in over the summer. "It told us what we already knew. Nicely formatted, but we knew it."
+- nobody has opened it since about week 3. (dashboard: 4, 3, 2 people in wks 1-3, then 0)
+- didn't know you could connect a support tool. "We don't have a ticketing tool anyway. It's a shared email inbox." (!! check whether inbox email forwarding counts as a source)
+- doesn't do formal interviews. "We talk to customers on the forum and in app reviews."
+  -> app reviews connector exists. he hadn't seen it. setup problem?
+- liked: the brief format. "I'd steal that template even without the AI."
+- didn't like: felt like it needed "a big company's worth of feedback" to be useful.
+
+pricing (asked straight, he's a straight talker):
+- "$20 a seat for 9 people is $180 a month for something we used twice. No."
+- "$8, maybe, if it did something with our app reviews."
+- "Per workspace would make more sense for us. We're one team."
+
+general:
+- likes Lamelle overall, been a customer 2 years.
+- "Don't make the small teams pay for the big-team feature."
+
+quote: "It's a feature for people with a lot of evidence. We're people with a lot of opinions."
+
+TODO: ask Amara if the app reviews connector is shown in Synthesis onboarding at all. ask Ana Lucia how many Team workspaces have 0 or 1 sources.

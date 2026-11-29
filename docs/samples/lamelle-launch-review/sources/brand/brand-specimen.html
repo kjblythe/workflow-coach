@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lamelle brand specimen</title>
+<link rel="icon" href="lamelle-favicon-16.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wdth,wght@75..100,400..700&family=Azeret+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html { background: var(--lm-bg); }
+  [data-theme] { color: var(--lm-text); }
+  body { margin: 0; background: var(--lm-bg); color: var(--lm-text); font: var(--lm-weight-body) var(--lm-text-s)/var(--lm-leading-body) var(--lm-font-sans); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  img, svg { max-width: 100%; height: auto; }
+  ::selection { background: var(--lm-selection); }
+  a { color: var(--lm-link); text-underline-offset: 3px; }
+  :focus-visible { outline: 2px solid var(--lm-focus-ring); outline-offset: 2px; box-shadow: 0 0 0 6px var(--lm-focus-halo); border-radius: 4px; }
+
+  .wrap { max-width: var(--lm-max-width); margin: 0 auto; padding-left: var(--lm-space-6); padding-right: var(--lm-space-6); }
+  @media (max-width: 600px) { .wrap { padding-left: 16px; padding-right: 16px; } }
+  .label { font: 500 var(--lm-text-2xs)/1.35 var(--lm-font-mono); letter-spacing: var(--lm-tracking-label); text-transform: uppercase; color: var(--lm-text-3); margin: 0 0 var(--lm-space-3); }
+  h1, h2, h3 { font-weight: var(--lm-weight-heading); font-stretch: var(--lm-display-stretch); letter-spacing: var(--lm-tracking-heading); line-height: var(--lm-leading-heading); color: var(--lm-heading); margin: 0; }
+  h2 { font-size: var(--lm-text-2xl); }
+  h3 { font-size: var(--lm-text-l); margin-bottom: var(--lm-space-2); }
+  p { max-width: var(--lm-measure); margin: 0 0 var(--lm-space-4); }
+  .lead { font-size: var(--lm-text-m); color: var(--lm-text-2); }
+  .num { font-variant-numeric: var(--lm-numeric); }
+
+  section.wrap { padding-top: var(--lm-space-9); padding-bottom: var(--lm-space-9); border-top: 1px solid var(--lm-border); }
+  .sec-head { display: grid; grid-template-columns: 5fr 7fr; gap: var(--lm-space-6); margin-bottom: var(--lm-space-7); align-items: end; }
+  .sec-head .lead { margin: 0; }
+
+  .cols-2, .cols-3, .cols-4 { display: grid; gap: var(--lm-gutter); }
+  .cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  @media (max-width: 900px) { .cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cols-3 { grid-template-columns: minmax(0, 1fr); } .cols-2 { grid-template-columns: minmax(0, 1fr); } .sec-head { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 520px) { .cols-4 { grid-template-columns: minmax(0, 1fr); } }
+
+  .grid-bg { background-image: linear-gradient(var(--lm-grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--lm-grid-line) 1px, transparent 1px); background-size: var(--lm-grid-cell) var(--lm-grid-cell); }
+  .ticks { background-image: radial-gradient(circle, var(--lm-grid-tick) 1.3px, transparent 1.5px); background-size: 96px 96px; background-position: -1px -1px; }
+
+  .plate { background: var(--lm-surface); border-radius: var(--lm-radius-m); box-shadow: var(--lm-depth-1); padding: var(--lm-space-5); min-width: 0; }
+  .plate.front { background: var(--lm-surface-front); box-shadow: var(--lm-depth-2); position: relative; isolation: isolate; }
+  .plate.front::before { content: ""; position: absolute; inset: -48px; background: var(--lm-glow-signal); z-index: -1; pointer-events: none; }
+  .back { border-radius: var(--lm-radius-m); box-shadow: var(--lm-depth-0); padding: var(--lm-space-5); min-width: 0; }
+
+  /* ── Hero ───────────────────────────── */
+  .hero { position: relative; overflow: hidden; background: var(--lm-wash); color: var(--lm-text); }
+  .hero > .grid-bg, .hero > .ticks { position: absolute; inset: 0; }
+  .hero .wrap { position: relative; display: grid; grid-template-columns: 5fr 7fr; gap: var(--lm-space-6); align-items: center; min-height: 640px; padding-top: var(--lm-space-8); padding-bottom: var(--lm-space-8); }
+  .hero h1 { font-size: clamp(3rem, 7vw, var(--lm-text-6xl)); line-height: .98; margin: var(--lm-space-6) 0 var(--lm-space-5); }
+  .hero .coords { position: absolute; font: 500 var(--lm-text-2xs) var(--lm-font-mono); color: var(--lm-text-3); letter-spacing: .06em; }
+  @media (max-width: 900px) { .hero .wrap { grid-template-columns: minmax(0, 1fr); min-height: 0; } .hero .coords { display: none; } }
+
+  .stack .pl { animation: register var(--lm-dur-register) var(--lm-ease-register) both; }
+  .stack .pl:nth-of-type(2) { animation-delay: calc(var(--lm-stagger) * 2); }
+  .stack .pl:nth-of-type(3) { animation-delay: calc(var(--lm-stagger) * 4); }
+  .stack .pl:nth-of-type(4) { animation-delay: calc(var(--lm-stagger) * 6); }
+  .stack .beam { animation: beam var(--lm-dur-beam) var(--lm-ease-out) both; animation-delay: 380ms; transform-origin: left center; transform-box: fill-box; }
+  .stack .point { animation: point 400ms var(--lm-ease-out) both; animation-delay: 1100ms; }
+  @keyframes register { from { opacity: 0; transform: translate(calc(var(--lm-register-offset) * -1), calc(var(--lm-register-offset) * -1)); } }
+  @keyframes beam { from { transform: scaleX(0); } }
+  @keyframes point { from { opacity: 0; } }
+  .stack text { font: 500 13px var(--lm-font-mono); letter-spacing: .06em; fill: var(--lm-text-3); }
+
+  /* ── Logo ───────────────────────────── */
+  .logo-tile { border-radius: var(--lm-radius-m); padding: var(--lm-space-7) var(--lm-space-5) var(--lm-space-8); display: flex; align-items: center; justify-content: center; min-height: 220px; position: relative; flex-wrap: wrap; gap: var(--lm-space-5); }
+  .logo-tile > .label { position: absolute; left: var(--lm-space-4); bottom: var(--lm-space-2); margin: 0; }
+  .sizes figure { margin: 0; text-align: center; }
+  .sizes figcaption { margin-top: var(--lm-space-2); font: 500 13px var(--lm-font-mono); color: var(--lm-text-3); }
+  .dont { position: relative; }
+  .dont::after { content: "✕"; position: absolute; top: 10px; right: 12px; font: 600 14px var(--lm-font-mono); color: var(--lm-text-3); }
+
+  /* ── Colour ─────────────────────────── */
+  .swatches { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--lm-space-4); }
+  @media (max-width: 900px) { .swatches { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .sw { border-radius: var(--lm-radius-m); overflow: hidden; box-shadow: var(--lm-depth-1); background: var(--lm-plate); }
+  .sw .chip { height: 104px; position: relative; }
+  .sw .chip span { position: absolute; left: 12px; bottom: 10px; font: 500 13px var(--lm-font-mono); }
+  .sw .meta { padding: var(--lm-space-3) var(--lm-space-4) var(--lm-space-4); color: var(--lm-graphite); }
+  .sw b { display: block; font-weight: 600; }
+  .sw .meta span { font: 500 13px/1.4 var(--lm-font-mono); color: var(--lm-graphite-3); }
+  .ramp { display: flex; gap: 2px; height: 40px; border-radius: var(--lm-radius-s); overflow: hidden; }
+  .ramp i { flex: 1; }
+  .proportion { display: flex; height: 28px; border-radius: var(--lm-radius-s); overflow: hidden; box-shadow: var(--lm-depth-0); }
+
+  /* ── Type ───────────────────────────── */
+  .type-row { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: var(--lm-space-5); align-items: baseline; padding: var(--lm-space-3) 0; border-bottom: 1px solid var(--lm-border); }
+  .type-row .label { margin: 0; }
+  @media (max-width: 600px) { .type-row { grid-template-columns: minmax(0, 1fr); gap: 4px; } }
+  .t-display { font-size: clamp(2rem, 5vw, var(--lm-text-4xl)); font-weight: 600; font-stretch: 87.5%; letter-spacing: -.02em; line-height: 1.05; }
+  .t-hero { font-size: clamp(3.5rem, 8vw, var(--lm-text-6xl)); font-weight: 600; font-stretch: 87.5%; letter-spacing: -.03em; line-height: 1; }
+
+  /* ── Depth ──────────────────────────── */
+  .planes { position: relative; height: 400px; border-radius: var(--lm-radius-l); }
+  .planes > div { position: absolute; padding: var(--lm-space-5); border-radius: var(--lm-radius-m); }
+  .planes .p0 { left: 3%; top: 24px; width: 34%; height: 230px; box-shadow: var(--lm-depth-0); background: rgba(255,255,255,.35); }
+  .planes .p1 { left: 22%; top: 72px; width: 34%; height: 230px; background: var(--lm-surface); box-shadow: var(--lm-depth-1); }
+  .planes .p2 { left: 41%; top: 120px; width: 38%; height: 230px; background: var(--lm-surface-front); box-shadow: var(--lm-depth-2); }
+  .planes .p3 { left: 70%; top: 276px; width: 27%; background: var(--lm-surface); box-shadow: var(--lm-depth-3); padding: var(--lm-space-3) var(--lm-space-4); }
+  .planes .glow { left: 34%; top: 40px; width: 56%; height: 360px; background: var(--lm-glow-signal); padding: 0; }
+  .planes p { margin: 0; }
+  @media (max-width: 900px) { .planes { height: auto; display: grid; gap: 16px; padding: 16px; } .planes > div { position: static; width: auto !important; height: auto !important; } .planes .glow { display: none; } }
+
+  /* ── Data ───────────────────────────── */
+  .chart-title { font-size: var(--lm-text-m); font-weight: 600; margin: 0 0 4px; max-width: 40ch; }
+  .chart-sub { color: var(--lm-text-3); font-size: var(--lm-text-xs); margin: 0 0 var(--lm-space-4); }
+  .source { font: 500 var(--lm-text-2xs)/1.4 var(--lm-font-mono); letter-spacing: .04em; text-transform: uppercase; color: var(--lm-text-3); margin: var(--lm-space-3) 0 0; }
+  .chart { position: relative; }
+  .chart svg { display: block; width: 100%; height: 260px; overflow: visible; }
+  .chart .tick, .chart .lab { position: absolute; font: 500 13px/1 var(--lm-font-mono); color: var(--lm-chart-axis); white-space: nowrap; }
+  .chart .lab { font: 600 14px/1.2 var(--lm-font-sans); color: var(--lm-text); }
+  .chart .lab.ctx { font-weight: 400; color: var(--lm-text-2); }
+  .series { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px; border-radius: var(--lm-radius-s); overflow: hidden; }
+  .series div { height: 56px; }
+  .series-names { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px; font: 500 13px var(--lm-font-mono); color: var(--lm-text-3); margin-top: 6px; }
+  @media (max-width: 520px) { .series, .series-names { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .status { display: inline-flex; align-items: center; gap: 6px; font: 600 var(--lm-text-xs)/1 var(--lm-font-sans); padding: 6px 10px; border-radius: 999px; white-space: nowrap; }
+  .status.good { color: var(--lm-status-good); box-shadow: inset 0 0 0 1.5px var(--lm-status-good); }
+  .status.watch { color: var(--lm-status-watch); box-shadow: inset 0 0 0 1.5px var(--lm-status-watch); }
+  .status.crit { color: var(--lm-porcelain); background: var(--lm-status-critical); }
+  [data-theme="darkfield"] .status.crit { color: var(--lm-status-critical); background: transparent; box-shadow: inset 0 0 0 1.5px var(--lm-status-critical); }
+  .status.none { color: var(--lm-status-none); box-shadow: inset 0 0 0 1px var(--lm-border); }
+
+  .kpi .val { font-size: var(--lm-text-3xl); font-weight: 600; font-stretch: 87.5%; letter-spacing: -0.02em; line-height: 1; font-variant-numeric: var(--lm-numeric); margin: 6px 0 10px; color: var(--lm-text); }
+  .kpi .cmp { font-size: var(--lm-text-xs); color: var(--lm-text-2); }
+
+  blockquote { margin: 0; padding: 4px 0 4px var(--lm-space-5); border-left: 2px solid var(--lm-garnet); font-size: var(--lm-text-m); font-weight: 500; line-height: 1.4; max-width: 46ch; }
+  blockquote cite { display: block; margin-top: var(--lm-space-3); font: 500 var(--lm-text-2xs) var(--lm-font-mono); letter-spacing: .06em; color: var(--lm-text-3); font-style: normal; text-transform: uppercase; }
+
+  .tbl { width: 100%; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: var(--lm-text-xs); font-variant-numeric: var(--lm-numeric); }
+  th { text-align: left; font: 500 var(--lm-text-2xs) var(--lm-font-mono); text-transform: uppercase; letter-spacing: .06em; color: var(--lm-text-3); padding: 8px 10px; background: var(--lm-surface-sunk); }
+  td { padding: 10px; border-bottom: 1px solid var(--lm-border); }
+  td.r, th.r { text-align: right; }
+  tr.focus td { background: var(--lm-row-focus); font-weight: 600; }
+
+  /* ── Recipes ────────────────────────── */
+  .thumb { border-radius: var(--lm-radius-m); overflow: hidden; box-shadow: var(--lm-depth-1); }
+  figure { margin: 0; }
+  figcaption.label { margin-top: 10px; }
+  .slide { aspect-ratio: 16 / 9; position: relative; background: var(--lm-wash); color: var(--lm-text); padding: 6%; overflow: hidden; container-type: inline-size; }
+  .slide > .grid-bg { position: absolute; inset: 0; }
+  .slide h4 { position: relative; margin: 0; font-size: 6.4cqw; font-weight: 600; font-stretch: 87.5%; letter-spacing: -0.02em; line-height: 1.05; max-width: 16ch; }
+  .slide .hero-n { position: relative; font-size: 17cqw; font-weight: 600; font-stretch: 87.5%; line-height: 1; color: var(--lm-text); margin-top: 4%; font-variant-numeric: tabular-nums; text-shadow: 0 0 40px rgba(229,72,111,.55); }
+  .slide .sub { position: relative; font-size: 3.2cqw; color: var(--lm-text-2); margin-top: 2%; }
+  .slide .foot { position: absolute; left: 6%; right: 6%; bottom: 5%; display: flex; justify-content: space-between; align-items: center; font: 500 3cqw var(--lm-font-mono); color: var(--lm-text-3); }
+  .page { background: #fff; position: relative; container-type: inline-size; color: var(--lm-graphite); }
+  .memo { aspect-ratio: 8.5 / 11; padding: 9%; }
+  .memo .meta { position: absolute; top: 8%; right: 9%; text-align: right; font: 500 2.6cqw/1.5 var(--lm-font-mono); color: var(--lm-graphite-3); }
+  .memo h5 { font-size: 5.4cqw; font-weight: 600; font-stretch: 87.5%; line-height: 1.12; margin: 9% 0 3%; letter-spacing: -.01em; }
+  .memo p { font-size: 3cqw; line-height: 1.45; margin: 0 0 3%; color: var(--lm-graphite-2); }
+  .memo .nums { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--lm-graphite); border-radius: 3px; margin: 4% 0; }
+  .memo .nums div { padding: 4% 5%; font-size: 2.6cqw; color: var(--lm-graphite-3); }
+  .memo .nums b { display: block; font-size: 7cqw; font-weight: 600; font-stretch: 87.5%; color: var(--lm-graphite); line-height: 1.05; }
+  .memo table { font-size: 2.6cqw; } .memo th { font-size: 2.2cqw; padding: 1.5%; } .memo td { padding: 1.5%; }
+  .dash { aspect-ratio: 16 / 10; background: var(--lm-porcelain); padding: 3%; display: grid; grid-template-rows: auto auto auto 1fr; gap: 3%; container-type: inline-size; }
+  .dash .top { display: flex; justify-content: space-between; align-items: center; font: 500 1.6cqw var(--lm-font-mono); color: var(--lm-graphite-3); }
+  .dash .filters { display: flex; gap: 1.5%; }
+  .dash .filters span { font: 500 1.6cqw var(--lm-font-sans); background: #fff; border-radius: 99px; padding: .6% 1.6%; box-shadow: var(--lm-depth-0); color: var(--lm-graphite-2); }
+  .dash .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2%; }
+  .dash .t { background: #fff; border-radius: 6px; box-shadow: var(--lm-depth-1); padding: 5% 6%; font: 500 1.5cqw var(--lm-font-mono); color: var(--lm-graphite-3); }
+  .dash .t b { display: block; font: 600 4.2cqw/1.1 var(--lm-font-sans); font-stretch: 87.5%; color: var(--lm-graphite); font-variant-numeric: tabular-nums; margin-top: 3%; }
+  .dash .t.front { background: var(--lm-plate-lit); box-shadow: var(--lm-depth-2); }
+  .dash .panel { background: #fff; border-radius: 6px; box-shadow: var(--lm-depth-1); padding: 2.5% 3%; display: grid; grid-template-rows: auto 1fr; }
+  .dash .panel .h { font: 600 1.9cqw var(--lm-font-sans); color: var(--lm-graphite); }
+  .cover { aspect-ratio: 8.5 / 11; background: var(--lm-porcelain); position: relative; overflow: hidden; container-type: inline-size; }
+  .cover > .grid-bg, .cover > .ticks { position: absolute; inset: 0; }
+  .cover h5 { position: absolute; left: 9%; bottom: 14%; right: 9%; margin: 0; font-size: 7.6cqw; font-weight: 600; font-stretch: 87.5%; line-height: 1.05; letter-spacing: -.02em; color: var(--lm-graphite); }
+  .cover .k { position: absolute; left: 9%; bottom: 8%; font: 500 2.8cqw var(--lm-font-mono); color: var(--lm-graphite-3); letter-spacing: .06em; }
+
+  .replay { font: 500 var(--lm-text-2xs) var(--lm-font-mono); letter-spacing: .06em; text-transform: uppercase; background: transparent; color: var(--lm-text); border: 1px solid var(--lm-border); border-radius: 999px; padding: 8px 14px; cursor: pointer; }
+  footer { padding: var(--lm-space-8) 0; border-top: 1px solid var(--lm-border); }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="glass-d" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#D63A5E" stop-opacity=".32"/><stop offset="1" stop-color="#8C1237" stop-opacity=".72"/></linearGradient>
+    <linearGradient id="glass-l" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8C1237" stop-opacity=".55"/><stop offset="1" stop-color="#8C1237"/></linearGradient>
+    <linearGradient id="edge-d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFC9CF" stop-opacity=".9"/><stop offset="1" stop-color="#FFC9CF" stop-opacity=".1"/></linearGradient>
+    <radialGradient id="pt-d"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".18" stop-color="#FFE3E6"/><stop offset=".45" stop-color="#FFB1B9" stop-opacity=".55"/><stop offset="1" stop-color="#E5486F" stop-opacity="0"/></radialGradient>
+    <radialGradient id="pt-l"><stop offset="0" stop-color="#C8234C" stop-opacity=".35"/><stop offset="1" stop-color="#C8234C" stop-opacity="0"/></radialGradient>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#FFFFFF"/><rect width="2" height="6" fill="#7F8491"/></pattern>
+  </defs>
+</svg>
+
+<!-- ═══ HERO ═══ -->
+<header class="hero" data-theme="darkfield" id="top">
+  <div class="grid-bg" aria-hidden="true"></div>
+  <div class="ticks" aria-hidden="true"></div>
+  <span class="coords" style="left:24px;top:20px">X 000 · Y 000</span>
+  <span class="coords" style="right:24px;bottom:20px">LAMELLE · BRAND v3.0 · SEP 2026</span>
+  <div class="wrap">
+    <div>
+      <img src="lamelle-logo-reversed.svg" alt="Lamelle" width="200" height="65">
+      <h1>Layers into light.</h1>
+      <p class="lead">Three plates of glass, one beam, one lit point. Evidence in layers, one clear signal out.</p>
+      <p class="label" style="margin-top:32px">Brand specimen · tokens.css · brand.md</p>
+    </div>
+    <svg class="stack" viewBox="0 0 640 470" role="img" aria-labelledby="stack-t">
+      <title id="stack-t">The stack on Darkfield: four glass plates, a beam brightening as it passes under each, and the lit point where it leaves on the right</title>
+      <rect x="0" y="242" width="80" height="4" fill="#FFB1B9" fill-opacity=".15"/>
+      <rect class="beam" x="80" y="242" width="70" height="4" fill="#FFB1B9" fill-opacity=".3"/>
+      <rect class="beam" x="150" y="242" width="70" height="4" fill="#FFB1B9" fill-opacity=".45"/>
+      <rect class="beam" x="220" y="242" width="70" height="4" fill="#FFB1B9" fill-opacity=".62"/>
+      <rect class="beam" x="290" y="242" width="120" height="4" fill="#FFB1B9" fill-opacity=".85"/>
+      <g class="pl"><polygon points="80,150 200,97 200,340 80,393" fill="url(#glass-d)" fill-opacity=".6"/><line x1="81" y1="152" x2="81" y2="391" stroke="url(#edge-d)" stroke-width="1.5"/></g>
+      <g class="pl"><polygon points="150,150 270,97 270,340 150,393" fill="url(#glass-d)" fill-opacity=".72"/><line x1="151" y1="152" x2="151" y2="391" stroke="url(#edge-d)" stroke-width="1.5"/></g>
+      <g class="pl"><polygon points="220,150 340,97 340,340 220,393" fill="url(#glass-d)" fill-opacity=".85"/><line x1="221" y1="152" x2="221" y2="391" stroke="url(#edge-d)" stroke-width="1.5"/></g>
+      <g class="pl"><polygon points="290,150 410,97 410,340 290,393" fill="url(#glass-d)"/><line x1="291" y1="152" x2="291" y2="391" stroke="url(#edge-d)" stroke-width="1.5"/></g>
+      <rect class="beam" x="410" y="242" width="62" height="4" fill="#FFFFFF"/>
+      <g class="point"><circle cx="480" cy="244" r="72" fill="url(#pt-d)"/><circle cx="480" cy="244" r="7" fill="#fff"/></g>
+      <text x="80" y="424">TICKETS</text><text x="150" y="446">CALLS</text><text x="220" y="424">INTERVIEWS</text><text x="290" y="446">USAGE</text><text x="448" y="330">THE READ</text>
+    </svg>
+  </div>
+</header>
+
+<main>
+<!-- ═══ 1 IDEA ═══ -->
+<section class="wrap" id="idea" style="border-top:0">
+  <div class="sec-head">
+    <div><p class="label">1 · Idea</p><h2>Evidence in layers, one clear signal out.</h2></div>
+    <p class="lead">A lamella is a thin plate, the kind of slice you put under a microscope. Our customers work in layers: tickets, calls, interviews, usage, surveys. Lined up in register, you can see straight through them to what matters.</p>
+  </div>
+  <div class="cols-3">
+    <div class="plate">
+      <svg viewBox="0 0 120 64" width="120" height="64" aria-hidden="true"><polygon points="20,22 46,10 46,52 20,64" fill="url(#glass-l)" fill-opacity=".4"/><polygon points="36,22 62,10 62,52 36,64" fill="url(#glass-l)" fill-opacity=".62"/><polygon points="52,22 78,10 78,52 52,64" fill="url(#glass-l)" fill-opacity=".9"/></svg>
+      <h3>Plates</h3><p>Thin, flat, slightly translucent surfaces stacked in depth. Cards and panels are plates; a view is built as layers, not boxes inside boxes.</p>
+    </div>
+    <div class="plate" style="background-image:linear-gradient(var(--lm-grid-line) 1px,transparent 1px),linear-gradient(90deg,var(--lm-grid-line) 1px,transparent 1px);background-size:24px 24px;background-color:#fff">
+      <svg viewBox="0 0 120 64" width="120" height="64" aria-hidden="true"><g stroke="#2F3A54" stroke-opacity=".5" stroke-width="1.2"><path d="M24 8v10M19 13h10M72 8v10M67 13h10M24 46v10M19 51h10M72 46v10M67 51h10"/></g><text x="82" y="17" style="font:500 13px 'Azeret Mono';fill:#5E6370">X 96</text></svg>
+      <h3>The measuring grid</h3><p>A precise, visible grid, like a cutting mat or a slide's graticule. 8px unit, 24px cells, a + every 96px. It says "measured".</p>
+    </div>
+    <div class="plate front">
+      <svg viewBox="0 0 120 64" width="120" height="64" aria-hidden="true"><rect x="0" y="31" width="20" height="2" fill="#C8234C" fill-opacity=".15"/><rect x="20" y="31" width="25" height="2" fill="#C8234C" fill-opacity=".35"/><rect x="45" y="31" width="25" height="2" fill="#C8234C" fill-opacity=".6"/><rect x="70" y="31" width="14" height="2" fill="#C8234C"/><circle cx="90" cy="32" r="18" fill="url(#pt-l)"/><circle cx="90" cy="32" r="6" fill="#C8234C"/><circle cx="90" cy="32" r="2.4" fill="#fff"/></svg>
+      <h3>The light</h3><p>The beam and the lit point mark the one value, line or sentence that matters. <strong>Depth is the hierarchy:</strong> the point sits on the front plate, everything else behind it.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ 2 LOGO ═══ -->
+<section class="wrap" id="logo">
+  <div class="sec-head">
+    <div><p class="label">2 · Logo</p><h2>Three plates, one beam, the light leaves on the right.</h2></div>
+    <p class="lead">The beam runs under the glass and brightens at every plate. The wordmark is Instrument Sans 600 SemiCondensed, outlined, with the tops of its three l's cut at the plate angle.</p>
+  </div>
+  <div class="cols-2">
+    <div class="logo-tile" style="background:var(--lm-porcelain);box-shadow:var(--lm-depth-0)"><img src="lamelle-logo-primary.svg" alt="Lamelle primary logo" width="392" height="128"><span class="label">Primary · light grounds</span></div>
+    <div class="logo-tile" style="background:var(--lm-wash)"><img src="lamelle-logo-reversed.svg" alt="Lamelle reversed logo" width="392" height="128"><span class="label" style="color:#B3A4AC">Reversed · Darkfield</span></div>
+    <div class="logo-tile" style="background:#fff;box-shadow:var(--lm-depth-0)"><img src="lamelle-logo-mono.svg" alt="Lamelle one-colour logo" width="392" height="128"><span class="label">Mono · one ink</span></div>
+    <div class="logo-tile sizes" style="background:#fff;box-shadow:var(--lm-depth-0)">
+      <figure><img src="lamelle-mark-small.svg" alt="" width="96" height="96"><figcaption>96</figcaption></figure>
+      <figure><img src="lamelle-mark-small.svg" alt="" width="48" height="48"><figcaption>48</figcaption></figure>
+      <figure><img src="lamelle-mark-small.svg" alt="" width="32" height="32"><figcaption>32</figcaption></figure>
+      <figure><img src="lamelle-favicon-16.svg" alt="" width="16" height="16"><figcaption>16</figcaption></figure>
+      <figure><img src="lamelle-mark.svg" alt="" width="96" height="96"><figcaption>Glass ≥ 48</figcaption></figure>
+      <span class="label">Small mark · favicon</span>
+    </div>
+  </div>
+  <div class="cols-4" style="margin-top:var(--lm-gutter)">
+    <div class="back dont"><img src="lamelle-mark.svg" alt="" width="64" height="64" style="filter:hue-rotate(150deg)"><p class="label" style="margin-top:8px">Don't recolour the plates</p></div>
+    <div class="back dont"><img src="lamelle-mark.svg" alt="" width="64" height="64" style="transform:scaleX(-1)"><p class="label" style="margin-top:8px">Don't flip the light</p></div>
+    <div class="back dont"><img src="lamelle-mark.svg" alt="" width="64" height="64" style="filter:drop-shadow(4px 6px 4px rgba(0,0,0,.5))"><p class="label" style="margin-top:8px">No drop shadows</p></div>
+    <div class="back dont"><span style="font-size:36px;line-height:64px" aria-hidden="true">✨</span><img src="lamelle-mark.svg" alt="" width="64" height="64"><p class="label" style="margin-top:8px">No sparkles, ever</p></div>
+  </div>
+</section>
+
+<!-- ═══ 3 COLOUR ═══ -->
+<section class="wrap" id="colour">
+  <div class="sec-head">
+    <div><p class="label">3 · Colour</p><h2>Cool porcelain, graphite ink, garnet glass, one point of light.</h2></div>
+    <p class="lead">Brightfield is a backlit, cool ground. Darkfield is wine you can see is a colour. Ruby is a point, not a fill: more than about 3% of a view and the light is lost.</p>
+  </div>
+  <div class="swatches">
+    <div class="sw"><div class="chip" style="background:#EEF0F4"><span style="color:#1B1E25">#EEF0F4</span></div><div class="meta"><b>Porcelain</b><span>Brightfield ground</span></div></div>
+    <div class="sw"><div class="chip" style="background:#FFFFFF;box-shadow:inset 0 -1px 0 #D3D8E2"><span style="color:#1B1E25">#FFFFFF</span></div><div class="meta"><b>Plate</b><span>Raised surfaces</span></div></div>
+    <div class="sw"><div class="chip" style="background:#1B1E25"><span style="color:#EEF0F4">#1B1E25</span></div><div class="meta"><b>Graphite</b><span>Ink · 14.6:1</span></div></div>
+    <div class="sw"><div class="chip" style="background:#8C1237"><span style="color:#fff">#8C1237</span></div><div class="meta"><b>Garnet</b><span>Primary · 8.2:1</span></div></div>
+    <div class="sw"><div class="chip" style="background:#C8234C"><span style="color:#fff">#C8234C</span></div><div class="meta"><b>Ruby</b><span>The light · 4.8:1</span></div></div>
+    <div class="sw"><div class="chip" style="background:#D63A5E"><span style="color:#fff">#D63A5E</span></div><div class="meta"><b>Ruby Lit</b><span>Glass on dark</span></div></div>
+    <div class="sw"><div class="chip" style="background:#FFB1B9"><span style="color:#3A1428">#FFB1B9</span></div><div class="meta"><b>Rosé</b><span>Beam, glow</span></div></div>
+    <div class="sw"><div class="chip" style="background:#F7E9EB"><span style="color:#8C1237">#F7E9EB</span></div><div class="meta"><b>Blush</b><span>Halo, focus row</span></div></div>
+    <div class="sw"><div class="chip" style="background:#3A1428"><span style="color:#D6C8CF">#3A1428</span></div><div class="meta"><b>Wine</b><span>Darkfield ground</span></div></div>
+    <div class="sw"><div class="chip" style="background:#4A1D35"><span style="color:#D6C8CF">#4A1D35</span></div><div class="meta"><b>Wine Plate</b><span>Plates on Darkfield</span></div></div>
+    <div class="sw"><div class="chip" style="background:#B9BDC6"><span style="color:#1B1E25">#B9BDC6</span></div><div class="meta"><b>Mist</b><span>Context in charts</span></div></div>
+    <div class="sw"><div class="chip" style="background:#5C6B85"><span style="color:#fff">#5C6B85</span></div><div class="meta"><b>Steel</b><span>Diagrams, magnitude</span></div></div>
+  </div>
+  <p class="label" style="margin-top:var(--lm-space-7)">Proportion on a typical Brightfield view</p>
+  <div class="proportion" role="img" aria-label="About 80% Porcelain and Plate, 15% Graphite, 4% Garnet, 1% Ruby">
+    <i style="flex:80;background:#EEF0F4"></i><i style="flex:15;background:#1B1E25"></i><i style="flex:4;background:#8C1237"></i><i style="flex:1;background:#C8234C"></i>
+  </div>
+  <p class="label" style="margin-top:8px">Porcelain + Plate 80 · Graphite 15 · Garnet 4 · Ruby 1</p>
+</section>
+
+<!-- ═══ 4 TYPE ═══ -->
+<section class="wrap" id="type">
+  <div class="sec-head">
+    <div><p class="label">4 · Type</p><h2>Instrument Sans for people, Azeret Mono for the machine.</h2></div>
+    <p class="lead">Headings and big numbers SemiCondensed at 600. Body at normal width. Mono only for what a machine would say: labels, IDs, ticks, source lines. Never sentences.</p>
+  </div>
+  <div class="type-row"><span class="label">96 · Hero</span><span class="num t-hero">4,812</span></div>
+  <div class="type-row"><span class="label">61 · Display</span><span class="t-display">Triage time fell every month</span></div>
+  <div class="type-row"><span class="label">39 · H2</span><span style="font-size:clamp(1.75rem,4vw,39px);font-weight:600;font-stretch:87.5%;letter-spacing:-.02em;line-height:1.1">Lead with the finding, not the topic</span></div>
+  <div class="type-row"><span class="label">25 · H4</span><span style="font-size:25px;font-weight:600;font-stretch:87.5%;letter-spacing:-.01em;line-height:1.2">What we know, and how sure we are</span></div>
+  <div class="type-row"><span class="label">20 · Lead</span><span style="font-size:20px;color:var(--lm-text-2)">Say what a percentage is a percentage of, the first time it appears.</span></div>
+  <div class="type-row"><span class="label">16 · Body</span><span style="max-width:68ch">Body copy is Instrument Sans 400 at 16px with a 1.55 line height and a measure of about 68 characters. Plain and exact: the point first, then the evidence, then how sure we are.</span></div>
+  <div class="type-row"><span class="label">13 · Label</span><span class="label" style="color:var(--lm-text-2)">Median triage time · June · all workspaces</span></div>
+  <div class="type-row"><span class="label">Tabular</span><span class="num" style="font-size:20px">1,111.10 · 8,048.62 · 10,000.00 · −4.2% · $32</span></div>
+</section>
+
+<!-- ═══ 5 DEPTH ═══ -->
+<section class="wrap" id="depth">
+  <div class="sec-head">
+    <div><p class="label">5 · Grid and depth</p><h2>Depth is the hierarchy. One front plate per view.</h2></div>
+    <p class="lead">Four planes. Shadows are tinted wine and fall from above; plates have a lit top edge. The front plate is backlit, and the glow sits behind it alone.</p>
+  </div>
+  <div class="planes grid-bg">
+    <div class="glow" aria-hidden="true"></div>
+    <div class="p0"><p class="label">Back · depth-0</p><p style="color:var(--lm-text-3);max-width:20ch">Context. Flat, hairline only.</p></div>
+    <div class="p1"><p class="label">Plate · depth-1</p><p style="color:var(--lm-text-2);max-width:18ch">The standard surface.</p></div>
+    <div class="p2"><p class="label" style="color:var(--lm-garnet)">Front plate · depth-2</p><p style="font-size:20px;font-weight:600;font-stretch:87.5%;max-width:22ch;line-height:1.2">The one thing that matters on this view.</p></div>
+    <div class="p3"><p class="label" style="margin:0">Overlay · depth-3</p><span style="font-size:14px">Menus, tooltips, dialogs</span></div>
+  </div>
+</section>
+
+<!-- ═══ 6 DATA ═══ -->
+<section class="wrap" id="data">
+  <div class="sec-head">
+    <div><p class="label">6 · Data</p><h2>Focus and context. State the denominator.</h2></div>
+    <p class="lead">Everything in Mist, the point in the light. A finding as the title, a source line in mono caps, a table behind every chart, partial periods hatched and labelled. Example data throughout this section.</p>
+  </div>
+  <div class="cols-2">
+    <div class="plate">
+      <p class="chart-title">Auto-tagged items were triaged in half the time</p>
+      <p class="chart-sub">Median days from arrival to triage, by month · example data</p>
+      <div class="chart" role="img" aria-label="Line chart, example data. Over eight months, auto-tagged items fall from 2.8 to 1.3 days to triage; items tagged by hand stay near 3 days.">
+        <svg viewBox="0 0 500 260" preserveAspectRatio="none">
+          <g stroke="var(--lm-chart-gridline)" vector-effect="non-scaling-stroke"><line x1="40" x2="500" y1="20" y2="20"/><line x1="40" x2="500" y1="80" y2="80"/><line x1="40" x2="500" y1="140" y2="140"/><line x1="40" x2="500" y1="200" y2="200"/></g>
+          <line x1="40" x2="500" y1="230" y2="230" stroke="var(--lm-chart-axis)" stroke-opacity=".5"/>
+          <polyline fill="none" stroke="var(--lm-context-strong)" stroke-width="2" vector-effect="non-scaling-stroke" points="56,68 120,74 184,62 248,80 312,71 376,77 440,74 492,80"/>
+          <polyline fill="none" stroke="var(--lm-signal)" stroke-width="3" vector-effect="non-scaling-stroke" points="56,74 120,98 184,116 248,140 312,158 376,170 440,176 492,182"/>
+        </svg>
+        <span class="tick" style="left:0;top:14px">4 d</span><span class="tick" style="left:0;top:74px">3 d</span><span class="tick" style="left:0;top:134px">2 d</span><span class="tick" style="left:0;top:194px">1 d</span>
+        <span class="tick" style="left:9%;top:240px">JAN</span><span class="tick" style="left:47%;top:240px">MAY</span><span class="tick" style="right:0;top:240px">AUG</span>
+        <span class="lab" style="right:0;top:192px">Auto-tagged · 1.3 d</span>
+        <span class="lab ctx" style="right:0;top:46px">By hand · 3.0 d</span>
+      </div>
+      <p class="source" style="margin-top:28px">Source: example data · customer workspaces only</p>
+    </div>
+    <div class="plate">
+      <p class="chart-title">Inbox volume rose every week; the last week is partial</p>
+      <p class="chart-sub">Feedback items per week, thousands · example data</p>
+      <div class="chart" role="img" aria-label="Bar chart, example data. Weekly feedback items rise from 3 to 9 thousand over seven weeks; the eighth week is hatched and labelled partial week.">
+        <svg viewBox="0 0 500 260" preserveAspectRatio="none">
+          <g stroke="var(--lm-chart-gridline)"><line x1="40" x2="500" y1="30" y2="30"/><line x1="40" x2="500" y1="97" y2="97"/><line x1="40" x2="500" y1="163" y2="163"/></g>
+          <g fill="var(--lm-context)">
+            <path d="M48 230V167a4 4 0 0 1 4-4h44a4 4 0 0 1 4 4V230Z"/><path d="M106 230V145a4 4 0 0 1 4-4h44a4 4 0 0 1 4 4V230Z"/><path d="M164 230V130a4 4 0 0 1 4-4h44a4 4 0 0 1 4 4V230Z"/><path d="M222 230V110a4 4 0 0 1 4-4h44a4 4 0 0 1 4 4V230Z"/><path d="M280 230V90a4 4 0 0 1 4-4h44a4 4 0 0 1 4 4V230Z"/><path d="M338 230V74a4 4 0 0 1 4-4h44a4 4 0 0 1 4 4V230Z"/>
+          </g>
+          <path d="M396 230V34a4 4 0 0 1 4-4h44a4 4 0 0 1 4 4V230Z" fill="var(--lm-signal)"/>
+          <path d="M454 230V186a4 4 0 0 1 4-4h34a4 4 0 0 1 4 4V230Z" fill="url(#hatch)" stroke="#7F8491"/>
+          <line x1="40" x2="500" y1="230" y2="230" stroke="var(--lm-chart-axis)" stroke-opacity=".5"/>
+        </svg>
+        <span class="tick" style="left:0;top:24px">9k</span><span class="tick" style="left:0;top:91px">6k</span><span class="tick" style="left:0;top:157px">3k</span>
+        <span class="tick" style="left:11%;top:240px">W1</span><span class="tick" style="left:81%;top:240px">W7</span><span class="tick" style="right:0;top:240px">W8</span>
+        <span class="lab" style="left:79%;top:4px">9.0k</span>
+        <span class="lab ctx" style="right:0;top:156px">partial</span>
+      </div>
+      <p class="source" style="margin-top:28px">Source: example data · W8 = 2 of 7 days, hatched, not a drop</p>
+    </div>
+  </div>
+
+  <div class="cols-2" style="margin-top:var(--lm-gutter)">
+    <div class="plate">
+      <p class="label">Categorical · fixed order · only when needed</p>
+      <div class="series"><div style="background:var(--lm-series-1)"></div><div style="background:var(--lm-series-2)"></div><div style="background:var(--lm-series-3)"></div><div style="background:var(--lm-series-4)"></div><div style="background:var(--lm-series-5)"></div><div style="background:var(--lm-series-6)"></div></div>
+      <div class="series-names"><span>1 Ruby</span><span>2 Cobalt</span><span>3 Bronze</span><span>4 Dusk</span><span>5 Moss</span><span>6 Orchid</span></div>
+      <p class="label" style="margin:12px 0 24px">CVD-validated · worst neighbouring pair 9.6 · slots 1–3 for scatters and maps</p>
+      <p class="label">Sequential · Steel (dashboards)</p>
+      <div class="ramp"><i style="background:var(--lm-seq-steel-100)"></i><i style="background:var(--lm-seq-steel-200)"></i><i style="background:var(--lm-seq-steel-300)"></i><i style="background:var(--lm-seq-steel-400)"></i><i style="background:var(--lm-seq-steel-500)"></i><i style="background:var(--lm-seq-steel-600)"></i><i style="background:var(--lm-seq-steel-700)"></i><i style="background:var(--lm-seq-steel-800)"></i></div>
+      <p class="label" style="margin-top:20px">Sequential · Garnet (decks and covers only)</p>
+      <div class="ramp"><i style="background:var(--lm-seq-garnet-100)"></i><i style="background:var(--lm-seq-garnet-200)"></i><i style="background:var(--lm-seq-garnet-300)"></i><i style="background:var(--lm-seq-garnet-400)"></i><i style="background:var(--lm-seq-garnet-500)"></i><i style="background:var(--lm-seq-garnet-600)"></i><i style="background:var(--lm-seq-garnet-700)"></i><i style="background:var(--lm-seq-garnet-800)"></i></div>
+      <p class="label" style="margin-top:20px">Diverging · cobalt ↔ bronze · the light never means a direction</p>
+      <div class="ramp"><i style="background:var(--lm-div-neg-3)"></i><i style="background:var(--lm-div-neg-2)"></i><i style="background:var(--lm-div-neg-1)"></i><i style="background:var(--lm-div-mid)"></i><i style="background:var(--lm-div-pos-1)"></i><i style="background:var(--lm-div-pos-2)"></i><i style="background:var(--lm-div-pos-3)"></i></div>
+    </div>
+    <div class="plate">
+      <p class="label">Status · reserved · icon and word, always</p>
+      <p style="display:flex;gap:10px;flex-wrap:wrap"><span class="status good">✓ On track</span><span class="status watch">▲ Watch</span><span class="status crit">■ Off track</span><span class="status none">– No data</span></p>
+      <p style="color:var(--lm-text-2)">Ruby is the light, not an alarm. We never use red for bad. Off track is a solid Graphite chip; on Darkfield it is an outline, so it never outshines the light.</p>
+      <p class="label" style="margin-top:24px">Tables: mono header band, hairlines, one focus row</p>
+      <div class="tbl"><table>
+        <thead><tr><th>Tagging</th><th class="r">Items</th><th class="r">Median days</th></tr></thead>
+        <tbody>
+          <tr><td>By hand</td><td class="r">18,204</td><td class="r">3.0</td></tr>
+          <tr class="focus"><td>Auto-tagged</td><td class="r">26,517</td><td class="r">1.3</td></tr>
+        </tbody>
+      </table></div>
+      <p class="source">Example data</p>
+    </div>
+  </div>
+
+  <div class="plate" data-theme="darkfield" style="margin-top:var(--lm-gutter);background:var(--lm-wash)">
+    <div class="cols-2" style="align-items:center">
+      <div>
+        <p class="label">On Darkfield</p>
+        <p class="chart-title">The light turns white; context steps down to wine.</p>
+        <p style="color:var(--lm-text-2)">Darkfield charts use the Darkfield tokens: series re-stepped for the dark ground, context <code>#7A6070</code>, gridlines at 10% white, axis text <code>#B3A4AC</code>, the focus in white with a Ruby glow. Off track is an outline chip.</p>
+        <p style="display:flex;gap:10px;flex-wrap:wrap"><span class="status good">✓ On track</span><span class="status watch">▲ Watch</span><span class="status crit">■ Off track</span></p>
+      </div>
+      <div class="chart" role="img" aria-label="Darkfield bar chart, example data: six context bars in wine and one focus bar in white with a glow.">
+        <svg viewBox="0 0 500 260" preserveAspectRatio="none">
+          <defs><filter id="glowf" x="-50%" y="-20%" width="200%" height="140%"><feGaussianBlur stdDeviation="8" result="b"/><feFlood flood-color="#E5486F" flood-opacity=".7"/><feComposite in2="b" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+          <g stroke="rgba(255,255,255,.10)"><line x1="40" x2="500" y1="30" y2="30"/><line x1="40" x2="500" y1="97" y2="97"/><line x1="40" x2="500" y1="163" y2="163"/></g>
+          <g fill="#7A6070"><path d="M48 230V167a4 4 0 0 1 4-4h44a4 4 0 0 1 4 4V230Z"/><path d="M106 230V145a4 4 0 0 1 4-4h44a4 4 0 0 1 4 4V230Z"/><path d="M164 230V130a4 4 0 0 1 4-4h44a4 4 0 0 1 4 4V230Z"/><path d="M222 230V110a4 4 0 0 1 4-4h44a4 4 0 0 1 4 4V230Z"/><path d="M280 230V90a4 4 0 0 1 4-4h44a4 4 0 0 1 4 4V230Z"/><path d="M338 230V74a4 4 0 0 1 4-4h44a4 4 0 0 1 4 4V230Z"/></g>
+          <path d="M396 230V34a4 4 0 0 1 4-4h44a4 4 0 0 1 4 4V230Z" fill="#FFFFFF" filter="url(#glowf)"/>
+          <line x1="40" x2="500" y1="230" y2="230" stroke="#B3A4AC" stroke-opacity=".5"/>
+        </svg>
+        <span class="tick" style="left:0;top:24px">9k</span><span class="tick" style="left:0;top:91px">6k</span><span class="tick" style="left:0;top:157px">3k</span>
+        <span class="lab" style="left:79%;top:4px">9.0k</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ 7 COMPONENTS ═══ -->
+<section class="wrap" id="components">
+  <div class="sec-head">
+    <div><p class="label">7 · Components</p><h2>KPI tiles, quotes, the summary plate.</h2></div>
+    <p class="lead">A KPI tile is a label, a number in Graphite and a comparison in words. One tile may be the front plate: the depth and the glow carry the emphasis, not the colour of the number.</p>
+  </div>
+  <div class="cols-4">
+    <div class="plate kpi"><p class="label">Inbox items · June</p><div class="val">44,721</div><div class="cmp">▲ 9% on May · example</div></div>
+    <div class="plate kpi"><p class="label">Sources connected</p><div class="val">6,380</div><div class="cmp">▲ 410 on May · example</div></div>
+    <div class="plate kpi front"><p class="label" style="color:var(--lm-garnet)">Untriaged after 7 days</p><div class="val">17%</div><div class="cmp">▲ 5 pts above the 12% ceiling · example</div><p style="margin:10px 0 0"><span class="status crit">■ Off track</span></p></div>
+    <div class="plate kpi"><p class="label">Median triage time</p><div class="val">1.3 d</div><div class="cmp">target under 2 days · example</div><p style="margin:10px 0 0"><span class="status good">✓ On track</span></p></div>
+  </div>
+  <div class="cols-2" style="margin-top:var(--lm-space-7);align-items:center">
+    <blockquote>“Half my morning used to be sorting the inbox. Now I just check what it sorted.”<cite>Product manager · 200-person payroll software company · example</cite></blockquote>
+    <div class="plate front">
+      <p class="label" style="color:var(--lm-garnet)">Summary plate</p>
+      <p style="font-size:20px;font-weight:600;font-stretch:87.5%;line-height:1.25;margin-bottom:12px">Recommendation first, in one sentence. Then the three findings that carry it.</p>
+      <p style="color:var(--lm-text-2);margin:0">Confidence: <strong>moderate</strong>. Say why in a line: the sample, the gap, what would change our mind.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ 8 RECIPES ═══ -->
+<section class="wrap" id="recipes">
+  <div class="sec-head">
+    <div><p class="label">8 · Recipes</p><h2>Deck, report, memo, dashboard.</h2></div>
+    <p class="lead">Darkfield for anything projected. Brightfield for anything read. Same plates, same light, same grid.</p>
+  </div>
+  <div class="cols-2">
+    <figure>
+      <div class="thumb"><div class="slide" data-theme="darkfield"><div class="grid-bg" aria-hidden="true"></div><h4>The headline states the finding</h4><div class="hero-n">1.3 d</div><div class="sub">Median triage time, auto-tagged items, August · example</div><div class="foot"><img src="lamelle-mark-small.svg" alt="" width="24" height="24"><span>07</span></div></div></div>
+      <figcaption class="label">Deck · 1920×1080 · Darkfield · one hero number, white with the glow</figcaption>
+    </figure>
+    <figure>
+      <div class="thumb"><div class="dash">
+        <div class="top"><img src="lamelle-logo-primary.svg" alt="" width="90" height="29"><span>DATA THROUGH JUN 30 · REFRESHED JUL 1</span></div>
+        <div class="filters"><span>All plans ▾</span><span>All regions ▾</span><span>Last 8 weeks ▾</span></div>
+        <div class="tiles"><div class="t">ITEMS<b>44.7k</b></div><div class="t front">UNTRIAGED 7D<b>17%</b></div><div class="t">SOURCES<b>6,380</b></div><div class="t">MEDIAN<b>1.3 d</b></div></div>
+        <div class="panel"><span class="h">Auto-tagged items were triaged in half the time</span>
+          <svg viewBox="0 0 400 90" preserveAspectRatio="none" style="width:100%;height:100%"><polyline fill="none" stroke="#7F8491" stroke-width="2" vector-effect="non-scaling-stroke" points="0,30 57,33 114,27 171,36 228,31 285,35 342,33 400,36"/><polyline fill="none" stroke="#C8234C" stroke-width="3" vector-effect="non-scaling-stroke" points="0,33 57,45 114,54 171,66 228,75 285,81 342,84 400,87"/></svg>
+        </div>
+      </div></div>
+      <figcaption class="label">Dashboard · 1440×900 · Brightfield only · one front tile, Graphite numbers</figcaption>
+    </figure>
+    <figure>
+      <div class="cols-2" style="gap:16px">
+        <div class="thumb"><div class="cover"><div class="grid-bg" aria-hidden="true"></div><div class="ticks" aria-hidden="true"></div>
+          <svg viewBox="0 0 300 200" style="position:absolute;left:6%;top:12%;width:88%" aria-hidden="true">
+            <rect x="0" y="99" width="40" height="3" fill="#C8234C" fill-opacity=".12"/><rect x="40" y="99" width="40" height="3" fill="#C8234C" fill-opacity=".28"/><rect x="80" y="99" width="40" height="3" fill="#C8234C" fill-opacity=".45"/><rect x="120" y="99" width="70" height="3" fill="#C8234C" fill-opacity=".7"/>
+            <polygon points="40,62 100,36 100,148 40,174" fill="url(#glass-l)" fill-opacity=".38"/><polygon points="80,62 140,36 140,148 80,174" fill="url(#glass-l)" fill-opacity=".58"/><polygon points="120,62 180,36 180,148 120,174" fill="url(#glass-l)" fill-opacity=".85"/>
+            <rect x="180" y="99" width="34" height="3" fill="#C8234C"/><circle cx="222" cy="100.5" r="28" fill="url(#pt-l)"/><circle cx="222" cy="100.5" r="7" fill="#C8234C"/><circle cx="222" cy="100.5" r="2.8" fill="#fff"/>
+          </svg>
+          <h5>Research report title states the finding</h5><span class="k">RESEARCH · OCT 2026</span></div></div>
+        <div class="thumb"><div class="page memo"><img src="lamelle-logo-mono.svg" alt="" width="70" height="23" style="color:#1B1E25"><div class="meta">TO · EXEC TEAM<br>DECIDE BY · JUL 15</div><h5>Decision and recommendation in the first three lines</h5><p>One paragraph of context. Then the numbers, then the options, then the risks.</p><div class="nums"><div><b>17%</b>untriaged</div><div><b>1.3 d</b>median</div><div><b>6,380</b>sources</div></div><table><thead><tr><th>Option</th><th>Cost</th><th>Risk</th></tr></thead><tbody><tr><td>A</td><td>Low</td><td>High</td></tr><tr><td>B</td><td>Med</td><td>Med</td></tr></tbody></table></div></div>
+      </div>
+      <figcaption class="label">Report cover · Brightfield stack &nbsp;|&nbsp; Memo · US Letter · mono logo · greyscale-safe</figcaption>
+    </figure>
+    <figure>
+      <div class="thumb" data-theme="darkfield" style="background:var(--lm-wash);padding:24px">
+        <p class="label">Motion · into register, once</p>
+        <svg class="stack" id="motion-stack" viewBox="0 0 640 300" role="img" aria-label="The stack settling into register">
+          <rect class="beam" x="0" y="163" width="290" height="4" fill="#FFB1B9" fill-opacity=".45"/>
+          <g class="pl"><polygon points="80,90 200,37 200,240 80,293" fill="url(#glass-d)" fill-opacity=".6"/></g>
+          <g class="pl"><polygon points="150,90 270,37 270,240 150,293" fill="url(#glass-d)" fill-opacity=".72"/></g>
+          <g class="pl"><polygon points="220,90 340,37 340,240 220,293" fill="url(#glass-d)" fill-opacity=".85"/></g>
+          <g class="pl"><polygon points="290,90 410,37 410,240 290,293" fill="url(#glass-d)"/></g>
+          <rect class="beam" x="410" y="163" width="62" height="4" fill="#fff"/>
+          <g class="point"><circle cx="480" cy="165" r="56" fill="url(#pt-d)"/><circle cx="480" cy="165" r="6" fill="#fff"/></g>
+        </svg>
+        <p class="label" style="margin-top:12px">520ms · cubic-bezier(.2,.7,.1,1) · 50ms stagger · then still</p>
+        <button class="replay" type="button" onclick="var s=document.getElementById('motion-stack');var c=s.cloneNode(true);s.replaceWith(c);">Replay</button>
+      </div>
+      <figcaption class="label">Motion · plates settle, the beam crosses once, nothing loops</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ═══ 9 VOICE ═══ -->
+<section class="wrap" id="voice">
+  <div class="sec-head">
+    <div><p class="label">9 · Voice</p><h2>Clear, exact, generous, unhyped.</h2></div>
+    <p class="lead">We sound like the best product lead you have worked with: says what the evidence shows, says how sure we are, credits the people who did the work, never oversells.</p>
+  </div>
+  <div class="plate"><div class="tbl">
+    <table>
+      <thead><tr><th>We write</th><th>We don't write</th></tr></thead>
+      <tbody>
+        <tr><td>17% of inbox items were still untriaged after 7 days in June, against a 12% ceiling.</td><td>Inbox engagement is exploding 🚀</td></tr>
+        <tr><td>Auto-tagging suggests a theme for each item and shows you why.</td><td>AI-powered magic that unlocks insights ✨</td></tr>
+        <tr><td>We're not sure yet. Two things would change our mind: …</td><td>The data clearly proves…</td></tr>
+        <tr><td>Thanks to the research team and the six customers who gave us an hour each.</td><td>I discovered…</td></tr>
+      </tbody>
+    </table>
+  </div></div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap" style="display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:center">
+    <img src="lamelle-logo-primary.svg" alt="Lamelle" width="160" height="52">
+    <span class="label" style="margin:0">Brand v3.0 · Sep 2026 · Brand &amp; Design Systems · #design-systems</span>
+  </div>
+</footer>
+</body>
+</html>

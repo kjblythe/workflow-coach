@@ -1,0 +1,1642 @@
+week_start,account_id,account_name,workspace_id,workspace_name,plan,region,editor_seats,synthesis_enabled_seats,sources_connected,active_users,runs,briefs_created,briefs_shared,brief_views_by_viewers,unique_viewers,citation_flags,inference_cost_usd
+2026-08-03,ACC-00001,Lamelle (internal),WS-8935,Lamelle – Product (dogfood),Enterprise,NA,168,168,6,106,876,278,122,228,111,4,267.79
+2026-08-03,ACC-00001,Lamelle (internal),WS-9183,Lamelle – Research Ops,Enterprise,NA,24,24,5,17,111,38,17,30,19,0,48.12
+2026-08-03,ACC-00007,QA – Synthesis staging,WS-9101,qa-synth-regression,Business,NA,14,14,5,14,4210,168,0,0,0,0,72.37
+2026-08-03,ACC-00012,Sales Demo – NA sandbox,WS-1979,Demo – Fintech story,Enterprise,NA,12,12,4,1,5,3,2,4,2,0,1.10
+2026-08-03,ACC-00012,Sales Demo – NA sandbox,WS-7014,Demo – Retail story,Enterprise,NA,18,18,4,3,10,6,3,10,6,0,1.94
+2026-08-03,ACC-11255,Rilent Cloud,WS-2384,Rilent – Data,Business,EMEA,39,39,1,3,8,4,2,7,4,0,3.03
+2026-08-03,ACC-11255,Rilent Cloud,WS-7783,Rilent – Partner,Business,EMEA,40,40,1,1,3,1,1,6,3,0,0.49
+2026-08-03,ACC-11612,Sameon Media,WS-9060,Sameon,Team,NA,7,7,0,1,2,1,0,0,0,0,0.11
+2026-08-03,ACC-12590,Trelumo Cloud,WS-2502,Trelumo – Growth 3,Enterprise,NA,73,73,1,11,73,27,19,99,60,1,8.27
+2026-08-03,ACC-12590,Trelumo Cloud,WS-5665,Trelumo – Growth,Enterprise,NA,23,23,4,4,35,13,9,48,29,1,14.59
+2026-08-03,ACC-12590,Trelumo Cloud,WS-5872,Trelumo – Payments,Enterprise,NA,85,85,3,12,54,16,13,68,34,1,39.75
+2026-08-03,ACC-12613,Fakivo Data,WS-1721,Fakivo,Team,NA,4,4,0,0,0,0,0,0,0,0,0.00
+2026-08-03,ACC-13026,Jorura Labs,WS-4848,Jorura,Business,NA,89,89,4,12,36,11,8,31,17,1,4.40
+2026-08-03,ACC-13193,Dodova Retail,WS-6769,Dodova,Team,EMEA,8,8,1,0,0,0,0,0,0,0,0.00
+2026-08-03,ACC-13459,Prexis HR,WS-1347,Prexis – Payments,Enterprise,NA,22,22,4,2,4,0,0,0,0,0,3.27
+2026-08-03,ACC-13459,Prexis HR,WS-6881,Prexis – Core,Enterprise,NA,31,31,1,2,10,5,3,26,14,1,2.39
+2026-08-03,ACC-14342,Vumade HR,WS-5909,Vumade,Enterprise,NA,32,32,2,9,39,14,6,32,20,0,50.18
+2026-08-03,ACC-14875,Fromello Logistics,WS-3257,Fromello,Team,NA,15,15,1,1,2,0,0,0,0,0,0.89
+2026-08-03,ACC-14884,Dinivo Freight,WS-3868,Dinivo – Mobile,Business,EMEA,20,20,3,3,6,3,2,5,3,0,0.71
+2026-08-03,ACC-14884,Dinivo Freight,WS-4347,Dinivo – Payments,Business,EMEA,34,34,1,3,5,1,1,4,2,0,0.26
+2026-08-03,ACC-14886,Posari Logistics,WS-8987,Posari,Business,APAC,30,30,4,6,28,9,4,13,6,0,12.72
+2026-08-03,ACC-16140,Trusova Software,WS-8704,Trusova,Team,NA,19,19,3,0,0,0,0,0,0,0,0.00
+2026-08-03,ACC-17151,Bisana Data,WS-5147,Bisana,Business,APAC,120,120,1,7,29,9,3,9,4,1,5.13
+2026-08-03,ACC-17200,Dreleri Learning,WS-4093,Dreleri,Team,EMEA,19,19,3,1,4,1,0,0,0,0,0.93
+2026-08-03,ACC-17301,Draveri Security,WS-1619,Draveri,Business,NA,34,34,1,2,7,3,3,15,9,0,0.72
+2026-08-03,ACC-17521,Drikane Retail,WS-9570,Drikane,Business,EMEA,23,23,2,1,1,0,0,0,0,0,0.43
+2026-08-03,ACC-17744,Paxello Mobility,WS-4016,Paxello,Team,NA,5,5,1,0,0,0,0,0,0,0,0.00
+2026-08-03,ACC-18216,Lusana Insurance,WS-4326,Lusana,Business,EMEA,27,27,2,1,2,2,1,9,5,0,0.11
+2026-08-03,ACC-18332,Mixeri Health,WS-3430,Mixeri – Payments,Business,NA,20,20,2,1,11,5,1,0,0,0,2.20
+2026-08-03,ACC-18332,Mixeri Health,WS-3617,Mixeri – Partner,Business,NA,54,54,1,5,13,5,2,6,3,0,3.30
+2026-08-03,ACC-18775,Virello Logistics,WS-3970,Virello,Business,NA,48,48,4,8,30,7,3,9,5,0,7.78
+2026-08-03,ACC-19467,Guxeon Learning,WS-9399,Guxeon,Business,EMEA,53,53,2,3,7,4,2,6,4,0,5.36
+2026-08-03,ACC-19999,Ovrin Health,WS-2337,Product & Research,Business,NA,64,64,3,8,34,7,6,16,10,0,2.49
+2026-08-03,ACC-20183,Quillfen Systems,WS-3426,Core Platform,Enterprise,NA,96,96,3,15,103,37,22,109,59,5,20.24
+2026-08-03,ACC-20183,Quillfen Systems,WS-3532,Developer Experience,Enterprise,NA,57,57,2,7,42,12,5,28,15,0,9.50
+2026-08-03,ACC-20183,Quillfen Systems,WS-4609,Growth,Enterprise,NA,26,26,3,3,9,3,1,5,3,0,1.43
+2026-08-03,ACC-20183,Quillfen Systems,WS-9733,Data Products,Enterprise,NA,41,41,2,5,7,0,0,0,0,0,1.52
+2026-08-03,ACC-20373,Dedari Energy,WS-7200,Dedari,Team,EMEA,21,21,0,2,13,5,1,5,3,0,0.82
+2026-08-03,ACC-20625,Sekica Commerce,WS-2743,Sekica,Team,APAC,15,15,3,3,36,8,2,2,1,0,14.77
+2026-08-03,ACC-21038,Climent Legal,WS-2849,Climent,Business,NA,41,41,2,5,26,7,3,6,4,0,3.63
+2026-08-03,ACC-21534,Nalion Commerce,WS-2306,Nalion,Team,NA,6,6,2,0,0,0,0,0,0,0,0.00
+2026-08-03,ACC-21766,Mirion Legal,WS-2897,Mirion – Payments,Business,NA,29,29,2,2,4,3,1,1,1,0,1.17
+2026-08-03,ACC-21766,Mirion Legal,WS-5224,Mirion – Platform,Business,NA,51,51,3,6,39,9,3,9,5,0,28.58
+2026-08-03,ACC-21987,Trevari Retail,WS-5546,Trevari – Data,Enterprise,NA,15,15,3,2,3,1,0,0,0,0,2.09
+2026-08-03,ACC-21987,Trevari Retail,WS-5930,Trevari – Customer,Enterprise,NA,39,39,1,2,5,2,1,7,3,0,0.62
+2026-08-03,ACC-21987,Trevari Retail,WS-8559,Trevari – Admin,Enterprise,NA,55,55,2,5,24,11,6,45,25,1,82.38
+2026-08-03,ACC-22497,Julent Bio,WS-7181,Julent,Team,NA,7,7,3,1,2,0,0,0,0,0,0.13
+2026-08-03,ACC-22681,Gruleri HR,WS-7441,Gruleri,Business,NA,38,38,3,3,29,4,4,10,6,0,7.10
+2026-08-03,ACC-24031,Braxyx Labs,WS-7799,Braxyx,Business,NA,67,67,2,7,25,7,4,7,4,0,8.78
+2026-08-03,ACC-24149,Sesota Data,WS-3580,Sesota – Platform,Business,NA,12,12,1,1,2,0,0,0,0,0,0.43
+2026-08-03,ACC-24149,Sesota Data,WS-8705,Sesota – Admin,Business,NA,23,23,2,2,2,0,0,0,0,0,1.39
+2026-08-03,ACC-24944,Tinent Freight,WS-5785,Tinent,Team,EMEA,22,22,3,7,33,6,3,1,1,0,14.36
+2026-08-03,ACC-25201,Rivade Health,WS-6819,Rivade,Business,NA,59,59,4,6,18,7,3,12,7,0,17.32
+2026-08-03,ACC-25282,Cilent Fleet,WS-3105,Cilent,Team,EMEA,14,14,3,1,6,1,1,2,1,0,0.54
+2026-08-03,ACC-25424,Jederi Analytics,WS-7983,Jederi,Business,APAC,35,35,4,1,6,2,0,0,0,0,0.84
+2026-08-03,ACC-25573,Nurivo Media,WS-9393,Nurivo,Team,APAC,11,11,2,1,3,0,0,0,0,0,1.15
+2026-08-03,ACC-25651,Rurova Retail,WS-8359,Rurova,Business,NA,65,65,1,2,11,4,4,17,9,0,2.28
+2026-08-03,ACC-25961,Dekeri Fleet,WS-1245,Dekeri,Business,APAC,26,26,2,2,6,2,1,5,3,0,3.00
+2026-08-03,ACC-27936,Gesuna Data,WS-9739,Gesuna,Business,NA,31,31,3,4,11,5,1,4,2,0,4.40
+2026-08-03,ACC-28881,Pudis Systems,WS-5734,Pudis,Business,NA,20,20,2,2,15,6,3,17,9,0,1.52
+2026-08-03,ACC-29742,Clolent Pay,WS-6628,Clolent,Team,EMEA,16,16,3,3,20,8,2,2,1,0,4.47
+2026-08-03,ACC-30795,Brireri Energy,WS-4536,Brireri,Business,EMEA,47,47,2,7,41,13,7,14,6,0,4.57
+2026-08-03,ACC-31181,Rekix Freight,WS-6132,Rekix – Ops 2,Enterprise,APAC,28,28,3,4,6,2,0,0,0,0,3.07
+2026-08-03,ACC-31181,Rekix Freight,WS-6390,Rekix – Ops,Enterprise,APAC,54,54,2,9,54,21,11,69,36,1,72.03
+2026-08-03,ACC-31181,Rekix Freight,WS-8821,Rekix – Ops 3,Enterprise,APAC,22,22,3,4,14,2,0,0,0,0,10.51
+2026-08-03,ACC-31257,Gronyx Labs,WS-1434,Gronyx – Admin,Business,EMEA,81,81,4,13,47,14,8,22,13,0,2.98
+2026-08-03,ACC-31257,Gronyx Labs,WS-8894,Gronyx – Mobile,Business,EMEA,40,40,1,4,13,4,3,12,7,0,3.22
+2026-08-03,ACC-31393,Loleon HR,WS-4383,Loleon,Business,EMEA,12,12,1,1,2,1,0,0,0,0,0.19
+2026-08-03,ACC-32132,Nunion Health,WS-6876,Nunion – Admin,Business,NA,26,26,2,2,21,5,2,5,3,0,2.66
+2026-08-03,ACC-32132,Nunion Health,WS-7291,Nunion – Mobile,Business,NA,14,14,0,4,6,2,2,7,4,0,7.16
+2026-08-03,ACC-32185,Grimade Pay,WS-7091,Grimade,Team,NA,18,18,1,1,2,0,0,0,0,0,0.47
+2026-08-03,ACC-32266,Funion Fleet,WS-8932,Funion,Team,NA,14,14,0,0,0,0,0,0,0,0,0.00
+2026-08-03,ACC-32286,Jolura Legal,WS-3268,Jolura,Enterprise,NA,61,61,4,8,17,5,5,43,21,0,8.01
+2026-08-03,ACC-32583,Lenane Bio,WS-8215,Lenane,Team,NA,15,15,2,1,2,0,0,0,0,0,0.04
+2026-08-03,ACC-32643,Bekota Travel,WS-6679,Bekota – Customer,Business,NA,82,82,0,5,14,5,4,15,7,0,2.28
+2026-08-03,ACC-32643,Bekota Travel,WS-6749,Bekota – Ops,Business,NA,16,16,3,2,4,1,0,0,0,0,2.63
+2026-08-03,ACC-33500,Drovura Legal,WS-4122,Drovura,Team,EMEA,12,12,1,1,1,0,0,0,0,0,0.17
+2026-08-03,ACC-33657,Brindlecart,WS-3020,Insights,Business,EMEA,6,6,4,3,53,15,13,143,37,0,125.35
+2026-08-03,ACC-33738,Skonade Retail,WS-3721,Skonade,Business,NA,27,27,1,5,18,5,3,9,6,0,4.06
+2026-08-03,ACC-34045,Frusivo Energy,WS-1726,Frusivo,Team,NA,21,21,0,1,3,1,1,1,1,0,0.47
+2026-08-03,ACC-35306,Lumuna Robotics,WS-9241,Lumuna,Enterprise,NA,24,24,1,3,11,8,3,23,13,1,2.20
+2026-08-03,ACC-35828,Stivane Freight,WS-1331,Stivane,Team,NA,9,9,3,2,8,1,1,3,2,0,3.13
+2026-08-03,ACC-36066,Lerivo Fleet,WS-1597,Lerivo – Growth,Enterprise,NA,37,37,4,8,32,14,10,65,42,1,62.17
+2026-08-03,ACC-36066,Lerivo Fleet,WS-4516,Lerivo – Partner,Enterprise,NA,83,83,2,9,78,19,12,85,53,0,41.08
+2026-08-03,ACC-36066,Lerivo Fleet,WS-8434,Lerivo – Admin,Enterprise,NA,39,39,3,6,31,9,5,34,17,0,12.21
+2026-08-03,ACC-37413,Masivo Freight,WS-5108,Masivo,Team,NA,15,15,0,2,12,3,2,4,3,0,1.12
+2026-08-03,ACC-37699,Bravica Fleet,WS-5338,Bravica,Team,NA,6,6,2,0,0,0,0,0,0,0,0.00
+2026-08-03,ACC-37740,Finumo Fleet,WS-9630,Finumo,Team,NA,6,6,1,1,2,0,0,0,0,0,0.28
+2026-08-03,ACC-37768,Zoryx HR,WS-4225,Zoryx – Data,Business,APAC,30,30,1,4,10,7,2,3,2,0,0.68
+2026-08-03,ACC-37768,Zoryx HR,WS-6142,Zoryx – Payments,Business,APAC,20,20,0,1,1,1,1,2,1,0,0.42
+2026-08-03,ACC-37819,Wonica Logistics,WS-5634,Wonica – Partner,Enterprise,NA,22,22,4,3,11,2,2,9,5,0,8.95
+2026-08-03,ACC-37819,Wonica Logistics,WS-6808,Wonica – Data,Enterprise,NA,39,39,4,5,17,6,5,26,16,0,3.86
+2026-08-03,ACC-37819,Wonica Logistics,WS-8361,Wonica – Ops,Enterprise,NA,39,39,3,6,87,25,17,90,43,0,31.50
+2026-08-03,ACC-37854,Moris Freight,WS-5794,Moris – Growth,Enterprise,EMEA,39,39,3,5,14,4,3,14,7,0,5.52
+2026-08-03,ACC-37854,Moris Freight,WS-7610,Moris – Payments,Enterprise,EMEA,38,38,3,7,22,7,3,16,7,0,35.84
+2026-08-03,ACC-37918,Tesumo Labs,WS-8309,Tesumo,Business,NA,46,46,4,9,49,25,13,34,18,2,23.23
+2026-08-03,ACC-38083,Rumis Analytics,WS-6421,Rumis – Core,Enterprise,EMEA,39,39,3,5,20,7,3,22,14,0,4.07
+2026-08-03,ACC-38083,Rumis Analytics,WS-7782,Rumis – Data,Enterprise,EMEA,61,61,4,10,84,30,14,102,65,3,19.24
+2026-08-03,ACC-38083,Rumis Analytics,WS-9504,Rumis – Platform,Enterprise,EMEA,57,57,4,10,45,11,9,50,25,0,7.60
+2026-08-03,ACC-38658,Mikari Legal,WS-3076,Mikari,Business,APAC,24,24,1,1,6,0,0,0,0,0,0.41
+2026-08-03,ACC-38781,Kettlewick,WS-6165,Kettlewick,Team,NA,12,12,1,2,3,2,0,0,0,0,0.19
+2026-08-03,ACC-39253,Wexion Travel,WS-9565,Wexion,Business,EMEA,33,33,2,4,13,3,2,7,4,0,1.63
+2026-08-03,ACC-39513,Zusana Health,WS-6326,Zusana,Business,NA,17,17,1,2,5,4,3,10,5,0,0.90
+2026-08-03,ACC-39531,Skeveri Labs,WS-1915,Skeveri – Partner,Enterprise,EMEA,24,24,4,5,33,14,8,50,30,1,16.93
+2026-08-03,ACC-39531,Skeveri Labs,WS-8781,Skeveri – Customer,Enterprise,EMEA,17,17,2,2,14,4,2,10,6,0,56.69
+2026-08-03,ACC-39703,Namumo Cloud,WS-1894,Namumo,Business,NA,39,39,4,5,33,11,8,26,16,1,13.52
+2026-08-03,ACC-39738,Faruna Energy,WS-4712,Faruna – Ops,Business,EMEA,29,29,1,3,14,4,1,4,3,0,2.21
+2026-08-03,ACC-39738,Faruna Energy,WS-7351,Faruna – Customer,Business,EMEA,77,77,1,2,3,1,0,0,0,0,2.12
+2026-08-03,ACC-39986,Wunis Media,WS-4165,Wunis,Business,NA,43,43,3,4,7,2,1,5,3,0,2.79
+2026-08-03,ACC-39995,Miroro Analytics,WS-4966,Miroro,Team,EMEA,18,18,0,0,0,0,0,0,0,0,0.00
+2026-08-03,ACC-40679,Bruxivo Security,WS-8290,Bruxivo,Team,NA,16,16,2,2,10,5,2,1,1,0,2.17
+2026-08-03,ACC-40747,Skomivo Energy,WS-4306,Skomivo,Team,EMEA,14,14,3,0,0,0,0,0,0,0,0.00
+2026-08-03,ACC-40937,Neroro Learning,WS-6037,Neroro,Business,NA,35,35,2,3,8,1,1,3,2,0,0.95
+2026-08-03,ACC-41384,Pesota Cloud,WS-6945,Pesota,Business,NA,21,21,1,1,2,0,0,0,0,0,4.33
+2026-08-03,ACC-41464,Tresota Health,WS-3208,Tresota,Business,NA,28,28,1,1,7,5,3,18,10,0,2.55
+2026-08-03,ACC-41664,Rolana Analytics,WS-5021,Rolana,Team,NA,19,19,0,1,11,4,2,3,2,0,0.65
+2026-08-03,ACC-42157,Trolumo Legal,WS-2190,Trolumo,Business,NA,36,36,2,1,9,1,1,2,1,0,1.63
+2026-08-03,ACC-42359,Drereon HR,WS-5982,Drereon – Platform,Enterprise,NA,23,23,4,3,8,2,2,13,8,0,6.54
+2026-08-03,ACC-42359,Drereon HR,WS-7284,Drereon – Mobile,Enterprise,NA,67,67,2,6,12,4,3,20,11,0,7.49
+2026-08-03,ACC-42359,Drereon HR,WS-8545,Drereon – Data,Enterprise,NA,51,51,2,5,17,7,5,24,11,0,10.61
+2026-08-03,ACC-42565,Nidari Cloud,WS-9520,Nidari,Business,APAC,22,22,2,0,0,0,0,0,0,0,0.00
+2026-08-03,ACC-43188,Givari Data,WS-1688,Givari,Team,EMEA,10,10,1,1,3,2,0,0,0,0,0.28
+2026-08-03,ACC-43487,Tarrow Freight,WS-4850,Carrier Platform,Business,NA,22,22,2,1,12,3,2,5,3,1,1.43
+2026-08-03,ACC-43487,Tarrow Freight,WS-8701,Product,Business,NA,58,58,3,5,88,33,17,58,27,0,8.48
+2026-08-03,ACC-43902,Zaseri Bio,WS-5341,Zaseri – Customer,Enterprise,NA,32,32,1,4,10,3,2,9,5,0,7.51
+2026-08-03,ACC-43902,Zaseri Bio,WS-9248,Zaseri – Platform,Enterprise,NA,70,70,2,6,30,16,9,43,21,0,30.57
+2026-08-03,ACC-43902,Zaseri Bio,WS-9642,Zaseri – Core,Enterprise,NA,56,56,2,6,21,11,8,38,18,2,3.04
+2026-08-03,ACC-44063,Trenuna Mobility,WS-1214,Trenuna – Admin,Enterprise,NA,46,46,1,6,29,12,8,36,18,0,11.88
+2026-08-03,ACC-44063,Trenuna Mobility,WS-3358,Trenuna – Partner,Enterprise,NA,56,56,3,5,17,5,2,11,6,2,1.76
+2026-08-03,ACC-44063,Trenuna Mobility,WS-6620,Trenuna – Core,Enterprise,NA,51,51,4,8,29,8,6,27,15,0,7.58
+2026-08-03,ACC-44430,Skixura Health,WS-2312,Skixura,Team,NA,18,18,1,1,3,1,1,1,1,0,0.24
+2026-08-03,ACC-44687,Oxbury Mobility,WS-2718,Rider App,Business,EMEA,38,38,2,1,8,3,2,10,5,0,0.50
+2026-08-03,ACC-44687,Oxbury Mobility,WS-6654,Fleet Ops Tools,Business,EMEA,26,26,1,2,9,3,1,3,2,0,2.74
+2026-08-03,ACC-44844,Daseri Bio,WS-1549,Daseri,Team,EMEA,16,16,0,2,6,1,1,2,1,0,0.41
+2026-08-03,ACC-44936,Zavota Retail,WS-7429,Zavota,Team,EMEA,16,16,0,1,9,2,0,0,0,0,1.54
+2026-08-03,ACC-45102,Bavade Commerce,WS-7712,Bavade,Team,NA,7,7,1,0,0,0,0,0,0,0,0.00
+2026-08-03,ACC-45738,Zaxeri Pay,WS-7885,Zaxeri – Platform,Business,APAC,88,88,2,9,41,12,6,16,9,1,15.51
+2026-08-03,ACC-45738,Zaxeri Pay,WS-8396,Zaxeri – Core,Business,APAC,25,25,3,2,26,8,4,11,5,0,5.13
+2026-08-03,ACC-45958,Corvantis,WS-2018,Payments Product,Enterprise,NA,72,72,4,13,76,24,14,92,57,1,4.66
+2026-08-03,ACC-45958,Corvantis,WS-3564,Risk & Compliance,Enterprise,NA,28,28,3,5,60,20,12,56,27,2,14.46
+2026-08-03,ACC-45958,Corvantis,WS-8423,Merchant Experience,Enterprise,NA,44,44,4,9,83,29,17,91,45,1,62.26
+2026-08-03,ACC-46650,Dasoro Systems,WS-7954,Dasoro,Team,NA,6,6,1,0,0,0,0,0,0,0,0.00
+2026-08-03,ACC-46791,Rinica Energy,WS-3540,Rinica,Business,EMEA,17,17,3,2,9,2,1,6,3,0,0.51
+2026-08-03,ACC-48082,Clinari Labs,WS-8394,Clinari,Business,NA,18,18,1,2,6,0,0,0,0,0,0.28
+2026-08-03,ACC-48298,Saxana Robotics,WS-3429,Saxana,Enterprise,APAC,39,39,3,3,7,4,3,13,8,0,0.65
+2026-08-03,ACC-48303,Comeon Analytics,WS-2020,Comeon – Admin,Business,EMEA,74,74,3,10,67,31,13,48,28,1,35.15
+2026-08-03,ACC-48303,Comeon Analytics,WS-4334,Comeon – Data,Business,EMEA,32,32,3,3,15,4,3,10,5,0,1.03
+2026-08-03,ACC-48787,Mukana Robotics,WS-1302,Mukana,Business,EMEA,23,23,2,1,4,1,0,0,0,0,0.28
+2026-08-03,ACC-48934,Pocketloom,WS-7670,Pocketloom,Team,APAC,9,9,0,4,12,4,1,1,1,0,0.32
+2026-08-10,ACC-00001,Lamelle (internal),WS-8935,Lamelle – Product (dogfood),Enterprise,NA,168,168,6,99,823,251,113,206,129,5,308.81
+2026-08-10,ACC-00001,Lamelle (internal),WS-9183,Lamelle – Research Ops,Enterprise,NA,24,24,5,13,71,19,6,9,5,0,20.33
+2026-08-10,ACC-00007,QA – Synthesis staging,WS-9101,qa-synth-regression,Business,NA,14,14,5,14,4305,172,0,0,0,0,99.85
+2026-08-10,ACC-00012,Sales Demo – NA sandbox,WS-1979,Demo – Fintech story,Enterprise,NA,12,12,4,4,28,8,2,4,2,0,4.84
+2026-08-10,ACC-00012,Sales Demo – NA sandbox,WS-7014,Demo – Retail story,Enterprise,NA,18,18,4,4,32,10,2,1,1,0,6.64
+2026-08-10,ACC-11255,Rilent Cloud,WS-2384,Rilent – Data,Business,EMEA,39,39,1,3,6,0,0,0,0,0,3.11
+2026-08-10,ACC-11255,Rilent Cloud,WS-7783,Rilent – Partner,Business,EMEA,40,40,1,0,0,0,0,0,0,0,0.00
+2026-08-10,ACC-11612,Sameon Media,WS-9060,Sameon,Team,NA,7,7,0,0,0,0,0,0,0,0,0.00
+2026-08-10,ACC-12590,Trelumo Cloud,WS-2502,Trelumo – Growth 3,Enterprise,NA,73,73,1,12,52,17,7,44,20,1,7.97
+2026-08-10,ACC-12590,Trelumo Cloud,WS-5665,Trelumo – Growth,Enterprise,NA,23,23,4,4,18,7,4,23,11,0,6.91
+2026-08-10,ACC-12590,Trelumo Cloud,WS-5872,Trelumo – Payments,Enterprise,NA,85,85,3,19,76,28,18,119,54,1,54.39
+2026-08-10,ACC-12613,Fakivo Data,WS-1721,Fakivo,Team,NA,4,4,0,0,0,0,0,0,0,0,0.00
+2026-08-10,ACC-13026,Jorura Labs,WS-4848,Jorura,Business,NA,89,89,4,10,21,5,4,14,7,0,2.44
+2026-08-10,ACC-13193,Dodova Retail,WS-6769,Dodova,Team,EMEA,8,8,1,0,0,0,0,0,0,0,0.00
+2026-08-10,ACC-13459,Prexis HR,WS-1347,Prexis – Payments,Enterprise,NA,22,22,4,3,5,0,0,0,0,0,5.28
+2026-08-10,ACC-13459,Prexis HR,WS-6881,Prexis – Core,Enterprise,NA,31,31,1,1,11,4,4,31,17,0,2.68
+2026-08-10,ACC-14342,Vumade HR,WS-5909,Vumade,Enterprise,NA,32,32,2,8,80,28,16,86,49,0,92.12
+2026-08-10,ACC-14875,Fromello Logistics,WS-3257,Fromello,Team,NA,15,15,1,0,0,0,0,0,0,0,0.00
+2026-08-10,ACC-14884,Dinivo Freight,WS-3868,Dinivo – Mobile,Business,EMEA,20,20,3,4,25,11,5,12,8,1,3.17
+2026-08-10,ACC-14884,Dinivo Freight,WS-4347,Dinivo – Payments,Business,EMEA,34,34,1,5,17,4,1,1,0,0,1.06
+2026-08-10,ACC-14886,Posari Logistics,WS-8987,Posari,Business,APAC,30,30,4,7,24,7,4,20,11,0,9.24
+2026-08-10,ACC-16140,Trusova Software,WS-8704,Trusova,Team,NA,19,19,3,1,2,1,0,0,0,0,0.48
+2026-08-10,ACC-17151,Bisana Data,WS-5147,Bisana,Business,APAC,120,120,1,8,33,9,5,14,6,0,7.56
+2026-08-10,ACC-17200,Dreleri Learning,WS-4093,Dreleri,Team,EMEA,19,19,3,3,25,9,1,2,1,0,6.31
+2026-08-10,ACC-17301,Draveri Security,WS-1619,Draveri,Business,NA,34,34,1,2,7,3,0,0,0,0,0.80
+2026-08-10,ACC-17521,Drikane Retail,WS-9570,Drikane,Business,EMEA,23,23,2,1,2,1,1,4,3,0,0.93
+2026-08-10,ACC-17744,Paxello Mobility,WS-4016,Paxello,Team,NA,5,5,1,0,0,0,0,0,0,0,0.00
+2026-08-10,ACC-18216,Lusana Insurance,WS-4326,Lusana,Business,EMEA,27,27,2,1,1,0,0,0,0,0,0.05
+2026-08-10,ACC-18332,Mixeri Health,WS-3430,Mixeri – Payments,Business,NA,20,20,2,1,7,3,0,0,0,0,1.57
+2026-08-10,ACC-18332,Mixeri Health,WS-3617,Mixeri – Partner,Business,NA,54,54,1,4,27,9,3,13,8,0,11.43
+2026-08-10,ACC-18775,Virello Logistics,WS-3970,Virello,Business,NA,48,48,4,12,42,11,6,25,13,0,12.83
+2026-08-10,ACC-19467,Guxeon Learning,WS-9399,Guxeon,Business,EMEA,53,53,2,5,17,5,2,5,3,1,13.06
+2026-08-10,ACC-19999,Ovrin Health,WS-2337,Product & Research,Business,NA,64,64,3,7,27,10,8,20,12,0,2.56
+2026-08-10,ACC-20183,Quillfen Systems,WS-3426,Core Platform,Enterprise,NA,96,96,3,16,130,39,25,130,83,4,30.20
+2026-08-10,ACC-20183,Quillfen Systems,WS-3532,Developer Experience,Enterprise,NA,57,57,2,11,43,11,9,57,32,0,9.18
+2026-08-10,ACC-20183,Quillfen Systems,WS-4609,Growth,Enterprise,NA,26,26,3,3,9,3,2,8,5,2,1.31
+2026-08-10,ACC-20183,Quillfen Systems,WS-9733,Data Products,Enterprise,NA,41,41,2,5,22,6,4,23,11,0,3.60
+2026-08-10,ACC-20373,Dedari Energy,WS-7200,Dedari,Team,EMEA,21,21,0,5,21,8,2,4,2,0,1.52
+2026-08-10,ACC-20625,Sekica Commerce,WS-2743,Sekica,Team,APAC,15,15,3,2,41,8,1,1,1,0,14.31
+2026-08-10,ACC-21038,Climent Legal,WS-2849,Climent,Business,NA,41,41,2,8,49,17,12,34,16,0,5.19
+2026-08-10,ACC-21534,Nalion Commerce,WS-2306,Nalion,Team,NA,6,6,2,0,0,0,0,0,0,0,0.00
+2026-08-10,ACC-21766,Mirion Legal,WS-2897,Mirion – Payments,Business,NA,29,29,2,2,6,2,0,0,0,0,1.61
+2026-08-10,ACC-21766,Mirion Legal,WS-5224,Mirion – Platform,Business,NA,51,51,3,9,31,7,5,13,6,0,36.53
+2026-08-10,ACC-21987,Trevari Retail,WS-5546,Trevari – Data,Enterprise,NA,15,15,3,2,4,1,0,0,0,0,2.28
+2026-08-10,ACC-21987,Trevari Retail,WS-5930,Trevari – Customer,Enterprise,NA,39,39,1,5,19,5,4,13,6,0,2.61
+2026-08-10,ACC-21987,Trevari Retail,WS-8559,Trevari – Admin,Enterprise,NA,55,55,2,9,45,16,9,54,34,0,200.00
+2026-08-10,ACC-22497,Julent Bio,WS-7181,Julent,Team,NA,7,7,3,1,1,0,0,0,0,0,0.06
+2026-08-10,ACC-22681,Gruleri HR,WS-7441,Gruleri,Business,NA,38,38,3,4,15,6,5,13,6,1,4.04
+2026-08-10,ACC-24031,Braxyx Labs,WS-7799,Braxyx,Business,NA,67,67,2,9,52,16,7,24,15,1,15.60
+2026-08-10,ACC-24149,Sesota Data,WS-3580,Sesota – Platform,Business,NA,12,12,1,1,2,1,1,2,1,0,0.54
+2026-08-10,ACC-24149,Sesota Data,WS-8705,Sesota – Admin,Business,NA,23,23,2,4,6,0,0,0,0,0,4.41
+2026-08-10,ACC-24944,Tinent Freight,WS-5785,Tinent,Team,EMEA,22,22,3,5,23,7,3,3,2,0,9.58
+2026-08-10,ACC-25201,Rivade Health,WS-6819,Rivade,Business,NA,59,59,4,8,35,3,3,18,11,0,29.85
+2026-08-10,ACC-25282,Cilent Fleet,WS-3105,Cilent,Team,EMEA,14,14,3,3,26,11,4,7,4,0,2.59
+2026-08-10,ACC-25424,Jederi Analytics,WS-7983,Jederi,Business,APAC,35,35,4,2,4,3,3,9,4,0,0.41
+2026-08-10,ACC-25573,Nurivo Media,WS-9393,Nurivo,Team,APAC,11,11,2,1,1,0,0,0,0,0,0.44
+2026-08-10,ACC-25651,Rurova Retail,WS-8359,Rurova,Business,NA,65,65,1,2,12,4,2,7,3,0,2.73
+2026-08-10,ACC-25961,Dekeri Fleet,WS-1245,Dekeri,Business,APAC,26,26,2,2,4,2,1,2,1,0,1.74
+2026-08-10,ACC-27936,Gesuna Data,WS-9739,Gesuna,Business,NA,31,31,3,4,28,10,5,20,12,1,12.66
+2026-08-10,ACC-28881,Pudis Systems,WS-5734,Pudis,Business,NA,20,20,2,3,21,5,5,13,8,0,2.13
+2026-08-10,ACC-29742,Clolent Pay,WS-6628,Clolent,Team,EMEA,16,16,3,5,19,6,2,5,3,0,3.22
+2026-08-10,ACC-30795,Brireri Energy,WS-4536,Brireri,Business,EMEA,47,47,2,7,33,11,7,27,13,0,3.79
+2026-08-10,ACC-31181,Rekix Freight,WS-6132,Rekix – Ops 2,Enterprise,APAC,28,28,3,5,22,6,5,31,19,1,10.20
+2026-08-10,ACC-31181,Rekix Freight,WS-6390,Rekix – Ops,Enterprise,APAC,54,54,2,11,65,28,17,92,50,1,76.00
+2026-08-10,ACC-31181,Rekix Freight,WS-8821,Rekix – Ops 3,Enterprise,APAC,22,22,3,5,28,12,8,43,24,0,21.00
+2026-08-10,ACC-31257,Gronyx Labs,WS-1434,Gronyx – Admin,Business,EMEA,81,81,4,22,83,17,7,29,15,1,7.81
+2026-08-10,ACC-31257,Gronyx Labs,WS-8894,Gronyx – Mobile,Business,EMEA,40,40,1,4,13,5,3,11,6,0,1.65
+2026-08-10,ACC-31393,Loleon HR,WS-4383,Loleon,Business,EMEA,12,12,1,1,4,1,0,0,0,0,0.31
+2026-08-10,ACC-32132,Nunion Health,WS-6876,Nunion – Admin,Business,NA,26,26,2,4,13,7,4,18,9,0,1.60
+2026-08-10,ACC-32132,Nunion Health,WS-7291,Nunion – Mobile,Business,NA,14,14,0,2,3,1,1,1,1,0,2.85
+2026-08-10,ACC-32185,Grimade Pay,WS-7091,Grimade,Team,NA,18,18,1,2,7,2,0,0,0,0,1.46
+2026-08-10,ACC-32266,Funion Fleet,WS-8932,Funion,Team,NA,14,14,0,1,5,4,1,1,1,0,0.92
+2026-08-10,ACC-32286,Jolura Legal,WS-3268,Jolura,Enterprise,NA,61,61,4,11,30,9,4,21,10,0,10.88
+2026-08-10,ACC-32583,Lenane Bio,WS-8215,Lenane,Team,NA,15,15,2,1,2,2,2,3,1,0,0.04
+2026-08-10,ACC-32643,Bekota Travel,WS-6679,Bekota – Customer,Business,NA,82,82,0,7,23,5,3,14,7,0,3.64
+2026-08-10,ACC-32643,Bekota Travel,WS-6749,Bekota – Ops,Business,NA,16,16,3,2,8,2,1,3,1,0,4.82
+2026-08-10,ACC-33500,Drovura Legal,WS-4122,Drovura,Team,EMEA,12,12,1,1,3,1,0,0,0,0,0.46
+2026-08-10,ACC-33657,Brindlecart,WS-3020,Insights,Business,EMEA,6,6,4,2,38,8,8,71,39,2,109.86
+2026-08-10,ACC-33738,Skonade Retail,WS-3721,Skonade,Business,NA,27,27,1,4,16,4,2,6,3,0,3.22
+2026-08-10,ACC-34045,Frusivo Energy,WS-1726,Frusivo,Team,NA,21,21,0,1,1,0,0,0,0,0,0.20
+2026-08-10,ACC-35306,Lumuna Robotics,WS-9241,Lumuna,Enterprise,NA,24,24,1,3,9,3,1,3,1,0,1.47
+2026-08-10,ACC-35828,Stivane Freight,WS-1331,Stivane,Team,NA,9,9,3,1,2,1,0,0,0,0,1.04
+2026-08-10,ACC-36066,Lerivo Fleet,WS-1597,Lerivo – Growth,Enterprise,NA,37,37,4,10,29,15,11,65,30,0,48.12
+2026-08-10,ACC-36066,Lerivo Fleet,WS-4516,Lerivo – Partner,Enterprise,NA,83,83,2,16,133,47,28,150,78,1,74.83
+2026-08-10,ACC-36066,Lerivo Fleet,WS-8434,Lerivo – Admin,Enterprise,NA,39,39,3,6,33,7,6,39,21,0,10.51
+2026-08-10,ACC-37413,Masivo Freight,WS-5108,Masivo,Team,NA,15,15,0,3,14,5,3,2,1,0,1.73
+2026-08-10,ACC-37699,Bravica Fleet,WS-5338,Bravica,Team,NA,6,6,2,1,1,1,0,0,0,0,0.09
+2026-08-10,ACC-37740,Finumo Fleet,WS-9630,Finumo,Team,NA,6,6,1,1,6,0,0,0,0,0,1.01
+2026-08-10,ACC-37768,Zoryx HR,WS-4225,Zoryx – Data,Business,APAC,30,30,1,3,9,3,2,6,4,0,0.68
+2026-08-10,ACC-37768,Zoryx HR,WS-6142,Zoryx – Payments,Business,APAC,20,20,0,0,0,0,0,0,0,0,0.00
+2026-08-10,ACC-37819,Wonica Logistics,WS-5634,Wonica – Partner,Enterprise,NA,22,22,4,6,39,9,6,39,23,0,21.50
+2026-08-10,ACC-37819,Wonica Logistics,WS-6808,Wonica – Data,Enterprise,NA,39,39,4,6,23,8,5,28,16,0,7.36
+2026-08-10,ACC-37819,Wonica Logistics,WS-8361,Wonica – Ops,Enterprise,NA,39,39,3,3,47,19,13,81,38,0,19.95
+2026-08-10,ACC-37854,Moris Freight,WS-5794,Moris – Growth,Enterprise,EMEA,39,39,3,5,16,6,4,20,11,0,7.40
+2026-08-10,ACC-37854,Moris Freight,WS-7610,Moris – Payments,Enterprise,EMEA,38,38,3,8,36,12,7,44,26,0,48.50
+2026-08-10,ACC-37918,Tesumo Labs,WS-8309,Tesumo,Business,NA,46,46,4,6,50,19,12,45,22,2,17.81
+2026-08-10,ACC-38083,Rumis Analytics,WS-6421,Rumis – Core,Enterprise,EMEA,39,39,3,5,27,12,7,44,22,0,5.61
+2026-08-10,ACC-38083,Rumis Analytics,WS-7782,Rumis – Data,Enterprise,EMEA,61,61,4,11,87,28,19,106,50,0,18.78
+2026-08-10,ACC-38083,Rumis Analytics,WS-9504,Rumis – Platform,Enterprise,EMEA,57,57,4,12,73,27,10,68,43,3,12.30
+2026-08-10,ACC-38658,Mikari Legal,WS-3076,Mikari,Business,APAC,24,24,1,1,10,3,1,7,4,0,0.43
+2026-08-10,ACC-38781,Kettlewick,WS-6165,Kettlewick,Team,NA,12,12,1,1,1,0,0,0,0,0,0.11
+2026-08-10,ACC-39253,Wexion Travel,WS-9565,Wexion,Business,EMEA,33,33,2,5,15,8,2,5,3,1,2.00
+2026-08-10,ACC-39513,Zusana Health,WS-6326,Zusana,Business,NA,17,17,1,3,9,4,2,4,2,0,1.40
+2026-08-10,ACC-39531,Skeveri Labs,WS-1915,Skeveri – Partner,Enterprise,EMEA,24,24,4,6,26,9,4,22,10,0,13.98
+2026-08-10,ACC-39531,Skeveri Labs,WS-8781,Skeveri – Customer,Enterprise,EMEA,17,17,2,4,15,4,2,6,4,0,62.72
+2026-08-10,ACC-39703,Namumo Cloud,WS-1894,Namumo,Business,NA,39,39,4,8,36,13,6,18,9,0,19.40
+2026-08-10,ACC-39738,Faruna Energy,WS-4712,Faruna – Ops,Business,EMEA,29,29,1,2,5,2,2,6,3,0,0.99
+2026-08-10,ACC-39738,Faruna Energy,WS-7351,Faruna – Customer,Business,EMEA,77,77,1,4,12,3,1,5,3,0,8.15
+2026-08-10,ACC-39986,Wunis Media,WS-4165,Wunis,Business,NA,43,43,3,8,60,19,9,35,22,1,18.96
+2026-08-10,ACC-39995,Miroro Analytics,WS-4966,Miroro,Team,EMEA,18,18,0,0,0,0,0,0,0,0,0.00
+2026-08-10,ACC-40679,Bruxivo Security,WS-8290,Bruxivo,Team,NA,16,16,2,3,9,4,1,2,1,0,1.65
+2026-08-10,ACC-40747,Skomivo Energy,WS-4306,Skomivo,Team,EMEA,14,14,3,1,1,0,0,0,0,0,0.27
+2026-08-10,ACC-40937,Neroro Learning,WS-6037,Neroro,Business,NA,35,35,2,4,11,3,1,3,1,0,1.74
+2026-08-10,ACC-41384,Pesota Cloud,WS-6945,Pesota,Business,NA,21,21,1,1,7,4,2,9,5,0,12.44
+2026-08-10,ACC-41464,Tresota Health,WS-3208,Tresota,Business,NA,28,28,1,3,17,3,1,2,1,0,6.86
+2026-08-10,ACC-41664,Rolana Analytics,WS-5021,Rolana,Team,NA,19,19,0,1,1,0,0,0,0,0,0.04
+2026-08-10,ACC-42157,Trolumo Legal,WS-2190,Trolumo,Business,NA,36,36,2,2,8,1,1,9,5,0,1.44
+2026-08-10,ACC-42359,Drereon HR,WS-5982,Drereon – Platform,Enterprise,NA,23,23,4,3,22,7,3,15,10,0,19.52
+2026-08-10,ACC-42359,Drereon HR,WS-7284,Drereon – Mobile,Enterprise,NA,67,67,2,7,26,9,2,12,6,0,13.43
+2026-08-10,ACC-42359,Drereon HR,WS-8545,Drereon – Data,Enterprise,NA,51,51,2,6,40,14,10,62,28,0,34.33
+2026-08-10,ACC-42565,Nidari Cloud,WS-9520,Nidari,Business,APAC,22,22,2,1,1,0,0,0,0,0,0.12
+2026-08-10,ACC-43188,Givari Data,WS-1688,Givari,Team,EMEA,10,10,1,0,0,0,0,0,0,0,0.00
+2026-08-10,ACC-43487,Tarrow Freight,WS-4850,Carrier Platform,Business,NA,22,22,2,3,16,5,1,2,1,0,1.23
+2026-08-10,ACC-43487,Tarrow Freight,WS-8701,Product,Business,NA,58,58,3,6,71,19,10,37,22,0,6.42
+2026-08-10,ACC-43902,Zaseri Bio,WS-5341,Zaseri – Customer,Enterprise,NA,32,32,1,4,10,3,0,0,0,0,5.91
+2026-08-10,ACC-43902,Zaseri Bio,WS-9248,Zaseri – Platform,Enterprise,NA,70,70,2,9,50,18,10,54,32,0,54.75
+2026-08-10,ACC-43902,Zaseri Bio,WS-9642,Zaseri – Core,Enterprise,NA,56,56,2,7,19,3,1,7,4,0,2.13
+2026-08-10,ACC-44063,Trenuna Mobility,WS-1214,Trenuna – Admin,Enterprise,NA,46,46,1,5,12,6,4,19,12,0,4.00
+2026-08-10,ACC-44063,Trenuna Mobility,WS-3358,Trenuna – Partner,Enterprise,NA,56,56,3,7,15,7,3,13,6,0,2.27
+2026-08-10,ACC-44063,Trenuna Mobility,WS-6620,Trenuna – Core,Enterprise,NA,51,51,4,6,24,5,3,19,9,0,5.43
+2026-08-10,ACC-44430,Skixura Health,WS-2312,Skixura,Team,NA,18,18,1,1,1,0,0,0,0,0,0.14
+2026-08-10,ACC-44687,Oxbury Mobility,WS-2718,Rider App,Business,EMEA,38,38,2,3,25,10,6,20,11,0,1.38
+2026-08-10,ACC-44687,Oxbury Mobility,WS-6654,Fleet Ops Tools,Business,EMEA,26,26,1,3,5,0,0,0,0,0,1.64
+2026-08-10,ACC-44844,Daseri Bio,WS-1549,Daseri,Team,EMEA,16,16,0,0,0,0,0,0,0,0,0.00
+2026-08-10,ACC-44936,Zavota Retail,WS-7429,Zavota,Team,EMEA,16,16,0,1,2,0,0,0,0,0,0.23
+2026-08-10,ACC-45102,Bavade Commerce,WS-7712,Bavade,Team,NA,7,7,1,0,0,0,0,0,0,0,0.00
+2026-08-10,ACC-45738,Zaxeri Pay,WS-7885,Zaxeri – Platform,Business,APAC,88,88,2,16,107,32,13,43,26,1,32.55
+2026-08-10,ACC-45738,Zaxeri Pay,WS-8396,Zaxeri – Core,Business,APAC,25,25,3,3,35,5,3,4,2,1,6.45
+2026-08-10,ACC-45958,Corvantis,WS-2018,Payments Product,Enterprise,NA,72,72,4,14,63,22,13,79,45,3,4.49
+2026-08-10,ACC-45958,Corvantis,WS-3564,Risk & Compliance,Enterprise,NA,28,28,3,4,51,15,9,49,32,0,8.56
+2026-08-10,ACC-45958,Corvantis,WS-8423,Merchant Experience,Enterprise,NA,44,44,4,10,84,31,16,78,46,0,90.80
+2026-08-10,ACC-46650,Dasoro Systems,WS-7954,Dasoro,Team,NA,6,6,1,0,0,0,0,0,0,0,0.00
+2026-08-10,ACC-46791,Rinica Energy,WS-3540,Rinica,Business,EMEA,17,17,3,2,7,0,0,0,0,0,0.35
+2026-08-10,ACC-48082,Clinari Labs,WS-8394,Clinari,Business,NA,18,18,1,1,8,2,1,8,4,1,0.42
+2026-08-10,ACC-48298,Saxana Robotics,WS-3429,Saxana,Enterprise,APAC,39,39,3,5,18,5,2,10,5,0,1.32
+2026-08-10,ACC-48303,Comeon Analytics,WS-2020,Comeon – Admin,Business,EMEA,74,74,3,9,42,18,6,19,12,1,15.81
+2026-08-10,ACC-48303,Comeon Analytics,WS-4334,Comeon – Data,Business,EMEA,32,32,3,5,17,5,2,6,3,0,1.21
+2026-08-10,ACC-48787,Mukana Robotics,WS-1302,Mukana,Business,EMEA,23,23,2,1,1,0,0,0,0,0,0.08
+2026-08-10,ACC-48934,Pocketloom,WS-7670,Pocketloom,Team,APAC,9,9,0,3,7,4,1,0,0,0,0.25
+2026-08-17,ACC-00001,Lamelle (internal),WS-8935,Lamelle – Product (dogfood),Enterprise,NA,168,168,6,99,795,259,119,220,103,4,275.76
+2026-08-17,ACC-00001,Lamelle (internal),WS-9183,Lamelle – Research Ops,Enterprise,NA,24,24,5,18,88,25,11,27,12,1,27.16
+2026-08-17,ACC-00007,QA – Synthesis staging,WS-9101,qa-synth-regression,Business,NA,14,14,5,14,4276,171,0,0,0,0,99.16
+2026-08-17,ACC-00012,Sales Demo – NA sandbox,WS-1979,Demo – Fintech story,Enterprise,NA,12,12,4,4,28,7,2,4,2,0,6.38
+2026-08-17,ACC-00012,Sales Demo – NA sandbox,WS-7014,Demo – Retail story,Enterprise,NA,18,18,4,5,29,8,3,3,2,0,7.28
+2026-08-17,ACC-11255,Rilent Cloud,WS-2384,Rilent – Data,Business,EMEA,39,39,1,3,14,6,5,17,9,1,4.69
+2026-08-17,ACC-11255,Rilent Cloud,WS-7783,Rilent – Partner,Business,EMEA,40,40,1,0,0,0,0,0,0,0,0.00
+2026-08-17,ACC-11612,Sameon Media,WS-9060,Sameon,Team,NA,7,7,0,0,0,0,0,0,0,0,0.00
+2026-08-17,ACC-12590,Trelumo Cloud,WS-2502,Trelumo – Growth 3,Enterprise,NA,73,73,1,9,55,15,9,49,27,0,8.89
+2026-08-17,ACC-12590,Trelumo Cloud,WS-5665,Trelumo – Growth,Enterprise,NA,23,23,4,5,25,12,9,64,29,1,10.14
+2026-08-17,ACC-12590,Trelumo Cloud,WS-5872,Trelumo – Payments,Enterprise,NA,85,85,3,23,99,27,16,98,56,4,53.79
+2026-08-17,ACC-12613,Fakivo Data,WS-1721,Fakivo,Team,NA,4,4,0,0,0,0,0,0,0,0,0.00
+2026-08-17,ACC-13026,Jorura Labs,WS-4848,Jorura,Business,NA,89,89,4,15,37,12,5,18,8,0,4.63
+2026-08-17,ACC-13193,Dodova Retail,WS-6769,Dodova,Team,EMEA,8,8,1,0,0,0,0,0,0,0,0.00
+2026-08-17,ACC-13459,Prexis HR,WS-1347,Prexis – Payments,Enterprise,NA,22,22,4,5,11,2,2,11,7,0,8.84
+2026-08-17,ACC-13459,Prexis HR,WS-6881,Prexis – Core,Enterprise,NA,31,31,1,2,18,8,6,30,19,0,4.05
+2026-08-17,ACC-14342,Vumade HR,WS-5909,Vumade,Enterprise,NA,32,32,2,9,63,22,14,67,34,1,62.69
+2026-08-17,ACC-14875,Fromello Logistics,WS-3257,Fromello,Team,NA,15,15,1,1,3,0,0,0,0,0,1.54
+2026-08-17,ACC-14884,Dinivo Freight,WS-3868,Dinivo – Mobile,Business,EMEA,20,20,3,3,10,6,4,12,7,0,1.24
+2026-08-17,ACC-14884,Dinivo Freight,WS-4347,Dinivo – Payments,Business,EMEA,34,34,1,3,12,5,3,16,8,0,0.97
+2026-08-17,ACC-14886,Posari Logistics,WS-8987,Posari,Business,APAC,30,30,4,10,40,14,8,27,15,1,16.87
+2026-08-17,ACC-16140,Trusova Software,WS-8704,Trusova,Team,NA,19,19,3,1,3,3,1,1,1,1,0.68
+2026-08-17,ACC-17151,Bisana Data,WS-5147,Bisana,Business,APAC,120,120,1,11,63,27,12,34,21,1,10.52
+2026-08-17,ACC-17200,Dreleri Learning,WS-4093,Dreleri,Team,EMEA,19,19,3,5,16,9,5,8,5,0,3.66
+2026-08-17,ACC-17301,Draveri Security,WS-1619,Draveri,Business,NA,34,34,1,0,0,0,0,0,0,0,0.00
+2026-08-17,ACC-17521,Drikane Retail,WS-9570,Drikane,Business,EMEA,23,23,2,2,23,8,4,12,6,0,8.62
+2026-08-17,ACC-17744,Paxello Mobility,WS-4016,Paxello,Team,NA,5,5,1,0,0,0,0,0,0,0,0.00
+2026-08-17,ACC-18216,Lusana Insurance,WS-4326,Lusana,Business,EMEA,27,27,2,3,17,3,3,8,4,0,0.96
+2026-08-17,ACC-18332,Mixeri Health,WS-3430,Mixeri – Payments,Business,NA,20,20,2,0,0,0,0,0,0,0,0.00
+2026-08-17,ACC-18332,Mixeri Health,WS-3617,Mixeri – Partner,Business,NA,54,54,1,3,21,5,3,10,6,0,6.18
+2026-08-17,ACC-18775,Virello Logistics,WS-3970,Virello,Business,NA,48,48,4,7,32,10,6,21,12,2,7.59
+2026-08-17,ACC-19467,Guxeon Learning,WS-9399,Guxeon,Business,EMEA,53,53,2,5,30,4,2,5,3,0,20.69
+2026-08-17,ACC-19999,Ovrin Health,WS-2337,Product & Research,Business,NA,64,64,3,10,42,12,7,25,12,0,3.71
+2026-08-17,ACC-20183,Quillfen Systems,WS-3426,Core Platform,Enterprise,NA,96,96,3,14,124,42,30,170,78,2,21.65
+2026-08-17,ACC-20183,Quillfen Systems,WS-3532,Developer Experience,Enterprise,NA,57,57,2,11,64,16,9,56,31,0,16.54
+2026-08-17,ACC-20183,Quillfen Systems,WS-4609,Growth,Enterprise,NA,26,26,3,5,18,7,4,27,14,0,2.04
+2026-08-17,ACC-20183,Quillfen Systems,WS-9733,Data Products,Enterprise,NA,41,41,2,8,23,3,2,11,7,0,5.75
+2026-08-17,ACC-20373,Dedari Energy,WS-7200,Dedari,Team,EMEA,21,21,0,2,7,1,0,0,0,0,0.42
+2026-08-17,ACC-20625,Sekica Commerce,WS-2743,Sekica,Team,APAC,15,15,3,4,93,35,12,15,9,0,31.50
+2026-08-17,ACC-21038,Climent Legal,WS-2849,Climent,Business,NA,41,41,2,8,58,20,6,15,8,0,6.58
+2026-08-17,ACC-21534,Nalion Commerce,WS-2306,Nalion,Team,NA,6,6,2,1,1,0,0,0,0,0,0.15
+2026-08-17,ACC-21766,Mirion Legal,WS-2897,Mirion – Payments,Business,NA,29,29,2,2,22,7,2,11,5,0,5.18
+2026-08-17,ACC-21766,Mirion Legal,WS-5224,Mirion – Platform,Business,NA,51,51,3,4,24,10,1,3,2,0,32.14
+2026-08-17,ACC-21987,Trevari Retail,WS-5546,Trevari – Data,Enterprise,NA,15,15,3,2,7,1,1,5,3,0,2.76
+2026-08-17,ACC-21987,Trevari Retail,WS-5930,Trevari – Customer,Enterprise,NA,39,39,1,8,36,12,7,33,19,0,4.77
+2026-08-17,ACC-21987,Trevari Retail,WS-8559,Trevari – Admin,Enterprise,NA,55,55,2,11,42,14,7,45,25,0,141.33
+2026-08-17,ACC-22497,Julent Bio,WS-7181,Julent,Team,NA,7,7,3,0,0,0,0,0,0,0,0.00
+2026-08-17,ACC-22681,Gruleri HR,WS-7441,Gruleri,Business,NA,42,42,3,5,18,7,2,2,1,0,3.61
+2026-08-17,ACC-24031,Braxyx Labs,WS-7799,Braxyx,Business,NA,67,67,2,11,35,6,3,7,4,0,10.99
+2026-08-17,ACC-24149,Sesota Data,WS-3580,Sesota – Platform,Business,NA,12,12,1,1,9,6,4,10,5,0,1.91
+2026-08-17,ACC-24149,Sesota Data,WS-8705,Sesota – Admin,Business,NA,23,23,2,1,2,0,0,0,0,0,1.22
+2026-08-17,ACC-24944,Tinent Freight,WS-5785,Tinent,Team,EMEA,22,22,3,2,10,2,0,0,0,0,3.36
+2026-08-17,ACC-25201,Rivade Health,WS-6819,Rivade,Business,NA,59,59,4,11,36,11,5,11,6,1,41.36
+2026-08-17,ACC-25282,Cilent Fleet,WS-3105,Cilent,Team,EMEA,14,14,3,3,25,6,4,13,8,0,2.16
+2026-08-17,ACC-25424,Jederi Analytics,WS-7983,Jederi,Business,APAC,35,35,4,1,4,1,0,0,0,0,0.60
+2026-08-17,ACC-25573,Nurivo Media,WS-9393,Nurivo,Team,APAC,11,11,2,2,9,2,0,0,0,0,3.00
+2026-08-17,ACC-25651,Rurova Retail,WS-8359,Rurova,Business,NA,65,65,1,3,23,7,4,11,5,1,4.09
+2026-08-17,ACC-25961,Dekeri Fleet,WS-1245,Dekeri,Business,APAC,26,26,2,3,10,3,2,8,4,0,3.59
+2026-08-17,ACC-27936,Gesuna Data,WS-9739,Gesuna,Business,NA,31,31,3,5,15,7,4,19,11,1,6.12
+2026-08-17,ACC-28881,Pudis Systems,WS-5734,Pudis,Business,NA,20,20,2,4,19,5,2,11,5,0,1.94
+2026-08-17,ACC-29742,Clolent Pay,WS-6628,Clolent,Team,EMEA,16,16,3,4,16,5,2,0,0,0,3.52
+2026-08-17,ACC-30795,Brireri Energy,WS-4536,Brireri,Business,EMEA,47,47,2,8,23,12,7,25,12,0,2.70
+2026-08-17,ACC-31181,Rekix Freight,WS-6132,Rekix – Ops 2,Enterprise,APAC,28,28,3,7,34,13,10,50,31,0,14.60
+2026-08-17,ACC-31181,Rekix Freight,WS-6390,Rekix – Ops,Enterprise,APAC,54,54,2,13,91,24,14,84,42,1,167.07
+2026-08-17,ACC-31181,Rekix Freight,WS-8821,Rekix – Ops 3,Enterprise,APAC,22,22,3,5,20,8,6,38,18,0,16.45
+2026-08-17,ACC-31257,Gronyx Labs,WS-1434,Gronyx – Admin,Business,EMEA,81,81,4,23,102,30,14,45,24,3,8.28
+2026-08-17,ACC-31257,Gronyx Labs,WS-8894,Gronyx – Mobile,Business,EMEA,40,40,1,4,14,4,3,15,9,0,2.86
+2026-08-17,ACC-31393,Loleon HR,WS-4383,Loleon,Business,EMEA,12,12,1,1,3,2,0,0,0,0,0.22
+2026-08-17,ACC-32132,Nunion Health,WS-6876,Nunion – Admin,Business,NA,29,29,2,5,14,3,2,8,5,0,1.76
+2026-08-17,ACC-32132,Nunion Health,WS-7291,Nunion – Mobile,Business,NA,14,14,0,3,8,1,1,2,1,0,5.89
+2026-08-17,ACC-32185,Grimade Pay,WS-7091,Grimade,Team,NA,18,18,1,3,5,2,2,2,1,0,1.25
+2026-08-17,ACC-32266,Funion Fleet,WS-8932,Funion,Team,NA,14,14,0,0,0,0,0,0,0,0,0.00
+2026-08-17,ACC-32286,Jolura Legal,WS-3268,Jolura,Enterprise,NA,61,61,4,13,59,21,17,91,53,0,21.92
+2026-08-17,ACC-32583,Lenane Bio,WS-8215,Lenane,Team,NA,15,15,2,3,5,2,1,3,2,0,0.10
+2026-08-17,ACC-32643,Bekota Travel,WS-6679,Bekota – Customer,Business,NA,82,82,0,7,28,3,3,15,8,0,3.73
+2026-08-17,ACC-32643,Bekota Travel,WS-6749,Bekota – Ops,Business,NA,16,16,3,3,10,1,1,3,2,0,7.32
+2026-08-17,ACC-33500,Drovura Legal,WS-4122,Drovura,Team,EMEA,12,12,1,1,4,1,0,0,0,0,0.51
+2026-08-17,ACC-33657,Brindlecart,WS-3020,Insights,Business,EMEA,6,6,4,3,44,19,16,137,38,0,116.17
+2026-08-17,ACC-33738,Skonade Retail,WS-3721,Skonade,Business,NA,27,27,1,2,9,2,0,0,0,0,2.06
+2026-08-17,ACC-34045,Frusivo Energy,WS-1726,Frusivo,Team,NA,21,21,0,0,0,0,0,0,0,0,0.00
+2026-08-17,ACC-35306,Lumuna Robotics,WS-9241,Lumuna,Enterprise,NA,24,24,1,2,5,1,0,0,0,0,0.98
+2026-08-17,ACC-35828,Stivane Freight,WS-1331,Stivane,Team,NA,9,9,3,2,2,2,1,2,1,0,1.00
+2026-08-17,ACC-36066,Lerivo Fleet,WS-1597,Lerivo – Growth,Enterprise,NA,37,37,4,10,35,12,7,44,20,0,61.27
+2026-08-17,ACC-36066,Lerivo Fleet,WS-4516,Lerivo – Partner,Enterprise,NA,83,83,2,13,121,37,22,127,80,2,67.72
+2026-08-17,ACC-36066,Lerivo Fleet,WS-8434,Lerivo – Admin,Enterprise,NA,39,39,3,8,33,10,4,26,16,1,12.77
+2026-08-17,ACC-37413,Masivo Freight,WS-5108,Masivo,Team,NA,15,15,0,3,6,0,0,0,0,0,0.65
+2026-08-17,ACC-37699,Bravica Fleet,WS-5338,Bravica,Team,NA,6,6,2,1,2,1,0,0,0,0,0.16
+2026-08-17,ACC-37740,Finumo Fleet,WS-9630,Finumo,Team,NA,6,6,2,1,2,0,0,0,0,0,0.33
+2026-08-17,ACC-37768,Zoryx HR,WS-4225,Zoryx – Data,Business,APAC,30,30,1,6,22,8,2,10,6,0,1.65
+2026-08-17,ACC-37768,Zoryx HR,WS-6142,Zoryx – Payments,Business,APAC,20,20,0,0,0,0,0,0,0,0,0.00
+2026-08-17,ACC-37819,Wonica Logistics,WS-5634,Wonica – Partner,Enterprise,NA,22,22,4,7,38,17,11,51,31,0,23.54
+2026-08-17,ACC-37819,Wonica Logistics,WS-6808,Wonica – Data,Enterprise,NA,39,39,4,7,24,11,6,29,13,0,5.80
+2026-08-17,ACC-37819,Wonica Logistics,WS-8361,Wonica – Ops,Enterprise,NA,39,39,3,5,28,12,8,50,30,0,10.55
+2026-08-17,ACC-37854,Moris Freight,WS-5794,Moris – Growth,Enterprise,EMEA,39,39,3,8,21,7,4,28,16,0,7.94
+2026-08-17,ACC-37854,Moris Freight,WS-7610,Moris – Payments,Enterprise,EMEA,38,38,3,9,44,16,11,61,33,0,65.15
+2026-08-17,ACC-37918,Tesumo Labs,WS-8309,Tesumo,Business,NA,46,46,4,9,57,14,7,25,14,0,27.97
+2026-08-17,ACC-38083,Rumis Analytics,WS-6421,Rumis – Core,Enterprise,EMEA,39,39,3,6,44,11,7,46,21,1,10.36
+2026-08-17,ACC-38083,Rumis Analytics,WS-7782,Rumis – Data,Enterprise,EMEA,61,61,4,14,73,20,11,55,33,0,12.86
+2026-08-17,ACC-38083,Rumis Analytics,WS-9504,Rumis – Platform,Enterprise,EMEA,57,57,4,12,56,16,10,54,32,1,8.93
+2026-08-17,ACC-38658,Mikari Legal,WS-3076,Mikari,Business,APAC,24,24,1,3,24,6,3,11,6,0,1.07
+2026-08-17,ACC-38781,Kettlewick,WS-6165,Kettlewick,Team,NA,12,12,1,0,0,0,0,0,0,0,0.00
+2026-08-17,ACC-39253,Wexion Travel,WS-9565,Wexion,Business,EMEA,33,33,2,3,10,3,1,7,4,0,0.93
+2026-08-17,ACC-39513,Zusana Health,WS-6326,Zusana,Business,NA,17,17,1,3,12,5,0,0,0,0,2.19
+2026-08-17,ACC-39531,Skeveri Labs,WS-1915,Skeveri – Partner,Enterprise,EMEA,24,24,4,4,26,7,5,32,21,0,16.11
+2026-08-17,ACC-39531,Skeveri Labs,WS-8781,Skeveri – Customer,Enterprise,EMEA,17,17,2,4,17,5,4,27,17,0,49.13
+2026-08-17,ACC-39703,Namumo Cloud,WS-1894,Namumo,Business,NA,39,39,4,11,56,15,4,13,6,1,31.07
+2026-08-17,ACC-39738,Faruna Energy,WS-4712,Faruna – Ops,Business,EMEA,29,0,1,0,0,0,0,0,0,0,0.00
+2026-08-17,ACC-39738,Faruna Energy,WS-7351,Faruna – Customer,Business,EMEA,77,0,1,0,0,0,0,0,0,0,0.00
+2026-08-17,ACC-39986,Wunis Media,WS-4165,Wunis,Business,NA,43,43,3,7,49,19,8,27,16,0,11.67
+2026-08-17,ACC-39995,Miroro Analytics,WS-4966,Miroro,Team,EMEA,18,18,0,0,0,0,0,0,0,0,0.00
+2026-08-17,ACC-40679,Bruxivo Security,WS-8290,Bruxivo,Team,NA,16,16,2,3,13,3,0,0,0,0,2.31
+2026-08-17,ACC-40747,Skomivo Energy,WS-4306,Skomivo,Team,EMEA,16,16,3,2,6,2,2,4,2,0,1.87
+2026-08-17,ACC-40937,Neroro Learning,WS-6037,Neroro,Business,NA,35,35,2,6,14,5,2,9,5,1,2.76
+2026-08-17,ACC-41384,Pesota Cloud,WS-6945,Pesota,Business,NA,21,21,1,2,5,2,1,1,0,0,9.75
+2026-08-17,ACC-41464,Tresota Health,WS-3208,Tresota,Business,NA,28,28,1,5,43,14,6,20,9,0,14.59
+2026-08-17,ACC-41664,Rolana Analytics,WS-5021,Rolana,Team,NA,19,19,0,1,1,1,1,2,1,0,0.04
+2026-08-17,ACC-42157,Trolumo Legal,WS-2190,Trolumo,Business,NA,36,36,3,2,25,10,7,21,11,1,5.98
+2026-08-17,ACC-42359,Drereon HR,WS-5982,Drereon – Platform,Enterprise,NA,23,23,4,5,15,5,3,13,7,0,9.76
+2026-08-17,ACC-42359,Drereon HR,WS-7284,Drereon – Mobile,Enterprise,NA,67,67,2,10,27,4,2,15,9,0,19.26
+2026-08-17,ACC-42359,Drereon HR,WS-8545,Drereon – Data,Enterprise,NA,51,51,2,8,49,14,8,43,21,0,30.09
+2026-08-17,ACC-42565,Nidari Cloud,WS-9520,Nidari,Business,APAC,22,22,2,1,1,1,1,6,4,0,0.14
+2026-08-17,ACC-43188,Givari Data,WS-1688,Givari,Team,EMEA,10,10,1,1,3,0,0,0,0,0,0.34
+2026-08-17,ACC-43487,Tarrow Freight,WS-4850,Carrier Platform,Business,NA,22,22,2,2,10,3,2,7,4,0,0.75
+2026-08-17,ACC-43487,Tarrow Freight,WS-8701,Product,Business,NA,58,58,3,8,78,30,14,41,22,4,9.87
+2026-08-17,ACC-43902,Zaseri Bio,WS-5341,Zaseri – Customer,Enterprise,NA,36,36,1,6,24,8,4,27,15,0,17.89
+2026-08-17,ACC-43902,Zaseri Bio,WS-9248,Zaseri – Platform,Enterprise,NA,70,70,2,12,34,12,5,31,15,0,34.62
+2026-08-17,ACC-43902,Zaseri Bio,WS-9642,Zaseri – Core,Enterprise,NA,56,56,2,9,36,11,3,11,6,0,3.52
+2026-08-17,ACC-44063,Trenuna Mobility,WS-1214,Trenuna – Admin,Enterprise,NA,46,46,1,6,32,8,5,30,15,1,13.73
+2026-08-17,ACC-44063,Trenuna Mobility,WS-3358,Trenuna – Partner,Enterprise,NA,56,56,3,9,32,12,5,34,16,2,4.51
+2026-08-17,ACC-44063,Trenuna Mobility,WS-6620,Trenuna – Core,Enterprise,NA,51,51,4,7,42,12,6,29,19,0,10.60
+2026-08-17,ACC-44430,Skixura Health,WS-2312,Skixura,Team,NA,18,18,1,2,5,3,1,1,1,0,0.39
+2026-08-17,ACC-44687,Oxbury Mobility,WS-2718,Rider App,Business,EMEA,38,38,2,5,28,5,1,2,1,0,1.52
+2026-08-17,ACC-44687,Oxbury Mobility,WS-6654,Fleet Ops Tools,Business,EMEA,26,26,1,1,5,3,0,0,0,0,1.52
+2026-08-17,ACC-44844,Daseri Bio,WS-1549,Daseri,Team,EMEA,16,16,0,0,0,0,0,0,0,0,0.00
+2026-08-17,ACC-44936,Zavota Retail,WS-7429,Zavota,Team,EMEA,16,16,2,1,5,1,0,0,0,0,0.58
+2026-08-17,ACC-45102,Bavade Commerce,WS-7712,Bavade,Team,NA,7,7,1,0,0,0,0,0,0,0,0.00
+2026-08-17,ACC-45738,Zaxeri Pay,WS-7885,Zaxeri – Platform,Business,APAC,88,88,2,15,45,13,7,24,13,0,17.84
+2026-08-17,ACC-45738,Zaxeri Pay,WS-8396,Zaxeri – Core,Business,APAC,25,25,3,2,12,5,3,12,6,0,2.33
+2026-08-17,ACC-45958,Corvantis,WS-2018,Payments Product,Enterprise,NA,72,72,4,17,98,35,19,111,59,1,4.59
+2026-08-17,ACC-45958,Corvantis,WS-3564,Risk & Compliance,Enterprise,NA,28,28,3,6,55,17,11,68,32,2,9.17
+2026-08-17,ACC-45958,Corvantis,WS-8423,Merchant Experience,Enterprise,NA,44,44,4,13,92,32,15,92,51,1,64.27
+2026-08-17,ACC-46650,Dasoro Systems,WS-7954,Dasoro,Team,NA,6,6,1,0,0,0,0,0,0,0,0.00
+2026-08-17,ACC-46791,Rinica Energy,WS-3540,Rinica,Business,EMEA,17,17,3,4,16,5,2,4,2,1,1.10
+2026-08-17,ACC-48082,Clinari Labs,WS-8394,Clinari,Business,NA,18,18,1,2,16,7,4,8,4,0,0.86
+2026-08-17,ACC-48298,Saxana Robotics,WS-3429,Saxana,Enterprise,APAC,39,39,3,6,38,11,7,42,23,0,3.95
+2026-08-17,ACC-48303,Comeon Analytics,WS-2020,Comeon – Admin,Business,EMEA,74,74,3,12,73,24,14,49,25,1,36.07
+2026-08-17,ACC-48303,Comeon Analytics,WS-4334,Comeon – Data,Business,EMEA,32,32,3,6,16,4,1,1,1,0,1.00
+2026-08-17,ACC-48787,Mukana Robotics,WS-1302,Mukana,Business,EMEA,23,23,2,2,4,0,0,0,0,0,0.34
+2026-08-17,ACC-48934,Pocketloom,WS-7670,Pocketloom,Team,APAC,9,9,0,2,2,1,1,0,0,0,0.07
+2026-08-24,ACC-00001,Lamelle (internal),WS-8935,Lamelle – Product (dogfood),Enterprise,NA,168,168,6,93,747,212,101,178,100,4,327.28
+2026-08-24,ACC-00001,Lamelle (internal),WS-9183,Lamelle – Research Ops,Enterprise,NA,24,24,5,19,95,33,20,51,32,1,35.02
+2026-08-24,ACC-00007,QA – Synthesis staging,WS-9101,qa-synth-regression,Business,NA,14,14,5,14,3921,156,0,0,0,0,74.08
+2026-08-24,ACC-00012,Sales Demo – NA sandbox,WS-1979,Demo – Fintech story,Enterprise,NA,12,12,4,4,23,4,2,1,0,0,3.99
+2026-08-24,ACC-00012,Sales Demo – NA sandbox,WS-7014,Demo – Retail story,Enterprise,NA,18,18,4,5,42,12,5,13,6,0,6.21
+2026-08-24,ACC-11255,Rilent Cloud,WS-2384,Rilent – Data,Business,EMEA,39,39,1,3,9,3,1,6,3,0,3.27
+2026-08-24,ACC-11255,Rilent Cloud,WS-7783,Rilent – Partner,Business,EMEA,40,40,1,2,14,2,1,1,0,0,2.42
+2026-08-24,ACC-11612,Sameon Media,WS-9060,Sameon,Team,NA,7,0,0,0,0,0,0,0,0,0,0.00
+2026-08-24,ACC-12590,Trelumo Cloud,WS-2502,Trelumo – Growth 3,Enterprise,NA,73,73,1,9,60,19,12,70,43,1,11.04
+2026-08-24,ACC-12590,Trelumo Cloud,WS-5665,Trelumo – Growth,Enterprise,NA,23,23,4,5,21,7,4,26,16,0,8.48
+2026-08-24,ACC-12590,Trelumo Cloud,WS-5872,Trelumo – Payments,Enterprise,NA,85,85,3,22,92,34,20,112,58,4,70.03
+2026-08-24,ACC-12613,Fakivo Data,WS-1721,Fakivo,Team,NA,4,4,0,0,0,0,0,0,0,0,0.00
+2026-08-24,ACC-13026,Jorura Labs,WS-4848,Jorura,Business,NA,89,89,4,18,58,17,9,33,17,0,5.54
+2026-08-24,ACC-13193,Dodova Retail,WS-6769,Dodova,Team,EMEA,8,8,1,0,0,0,0,0,0,0,0.00
+2026-08-24,ACC-13459,Prexis HR,WS-1347,Prexis – Payments,Enterprise,NA,22,22,4,6,36,9,5,28,14,1,35.93
+2026-08-24,ACC-13459,Prexis HR,WS-6881,Prexis – Core,Enterprise,NA,31,31,1,1,2,1,0,0,0,0,0.46
+2026-08-24,ACC-14342,Vumade HR,WS-5909,Vumade,Enterprise,NA,32,32,2,10,62,16,7,38,23,0,60.97
+2026-08-24,ACC-14875,Fromello Logistics,WS-3257,Fromello,Team,NA,15,15,1,2,10,5,1,4,2,0,5.08
+2026-08-24,ACC-14884,Dinivo Freight,WS-3868,Dinivo – Mobile,Business,EMEA,20,20,3,4,25,3,0,0,0,0,2.57
+2026-08-24,ACC-14884,Dinivo Freight,WS-4347,Dinivo – Payments,Business,EMEA,34,34,1,5,11,2,2,7,4,0,0.69
+2026-08-24,ACC-14886,Posari Logistics,WS-8987,Posari,Business,APAC,30,30,4,9,42,15,7,20,11,0,18.51
+2026-08-24,ACC-16140,Trusova Software,WS-8704,Trusova,Team,NA,19,19,3,2,15,4,0,0,0,0,3.12
+2026-08-24,ACC-17151,Bisana Data,WS-5147,Bisana,Business,APAC,120,120,1,12,81,28,14,45,23,0,14.53
+2026-08-24,ACC-17200,Dreleri Learning,WS-4093,Dreleri,Team,EMEA,19,19,3,3,10,2,1,0,0,0,2.47
+2026-08-24,ACC-17301,Draveri Security,WS-1619,Draveri,Business,NA,34,34,1,0,0,0,0,0,0,0,0.00
+2026-08-24,ACC-17521,Drikane Retail,WS-9570,Drikane,Business,EMEA,23,23,2,5,14,4,1,4,2,0,6.10
+2026-08-24,ACC-17744,Paxello Mobility,WS-4016,Paxello,Team,NA,5,5,1,1,3,1,0,0,0,0,0.36
+2026-08-24,ACC-18216,Lusana Insurance,WS-4326,Lusana,Business,EMEA,27,27,2,7,42,11,5,15,8,1,2.53
+2026-08-24,ACC-18332,Mixeri Health,WS-3430,Mixeri – Payments,Business,NA,20,20,2,1,15,6,1,1,1,0,3.27
+2026-08-24,ACC-18332,Mixeri Health,WS-3617,Mixeri – Partner,Business,NA,54,54,1,5,22,6,3,5,3,0,6.26
+2026-08-24,ACC-18775,Virello Logistics,WS-3970,Virello,Business,NA,48,48,4,8,47,18,8,28,14,4,15.44
+2026-08-24,ACC-19467,Guxeon Learning,WS-9399,Guxeon,Business,EMEA,53,53,2,6,21,11,9,33,17,0,13.18
+2026-08-24,ACC-19999,Ovrin Health,WS-2337,Product & Research,Business,NA,64,64,3,10,30,12,5,15,10,1,2.39
+2026-08-24,ACC-20183,Quillfen Systems,WS-3426,Core Platform,Enterprise,NA,96,96,3,16,125,31,22,131,78,2,17.51
+2026-08-24,ACC-20183,Quillfen Systems,WS-3532,Developer Experience,Enterprise,NA,57,57,2,8,38,9,5,32,15,0,12.35
+2026-08-24,ACC-20183,Quillfen Systems,WS-4609,Growth,Enterprise,NA,26,26,3,6,27,10,5,32,15,2,3.72
+2026-08-24,ACC-20183,Quillfen Systems,WS-9733,Data Products,Enterprise,NA,41,41,2,2,11,6,2,11,6,0,2.65
+2026-08-24,ACC-20373,Dedari Energy,WS-7200,Dedari,Team,EMEA,21,21,0,1,5,1,0,0,0,0,0.33
+2026-08-24,ACC-20625,Sekica Commerce,WS-2743,Sekica,Team,APAC,15,15,3,4,35,10,3,5,3,0,12.73
+2026-08-24,ACC-21038,Climent Legal,WS-2849,Climent,Business,NA,41,41,2,6,33,9,3,15,8,0,3.47
+2026-08-24,ACC-21534,Nalion Commerce,WS-2306,Nalion,Team,NA,6,6,2,1,1,0,0,0,0,0,0.20
+2026-08-24,ACC-21766,Mirion Legal,WS-2897,Mirion – Payments,Business,NA,29,29,2,4,10,2,1,3,2,0,2.06
+2026-08-24,ACC-21766,Mirion Legal,WS-5224,Mirion – Platform,Business,NA,51,51,3,7,24,9,5,17,11,0,24.30
+2026-08-24,ACC-21987,Trevari Retail,WS-5546,Trevari – Data,Enterprise,NA,15,15,3,2,22,5,3,21,14,1,10.43
+2026-08-24,ACC-21987,Trevari Retail,WS-5930,Trevari – Customer,Enterprise,NA,39,39,1,5,29,11,6,35,18,0,3.71
+2026-08-24,ACC-21987,Trevari Retail,WS-8559,Trevari – Admin,Enterprise,NA,55,55,2,10,57,15,11,62,29,0,233.70
+2026-08-24,ACC-22497,Julent Bio,WS-7181,Julent,Team,NA,7,7,3,1,3,2,0,0,0,0,0.20
+2026-08-24,ACC-22681,Gruleri HR,WS-7441,Gruleri,Business,NA,42,42,3,8,48,13,8,28,13,0,9.92
+2026-08-24,ACC-24031,Braxyx Labs,WS-7799,Braxyx,Business,NA,67,67,2,8,40,15,8,27,16,0,13.29
+2026-08-24,ACC-24149,Sesota Data,WS-3580,Sesota – Platform,Business,NA,12,12,1,1,2,0,0,0,0,0,0.62
+2026-08-24,ACC-24149,Sesota Data,WS-8705,Sesota – Admin,Business,NA,23,23,2,3,7,4,1,1,1,0,5.25
+2026-08-24,ACC-24944,Tinent Freight,WS-5785,Tinent,Team,EMEA,22,22,3,4,12,3,1,2,1,0,4.34
+2026-08-24,ACC-25201,Rivade Health,WS-6819,Rivade,Business,NA,59,59,4,16,61,16,9,36,20,0,55.48
+2026-08-24,ACC-25282,Cilent Fleet,WS-3105,Cilent,Team,EMEA,14,14,3,3,43,10,5,6,3,0,6.61
+2026-08-24,ACC-25424,Jederi Analytics,WS-7983,Jederi,Business,APAC,35,35,4,1,2,0,0,0,0,0,0.29
+2026-08-24,ACC-25573,Nurivo Media,WS-9393,Nurivo,Team,APAC,11,11,2,1,13,6,2,2,1,0,6.15
+2026-08-24,ACC-25651,Rurova Retail,WS-8359,Rurova,Business,NA,65,65,1,4,19,4,3,6,3,0,4.20
+2026-08-24,ACC-25961,Dekeri Fleet,WS-1245,Dekeri,Business,APAC,26,26,2,4,44,10,4,14,9,2,20.09
+2026-08-24,ACC-27936,Gesuna Data,WS-9739,Gesuna,Business,NA,31,31,4,4,14,4,2,7,4,0,4.52
+2026-08-24,ACC-28881,Pudis Systems,WS-5734,Pudis,Business,NA,20,20,2,3,22,9,4,13,7,1,2.39
+2026-08-24,ACC-29742,Clolent Pay,WS-6628,Clolent,Team,EMEA,16,16,3,6,20,8,1,2,1,0,3.94
+2026-08-24,ACC-30795,Brireri Energy,WS-4536,Brireri,Business,EMEA,47,47,2,9,31,5,2,10,6,1,3.04
+2026-08-24,ACC-31181,Rekix Freight,WS-6132,Rekix – Ops 2,Enterprise,APAC,28,28,3,5,18,11,6,40,24,0,8.65
+2026-08-24,ACC-31181,Rekix Freight,WS-6390,Rekix – Ops,Enterprise,APAC,54,54,2,14,89,26,14,96,52,1,149.29
+2026-08-24,ACC-31181,Rekix Freight,WS-8821,Rekix – Ops 3,Enterprise,APAC,22,22,3,7,21,7,2,16,10,0,14.87
+2026-08-24,ACC-31257,Gronyx Labs,WS-1434,Gronyx – Admin,Business,EMEA,81,81,4,17,59,22,15,60,30,1,5.97
+2026-08-24,ACC-31257,Gronyx Labs,WS-8894,Gronyx – Mobile,Business,EMEA,40,40,1,5,21,7,4,8,5,0,4.89
+2026-08-24,ACC-31393,Loleon HR,WS-4383,Loleon,Business,EMEA,12,12,1,0,0,0,0,0,0,0,0.00
+2026-08-24,ACC-32132,Nunion Health,WS-6876,Nunion – Admin,Business,NA,29,29,2,2,4,2,0,0,0,0,0.45
+2026-08-24,ACC-32132,Nunion Health,WS-7291,Nunion – Mobile,Business,NA,14,14,0,3,26,11,4,15,9,0,23.60
+2026-08-24,ACC-32185,Grimade Pay,WS-7091,Grimade,Team,NA,18,18,1,0,0,0,0,0,0,0,0.00
+2026-08-24,ACC-32266,Funion Fleet,WS-8932,Funion,Team,NA,14,14,0,0,0,0,0,0,0,0,0.00
+2026-08-24,ACC-32286,Jolura Legal,WS-3268,Jolura,Enterprise,NA,61,61,4,11,55,20,16,90,51,0,19.54
+2026-08-24,ACC-32583,Lenane Bio,WS-8215,Lenane,Team,NA,15,15,2,2,3,0,0,0,0,0,0.06
+2026-08-24,ACC-32643,Bekota Travel,WS-6679,Bekota – Customer,Business,NA,82,82,0,5,21,10,4,13,8,0,2.37
+2026-08-24,ACC-32643,Bekota Travel,WS-6749,Bekota – Ops,Business,NA,16,16,3,4,8,2,1,2,1,0,4.85
+2026-08-24,ACC-33500,Drovura Legal,WS-4122,Drovura,Team,EMEA,12,12,1,2,9,1,0,0,0,0,1.41
+2026-08-24,ACC-33657,Brindlecart,WS-3020,Insights,Business,EMEA,6,6,4,2,35,11,10,94,40,0,92.46
+2026-08-24,ACC-33738,Skonade Retail,WS-3721,Skonade,Business,NA,27,27,1,2,13,1,1,2,1,0,3.30
+2026-08-24,ACC-34045,Frusivo Energy,WS-1726,Frusivo,Team,NA,21,21,0,1,2,2,0,0,0,0,0.28
+2026-08-24,ACC-35306,Lumuna Robotics,WS-9241,Lumuna,Enterprise,NA,24,24,1,2,5,2,0,0,0,0,0.97
+2026-08-24,ACC-35828,Stivane Freight,WS-1331,Stivane,Team,NA,9,9,3,1,1,1,0,0,0,0,0.43
+2026-08-24,ACC-36066,Lerivo Fleet,WS-1597,Lerivo – Growth,Enterprise,NA,37,37,4,9,27,10,5,34,22,0,40.87
+2026-08-24,ACC-36066,Lerivo Fleet,WS-4516,Lerivo – Partner,Enterprise,NA,83,83,2,12,77,20,12,64,32,0,63.58
+2026-08-24,ACC-36066,Lerivo Fleet,WS-8434,Lerivo – Admin,Enterprise,NA,39,39,3,5,22,6,4,26,13,0,7.00
+2026-08-24,ACC-37413,Masivo Freight,WS-5108,Masivo,Team,NA,15,15,0,1,13,7,2,4,2,0,1.36
+2026-08-24,ACC-37699,Bravica Fleet,WS-5338,Bravica,Team,NA,6,6,2,1,1,1,0,0,0,0,0.09
+2026-08-24,ACC-37740,Finumo Fleet,WS-9630,Finumo,Team,NA,6,6,2,1,2,1,0,0,0,0,0.30
+2026-08-24,ACC-37768,Zoryx HR,WS-4225,Zoryx – Data,Business,APAC,30,30,1,6,19,1,0,0,0,0,1.66
+2026-08-24,ACC-37768,Zoryx HR,WS-6142,Zoryx – Payments,Business,APAC,20,20,0,1,1,1,1,7,4,0,0.33
+2026-08-24,ACC-37819,Wonica Logistics,WS-5634,Wonica – Partner,Enterprise,NA,22,22,4,6,33,11,4,31,16,1,23.55
+2026-08-24,ACC-37819,Wonica Logistics,WS-6808,Wonica – Data,Enterprise,NA,39,39,4,8,30,5,4,32,19,0,6.49
+2026-08-24,ACC-37819,Wonica Logistics,WS-8361,Wonica – Ops,Enterprise,NA,39,39,3,8,86,36,20,113,65,3,31.49
+2026-08-24,ACC-37854,Moris Freight,WS-5794,Moris – Growth,Enterprise,EMEA,39,39,3,7,23,6,3,16,9,0,10.17
+2026-08-24,ACC-37854,Moris Freight,WS-7610,Moris – Payments,Enterprise,EMEA,38,38,3,9,34,9,4,25,15,0,44.97
+2026-08-24,ACC-37918,Tesumo Labs,WS-8309,Tesumo,Business,NA,46,46,4,9,43,13,6,23,14,0,21.20
+2026-08-24,ACC-38083,Rumis Analytics,WS-6421,Rumis – Core,Enterprise,EMEA,39,39,3,7,37,12,8,53,25,2,7.42
+2026-08-24,ACC-38083,Rumis Analytics,WS-7782,Rumis – Data,Enterprise,EMEA,61,61,4,12,60,21,13,63,29,1,11.61
+2026-08-24,ACC-38083,Rumis Analytics,WS-9504,Rumis – Platform,Enterprise,EMEA,57,57,4,13,80,23,12,60,31,0,17.06
+2026-08-24,ACC-38658,Mikari Legal,WS-3076,Mikari,Business,APAC,24,24,1,3,17,9,5,21,11,0,0.80
+2026-08-24,ACC-38781,Kettlewick,WS-6165,Kettlewick,Team,NA,12,12,3,3,10,2,2,4,2,0,0.81
+2026-08-24,ACC-39253,Wexion Travel,WS-9565,Wexion,Business,EMEA,33,33,2,6,16,8,3,16,7,0,2.04
+2026-08-24,ACC-39513,Zusana Health,WS-6326,Zusana,Business,NA,17,17,1,2,5,0,0,0,0,0,1.03
+2026-08-24,ACC-39531,Skeveri Labs,WS-1915,Skeveri – Partner,Enterprise,EMEA,24,24,4,4,13,5,5,30,17,0,6.62
+2026-08-24,ACC-39531,Skeveri Labs,WS-8781,Skeveri – Customer,Enterprise,EMEA,17,17,2,3,22,4,1,5,3,0,71.82
+2026-08-24,ACC-39703,Namumo Cloud,WS-1894,Namumo,Business,NA,39,39,4,10,99,19,7,20,10,0,44.57
+2026-08-24,ACC-39738,Faruna Energy,WS-4712,Faruna – Ops,Business,EMEA,29,0,1,0,0,0,0,0,0,0,0.00
+2026-08-24,ACC-39738,Faruna Energy,WS-7351,Faruna – Customer,Business,EMEA,77,0,1,0,0,0,0,0,0,0,0.00
+2026-08-24,ACC-39986,Wunis Media,WS-4165,Wunis,Business,NA,43,43,3,8,63,21,6,20,10,2,17.84
+2026-08-24,ACC-39995,Miroro Analytics,WS-4966,Miroro,Team,EMEA,18,18,0,2,3,2,0,0,0,0,0.17
+2026-08-24,ACC-40679,Bruxivo Security,WS-8290,Bruxivo,Team,NA,16,16,2,1,4,1,0,0,0,0,0.66
+2026-08-24,ACC-40747,Skomivo Energy,WS-4306,Skomivo,Team,EMEA,16,16,3,4,13,5,3,1,1,0,3.17
+2026-08-24,ACC-40937,Neroro Learning,WS-6037,Neroro,Business,NA,35,35,2,4,26,9,5,19,11,1,3.82
+2026-08-24,ACC-41384,Pesota Cloud,WS-6945,Pesota,Business,NA,21,21,1,1,5,1,0,0,0,0,9.67
+2026-08-24,ACC-41464,Tresota Health,WS-3208,Tresota,Business,NA,28,28,1,3,14,3,2,6,3,0,4.63
+2026-08-24,ACC-41664,Rolana Analytics,WS-5021,Rolana,Team,NA,19,19,0,2,24,6,2,2,1,0,1.06
+2026-08-24,ACC-42157,Trolumo Legal,WS-2190,Trolumo,Business,NA,36,36,3,3,11,2,2,7,4,0,2.41
+2026-08-24,ACC-42359,Drereon HR,WS-5982,Drereon – Platform,Enterprise,NA,23,23,4,5,20,8,5,25,12,1,13.33
+2026-08-24,ACC-42359,Drereon HR,WS-7284,Drereon – Mobile,Enterprise,NA,67,67,2,7,34,9,6,37,22,1,17.89
+2026-08-24,ACC-42359,Drereon HR,WS-8545,Drereon – Data,Enterprise,NA,51,51,2,8,38,13,6,42,22,0,32.35
+2026-08-24,ACC-42565,Nidari Cloud,WS-9520,Nidari,Business,APAC,22,22,2,2,3,1,0,0,0,0,0.44
+2026-08-24,ACC-43188,Givari Data,WS-1688,Givari,Team,EMEA,10,10,1,0,0,0,0,0,0,0,0.00
+2026-08-24,ACC-43487,Tarrow Freight,WS-4850,Carrier Platform,Business,NA,22,22,2,0,0,0,0,0,0,0,0.00
+2026-08-24,ACC-43487,Tarrow Freight,WS-8701,Product,Business,NA,58,58,3,6,24,8,5,22,12,0,2.27
+2026-08-24,ACC-43902,Zaseri Bio,WS-5341,Zaseri – Customer,Enterprise,NA,36,36,1,5,29,8,4,23,11,0,17.09
+2026-08-24,ACC-43902,Zaseri Bio,WS-9248,Zaseri – Platform,Enterprise,NA,70,70,2,15,47,10,7,31,16,1,40.63
+2026-08-24,ACC-43902,Zaseri Bio,WS-9642,Zaseri – Core,Enterprise,NA,56,56,2,9,45,16,10,53,32,0,5.63
+2026-08-24,ACC-44063,Trenuna Mobility,WS-1214,Trenuna – Admin,Enterprise,NA,46,46,1,6,29,8,5,29,17,0,8.38
+2026-08-24,ACC-44063,Trenuna Mobility,WS-3358,Trenuna – Partner,Enterprise,NA,56,56,3,8,43,13,8,54,35,1,5.21
+2026-08-24,ACC-44063,Trenuna Mobility,WS-6620,Trenuna – Core,Enterprise,NA,51,51,4,10,48,16,9,50,26,0,10.99
+2026-08-24,ACC-44430,Skixura Health,WS-2312,Skixura,Team,NA,18,18,1,1,6,4,1,2,1,0,0.73
+2026-08-24,ACC-44687,Oxbury Mobility,WS-2718,Rider App,Business,EMEA,38,38,2,5,24,2,2,8,5,0,1.55
+2026-08-24,ACC-44687,Oxbury Mobility,WS-6654,Fleet Ops Tools,Business,EMEA,26,26,1,5,13,3,1,3,1,0,3.88
+2026-08-24,ACC-44844,Daseri Bio,WS-1549,Daseri,Team,EMEA,16,16,0,0,0,0,0,0,0,0,0.00
+2026-08-24,ACC-44936,Zavota Retail,WS-7429,Zavota,Team,EMEA,16,16,2,2,8,2,2,2,1,0,1.47
+2026-08-24,ACC-45102,Bavade Commerce,WS-7712,Bavade,Team,NA,7,7,1,0,0,0,0,0,0,0,0.00
+2026-08-24,ACC-45738,Zaxeri Pay,WS-7885,Zaxeri – Platform,Business,APAC,88,88,2,13,46,15,10,34,18,0,14.33
+2026-08-24,ACC-45738,Zaxeri Pay,WS-8396,Zaxeri – Core,Business,APAC,25,25,3,4,19,6,3,12,6,0,3.56
+2026-08-24,ACC-45958,Corvantis,WS-2018,Payments Product,Enterprise,NA,72,72,4,16,78,27,15,90,58,3,4.69
+2026-08-24,ACC-45958,Corvantis,WS-3564,Risk & Compliance,Enterprise,NA,28,28,3,6,31,8,5,34,16,1,5.48
+2026-08-24,ACC-45958,Corvantis,WS-8423,Merchant Experience,Enterprise,NA,44,44,4,14,123,41,26,133,81,5,110.51
+2026-08-24,ACC-46650,Dasoro Systems,WS-7954,Dasoro,Team,NA,6,6,1,0,0,0,0,0,0,0,0.00
+2026-08-24,ACC-46791,Rinica Energy,WS-3540,Rinica,Business,EMEA,17,17,3,3,11,4,3,12,7,1,0.69
+2026-08-24,ACC-48082,Clinari Labs,WS-8394,Clinari,Business,NA,18,18,1,4,26,4,1,1,0,0,1.38
+2026-08-24,ACC-48298,Saxana Robotics,WS-3429,Saxana,Enterprise,APAC,39,39,3,5,17,5,4,29,15,0,1.33
+2026-08-24,ACC-48303,Comeon Analytics,WS-2020,Comeon – Admin,Business,EMEA,74,74,3,13,67,27,10,39,24,0,30.44
+2026-08-24,ACC-48303,Comeon Analytics,WS-4334,Comeon – Data,Business,EMEA,32,32,3,5,19,7,4,12,7,0,1.51
+2026-08-24,ACC-48787,Mukana Robotics,WS-1302,Mukana,Business,EMEA,23,23,2,2,4,2,1,3,2,0,0.29
+2026-08-24,ACC-48934,Pocketloom,WS-7670,Pocketloom,Team,APAC,9,9,0,0,0,0,0,0,0,0,0.00
+2026-08-31,ACC-00001,Lamelle (internal),WS-8935,Lamelle – Product (dogfood),Enterprise,NA,168,168,6,101,872,282,131,264,169,7,290.53
+2026-08-31,ACC-00001,Lamelle (internal),WS-9183,Lamelle – Research Ops,Enterprise,NA,24,24,5,13,71,19,9,23,14,0,29.54
+2026-08-31,ACC-00007,QA – Synthesis staging,WS-9101,qa-synth-regression,Business,NA,14,14,5,14,4398,175,0,0,0,0,99.63
+2026-08-31,ACC-00012,Sales Demo – NA sandbox,WS-1979,Demo – Fintech story,Enterprise,NA,12,12,4,5,44,12,7,19,11,0,8.09
+2026-08-31,ACC-00012,Sales Demo – NA sandbox,WS-7014,Demo – Retail story,Enterprise,NA,18,18,4,6,49,10,6,8,4,0,10.49
+2026-08-31,ACC-11255,Rilent Cloud,WS-2384,Rilent – Data,Business,EMEA,39,39,1,7,32,13,6,21,10,0,11.37
+2026-08-31,ACC-11255,Rilent Cloud,WS-7783,Rilent – Partner,Business,EMEA,40,40,1,3,6,2,1,2,1,0,1.03
+2026-08-31,ACC-11612,Sameon Media,WS-9060,Sameon,Team,NA,7,0,0,0,0,0,0,0,0,0,0.00
+2026-08-31,ACC-12590,Trelumo Cloud,WS-2502,Trelumo – Growth 3,Enterprise,NA,73,73,1,10,60,21,18,122,73,0,8.79
+2026-08-31,ACC-12590,Trelumo Cloud,WS-5665,Trelumo – Growth,Enterprise,NA,23,23,4,6,27,11,7,29,14,1,12.54
+2026-08-31,ACC-12590,Trelumo Cloud,WS-5872,Trelumo – Payments,Enterprise,NA,85,85,3,22,71,19,13,66,39,0,51.06
+2026-08-31,ACC-12613,Fakivo Data,WS-1721,Fakivo,Team,NA,4,4,0,1,11,2,1,2,1,0,0.40
+2026-08-31,ACC-13026,Jorura Labs,WS-4848,Jorura,Business,NA,89,89,4,12,44,12,8,36,19,0,4.84
+2026-08-31,ACC-13193,Dodova Retail,WS-6769,Dodova,Team,EMEA,8,8,1,0,0,0,0,0,0,0,0.00
+2026-08-31,ACC-13459,Prexis HR,WS-1347,Prexis – Payments,Enterprise,NA,22,22,4,4,11,7,6,43,27,0,13.33
+2026-08-31,ACC-13459,Prexis HR,WS-6881,Prexis – Core,Enterprise,NA,31,31,1,1,3,0,0,0,0,0,0.59
+2026-08-31,ACC-14342,Vumade HR,WS-5909,Vumade,Enterprise,NA,32,32,2,12,71,16,6,39,23,0,54.09
+2026-08-31,ACC-14875,Fromello Logistics,WS-3257,Fromello,Team,NA,15,15,1,2,11,3,0,0,0,0,4.07
+2026-08-31,ACC-14884,Dinivo Freight,WS-3868,Dinivo – Mobile,Business,EMEA,23,23,3,4,19,7,3,11,6,0,3.04
+2026-08-31,ACC-14884,Dinivo Freight,WS-4347,Dinivo – Payments,Business,EMEA,34,34,1,2,4,2,1,4,2,1,0.34
+2026-08-31,ACC-14886,Posari Logistics,WS-8987,Posari,Business,APAC,30,30,4,11,62,24,14,47,22,1,25.94
+2026-08-31,ACC-16140,Trusova Software,WS-8704,Trusova,Team,NA,19,19,3,4,14,7,3,4,2,1,3.41
+2026-08-31,ACC-17151,Bisana Data,WS-5147,Bisana,Business,APAC,120,120,1,5,32,6,5,13,7,0,4.89
+2026-08-31,ACC-17200,Dreleri Learning,WS-4093,Dreleri,Team,EMEA,19,19,3,5,16,4,3,4,2,1,4.07
+2026-08-31,ACC-17301,Draveri Security,WS-1619,Draveri,Business,NA,34,34,1,1,5,1,0,0,0,0,0.50
+2026-08-31,ACC-17521,Drikane Retail,WS-9570,Drikane,Business,EMEA,23,23,2,5,21,5,1,4,2,0,9.67
+2026-08-31,ACC-17744,Paxello Mobility,WS-4016,Paxello,Team,NA,5,5,1,1,6,4,2,2,1,0,0.58
+2026-08-31,ACC-18216,Lusana Insurance,WS-4326,Lusana,Business,EMEA,27,27,2,5,45,12,6,30,15,0,2.90
+2026-08-31,ACC-18332,Mixeri Health,WS-3430,Mixeri – Payments,Business,NA,20,20,2,1,5,2,1,3,2,1,1.14
+2026-08-31,ACC-18332,Mixeri Health,WS-3617,Mixeri – Partner,Business,NA,54,54,1,2,8,0,0,0,0,0,1.99
+2026-08-31,ACC-18775,Virello Logistics,WS-3970,Virello,Business,NA,48,48,4,10,36,13,7,30,17,0,10.02
+2026-08-31,ACC-19467,Guxeon Learning,WS-9399,Guxeon,Business,EMEA,53,53,2,8,24,9,5,14,7,0,13.34
+2026-08-31,ACC-19999,Ovrin Health,WS-2337,Product & Research,Business,NA,64,64,3,15,53,16,10,35,20,0,4.98
+2026-08-31,ACC-20183,Quillfen Systems,WS-3426,Core Platform,Enterprise,NA,96,96,3,17,100,34,16,95,46,2,20.03
+2026-08-31,ACC-20183,Quillfen Systems,WS-3532,Developer Experience,Enterprise,NA,57,57,2,10,36,11,8,43,23,1,8.88
+2026-08-31,ACC-20183,Quillfen Systems,WS-4609,Growth,Enterprise,NA,26,26,3,8,18,6,3,21,11,0,2.65
+2026-08-31,ACC-20183,Quillfen Systems,WS-9733,Data Products,Enterprise,NA,41,41,2,5,25,7,5,40,25,0,4.71
+2026-08-31,ACC-20373,Dedari Energy,WS-7200,Dedari,Team,EMEA,21,21,0,0,0,0,0,0,0,0,0.00
+2026-08-31,ACC-20625,Sekica Commerce,WS-2743,Sekica,Team,APAC,15,15,3,7,43,12,3,2,1,1,22.17
+2026-08-31,ACC-21038,Climent Legal,WS-2849,Climent,Business,NA,41,41,2,10,64,19,13,32,21,1,7.54
+2026-08-31,ACC-21534,Nalion Commerce,WS-2306,Nalion,Team,NA,6,6,2,1,1,1,0,0,0,0,0.20
+2026-08-31,ACC-21766,Mirion Legal,WS-2897,Mirion – Payments,Business,NA,29,29,2,6,32,8,3,12,5,0,6.52
+2026-08-31,ACC-21766,Mirion Legal,WS-5224,Mirion – Platform,Business,NA,51,51,3,7,27,9,2,10,6,0,21.90
+2026-08-31,ACC-21987,Trevari Retail,WS-5546,Trevari – Data,Enterprise,NA,15,15,3,5,17,6,2,10,6,0,9.17
+2026-08-31,ACC-21987,Trevari Retail,WS-5930,Trevari – Customer,Enterprise,NA,39,39,1,5,28,10,4,14,7,1,3.34
+2026-08-31,ACC-21987,Trevari Retail,WS-8559,Trevari – Admin,Enterprise,NA,55,55,2,12,48,18,12,72,37,1,245.32
+2026-08-31,ACC-22497,Julent Bio,WS-7181,Julent,Team,NA,7,7,3,0,0,0,0,0,0,0,0.00
+2026-08-31,ACC-22681,Gruleri HR,WS-7441,Gruleri,Business,NA,42,42,3,6,21,8,5,11,5,0,5.48
+2026-08-31,ACC-24031,Braxyx Labs,WS-7799,Braxyx,Business,NA,67,67,2,14,47,17,8,22,12,0,18.38
+2026-08-31,ACC-24149,Sesota Data,WS-3580,Sesota – Platform,Business,NA,12,12,1,1,3,1,1,6,3,0,0.77
+2026-08-31,ACC-24149,Sesota Data,WS-8705,Sesota – Admin,Business,NA,23,23,2,3,14,4,2,4,3,0,10.10
+2026-08-31,ACC-24944,Tinent Freight,WS-5785,Tinent,Team,EMEA,22,22,3,6,20,5,1,1,1,0,9.37
+2026-08-31,ACC-25201,Rivade Health,WS-6819,Rivade,Business,NA,59,59,4,15,75,25,12,39,24,3,71.55
+2026-08-31,ACC-25282,Cilent Fleet,WS-3105,Cilent,Team,EMEA,14,14,3,2,8,2,1,1,1,0,1.16
+2026-08-31,ACC-25424,Jederi Analytics,WS-7983,Jederi,Business,APAC,35,35,4,5,41,12,5,24,14,1,5.54
+2026-08-31,ACC-25573,Nurivo Media,WS-9393,Nurivo,Team,APAC,11,11,2,2,14,4,0,0,0,0,4.57
+2026-08-31,ACC-25651,Rurova Retail,WS-8359,Rurova,Business,NA,65,65,1,2,4,2,2,6,3,0,0.72
+2026-08-31,ACC-25961,Dekeri Fleet,WS-1245,Dekeri,Business,APAC,26,26,2,4,36,5,3,7,4,1,13.19
+2026-08-31,ACC-27936,Gesuna Data,WS-9739,Gesuna,Business,NA,31,31,4,8,36,11,5,23,15,1,10.32
+2026-08-31,ACC-28881,Pudis Systems,WS-5734,Pudis,Business,NA,20,20,2,1,8,3,2,6,3,0,0.97
+2026-08-31,ACC-29742,Clolent Pay,WS-6628,Clolent,Team,EMEA,16,16,3,6,29,12,5,4,2,0,6.26
+2026-08-31,ACC-30795,Brireri Energy,WS-4536,Brireri,Business,EMEA,47,47,2,8,23,11,7,27,18,1,2.01
+2026-08-31,ACC-31181,Rekix Freight,WS-6132,Rekix – Ops 2,Enterprise,APAC,28,28,4,8,46,13,8,43,21,1,30.23
+2026-08-31,ACC-31181,Rekix Freight,WS-6390,Rekix – Ops,Enterprise,APAC,54,54,2,12,47,15,11,71,43,0,70.49
+2026-08-31,ACC-31181,Rekix Freight,WS-8821,Rekix – Ops 3,Enterprise,APAC,22,22,3,6,25,6,5,31,14,0,19.98
+2026-08-31,ACC-31257,Gronyx Labs,WS-1434,Gronyx – Admin,Business,EMEA,81,81,4,17,67,19,11,39,25,0,5.11
+2026-08-31,ACC-31257,Gronyx Labs,WS-8894,Gronyx – Mobile,Business,EMEA,40,40,1,2,4,0,0,0,0,0,0.91
+2026-08-31,ACC-31393,Loleon HR,WS-4383,Loleon,Business,EMEA,12,12,1,1,2,1,1,3,2,0,0.18
+2026-08-31,ACC-32132,Nunion Health,WS-6876,Nunion – Admin,Business,NA,29,29,2,4,18,5,0,0,0,0,2.05
+2026-08-31,ACC-32132,Nunion Health,WS-7291,Nunion – Mobile,Business,NA,14,14,0,1,1,0,0,0,0,0,0.80
+2026-08-31,ACC-32185,Grimade Pay,WS-7091,Grimade,Team,NA,18,18,1,1,5,2,1,0,0,0,1.30
+2026-08-31,ACC-32266,Funion Fleet,WS-8932,Funion,Team,NA,14,14,0,0,0,0,0,0,0,0,0.00
+2026-08-31,ACC-32286,Jolura Legal,WS-3268,Jolura,Enterprise,NA,61,61,4,18,96,27,16,82,49,0,36.93
+2026-08-31,ACC-32583,Lenane Bio,WS-8215,Lenane,Team,NA,15,15,2,1,2,0,0,0,0,0,0.05
+2026-08-31,ACC-32643,Bekota Travel,WS-6679,Bekota – Customer,Business,NA,82,82,0,7,32,8,2,7,4,0,4.25
+2026-08-31,ACC-32643,Bekota Travel,WS-6749,Bekota – Ops,Business,NA,16,16,3,4,12,4,1,2,1,1,8.92
+2026-08-31,ACC-33500,Drovura Legal,WS-4122,Drovura,Team,EMEA,12,12,2,1,6,0,0,0,0,0,0.78
+2026-08-31,ACC-33657,Brindlecart,WS-3020,Insights,Business,EMEA,6,6,4,3,50,16,13,105,37,1,138.57
+2026-08-31,ACC-33738,Skonade Retail,WS-3721,Skonade,Business,NA,27,27,1,4,6,1,1,8,5,0,1.50
+2026-08-31,ACC-34045,Frusivo Energy,WS-1726,Frusivo,Team,NA,21,21,0,0,0,0,0,0,0,0,0.00
+2026-08-31,ACC-35306,Lumuna Robotics,WS-9241,Lumuna,Enterprise,NA,24,24,1,2,5,2,0,0,0,0,1.02
+2026-08-31,ACC-35828,Stivane Freight,WS-1331,Stivane,Team,NA,9,9,3,2,4,0,0,0,0,0,1.72
+2026-08-31,ACC-36066,Lerivo Fleet,WS-1597,Lerivo – Growth,Enterprise,NA,37,37,5,9,31,9,5,32,17,0,64.51
+2026-08-31,ACC-36066,Lerivo Fleet,WS-4516,Lerivo – Partner,Enterprise,NA,83,83,2,15,84,21,13,65,35,1,38.01
+2026-08-31,ACC-36066,Lerivo Fleet,WS-8434,Lerivo – Admin,Enterprise,NA,39,39,4,8,44,15,12,70,39,1,18.91
+2026-08-31,ACC-37413,Masivo Freight,WS-5108,Masivo,Team,NA,15,15,0,4,27,9,5,5,3,0,2.11
+2026-08-31,ACC-37699,Bravica Fleet,WS-5338,Bravica,Team,NA,6,6,2,2,3,1,0,0,0,0,0.25
+2026-08-31,ACC-37740,Finumo Fleet,WS-9630,Finumo,Team,NA,6,6,2,1,5,2,0,0,0,0,0.62
+2026-08-31,ACC-37768,Zoryx HR,WS-4225,Zoryx – Data,Business,APAC,30,30,1,4,12,2,1,1,1,0,0.91
+2026-08-31,ACC-37768,Zoryx HR,WS-6142,Zoryx – Payments,Business,APAC,20,20,0,1,1,1,1,2,1,0,0.40
+2026-08-31,ACC-37819,Wonica Logistics,WS-5634,Wonica – Partner,Enterprise,NA,22,22,4,7,41,20,12,58,37,1,20.72
+2026-08-31,ACC-37819,Wonica Logistics,WS-6808,Wonica – Data,Enterprise,NA,39,39,4,9,39,18,12,59,30,0,10.56
+2026-08-31,ACC-37819,Wonica Logistics,WS-8361,Wonica – Ops,Enterprise,NA,39,39,3,8,57,24,15,78,41,1,28.56
+2026-08-31,ACC-37854,Moris Freight,WS-5794,Moris – Growth,Enterprise,EMEA,39,39,3,5,16,4,3,24,15,0,5.28
+2026-08-31,ACC-37854,Moris Freight,WS-7610,Moris – Payments,Enterprise,EMEA,38,38,3,8,35,13,10,66,33,1,60.86
+2026-08-31,ACC-37918,Tesumo Labs,WS-8309,Tesumo,Business,NA,46,46,4,11,50,19,11,35,20,1,20.89
+2026-08-31,ACC-38083,Rumis Analytics,WS-6421,Rumis – Core,Enterprise,EMEA,39,39,3,9,54,19,11,64,40,0,11.74
+2026-08-31,ACC-38083,Rumis Analytics,WS-7782,Rumis – Data,Enterprise,EMEA,61,61,4,14,56,23,13,86,51,2,11.56
+2026-08-31,ACC-38083,Rumis Analytics,WS-9504,Rumis – Platform,Enterprise,EMEA,57,57,4,10,48,14,9,44,20,1,8.61
+2026-08-31,ACC-38658,Mikari Legal,WS-3076,Mikari,Business,APAC,24,24,1,3,11,3,1,4,2,0,0.46
+2026-08-31,ACC-38781,Kettlewick,WS-6165,Kettlewick,Team,NA,12,12,3,5,19,5,1,2,1,0,2.07
+2026-08-31,ACC-39253,Wexion Travel,WS-9565,Wexion,Business,EMEA,33,33,2,5,13,6,3,7,4,1,1.78
+2026-08-31,ACC-39513,Zusana Health,WS-6326,Zusana,Business,NA,17,17,1,1,4,1,0,0,0,0,0.54
+2026-08-31,ACC-39531,Skeveri Labs,WS-1915,Skeveri – Partner,Enterprise,EMEA,24,24,4,6,25,8,6,36,23,1,16.18
+2026-08-31,ACC-39531,Skeveri Labs,WS-8781,Skeveri – Customer,Enterprise,EMEA,17,17,2,4,14,4,3,14,8,0,41.38
+2026-08-31,ACC-39703,Namumo Cloud,WS-1894,Namumo,Business,NA,39,39,4,6,55,13,5,21,12,2,24.12
+2026-08-31,ACC-39738,Faruna Energy,WS-4712,Faruna – Ops,Business,EMEA,29,0,1,0,0,0,0,0,0,0,0.00
+2026-08-31,ACC-39738,Faruna Energy,WS-7351,Faruna – Customer,Business,EMEA,77,0,1,0,0,0,0,0,0,0,0.00
+2026-08-31,ACC-39986,Wunis Media,WS-4165,Wunis,Business,NA,43,43,3,8,59,20,12,30,19,1,19.71
+2026-08-31,ACC-39995,Miroro Analytics,WS-4966,Miroro,Team,EMEA,18,18,0,2,6,4,2,2,1,1,0.24
+2026-08-31,ACC-40679,Bruxivo Security,WS-8290,Bruxivo,Team,NA,16,16,2,3,8,1,0,0,0,0,1.51
+2026-08-31,ACC-40747,Skomivo Energy,WS-4306,Skomivo,Team,EMEA,16,16,3,5,20,9,5,8,4,1,5.64
+2026-08-31,ACC-40937,Neroro Learning,WS-6037,Neroro,Business,NA,35,35,2,7,16,2,0,0,0,0,3.35
+2026-08-31,ACC-41384,Pesota Cloud,WS-6945,Pesota,Business,NA,21,21,1,1,2,0,0,0,0,0,5.91
+2026-08-31,ACC-41464,Tresota Health,WS-3208,Tresota,Business,NA,28,28,1,4,16,4,3,9,5,0,4.85
+2026-08-31,ACC-41664,Rolana Analytics,WS-5021,Rolana,Team,NA,19,19,0,2,7,2,1,0,0,0,0.33
+2026-08-31,ACC-42157,Trolumo Legal,WS-2190,Trolumo,Business,NA,36,36,3,2,12,6,5,19,9,0,2.09
+2026-08-31,ACC-42359,Drereon HR,WS-5982,Drereon – Platform,Enterprise,NA,23,23,4,6,23,9,6,48,28,0,18.35
+2026-08-31,ACC-42359,Drereon HR,WS-7284,Drereon – Mobile,Enterprise,NA,67,67,3,11,36,10,6,31,18,0,22.08
+2026-08-31,ACC-42359,Drereon HR,WS-8545,Drereon – Data,Enterprise,NA,51,51,2,7,41,8,3,15,9,1,26.72
+2026-08-31,ACC-42565,Nidari Cloud,WS-9520,Nidari,Business,APAC,22,22,2,2,4,1,1,3,2,0,0.54
+2026-08-31,ACC-43188,Givari Data,WS-1688,Givari,Team,EMEA,10,10,1,1,3,0,0,0,0,0,0.34
+2026-08-31,ACC-43487,Tarrow Freight,WS-4850,Carrier Platform,Business,NA,22,22,2,0,0,0,0,0,0,0,0.00
+2026-08-31,ACC-43487,Tarrow Freight,WS-8701,Product,Business,NA,58,58,3,0,0,0,0,0,0,0,0.00
+2026-08-31,ACC-43902,Zaseri Bio,WS-5341,Zaseri – Customer,Enterprise,NA,36,36,1,1,1,1,0,0,0,0,0.70
+2026-08-31,ACC-43902,Zaseri Bio,WS-9248,Zaseri – Platform,Enterprise,NA,70,70,2,16,77,25,13,95,43,1,80.85
+2026-08-31,ACC-43902,Zaseri Bio,WS-9642,Zaseri – Core,Enterprise,NA,56,56,2,9,31,11,5,30,16,1,2.32
+2026-08-31,ACC-44063,Trenuna Mobility,WS-1214,Trenuna – Admin,Enterprise,NA,46,46,1,4,38,18,8,37,20,1,13.82
+2026-08-31,ACC-44063,Trenuna Mobility,WS-3358,Trenuna – Partner,Enterprise,NA,56,56,3,4,24,10,9,60,33,0,3.24
+2026-08-31,ACC-44063,Trenuna Mobility,WS-6620,Trenuna – Core,Enterprise,NA,51,51,4,13,65,16,6,34,19,0,19.28
+2026-08-31,ACC-44430,Skixura Health,WS-2312,Skixura,Team,NA,18,18,1,4,10,3,0,0,0,0,1.23
+2026-08-31,ACC-44687,Oxbury Mobility,WS-2718,Rider App,Business,EMEA,38,38,2,5,18,11,5,17,8,0,1.19
+2026-08-31,ACC-44687,Oxbury Mobility,WS-6654,Fleet Ops Tools,Business,EMEA,26,26,1,3,6,1,0,0,0,0,1.33
+2026-08-31,ACC-44844,Daseri Bio,WS-1549,Daseri,Team,EMEA,16,16,0,0,0,0,0,0,0,0,0.00
+2026-08-31,ACC-44936,Zavota Retail,WS-7429,Zavota,Team,EMEA,17,17,2,3,25,9,5,5,3,0,4.50
+2026-08-31,ACC-45102,Bavade Commerce,WS-7712,Bavade,Team,NA,7,7,1,2,4,1,0,0,0,0,0.25
+2026-08-31,ACC-45738,Zaxeri Pay,WS-7885,Zaxeri – Platform,Business,APAC,88,88,3,11,29,8,3,19,10,0,11.25
+2026-08-31,ACC-45738,Zaxeri Pay,WS-8396,Zaxeri – Core,Business,APAC,25,25,3,2,17,7,3,10,6,2,2.99
+2026-08-31,ACC-45958,Corvantis,WS-2018,Payments Product,Enterprise,NA,72,72,4,21,107,38,19,93,56,0,7.16
+2026-08-31,ACC-45958,Corvantis,WS-3564,Risk & Compliance,Enterprise,NA,28,28,3,9,44,15,11,69,35,1,6.62
+2026-08-31,ACC-45958,Corvantis,WS-8423,Merchant Experience,Enterprise,NA,44,44,4,17,169,54,32,172,83,2,143.78
+2026-08-31,ACC-46650,Dasoro Systems,WS-7954,Dasoro,Team,NA,6,6,1,0,0,0,0,0,0,0,0.00
+2026-08-31,ACC-46791,Rinica Energy,WS-3540,Rinica,Business,EMEA,17,17,3,7,34,8,4,10,6,0,2.29
+2026-08-31,ACC-48082,Clinari Labs,WS-8394,Clinari,Business,NA,18,18,1,0,0,0,0,0,0,0,0.00
+2026-08-31,ACC-48298,Saxana Robotics,WS-3429,Saxana,Enterprise,APAC,39,39,3,8,46,13,7,60,34,0,4.05
+2026-08-31,ACC-48303,Comeon Analytics,WS-2020,Comeon – Admin,Business,EMEA,74,74,3,15,77,19,10,30,17,2,35.62
+2026-08-31,ACC-48303,Comeon Analytics,WS-4334,Comeon – Data,Business,EMEA,32,32,3,6,29,11,8,19,9,0,2.31
+2026-08-31,ACC-48787,Mukana Robotics,WS-1302,Mukana,Business,EMEA,23,23,2,2,8,3,2,9,5,0,0.64
+2026-08-31,ACC-48934,Pocketloom,WS-7670,Pocketloom,Team,APAC,9,9,0,0,0,0,0,0,0,0,0.00
+2026-09-07,ACC-00001,Lamelle (internal),WS-8935,Lamelle – Product (dogfood),Enterprise,NA,168,168,6,95,790,257,121,223,109,4,246.25
+2026-09-07,ACC-00001,Lamelle (internal),WS-9183,Lamelle – Research Ops,Enterprise,NA,24,24,5,16,99,30,13,31,16,2,33.78
+2026-09-07,ACC-00007,QA – Synthesis staging,WS-9101,qa-synth-regression,Business,NA,14,14,5,14,3680,147,0,0,0,0,78.87
+2026-09-07,ACC-00012,Sales Demo – NA sandbox,WS-1979,Demo – Fintech story,Enterprise,NA,12,12,4,2,12,3,1,0,0,0,2.72
+2026-09-07,ACC-00012,Sales Demo – NA sandbox,WS-7014,Demo – Retail story,Enterprise,NA,18,18,4,7,43,16,10,17,10,0,8.30
+2026-09-07,ACC-11255,Rilent Cloud,WS-2384,Rilent – Data,Business,EMEA,39,39,1,3,9,5,0,0,0,0,2.64
+2026-09-07,ACC-11255,Rilent Cloud,WS-7783,Rilent – Partner,Business,EMEA,40,40,1,3,18,6,3,12,8,1,3.26
+2026-09-07,ACC-11612,Sameon Media,WS-9060,Sameon,Team,NA,8,0,0,0,0,0,0,0,0,0,0.00
+2026-09-07,ACC-12590,Trelumo Cloud,WS-2502,Trelumo – Growth 3,Enterprise,NA,73,73,1,8,23,5,1,5,3,0,3.03
+2026-09-07,ACC-12590,Trelumo Cloud,WS-5665,Trelumo – Growth,Enterprise,NA,27,27,4,8,40,15,5,30,17,0,17.79
+2026-09-07,ACC-12590,Trelumo Cloud,WS-5872,Trelumo – Payments,Enterprise,NA,85,85,3,26,90,36,21,125,78,1,53.26
+2026-09-07,ACC-12613,Fakivo Data,WS-1721,Fakivo,Team,NA,4,4,0,0,0,0,0,0,0,0,0.00
+2026-09-07,ACC-13026,Jorura Labs,WS-4848,Jorura,Business,NA,89,89,4,12,28,13,8,30,16,3,2.94
+2026-09-07,ACC-13193,Dodova Retail,WS-6769,Dodova,Team,EMEA,8,8,1,0,0,0,0,0,0,0,0.00
+2026-09-07,ACC-13459,Prexis HR,WS-1347,Prexis – Payments,Enterprise,NA,22,22,4,6,51,20,14,81,40,1,75.10
+2026-09-07,ACC-13459,Prexis HR,WS-6881,Prexis – Core,Enterprise,NA,31,31,1,2,4,0,0,0,0,0,0.66
+2026-09-07,ACC-14342,Vumade HR,WS-5909,Vumade,Enterprise,NA,32,32,2,9,58,18,9,51,31,0,45.52
+2026-09-07,ACC-14875,Fromello Logistics,WS-3257,Fromello,Team,NA,15,15,1,2,11,1,0,0,0,0,6.46
+2026-09-07,ACC-14884,Dinivo Freight,WS-3868,Dinivo – Mobile,Business,EMEA,23,23,3,6,37,10,5,20,11,0,3.34
+2026-09-07,ACC-14884,Dinivo Freight,WS-4347,Dinivo – Payments,Business,EMEA,34,34,1,3,15,7,5,17,9,0,0.95
+2026-09-07,ACC-14886,Posari Logistics,WS-8987,Posari,Business,APAC,30,30,4,10,27,8,3,9,5,0,11.73
+2026-09-07,ACC-16140,Trusova Software,WS-8704,Trusova,Team,NA,19,19,3,3,19,5,2,3,2,0,4.37
+2026-09-07,ACC-17151,Bisana Data,WS-5147,Bisana,Business,APAC,120,120,1,9,22,11,9,21,11,1,3.60
+2026-09-07,ACC-17200,Dreleri Learning,WS-4093,Dreleri,Team,EMEA,19,19,3,5,25,6,2,1,1,1,6.90
+2026-09-07,ACC-17301,Draveri Security,WS-1619,Draveri,Business,NA,34,34,1,2,24,12,9,30,19,0,2.51
+2026-09-07,ACC-17521,Drikane Retail,WS-9570,Drikane,Business,EMEA,23,23,2,5,17,3,1,3,2,0,6.48
+2026-09-07,ACC-17744,Paxello Mobility,WS-4016,Paxello,Team,NA,5,5,1,1,6,4,0,0,0,1,0.57
+2026-09-07,ACC-18216,Lusana Insurance,WS-4326,Lusana,Business,EMEA,27,27,2,4,18,4,3,10,6,0,0.93
+2026-09-07,ACC-18332,Mixeri Health,WS-3430,Mixeri – Payments,Business,NA,20,20,2,1,3,0,0,0,0,0,0.64
+2026-09-07,ACC-18332,Mixeri Health,WS-3617,Mixeri – Partner,Business,NA,54,54,1,8,19,5,2,7,4,0,5.46
+2026-09-07,ACC-18775,Virello Logistics,WS-3970,Virello,Business,NA,48,48,4,14,52,17,7,19,11,1,14.87
+2026-09-07,ACC-19467,Guxeon Learning,WS-9399,Guxeon,Business,EMEA,53,53,2,8,46,16,9,33,15,1,38.09
+2026-09-07,ACC-19999,Ovrin Health,WS-2337,Product & Research,Business,NA,64,64,3,16,67,22,16,64,29,0,4.33
+2026-09-07,ACC-20183,Quillfen Systems,WS-3426,Core Platform,Enterprise,NA,96,96,3,20,131,43,25,139,86,1,23.26
+2026-09-07,ACC-20183,Quillfen Systems,WS-3532,Developer Experience,Enterprise,NA,57,57,2,12,72,23,16,105,68,0,12.71
+2026-09-07,ACC-20183,Quillfen Systems,WS-4609,Growth,Enterprise,NA,26,26,3,5,10,4,2,15,10,0,1.45
+2026-09-07,ACC-20183,Quillfen Systems,WS-9733,Data Products,Enterprise,NA,41,41,2,5,9,3,1,3,2,0,1.55
+2026-09-07,ACC-20373,Dedari Energy,WS-7200,Dedari,Team,EMEA,21,21,0,0,0,0,0,0,0,0,0.00
+2026-09-07,ACC-20625,Sekica Commerce,WS-2743,Sekica,Team,APAC,15,15,3,7,74,24,8,8,5,0,22.92
+2026-09-07,ACC-21038,Climent Legal,WS-2849,Climent,Business,NA,41,41,3,6,21,6,4,13,6,0,2.14
+2026-09-07,ACC-21534,Nalion Commerce,WS-2306,Nalion,Team,NA,6,6,2,0,0,0,0,0,0,0,0.00
+2026-09-07,ACC-21766,Mirion Legal,WS-2897,Mirion – Payments,Business,NA,29,29,2,5,12,3,1,3,2,0,3.03
+2026-09-07,ACC-21766,Mirion Legal,WS-5224,Mirion – Platform,Business,NA,51,51,3,9,57,20,9,29,13,2,61.24
+2026-09-07,ACC-21987,Trevari Retail,WS-5546,Trevari – Data,Enterprise,NA,15,15,3,7,34,16,7,39,19,0,17.04
+2026-09-07,ACC-21987,Trevari Retail,WS-5930,Trevari – Customer,Enterprise,NA,39,39,1,3,9,4,3,22,12,0,1.16
+2026-09-07,ACC-21987,Trevari Retail,WS-8559,Trevari – Admin,Enterprise,NA,55,55,2,12,56,20,15,89,46,0,176.73
+2026-09-07,ACC-22497,Julent Bio,WS-7181,Julent,Team,NA,7,7,3,1,6,4,1,0,0,1,0.31
+2026-09-07,ACC-22681,Gruleri HR,WS-7441,Gruleri,Business,NA,42,42,3,7,52,16,5,16,10,1,13.94
+2026-09-07,ACC-24031,Braxyx Labs,WS-7799,Braxyx,Business,NA,67,67,2,13,61,22,10,32,16,2,29.08
+2026-09-07,ACC-24149,Sesota Data,WS-3580,Sesota – Platform,Business,NA,12,12,1,0,0,0,0,0,0,0,0.00
+2026-09-07,ACC-24149,Sesota Data,WS-8705,Sesota – Admin,Business,NA,23,23,2,1,4,3,1,2,1,0,2.31
+2026-09-07,ACC-24944,Tinent Freight,WS-5785,Tinent,Team,EMEA,22,22,3,9,19,7,4,1,1,0,7.61
+2026-09-07,ACC-25201,Rivade Health,WS-6819,Rivade,Business,NA,59,59,4,20,114,37,19,62,35,1,88.34
+2026-09-07,ACC-25282,Cilent Fleet,WS-3105,Cilent,Team,EMEA,14,14,3,3,10,8,3,4,3,1,0.66
+2026-09-07,ACC-25424,Jederi Analytics,WS-7983,Jederi,Business,APAC,35,35,4,7,79,17,5,25,14,0,10.44
+2026-09-07,ACC-25573,Nurivo Media,WS-9393,Nurivo,Team,APAC,11,11,2,2,3,2,0,0,0,0,1.45
+2026-09-07,ACC-25651,Rurova Retail,WS-8359,Rurova,Business,NA,65,65,1,1,3,0,0,0,0,0,0.52
+2026-09-07,ACC-25961,Dekeri Fleet,WS-1245,Dekeri,Business,APAC,26,26,2,6,39,14,8,24,14,1,14.50
+2026-09-07,ACC-27936,Gesuna Data,WS-9739,Gesuna,Business,NA,31,31,4,8,40,10,5,11,5,0,12.93
+2026-09-07,ACC-28881,Pudis Systems,WS-5734,Pudis,Business,NA,20,20,2,5,34,8,2,6,3,0,3.47
+2026-09-07,ACC-29742,Clolent Pay,WS-6628,Clolent,Team,EMEA,16,16,3,5,19,7,3,5,3,0,3.52
+2026-09-07,ACC-30795,Brireri Energy,WS-4536,Brireri,Business,EMEA,47,47,2,7,31,12,5,22,13,2,3.50
+2026-09-07,ACC-31181,Rekix Freight,WS-6132,Rekix – Ops 2,Enterprise,APAC,28,28,4,7,37,15,9,49,32,0,16.85
+2026-09-07,ACC-31181,Rekix Freight,WS-6390,Rekix – Ops,Enterprise,APAC,54,54,2,14,66,20,12,80,44,0,110.95
+2026-09-07,ACC-31181,Rekix Freight,WS-8821,Rekix – Ops 3,Enterprise,APAC,22,22,4,8,41,14,6,39,22,1,27.92
+2026-09-07,ACC-31257,Gronyx Labs,WS-1434,Gronyx – Admin,Business,EMEA,81,81,4,21,109,35,16,50,31,3,8.18
+2026-09-07,ACC-31257,Gronyx Labs,WS-8894,Gronyx – Mobile,Business,EMEA,40,40,1,3,7,2,0,0,0,0,1.34
+2026-09-07,ACC-31393,Loleon HR,WS-4383,Loleon,Business,EMEA,12,12,1,1,5,3,1,1,0,0,0.43
+2026-09-07,ACC-32132,Nunion Health,WS-6876,Nunion – Admin,Business,NA,29,29,2,4,15,6,3,9,4,0,1.83
+2026-09-07,ACC-32132,Nunion Health,WS-7291,Nunion – Mobile,Business,NA,14,14,0,1,1,0,0,0,0,0,0.81
+2026-09-07,ACC-32185,Grimade Pay,WS-7091,Grimade,Team,NA,18,18,1,1,2,0,0,0,0,0,0.54
+2026-09-07,ACC-32266,Funion Fleet,WS-8932,Funion,Team,NA,14,14,0,0,0,0,0,0,0,0,0.00
+2026-09-07,ACC-32286,Jolura Legal,WS-3268,Jolura,Enterprise,NA,61,61,4,14,62,21,12,75,40,0,22.39
+2026-09-07,ACC-32583,Lenane Bio,WS-8215,Lenane,Team,NA,15,15,2,3,4,3,1,0,0,0,0.10
+2026-09-07,ACC-32643,Bekota Travel,WS-6679,Bekota – Customer,Business,NA,82,82,0,4,8,3,2,10,6,0,1.10
+2026-09-07,ACC-32643,Bekota Travel,WS-6749,Bekota – Ops,Business,NA,16,16,3,4,11,3,2,8,4,1,7.54
+2026-09-07,ACC-33500,Drovura Legal,WS-4122,Drovura,Team,EMEA,12,12,2,1,7,1,0,0,0,0,0.60
+2026-09-07,ACC-33657,Brindlecart,WS-3020,Insights,Business,EMEA,6,6,4,2,36,13,12,111,38,1,94.68
+2026-09-07,ACC-33738,Skonade Retail,WS-3721,Skonade,Business,NA,27,27,1,3,14,3,2,9,4,0,3.50
+2026-09-07,ACC-34045,Frusivo Energy,WS-1726,Frusivo,Team,NA,21,21,0,2,10,5,1,1,1,0,1.63
+2026-09-07,ACC-35306,Lumuna Robotics,WS-9241,Lumuna,Enterprise,NA,24,24,1,4,17,3,1,5,3,0,2.65
+2026-09-07,ACC-35828,Stivane Freight,WS-1331,Stivane,Team,NA,9,9,3,0,0,0,0,0,0,0,0.00
+2026-09-07,ACC-36066,Lerivo Fleet,WS-1597,Lerivo – Growth,Enterprise,NA,37,37,5,14,70,29,15,105,62,1,117.38
+2026-09-07,ACC-36066,Lerivo Fleet,WS-4516,Lerivo – Partner,Enterprise,NA,83,83,2,18,124,40,27,157,91,2,74.97
+2026-09-07,ACC-36066,Lerivo Fleet,WS-8434,Lerivo – Admin,Enterprise,NA,39,39,4,10,56,20,10,58,35,0,19.49
+2026-09-07,ACC-37413,Masivo Freight,WS-5108,Masivo,Team,NA,15,15,0,1,26,8,4,4,2,0,2.20
+2026-09-07,ACC-37699,Bravica Fleet,WS-5338,Bravica,Team,NA,6,6,2,1,2,0,0,0,0,0,0.19
+2026-09-07,ACC-37740,Finumo Fleet,WS-9630,Finumo,Team,NA,6,6,2,1,2,1,0,0,0,0,0.30
+2026-09-07,ACC-37768,Zoryx HR,WS-4225,Zoryx – Data,Business,APAC,30,30,1,4,4,1,0,0,0,0,0.46
+2026-09-07,ACC-37768,Zoryx HR,WS-6142,Zoryx – Payments,Business,APAC,20,20,0,1,24,4,1,2,1,0,8.77
+2026-09-07,ACC-37819,Wonica Logistics,WS-5634,Wonica – Partner,Enterprise,NA,22,22,4,8,39,12,8,41,19,1,31.88
+2026-09-07,ACC-37819,Wonica Logistics,WS-6808,Wonica – Data,Enterprise,NA,39,39,4,9,58,15,10,66,40,1,15.12
+2026-09-07,ACC-37819,Wonica Logistics,WS-8361,Wonica – Ops,Enterprise,NA,39,39,3,8,43,15,8,36,22,1,16.29
+2026-09-07,ACC-37854,Moris Freight,WS-5794,Moris – Growth,Enterprise,EMEA,39,39,3,10,31,8,8,48,28,0,11.57
+2026-09-07,ACC-37854,Moris Freight,WS-7610,Moris – Payments,Enterprise,EMEA,38,38,3,6,48,13,9,50,32,2,75.65
+2026-09-07,ACC-37918,Tesumo Labs,WS-8309,Tesumo,Business,NA,46,46,4,12,58,15,10,28,18,0,22.85
+2026-09-07,ACC-38083,Rumis Analytics,WS-6421,Rumis – Core,Enterprise,EMEA,39,39,3,10,70,18,11,58,29,2,13.48
+2026-09-07,ACC-38083,Rumis Analytics,WS-7782,Rumis – Data,Enterprise,EMEA,61,61,4,15,96,31,19,128,74,3,20.18
+2026-09-07,ACC-38083,Rumis Analytics,WS-9504,Rumis – Platform,Enterprise,EMEA,57,57,4,17,77,24,16,105,52,0,12.23
+2026-09-07,ACC-38658,Mikari Legal,WS-3076,Mikari,Business,APAC,24,24,1,3,12,4,2,6,4,0,0.53
+2026-09-07,ACC-38781,Kettlewick,WS-6165,Kettlewick,Team,NA,12,12,3,6,19,3,0,0,0,0,1.80
+2026-09-07,ACC-39253,Wexion Travel,WS-9565,Wexion,Business,EMEA,33,33,2,5,15,2,1,1,0,0,2.15
+2026-09-07,ACC-39513,Zusana Health,WS-6326,Zusana,Business,NA,17,17,1,0,0,0,0,0,0,0,0.00
+2026-09-07,ACC-39531,Skeveri Labs,WS-1915,Skeveri – Partner,Enterprise,EMEA,28,28,4,8,35,7,3,20,9,0,15.43
+2026-09-07,ACC-39531,Skeveri Labs,WS-8781,Skeveri – Customer,Enterprise,EMEA,17,17,2,6,28,9,7,40,26,0,98.21
+2026-09-07,ACC-39703,Namumo Cloud,WS-1894,Namumo,Business,NA,39,39,4,13,138,43,23,70,33,1,79.46
+2026-09-07,ACC-39738,Faruna Energy,WS-4712,Faruna – Ops,Business,EMEA,29,0,1,0,0,0,0,0,0,0,0.00
+2026-09-07,ACC-39738,Faruna Energy,WS-7351,Faruna – Customer,Business,EMEA,77,0,1,0,0,0,0,0,0,0,0.00
+2026-09-07,ACC-39986,Wunis Media,WS-4165,Wunis,Business,NA,43,43,3,6,40,15,8,38,19,0,10.62
+2026-09-07,ACC-39995,Miroro Analytics,WS-4966,Miroro,Team,EMEA,18,18,0,2,9,4,2,3,2,0,0.43
+2026-09-07,ACC-40679,Bruxivo Security,WS-8290,Bruxivo,Team,NA,16,16,2,4,13,1,0,0,0,0,2.20
+2026-09-07,ACC-40747,Skomivo Energy,WS-4306,Skomivo,Team,EMEA,16,16,3,7,33,8,2,4,2,0,8.72
+2026-09-07,ACC-40937,Neroro Learning,WS-6037,Neroro,Business,NA,35,35,2,7,33,16,7,22,13,1,6.59
+2026-09-07,ACC-41384,Pesota Cloud,WS-6945,Pesota,Business,NA,21,21,1,1,5,1,1,5,3,0,7.72
+2026-09-07,ACC-41464,Tresota Health,WS-3208,Tresota,Business,NA,28,28,1,4,36,15,6,27,16,0,14.49
+2026-09-07,ACC-41664,Rolana Analytics,WS-5021,Rolana,Team,NA,19,19,0,1,9,0,0,0,0,0,0.42
+2026-09-07,ACC-42157,Trolumo Legal,WS-2190,Trolumo,Business,NA,36,36,3,2,10,1,0,0,0,0,1.69
+2026-09-07,ACC-42359,Drereon HR,WS-5982,Drereon – Platform,Enterprise,NA,23,23,4,7,33,7,4,19,12,1,24.27
+2026-09-07,ACC-42359,Drereon HR,WS-7284,Drereon – Mobile,Enterprise,NA,67,67,3,9,31,12,8,39,23,0,18.98
+2026-09-07,ACC-42359,Drereon HR,WS-8545,Drereon – Data,Enterprise,NA,51,51,2,7,18,8,4,24,15,0,14.87
+2026-09-07,ACC-42565,Nidari Cloud,WS-9520,Nidari,Business,APAC,22,22,2,3,6,3,1,6,4,1,0.71
+2026-09-07,ACC-43188,Givari Data,WS-1688,Givari,Team,EMEA,10,10,1,0,0,0,0,0,0,0,0.00
+2026-09-07,ACC-43487,Tarrow Freight,WS-4850,Carrier Platform,Business,NA,22,0,2,0,0,0,0,0,0,0,0.00
+2026-09-07,ACC-43487,Tarrow Freight,WS-8701,Product,Business,NA,58,0,3,0,0,0,0,0,0,0,0.00
+2026-09-07,ACC-43902,Zaseri Bio,WS-5341,Zaseri – Customer,Enterprise,NA,36,36,1,5,16,8,7,39,22,0,8.82
+2026-09-07,ACC-43902,Zaseri Bio,WS-9248,Zaseri – Platform,Enterprise,NA,70,70,2,15,71,26,17,109,53,0,76.46
+2026-09-07,ACC-43902,Zaseri Bio,WS-9642,Zaseri – Core,Enterprise,NA,56,56,2,6,14,5,3,19,12,0,1.58
+2026-09-07,ACC-44063,Trenuna Mobility,WS-1214,Trenuna – Admin,Enterprise,NA,46,46,1,4,37,16,10,55,29,1,16.38
+2026-09-07,ACC-44063,Trenuna Mobility,WS-3358,Trenuna – Partner,Enterprise,NA,56,56,3,6,31,10,5,19,12,0,4.32
+2026-09-07,ACC-44063,Trenuna Mobility,WS-6620,Trenuna – Core,Enterprise,NA,51,51,4,14,89,34,21,117,54,3,23.29
+2026-09-07,ACC-44430,Skixura Health,WS-2312,Skixura,Team,NA,18,18,1,3,6,1,0,0,0,0,0.77
+2026-09-07,ACC-44687,Oxbury Mobility,WS-2718,Rider App,Business,EMEA,38,38,2,8,24,8,1,6,3,0,1.31
+2026-09-07,ACC-44687,Oxbury Mobility,WS-6654,Fleet Ops Tools,Business,EMEA,26,26,1,2,6,0,0,0,0,0,1.59
+2026-09-07,ACC-44844,Daseri Bio,WS-1549,Daseri,Team,EMEA,16,16,0,1,2,1,1,0,0,0,0.16
+2026-09-07,ACC-44936,Zavota Retail,WS-7429,Zavota,Team,EMEA,17,17,2,5,24,6,2,2,1,0,3.34
+2026-09-07,ACC-45102,Bavade Commerce,WS-7712,Bavade,Team,NA,7,7,1,1,2,0,0,0,0,0,0.10
+2026-09-07,ACC-45738,Zaxeri Pay,WS-7885,Zaxeri – Platform,Business,APAC,88,88,3,16,112,28,12,47,30,1,39.60
+2026-09-07,ACC-45738,Zaxeri Pay,WS-8396,Zaxeri – Core,Business,APAC,25,25,3,2,8,3,1,6,3,0,1.40
+2026-09-07,ACC-45958,Corvantis,WS-2018,Payments Product,Enterprise,NA,72,72,4,19,92,21,12,61,35,3,6.74
+2026-09-07,ACC-45958,Corvantis,WS-3564,Risk & Compliance,Enterprise,NA,28,28,3,6,41,10,8,47,30,0,6.85
+2026-09-07,ACC-45958,Corvantis,WS-8423,Merchant Experience (MX),Enterprise,NA,44,44,4,16,118,36,17,117,55,4,108.97
+2026-09-07,ACC-46650,Dasoro Systems,WS-7954,Dasoro,Team,NA,6,6,1,0,0,0,0,0,0,0,0.00
+2026-09-07,ACC-46791,Rinica Energy,WS-3540,Rinica,Business,EMEA,17,17,3,8,29,9,3,10,6,0,2.34
+2026-09-07,ACC-48082,Clinari Labs,WS-8394,Clinari,Business,NA,18,18,1,2,7,2,1,6,3,0,0.34
+2026-09-07,ACC-48298,Saxana Robotics,WS-3429,Saxana,Enterprise,APAC,39,39,3,11,58,17,5,26,16,0,7.03
+2026-09-07,ACC-48303,Comeon Analytics,WS-2020,Comeon – Admin,Business,EMEA,74,74,3,15,123,51,27,92,48,2,45.81
+2026-09-07,ACC-48303,Comeon Analytics,WS-4334,Comeon – Data,Business,EMEA,32,32,3,8,29,8,3,10,5,0,2.23
+2026-09-07,ACC-48787,Mukana Robotics,WS-1302,Mukana,Business,EMEA,23,23,2,2,3,1,0,0,0,0,0.18
+2026-09-07,ACC-48934,Pocketloom,WS-7670,Pocketloom,Team,APAC,9,9,0,0,0,0,0,0,0,0,0.00
+2026-09-14,ACC-00001,Lamelle (internal),WS-8935,Lamelle – Product (dogfood),Enterprise,NA,168,168,6,111,922,306,127,272,125,8,349.30
+2026-09-14,ACC-00001,Lamelle (internal),WS-9183,Lamelle – Research Ops,Enterprise,NA,24,24,5,18,88,37,17,37,20,2,35.87
+2026-09-14,ACC-00007,QA – Synthesis staging,WS-9101,qa-synth-regression,Business,NA,14,14,5,14,3837,153,0,0,0,0,79.44
+2026-09-14,ACC-00012,Sales Demo – NA sandbox,WS-1979,Demo – Fintech story,Enterprise,NA,12,12,4,3,29,5,3,5,3,0,6.28
+2026-09-14,ACC-00012,Sales Demo – NA sandbox,WS-7014,Demo – Retail story,Enterprise,NA,18,18,4,6,48,18,11,23,14,0,8.32
+2026-09-14,ACC-11255,Rilent Cloud,WS-2384,Rilent – Data,Business,EMEA,39,39,1,0,0,0,0,0,0,0,0.00
+2026-09-14,ACC-11255,Rilent Cloud,WS-7783,Rilent – Partner,Business,EMEA,40,40,1,0,0,0,0,0,0,0,0.00
+2026-09-14,ACC-11612,Sameon Media,WS-9060,Sameon,Team,NA,8,0,0,0,0,0,0,0,0,0,0.00
+2026-09-14,ACC-12590,Trelumo Cloud,WS-2502,Trelumo – Growth 3,Enterprise,NA,73,73,1,7,23,2,1,3,1,0,3.40
+2026-09-14,ACC-12590,Trelumo Cloud,WS-5665,Trelumo – Growth,Enterprise,NA,27,27,4,5,17,4,3,18,10,0,6.87
+2026-09-14,ACC-12590,Trelumo Cloud,WS-5872,Trelumo – Payments,Enterprise,NA,85,85,3,25,108,31,22,120,63,1,85.92
+2026-09-14,ACC-12613,Fakivo Data,WS-1721,Fakivo,Team,NA,4,0,0,0,0,0,0,0,0,0,0.00
+2026-09-14,ACC-13026,Jorura Labs,WS-4848,Jorura,Business,NA,89,89,4,13,45,14,8,20,9,0,4.27
+2026-09-14,ACC-13193,Dodova Retail,WS-6769,Dodova,Team,EMEA,8,8,1,0,0,0,0,0,0,0,0.00
+2026-09-14,ACC-13459,Prexis HR,WS-1347,Prexis – Payments,Enterprise,NA,22,22,4,8,34,12,6,29,16,0,40.28
+2026-09-14,ACC-13459,Prexis HR,WS-6881,Prexis – Core,Enterprise,NA,31,31,1,1,1,0,0,0,0,0,0.20
+2026-09-14,ACC-14342,Vumade HR,WS-5909,Vumade,Enterprise,NA,32,32,3,9,42,16,9,52,28,1,40.08
+2026-09-14,ACC-14875,Fromello Logistics,WS-3257,Fromello,Team,NA,15,15,1,1,5,1,0,0,0,0,2.16
+2026-09-14,ACC-14884,Dinivo Freight,WS-3868,Dinivo – Mobile,Business,EMEA,23,23,3,6,58,18,10,30,14,1,5.75
+2026-09-14,ACC-14884,Dinivo Freight,WS-4347,Dinivo – Payments,Business,EMEA,34,34,1,4,19,10,7,35,18,0,1.32
+2026-09-14,ACC-14886,Posari Logistics,WS-8987,Posari,Business,APAC,30,30,4,9,32,7,3,8,5,0,10.40
+2026-09-14,ACC-16140,Trusova Software,WS-8704,Trusova,Team,NA,19,19,3,2,35,15,5,7,3,1,9.04
+2026-09-14,ACC-17151,Bisana Data,WS-5147,Bisana,Business,APAC,120,120,3,20,128,42,26,80,41,1,16.02
+2026-09-14,ACC-17200,Dreleri Learning,WS-4093,Dreleri,Team,EMEA,19,19,3,6,21,4,1,3,2,0,5.97
+2026-09-14,ACC-17301,Draveri Security,WS-1619,Draveri,Business,NA,34,34,1,1,15,4,1,3,1,0,1.28
+2026-09-14,ACC-17521,Drikane Retail,WS-9570,Drikane,Business,EMEA,23,23,2,4,14,7,2,5,3,0,6.35
+2026-09-14,ACC-17744,Paxello Mobility,WS-4016,Paxello,Team,NA,5,5,1,0,0,0,0,0,0,0,0.00
+2026-09-14,ACC-18216,Lusana Insurance,WS-4326,Lusana,Business,EMEA,27,27,2,5,26,9,3,9,6,0,1.30
+2026-09-14,ACC-18332,Mixeri Health,WS-3430,Mixeri – Payments,Business,NA,20,20,2,2,18,7,2,6,3,0,4.26
+2026-09-14,ACC-18332,Mixeri Health,WS-3617,Mixeri – Partner,Business,NA,54,54,1,3,5,1,1,4,2,0,1.39
+2026-09-14,ACC-18775,Virello Logistics,WS-3970,Virello,Business,NA,48,48,4,10,51,16,8,22,10,1,17.00
+2026-09-14,ACC-19467,Guxeon Learning,WS-9399,Guxeon,Business,EMEA,53,53,2,11,48,19,12,46,22,0,41.79
+2026-09-14,ACC-19999,Ovrin Health,WS-2337,Product & Research,Business,NA,64,64,3,15,46,11,8,34,20,0,3.92
+2026-09-14,ACC-20183,Quillfen Systems,WS-3426,Core Platform,Enterprise,NA,96,96,3,25,163,45,20,113,62,0,31.06
+2026-09-14,ACC-20183,Quillfen Systems,WS-3426,Core Platform,Enterprise,NA,96,96,3,25,163,45,20,113,62,0,31.06
+2026-09-14,ACC-20183,Quillfen Systems,WS-3532,Developer Experience,Enterprise,NA,57,57,2,12,82,27,10,59,36,1,18.19
+2026-09-14,ACC-20183,Quillfen Systems,WS-4609,Growth,Enterprise,NA,26,26,3,4,18,2,0,0,0,0,2.14
+2026-09-14,ACC-20183,Quillfen Systems,WS-9733,Data Products,Enterprise,NA,48,48,2,4,15,7,5,30,17,2,3.17
+2026-09-14,ACC-20373,Dedari Energy,WS-7200,Dedari,Team,EMEA,21,21,0,1,2,0,0,0,0,0,0.10
+2026-09-14,ACC-20625,Sekica Commerce,WS-2743,Sekica,Team,APAC,15,15,3,5,34,13,4,2,1,0,13.61
+2026-09-14,ACC-21038,Climent Legal,WS-2849,Climent,Business,NA,41,41,3,7,82,28,16,55,28,0,9.20
+2026-09-14,ACC-21534,Nalion Commerce,WS-2306,Nalion,Team,NA,6,6,2,1,2,0,0,0,0,0,0.32
+2026-09-14,ACC-21766,Mirion Legal,WS-2897,Mirion – Payments,Business,NA,29,29,2,7,31,13,6,20,12,1,6.68
+2026-09-14,ACC-21766,Mirion Legal,WS-5224,Mirion – Platform,Business,NA,51,51,3,9,63,17,7,26,14,1,74.72
+2026-09-14,ACC-21987,Trevari Retail,WS-5546,Trevari – Data,Enterprise,NA,15,15,3,5,25,10,7,47,29,2,11.11
+2026-09-14,ACC-21987,Trevari Retail,WS-5930,Trevari – Customer,Enterprise,NA,39,39,1,5,37,7,1,8,4,0,3.72
+2026-09-14,ACC-21987,Trevari Retail,WS-8559,Trevari – Admin,Enterprise,NA,55,55,2,12,68,24,14,83,46,0,316.14
+2026-09-14,ACC-22497,Julent Bio,WS-7181,Julent,Team,NA,7,7,3,0,0,0,0,0,0,0,0.00
+2026-09-14,ACC-22681,Gruleri HR,WS-7441,Gruleri,Business,NA,42,42,3,7,38,14,8,27,16,1,8.70
+2026-09-14,ACC-24031,Braxyx Labs,WS-7799,Braxyx,Business,NA,67,67,2,10,51,22,14,40,23,2,18.03
+2026-09-14,ACC-24149,Sesota Data,WS-3580,Sesota – Platform,Business,NA,12,12,1,1,10,2,0,0,0,0,2.40
+2026-09-14,ACC-24149,Sesota Data,WS-8705,Sesota – Admin,Business,NA,23,23,2,3,14,6,5,14,9,0,9.33
+2026-09-14,ACC-24944,Tinent Freight,WS-5785,Tinent,Team,EMEA,22,22,3,8,29,10,6,3,2,1,10.57
+2026-09-14,ACC-25201,Rivade Health,WS-6819,Rivade,Business,NA,59,59,4,18,122,30,22,78,40,2,113.22
+2026-09-14,ACC-25282,Cilent Fleet,WS-3105,Cilent,Team,EMEA,14,14,3,5,29,9,3,3,2,2,2.73
+2026-09-14,ACC-25424,Jederi Analytics,WS-7983,Jederi,Business,APAC,35,35,4,9,54,21,10,33,20,1,7.43
+2026-09-14,ACC-25573,Nurivo Media,WS-9393,Nurivo,Team,APAC,11,11,2,2,16,4,3,4,2,0,9.45
+2026-09-14,ACC-25651,Rurova Retail,WS-8359,Rurova,Business,NA,65,65,1,3,15,7,3,5,3,0,3.68
+2026-09-14,ACC-25961,Dekeri Fleet,WS-1245,Dekeri,Business,APAC,26,26,2,5,46,17,10,43,20,0,19.39
+2026-09-14,ACC-27936,Gesuna Data,WS-9739,Gesuna,Business,NA,31,31,4,10,26,9,4,14,8,1,11.46
+2026-09-14,ACC-28881,Pudis Systems,WS-5734,Pudis,Business,NA,20,20,2,5,31,8,6,17,11,0,3.20
+2026-09-14,ACC-29742,Clolent Pay,WS-6628,Clolent,Team,EMEA,16,16,3,4,15,0,0,0,0,0,2.87
+2026-09-14,ACC-30795,Brireri Energy,WS-4536,Brireri,Business,EMEA,47,47,2,5,13,3,2,13,8,0,1.53
+2026-09-14,ACC-31181,Rekix Freight,WS-6132,Rekix – Ops 2,Enterprise,APAC,28,28,4,8,43,17,10,55,26,0,25.88
+2026-09-14,ACC-31181,Rekix Freight,WS-6390,Rekix – Ops,Enterprise,APAC,54,54,2,13,78,17,9,51,33,0,120.20
+2026-09-14,ACC-31181,Rekix Freight,WS-8821,Rekix – Ops 3,Enterprise,APAC,22,22,4,9,44,14,4,31,15,0,35.07
+2026-09-14,ACC-31257,Gronyx Labs,WS-1434,Gronyx – Admin,Business,EMEA,81,81,4,25,104,35,20,63,37,1,9.33
+2026-09-14,ACC-31257,Gronyx Labs,WS-8894,Gronyx – Mobile,Business,EMEA,40,40,1,2,14,3,1,4,2,0,2.88
+2026-09-14,ACC-31393,Loleon HR,WS-4383,Loleon,Business,EMEA,12,12,1,1,3,0,0,0,0,0,0.25
+2026-09-14,ACC-32132,Nunion Health,WS-6876,Nunion – Admin,Business,NA,29,29,2,3,22,9,5,19,12,1,2.85
+2026-09-14,ACC-32132,Nunion Health,WS-7291,Nunion – Mobile,Business,NA,14,14,0,0,0,0,0,0,0,0,0.00
+2026-09-14,ACC-32185,Grimade Pay,WS-7091,Grimade,Team,NA,18,18,1,1,2,1,1,1,1,0,0.60
+2026-09-14,ACC-32266,Funion Fleet,WS-8932,Funion,Team,NA,14,14,0,0,0,0,0,0,0,0,0.00
+2026-09-14,ACC-32286,Jolura Legal,WS-3268,Jolura,Enterprise,NA,61,61,4,16,53,19,13,83,41,0,19.28
+2026-09-14,ACC-32583,Lenane Bio,WS-8215,Lenane,Team,NA,15,15,2,1,1,0,0,0,0,0,0.02
+2026-09-14,ACC-32643,Bekota Travel,WS-6679,Bekota – Customer,Business,NA,82,82,0,4,26,8,4,16,9,0,3.44
+2026-09-14,ACC-32643,Bekota Travel,WS-6749,Bekota – Ops,Business,NA,16,16,3,2,4,2,1,1,0,0,2.64
+2026-09-14,ACC-33500,Drovura Legal,WS-4122,Drovura,Team,EMEA,12,12,2,0,0,0,0,0,0,0,0.00
+2026-09-14,ACC-33657,Brindlecart,WS-3020,Insights,Business,EMEA,6,6,4,2,43,9,8,82,40,0,101.24
+2026-09-14,ACC-33738,Skonade Retail,WS-3721,Skonade,Business,NA,27,27,1,0,0,0,0,0,0,0,0.00
+2026-09-14,ACC-34045,Frusivo Energy,WS-1726,Frusivo,Team,NA,21,21,0,1,1,0,0,0,0,0,0.23
+2026-09-14,ACC-35306,Lumuna Robotics,WS-9241,Lumuna,Enterprise,NA,24,24,1,0,0,0,0,0,0,0,0.00
+2026-09-14,ACC-35828,Stivane Freight,WS-1331,Stivane,Team,NA,9,9,3,1,11,5,2,1,1,1,5.60
+2026-09-14,ACC-36066,Lerivo Fleet,WS-1597,Lerivo – Growth,Enterprise,NA,37,37,5,15,66,25,13,82,39,1,95.58
+2026-09-14,ACC-36066,Lerivo Fleet,WS-4516,Lerivo – Partner,Enterprise,NA,83,83,2,18,126,41,24,143,90,0,79.32
+2026-09-14,ACC-36066,Lerivo Fleet,WS-8434,Lerivo – Admin,Enterprise,NA,39,39,4,9,73,23,19,133,62,2,33.09
+2026-09-14,ACC-37413,Masivo Freight,WS-5108,Masivo,Team,NA,15,15,0,0,0,0,0,0,0,0,0.00
+2026-09-14,ACC-37699,Bravica Fleet,WS-5338,Bravica,Team,NA,6,6,2,2,3,1,0,0,0,0,0.26
+2026-09-14,ACC-37740,Finumo Fleet,WS-9630,Finumo,Team,NA,6,6,2,0,0,0,0,0,0,0,0.00
+2026-09-14,ACC-37768,Zoryx HR,WS-4225,Zoryx – Data,Business,APAC,30,30,1,3,13,4,3,9,4,0,1.21
+2026-09-14,ACC-37768,Zoryx HR,WS-6142,Zoryx – Payments,Business,APAC,20,20,0,1,10,5,2,4,2,0,4.24
+2026-09-14,ACC-37819,Wonica Logistics,WS-5634,Wonica – Partner,Enterprise,NA,22,22,4,8,42,13,9,49,27,0,24.65
+2026-09-14,ACC-37819,Wonica Logistics,WS-6808,Wonica – Data,Enterprise,NA,39,39,4,10,64,16,10,58,35,0,14.23
+2026-09-14,ACC-37819,Wonica Logistics,WS-8361,Wonica – Ops,Enterprise,NA,39,39,3,10,59,22,14,63,38,0,20.68
+2026-09-14,ACC-37854,Moris Freight,WS-5794,Moris – Growth,Enterprise,EMEA,39,39,3,8,33,8,6,30,18,0,14.89
+2026-09-14,ACC-37854,Moris Freight,WS-7610,Moris – Payments,Enterprise,EMEA,38,38,3,10,53,19,13,72,42,1,87.55
+2026-09-14,ACC-37918,Tesumo Labs,WS-8309,Tesumo,Business,NA,46,46,4,10,48,15,8,21,11,4,18.04
+2026-09-14,ACC-38083,Rumis Analytics,WS-6421,Rumis – Core,Enterprise,EMEA,39,39,3,10,47,11,7,46,25,0,7.31
+2026-09-14,ACC-38083,Rumis Analytics,WS-7782,Rumis – Data,Enterprise,EMEA,61,61,4,15,90,26,14,63,36,3,16.55
+2026-09-14,ACC-38083,Rumis Analytics,WS-9504,Rumis – Platform,Enterprise,EMEA,65,65,4,14,85,36,22,135,79,1,16.34
+2026-09-14,ACC-38658,Mikari Legal,WS-3076,Mikari,Business,APAC,24,24,1,1,3,1,1,5,3,0,0.14
+2026-09-14,ACC-38781,Kettlewick,WS-6165,Kettlewick,Team,NA,12,12,3,6,20,6,3,3,1,0,2.05
+2026-09-14,ACC-39253,Wexion Travel,WS-9565,Wexion,Business,EMEA,33,33,2,6,27,9,5,17,9,0,3.28
+2026-09-14,ACC-39513,Zusana Health,WS-6326,Zusana,Business,NA,17,17,1,0,0,0,0,0,0,0,0.00
+2026-09-14,ACC-39531,Skeveri Labs,WS-1915,Skeveri – Partner,Enterprise,EMEA,28,28,4,8,30,9,4,21,12,1,11.05
+2026-09-14,ACC-39531,Skeveri Labs,WS-8781,Skeveri – Customer,Enterprise,EMEA,17,17,2,5,28,11,7,37,21,0,90.52
+2026-09-14,ACC-39703,Namumo Cloud,WS-1894,Namumo,Business,NA,39,39,4,14,80,27,13,34,20,1,36.44
+2026-09-14,ACC-39738,Faruna Energy,WS-4712,Faruna – Ops,Business,EMEA,29,0,1,0,0,0,0,0,0,0,0.00
+2026-09-14,ACC-39738,Faruna Energy,WS-7351,Faruna – Customer,Business,EMEA,77,0,1,0,0,0,0,0,0,0,0.00
+2026-09-14,ACC-39986,Wunis Media,WS-4165,Wunis,Business,NA,43,43,3,4,73,25,14,46,28,3,23.88
+2026-09-14,ACC-39995,Miroro Analytics,WS-4966,Miroro,Team,EMEA,18,18,0,2,2,0,0,0,0,0,0.11
+2026-09-14,ACC-40679,Bruxivo Security,WS-8290,Bruxivo,Team,NA,16,16,2,2,8,3,1,1,1,0,1.89
+2026-09-14,ACC-40747,Skomivo Energy,WS-4306,Skomivo,Team,EMEA,16,16,3,7,26,6,2,4,2,1,7.50
+2026-09-14,ACC-40937,Neroro Learning,WS-6037,Neroro,Business,NA,35,35,2,8,19,5,2,8,4,1,3.18
+2026-09-14,ACC-41384,Pesota Cloud,WS-6945,Pesota,Business,NA,21,21,1,1,5,0,0,0,0,0,7.09
+2026-09-14,ACC-41464,Tresota Health,WS-3208,Tresota,Business,NA,28,28,1,4,33,10,2,7,4,0,11.96
+2026-09-14,ACC-41664,Rolana Analytics,WS-5021,Rolana,Team,NA,19,19,0,1,5,2,1,2,1,0,0.23
+2026-09-14,ACC-42157,Trolumo Legal,WS-2190,Trolumo,Business,NA,36,36,3,4,20,7,3,14,8,0,3.88
+2026-09-14,ACC-42359,Drereon HR,WS-5982,Drereon – Platform,Enterprise,NA,23,23,4,6,21,12,7,54,27,0,13.14
+2026-09-14,ACC-42359,Drereon HR,WS-7284,Drereon – Mobile,Enterprise,NA,67,67,3,11,44,15,11,57,32,1,28.12
+2026-09-14,ACC-42359,Drereon HR,WS-8545,Drereon – Data,Enterprise,NA,51,51,2,5,22,8,4,23,13,0,16.88
+2026-09-14,ACC-42565,Nidari Cloud,WS-9520,Nidari,Business,APAC,22,22,2,3,9,1,1,6,3,0,1.18
+2026-09-14,ACC-43188,Givari Data,WS-1688,Givari,Team,EMEA,10,10,1,0,0,0,0,0,0,0,0.00
+2026-09-14,ACC-43487,Tarrow Freight,WS-4850,Carrier Platform,Business,NA,22,0,2,0,0,0,0,0,0,0,0.00
+2026-09-14,ACC-43487,Tarrow Freight,WS-8701,Product,Business,NA,58,0,3,0,0,0,0,0,0,0,0.00
+2026-09-14,ACC-43902,Zaseri Bio,WS-5341,Zaseri – Customer,Enterprise,NA,36,36,1,2,4,2,1,8,4,0,2.26
+2026-09-14,ACC-43902,Zaseri Bio,WS-9248,Zaseri – Platform,Enterprise,NA,70,70,2,15,54,19,10,58,27,1,50.77
+2026-09-14,ACC-43902,Zaseri Bio,WS-9642,Zaseri – Core,Enterprise,NA,56,56,2,8,18,7,2,12,7,0,1.63
+2026-09-14,ACC-44063,Trenuna Mobility,WS-1214,Trenuna – Admin,Enterprise,NA,46,46,1,5,14,6,4,23,13,0,6.63
+2026-09-14,ACC-44063,Trenuna Mobility,WS-3358,Trenuna – Partner,Enterprise,NA,56,56,3,9,37,10,8,41,19,0,4.45
+2026-09-14,ACC-44063,Trenuna Mobility,WS-6620,Trenuna – Core,Enterprise,NA,51,51,4,10,58,14,10,41,18,0,16.92
+2026-09-14,ACC-44430,Skixura Health,WS-2312,Skixura,Team,NA,18,18,1,2,6,2,1,2,1,0,0.63
+2026-09-14,ACC-44687,Oxbury Mobility,WS-2718,Rider App,Business,EMEA,38,38,2,6,35,10,6,20,9,0,2.82
+2026-09-14,ACC-44687,Oxbury Mobility,WS-6654,Fleet Ops Tools,Business,EMEA,26,26,1,1,2,2,1,6,3,0,0.61
+2026-09-14,ACC-44844,Daseri Bio,WS-1549,Daseri,Team,EMEA,18,18,0,0,0,0,0,0,0,0,0.00
+2026-09-14,ACC-44936,Zavota Retail,WS-7429,Zavota,Team,EMEA,17,17,2,4,24,5,0,0,0,0,3.06
+2026-09-14,ACC-45102,Bavade Commerce,WS-7712,Bavade,Team,NA,7,7,1,1,5,0,0,0,0,0,0.22
+2026-09-14,ACC-45738,Zaxeri Pay,WS-7885,Zaxeri – Platform,Business,APAC,88,88,3,13,90,27,11,42,24,1,26.14
+2026-09-14,ACC-45738,Zaxeri Pay,WS-8396,Zaxeri – Core,Business,APAC,25,25,3,5,32,14,6,23,11,0,7.03
+2026-09-14,ACC-45958,Corvantis,WS-2018,Payments Product,Enterprise,NA,72,72,4,26,107,40,26,157,88,1,6.07
+2026-09-14,ACC-45958,Corvantis,WS-2018,Payments Product,Enterprise,NA,72,72,4,26,107,40,26,157,88,1,6.07
+2026-09-14,ACC-45958,Corvantis,WS-3564,Risk & Compliance,Enterprise,NA,28,28,3,7,70,26,14,79,40,0,16.13
+2026-09-14,ACC-45958,Corvantis,WS-8423,Merchant Experience (MX),Enterprise,NA,44,44,4,17,106,45,34,216,117,3,82.49
+2026-09-14,ACC-46650,Dasoro Systems,WS-7954,Dasoro,Team,NA,6,6,1,0,0,0,0,0,0,0,0.00
+2026-09-14,ACC-46791,Rinica Energy,WS-3540,Rinica,Business,EMEA,17,17,3,7,29,10,7,32,18,1,1.98
+2026-09-14,ACC-48082,Clinari Labs,WS-8394,Clinari,Business,NA,18,18,1,1,3,0,0,0,0,0,0.20
+2026-09-14,ACC-48298,Saxana Robotics,WS-3429,Saxana,Enterprise,APAC,39,39,3,11,35,10,6,33,17,0,3.27
+2026-09-14,ACC-48303,Comeon Analytics,WS-2020,Comeon – Admin,Business,EMEA,74,74,3,16,80,22,10,40,19,0,32.39
+2026-09-14,ACC-48303,Comeon Analytics,WS-4334,Comeon – Data,Business,EMEA,32,32,3,6,24,11,6,14,8,1,1.65
+2026-09-14,ACC-48787,Mukana Robotics,WS-1302,Mukana,Business,EMEA,23,23,2,2,13,5,3,5,2,0,1.00
+2026-09-14,ACC-48934,Pocketloom,WS-7670,Pocketloom,Team,APAC,9,9,0,0,0,0,0,0,0,0,0.00
+2026-09-21,ACC-00001,Lamelle (internal),WS-8935,Lamelle – Product (dogfood),Enterprise,NA,168,168,6,103,867,281,133,251,135,1,249.00
+2026-09-21,ACC-00001,Lamelle (internal),WS-9183,Lamelle – Research Ops,Enterprise,NA,24,24,5,15,81,23,10,22,13,0,24.88
+2026-09-21,ACC-00007,QA – Synthesis staging,WS-9101,qa-synth-regression,Business,NA,14,14,5,14,4241,169,0,0,0,0,102.80
+2026-09-21,ACC-00012,Sales Demo – NA sandbox,WS-1979,Demo – Fintech story,Enterprise,NA,12,12,4,7,56,19,7,2,1,0,9.84
+2026-09-21,ACC-00012,Sales Demo – NA sandbox,WS-7014,Demo – Retail story,Enterprise,NA,18,18,4,3,22,7,1,1,0,0,5.24
+2026-09-21,ACC-11255,Rilent Cloud,WS-2384,Rilent – Data,Business,EMEA,39,39,1,4,8,2,1,4,2,0,2.83
+2026-09-21,ACC-11255,Rilent Cloud,WS-7783,Rilent – Partner,Business,EMEA,40,40,1,1,3,1,1,2,1,0,0.45
+2026-09-21,ACC-11612,Sameon Media,WS-9060,Sameon,Team,NA,8,0,0,0,0,0,0,0,0,0,0.00
+2026-09-21,ACC-12590,Trelumo Cloud,WS-2502,Trelumo – Growth 3,Enterprise,NA,73,73,1,7,60,23,13,80,52,0,10.11
+2026-09-21,ACC-12590,Trelumo Cloud,WS-5665,Trelumo – Growth,Enterprise,NA,27,27,4,6,28,12,5,32,19,2,9.64
+2026-09-21,ACC-12590,Trelumo Cloud,WS-5872,Trelumo – Payments,Enterprise,NA,85,85,3,25,108,36,22,130,66,3,76.95
+2026-09-21,ACC-12613,Fakivo Data,WS-1721,Fakivo,Team,NA,4,0,0,0,0,0,0,0,0,0,0.00
+2026-09-21,ACC-13026,Jorura Labs,WS-4848,Jorura,Business,NA,89,89,4,19,65,22,15,51,30,1,7.85
+2026-09-21,ACC-13193,Dodova Retail,WS-6769,Dodova,Team,EMEA,8,8,1,0,0,0,0,0,0,0,0.00
+2026-09-21,ACC-13459,Prexis HR,WS-1347,Prexis – Payments,Enterprise,NA,22,22,4,9,72,23,14,98,54,1,64.50
+2026-09-21,ACC-13459,Prexis HR,WS-6881,Prexis – Core,Enterprise,NA,31,31,1,3,6,5,3,16,8,0,1.48
+2026-09-21,ACC-14342,Vumade HR,WS-5909,Vumade,Enterprise,NA,32,32,3,13,54,17,9,28,18,0,61.12
+2026-09-21,ACC-14875,Fromello Logistics,WS-3257,Fromello,Team,NA,15,15,1,1,7,2,0,0,0,0,3.62
+2026-09-21,ACC-14884,Dinivo Freight,WS-3868,Dinivo – Mobile,Business,EMEA,23,23,3,8,31,12,5,16,9,0,4.36
+2026-09-21,ACC-14884,Dinivo Freight,WS-4347,Dinivo – Payments,Business,EMEA,34,34,1,1,2,2,1,2,1,0,0.13
+2026-09-21,ACC-14886,Posari Logistics,WS-8987,Posari,Business,APAC,30,30,4,10,32,14,8,24,11,2,16.10
+2026-09-21,ACC-16140,Trusova Software,WS-8704,Trusova,Team,NA,19,19,3,4,33,15,6,6,3,1,9.01
+2026-09-21,ACC-17151,Bisana Data,WS-5147,Bisana,Business,APAC,120,120,3,24,143,54,28,99,55,0,23.36
+2026-09-21,ACC-17200,Dreleri Learning,WS-4093,Dreleri,Team,EMEA,19,19,3,5,21,8,2,1,1,1,5.41
+2026-09-21,ACC-17301,Draveri Security,WS-1619,Draveri,Business,NA,34,34,1,1,8,2,0,0,0,0,0.83
+2026-09-21,ACC-17521,Drikane Retail,WS-9570,Drikane,Business,EMEA,23,23,2,5,17,3,2,7,4,0,5.76
+2026-09-21,ACC-17744,Paxello Mobility,WS-4016,Paxello,Team,NA,6,6,1,0,0,0,0,0,0,0,0.00
+2026-09-21,ACC-18216,Lusana Insurance,WS-4326,Lusana,Business,EMEA,27,27,2,5,25,1,0,0,0,0,1.18
+2026-09-21,ACC-18332,Mixeri Health,WS-3430,Mixeri – Payments,Business,NA,20,20,2,2,8,3,1,1,1,0,2.30
+2026-09-21,ACC-18332,Mixeri Health,WS-3617,Mixeri – Partner,Business,NA,54,54,1,6,21,5,1,2,1,0,6.13
+2026-09-21,ACC-18775,Virello Logistics,WS-3970,Virello,Business,NA,48,48,4,15,77,22,12,43,24,1,22.98
+2026-09-21,ACC-19467,Guxeon Learning,WS-9399,Guxeon,Business,EMEA,53,53,2,5,21,7,2,10,5,0,13.42
+2026-09-21,ACC-19999,Ovrin Health,WS-2337,Product & Research,Business,NA,64,64,3,17,53,15,6,20,12,1,4.07
+2026-09-21,ACC-20183,Quillfen Systems,WS-3426,Core Platform,Enterprise,NA,96,96,3,22,88,32,18,110,70,0,18.21
+2026-09-21,ACC-20183,Quillfen Systems,WS-3532,Developer Experience,Enterprise,NA,57,57,2,12,73,20,14,74,42,1,13.78
+2026-09-21,ACC-20183,Quillfen Systems,WS-4609,Growth,Enterprise,NA,26,26,3,4,13,5,4,17,10,0,1.79
+2026-09-21,ACC-20183,Quillfen Systems,WS-9733,Data Products,Enterprise,NA,48,48,2,4,15,5,2,10,6,0,3.20
+2026-09-21,ACC-20373,Dedari Energy,WS-7200,Dedari,Team,EMEA,21,21,0,1,3,1,0,0,0,0,0.21
+2026-09-21,ACC-20625,Sekica Commerce,WS-2743,Sekica,Team,APAC,15,15,3,4,28,11,2,0,0,0,10.75
+2026-09-21,ACC-21038,Climent Legal,WS-2849,Climent,Business,NA,41,41,3,11,57,15,3,8,5,1,6.76
+2026-09-21,ACC-21534,Nalion Commerce,WS-2306,Nalion,Team,NA,6,6,2,2,6,2,0,0,0,0,1.25
+2026-09-21,ACC-21766,Mirion Legal,WS-2897,Mirion – Payments,Business,NA,29,29,2,5,24,7,4,11,5,0,5.58
+2026-09-21,ACC-21766,Mirion Legal,WS-5224,Mirion – Platform,Business,NA,51,51,3,3,16,4,2,11,5,0,15.90
+2026-09-21,ACC-21987,Trevari Retail,WS-5546,Trevari – Data,Enterprise,NA,15,15,3,7,31,8,5,43,25,0,26.73
+2026-09-21,ACC-21987,Trevari Retail,WS-5930,Trevari – Customer,Enterprise,NA,39,39,1,3,28,10,7,35,19,0,4.20
+2026-09-21,ACC-21987,Trevari Retail,WS-8559,Trevari – Admin,Enterprise,NA,55,55,2,14,53,11,5,40,24,0,297.70
+2026-09-21,ACC-22497,Julent Bio,WS-7181,Julent,Team,NA,7,7,3,0,0,0,0,0,0,0,0.00
+2026-09-21,ACC-22681,Gruleri HR,WS-7441,Gruleri,Business,NA,42,42,3,8,25,3,2,8,4,0,5.06
+2026-09-21,ACC-24031,Braxyx Labs,WS-7799,Braxyx,Business,NA,67,67,2,15,64,23,10,34,17,2,25.01
+2026-09-21,ACC-24149,Sesota Data,WS-3580,Sesota – Platform,Business,NA,12,12,1,0,0,0,0,0,0,0,0.00
+2026-09-21,ACC-24149,Sesota Data,WS-8705,Sesota – Admin,Business,NA,23,23,2,3,6,4,1,3,1,0,4.00
+2026-09-21,ACC-24944,Tinent Freight,WS-5785,Tinent,Team,EMEA,22,22,3,6,30,9,5,7,3,2,14.39
+2026-09-21,ACC-25201,Rivade Health,WS-6819,Rivade,Business,NA,59,59,4,23,119,33,15,43,26,2,106.00
+2026-09-21,ACC-25282,Cilent Fleet,WS-3105,Cilent,Team,EMEA,14,14,3,2,5,2,0,0,0,0,0.41
+2026-09-21,ACC-25424,Jederi Analytics,WS-7983,Jederi,Business,APAC,35,35,4,8,46,10,7,22,12,0,5.76
+2026-09-21,ACC-25573,Nurivo Media,WS-9393,Nurivo,Team,APAC,11,11,2,2,14,4,1,0,0,0,4.86
+2026-09-21,ACC-25651,Rurova Retail,WS-8359,Rurova,Business,NA,65,65,1,2,13,5,1,3,2,1,2.45
+2026-09-21,ACC-25961,Dekeri Fleet,WS-1245,Dekeri,Business,APAC,26,26,2,4,21,4,2,8,4,0,10.43
+2026-09-21,ACC-27936,Gesuna Data,WS-9739,Gesuna,Business,NA,31,31,4,10,50,16,6,17,10,0,24.51
+2026-09-21,ACC-28881,Pudis Systems,WS-5734,Pudis,Business,NA,20,20,2,5,64,20,12,38,21,0,6.84
+2026-09-21,ACC-29742,Clolent Pay,WS-6628,Clolent,Team,EMEA,16,16,3,4,14,3,2,5,3,0,2.65
+2026-09-21,ACC-30795,Brireri Energy,WS-4536,Brireri,Business,EMEA,47,47,3,11,59,18,8,22,14,0,4.89
+2026-09-21,ACC-31181,Rekix Freight,WS-6132,Rekix – Ops 2,Enterprise,APAC,28,28,4,7,35,10,10,54,33,0,21.02
+2026-09-21,ACC-31181,Rekix Freight,WS-6390,Rekix – Ops,Enterprise,APAC,54,54,2,13,67,15,5,31,16,0,119.34
+2026-09-21,ACC-31181,Rekix Freight,WS-8821,Rekix – Ops 3,Enterprise,APAC,22,22,4,7,22,9,5,21,11,0,13.85
+2026-09-21,ACC-31257,Gronyx Labs,WS-1434,Gronyx – Admin,Business,EMEA,81,81,4,22,99,33,12,37,22,2,8.83
+2026-09-21,ACC-31257,Gronyx Labs,WS-8894,Gronyx – Mobile,Business,EMEA,40,40,1,6,36,7,4,8,4,0,7.53
+2026-09-21,ACC-31393,Loleon HR,WS-4383,Loleon,Business,EMEA,12,12,1,2,5,2,1,2,1,0,0.34
+2026-09-21,ACC-32132,Nunion Health,WS-6876,Nunion – Admin,Business,NA,29,29,2,2,5,0,0,0,0,0,0.76
+2026-09-21,ACC-32132,Nunion Health,WS-7291,Nunion – Mobile,Business,NA,14,14,0,0,0,0,0,0,0,0,0.00
+2026-09-21,ACC-32185,Grimade Pay,WS-7091,Grimade,Team,NA,18,18,1,1,1,0,0,0,0,0,0.20
+2026-09-21,ACC-32266,Funion Fleet,WS-8932,Funion,Team,NA,14,14,0,1,5,2,0,0,0,0,0.59
+2026-09-21,ACC-32286,Jolura Legal,WS-3268,Jolura,Enterprise,NA,61,61,4,16,55,17,12,71,43,1,26.32
+2026-09-21,ACC-32583,Lenane Bio,WS-8215,Lenane,Team,NA,15,15,2,1,4,1,1,4,2,0,0.08
+2026-09-21,ACC-32643,Bekota Travel,WS-6679,Bekota – Customer,Business,NA,82,0,0,0,0,0,0,0,0,0,0.00
+2026-09-21,ACC-32643,Bekota Travel,WS-6749,Bekota – Ops,Business,NA,16,0,3,0,0,0,0,0,0,0,0.00
+2026-09-21,ACC-33500,Drovura Legal,WS-4122,Drovura,Team,EMEA,12,12,2,1,3,2,1,2,1,0,0.47
+2026-09-21,ACC-33657,Brindlecart,WS-3020,Insights,Business,EMEA,6,6,4,2,59,18,17,159,37,0,161.40
+2026-09-21,ACC-33738,Skonade Retail,WS-3721,Skonade,Business,NA,27,27,1,3,9,6,2,9,5,0,2.19
+2026-09-21,ACC-34045,Frusivo Energy,WS-1726,Frusivo,Team,NA,21,21,0,1,3,1,0,0,0,0,0.47
+2026-09-21,ACC-35306,Lumuna Robotics,WS-9241,Lumuna,Enterprise,NA,24,24,1,2,9,4,4,20,12,0,2.09
+2026-09-21,ACC-35828,Stivane Freight,WS-1331,Stivane,Team,NA,9,9,3,1,1,0,0,0,0,0,0.46
+2026-09-21,ACC-36066,Lerivo Fleet,WS-1597,Lerivo – Growth,Enterprise,NA,37,37,5,13,55,14,11,76,48,0,104.30
+2026-09-21,ACC-36066,Lerivo Fleet,WS-4516,Lerivo – Partner,Enterprise,NA,83,83,2,17,109,32,23,148,93,3,61.81
+2026-09-21,ACC-36066,Lerivo Fleet,WS-8434,Lerivo – Admin,Enterprise,NA,39,39,4,10,66,23,14,84,40,2,20.33
+2026-09-21,ACC-37413,Masivo Freight,WS-5108,Masivo,Team,NA,15,15,0,1,6,1,0,0,0,0,0.75
+2026-09-21,ACC-37699,Bravica Fleet,WS-5338,Bravica,Team,NA,6,6,2,1,1,0,0,0,0,0,0.10
+2026-09-21,ACC-37740,Finumo Fleet,WS-9630,Finumo,Team,NA,6,6,2,1,2,1,0,0,0,0,0.26
+2026-09-21,ACC-37768,Zoryx HR,WS-4225,Zoryx – Data,Business,APAC,30,30,2,5,16,4,1,0,0,0,1.33
+2026-09-21,ACC-37768,Zoryx HR,WS-6142,Zoryx – Payments,Business,APAC,20,20,0,0,0,0,0,0,0,0,0.00
+2026-09-21,ACC-37819,Wonica Logistics,WS-5634,Wonica – Partner,Enterprise,NA,22,22,4,6,49,16,12,62,38,2,31.79
+2026-09-21,ACC-37819,Wonica Logistics,WS-6808,Wonica – Data,Enterprise,NA,39,39,4,12,74,24,10,70,36,0,20.38
+2026-09-21,ACC-37819,Wonica Logistics,WS-8361,Wonica – Ops,Enterprise,NA,39,39,3,10,34,16,6,34,22,0,14.58
+2026-09-21,ACC-37854,Moris Freight,WS-5794,Moris – Growth,Enterprise,EMEA,39,39,3,7,24,6,3,14,7,0,8.39
+2026-09-21,ACC-37854,Moris Freight,WS-7610,Moris – Payments,Enterprise,EMEA,38,38,3,9,49,18,15,103,48,0,58.44
+2026-09-21,ACC-37918,Tesumo Labs,WS-8309,Tesumo,Business,NA,46,46,4,16,85,24,13,37,18,1,36.55
+2026-09-21,ACC-38083,Rumis Analytics,WS-6421,Rumis – Core,Enterprise,EMEA,39,39,3,7,39,14,12,75,38,0,7.16
+2026-09-21,ACC-38083,Rumis Analytics,WS-7782,Rumis – Data,Enterprise,EMEA,61,61,4,14,99,36,24,123,60,0,21.20
+2026-09-21,ACC-38083,Rumis Analytics,WS-9504,Rumis – Platform,Enterprise,EMEA,65,65,4,18,70,23,10,64,37,1,10.90
+2026-09-21,ACC-38658,Mikari Legal,WS-3076,Mikari,Business,APAC,24,24,1,3,22,6,2,10,6,0,1.26
+2026-09-21,ACC-38781,Kettlewick,WS-6165,Kettlewick,Team,NA,12,12,3,6,23,5,2,1,1,0,2.88
+2026-09-21,ACC-39253,Wexion Travel,WS-9565,Wexion,Business,EMEA,33,33,2,7,35,14,9,33,19,0,4.50
+2026-09-21,ACC-39513,Zusana Health,WS-6326,Zusana,Business,NA,17,17,1,0,0,0,0,0,0,0,0.00
+2026-09-21,ACC-39531,Skeveri Labs,WS-1915,Skeveri – Partner,Enterprise,EMEA,28,28,4,9,35,10,5,21,10,1,18.67
+2026-09-21,ACC-39531,Skeveri Labs,WS-8781,Skeveri – Customer,Enterprise,EMEA,17,17,2,5,29,3,2,13,7,0,113.99
+2026-09-21,ACC-39703,Namumo Cloud,WS-1894,Namumo,Business,NA,39,39,4,11,76,15,8,19,11,0,35.37
+2026-09-21,ACC-39738,Faruna Energy,WS-4712,Faruna – Ops,Business,EMEA,29,0,1,0,0,0,0,0,0,0,0.00
+2026-09-21,ACC-39738,Faruna Energy,WS-7351,Faruna – Customer,Business,EMEA,77,0,2,0,0,0,0,0,0,0,0.00
+2026-09-21,ACC-39986,Wunis Media,WS-4165,Wunis,Business,NA,43,43,3,11,97,32,14,48,23,1,28.03
+2026-09-21,ACC-39995,Miroro Analytics,WS-4966,Miroro,Team,EMEA,18,18,0,1,3,1,1,0,0,0,0.13
+2026-09-21,ACC-40679,Bruxivo Security,WS-8290,Bruxivo,Team,NA,16,16,2,3,10,5,1,2,1,0,1.75
+2026-09-21,ACC-40747,Skomivo Energy,WS-4306,Skomivo,Team,EMEA,16,16,3,5,19,4,1,2,1,0,4.11
+2026-09-21,ACC-40937,Neroro Learning,WS-6037,Neroro,Business,NA,35,35,2,6,13,2,0,0,0,0,2.36
+2026-09-21,ACC-41384,Pesota Cloud,WS-6945,Pesota,Business,NA,21,21,1,1,10,3,2,3,2,0,18.50
+2026-09-21,ACC-41464,Tresota Health,WS-3208,Tresota,Business,NA,28,28,2,5,27,9,6,23,12,0,8.09
+2026-09-21,ACC-41664,Rolana Analytics,WS-5021,Rolana,Team,NA,19,19,0,2,5,3,3,7,4,0,0.25
+2026-09-21,ACC-42157,Trolumo Legal,WS-2190,Trolumo,Business,NA,36,36,3,5,42,8,5,10,5,0,10.21
+2026-09-21,ACC-42359,Drereon HR,WS-5982,Drereon – Platform,Enterprise,NA,23,23,4,11,44,7,3,20,10,0,32.88
+2026-09-21,ACC-42359,Drereon HR,WS-7284,Drereon – Mobile,Enterprise,NA,67,67,3,9,25,9,4,24,16,0,12.21
+2026-09-21,ACC-42359,Drereon HR,WS-8545,Drereon – Data,Enterprise,NA,51,51,2,10,39,15,8,53,34,0,27.47
+2026-09-21,ACC-42565,Nidari Cloud,WS-9520,Nidari,Business,APAC,22,22,2,3,8,4,3,8,5,0,0.99
+2026-09-21,ACC-43188,Givari Data,WS-1688,Givari,Team,EMEA,10,10,1,0,0,0,0,0,0,0,0.00
+2026-09-21,ACC-43487,Tarrow Freight,WS-4850,Carrier Platform,Business,NA,22,0,2,0,0,0,0,0,0,0,0.00
+2026-09-21,ACC-43487,Tarrow Freight,WS-8701,Product,Business,NA,58,0,3,0,0,0,0,0,0,0,0.00
+2026-09-21,ACC-43902,Zaseri Bio,WS-5341,Zaseri – Customer,Enterprise,NA,36,36,1,4,24,8,6,38,24,0,17.25
+2026-09-21,ACC-43902,Zaseri Bio,WS-9248,Zaseri – Platform,Enterprise,NA,70,70,2,18,85,31,20,101,61,1,78.30
+2026-09-21,ACC-43902,Zaseri Bio,WS-9642,Zaseri – Core,Enterprise,NA,56,56,2,7,27,10,6,32,17,0,2.95
+2026-09-21,ACC-44063,Trenuna Mobility,WS-1214,Trenuna – Admin,Enterprise,NA,46,46,1,2,12,5,4,19,11,0,4.48
+2026-09-21,ACC-44063,Trenuna Mobility,WS-3358,Trenuna – Partner,Enterprise,NA,56,56,3,9,32,13,6,33,20,1,3.36
+2026-09-21,ACC-44063,Trenuna Mobility,WS-6620,Trenuna – Core,Enterprise,NA,51,51,4,16,96,28,23,121,62,0,25.44
+2026-09-21,ACC-44430,Skixura Health,WS-2312,Skixura,Team,NA,18,18,1,2,6,1,1,4,2,0,0.62
+2026-09-21,ACC-44687,Oxbury Mobility,WS-2718,Rider App,Business,EMEA,38,38,2,5,22,10,6,24,15,0,1.25
+2026-09-21,ACC-44687,Oxbury Mobility,WS-6654,Fleet Ops Tools,Business,EMEA,26,26,1,2,5,1,0,0,0,0,1.37
+2026-09-21,ACC-44844,Daseri Bio,WS-1549,Daseri,Team,EMEA,18,18,0,0,0,0,0,0,0,0,0.00
+2026-09-21,ACC-44936,Zavota Retail,WS-7429,Zavota,Team,EMEA,17,17,2,4,27,5,2,2,1,0,3.52
+2026-09-21,ACC-45102,Bavade Commerce,WS-7712,Bavade,Team,NA,7,7,1,0,0,0,0,0,0,0,0.00
+2026-09-21,ACC-45738,Zaxeri Pay,WS-7885,Zaxeri – Platform,Business,APAC,88,88,3,16,79,20,10,27,14,0,22.40
+2026-09-21,ACC-45738,Zaxeri Pay,WS-8396,Zaxeri – Core,Business,APAC,25,25,3,6,45,17,10,34,18,0,10.76
+2026-09-21,ACC-45958,Corvantis,WS-2018,Payments Product,Enterprise,NA,72,72,4,22,130,45,30,174,107,0,8.43
+2026-09-21,ACC-45958,Corvantis,WS-3564,Risk & Compliance,Enterprise,NA,28,28,3,9,47,14,10,49,24,0,7.95
+2026-09-21,ACC-45958,Corvantis,WS-8423,Merchant Experience (MX),Enterprise,NA,44,44,4,17,129,37,24,132,74,3,113.64
+2026-09-21,ACC-46650,Dasoro Systems,WS-7954,Dasoro,Team,NA,6,6,1,0,0,0,0,0,0,0,0.00
+2026-09-21,ACC-46791,Rinica Energy,WS-3540,Rinica,Business,EMEA,17,17,3,6,22,6,4,15,9,0,1.13
+2026-09-21,ACC-48082,Clinari Labs,WS-8394,Clinari,Business,NA,18,18,1,0,0,0,0,0,0,0,0.00
+2026-09-21,ACC-48298,Saxana Robotics,WS-3429,Saxana,Enterprise,APAC,39,39,3,10,42,14,5,31,14,1,4.48
+2026-09-21,ACC-48303,Comeon Analytics,WS-2020,Comeon – Admin,Business,EMEA,74,74,3,14,76,22,12,40,18,0,41.33
+2026-09-21,ACC-48303,Comeon Analytics,WS-4334,Comeon – Data,Business,EMEA,32,32,3,3,21,7,5,22,14,0,1.30
+2026-09-21,ACC-48787,Mukana Robotics,WS-1302,Mukana,Business,EMEA,23,23,2,4,14,4,2,7,4,0,0.86
+2026-09-21,ACC-48934,Pocketloom,WS-7670,Pocketloom,Team,APAC,9,9,0,0,0,0,0,0,0,0,0.00
+2026-09-28,ACC-00001,Lamelle (internal),WS-8935,Lamelle – Product (dogfood),Enterprise,NA,168,168,6,102,963,328,140,242,151,3,419.21
+2026-09-28,ACC-00001,Lamelle (internal),WS-9183,Lamelle – Research Ops,Enterprise,NA,24,24,5,14,102,40,18,44,23,2,33.80
+2026-09-28,ACC-00007,QA – Synthesis staging,WS-9101,qa-synth-regression,Business,NA,14,14,5,14,4655,186,0,0,0,0,119.26
+2026-09-28,ACC-00012,Sales Demo – NA sandbox,WS-1979,Demo – Fintech story,Enterprise,NA,12,12,4,4,35,10,5,5,3,0,6.35
+2026-09-28,ACC-00012,Sales Demo – NA sandbox,WS-7014,Demo – Retail story,Enterprise,NA,18,18,4,2,9,1,1,2,1,0,1.52
+2026-09-28,ACC-11255,Rilent Cloud,WS-2384,Rilent – Data,Business,EMEA,39,39,1,4,7,3,2,6,3,0,2.23
+2026-09-28,ACC-11255,Rilent Cloud,WS-7783,Rilent – Partner,Business,EMEA,40,40,1,4,9,3,2,10,6,0,1.77
+2026-09-28,ACC-11612,Sameon Media,WS-9060,Sameon,Team,NA,8,0,0,0,0,0,0,0,0,0,0.00
+2026-09-28,ACC-12590,Trelumo Cloud,WS-2502,Trelumo – Growth 3,Enterprise,NA,73,73,1,6,40,14,8,48,26,0,5.75
+2026-09-28,ACC-12590,Trelumo Cloud,WS-5665,Trelumo – Growth,Enterprise,NA,27,27,4,7,38,6,5,33,16,0,15.67
+2026-09-28,ACC-12590,Trelumo Cloud,WS-5872,Trelumo – Payments,Enterprise,NA,85,85,3,28,124,39,21,121,70,1,81.21
+2026-09-28,ACC-12613,Fakivo Data,WS-1721,Fakivo,Team,NA,4,0,0,0,0,0,0,0,0,0,0.00
+2026-09-28,ACC-13026,Jorura Labs,WS-4848,Jorura,Business,NA,89,89,4,17,65,20,8,26,12,0,6.61
+2026-09-28,ACC-13193,Dodova Retail,WS-6769,Dodova,Team,EMEA,8,8,1,0,0,0,0,0,0,0,0.00
+2026-09-28,ACC-13459,Prexis HR,WS-1347,Prexis – Payments,Enterprise,NA,22,22,4,8,34,11,5,27,13,0,33.20
+2026-09-28,ACC-13459,Prexis HR,WS-6881,Prexis – Core,Enterprise,NA,31,31,1,2,4,1,0,0,0,0,0.82
+2026-09-28,ACC-14342,Vumade HR,WS-5909,Vumade,Enterprise,NA,38,38,3,12,56,20,11,54,31,2,51.91
+2026-09-28,ACC-14875,Fromello Logistics,WS-3257,Fromello,Team,NA,15,15,1,2,22,8,6,3,2,1,9.56
+2026-09-28,ACC-14884,Dinivo Freight,WS-3868,Dinivo – Mobile,Business,EMEA,23,23,3,6,30,11,5,18,10,1,3.61
+2026-09-28,ACC-14884,Dinivo Freight,WS-4347,Dinivo – Payments,Business,EMEA,34,34,1,3,21,7,5,23,14,0,1.53
+2026-09-28,ACC-14886,Posari Logistics,WS-8987,Posari,Business,APAC,30,30,4,14,59,27,14,65,32,2,31.81
+2026-09-28,ACC-16140,Trusova Software,WS-8704,Trusova,Team,NA,19,19,3,4,36,11,3,8,5,0,10.88
+2026-09-28,ACC-17151,Bisana Data,WS-5147,Bisana,Business,APAC,120,120,3,23,192,52,21,90,48,1,29.79
+2026-09-28,ACC-17200,Dreleri Learning,WS-4093,Dreleri,Team,EMEA,19,19,3,4,11,4,1,1,1,0,2.44
+2026-09-28,ACC-17301,Draveri Security,WS-1619,Draveri,Business,NA,34,34,1,0,0,0,0,0,0,0,0.00
+2026-09-28,ACC-17521,Drikane Retail,WS-9570,Drikane,Business,EMEA,23,23,2,3,10,3,0,0,0,0,2.78
+2026-09-28,ACC-17744,Paxello Mobility,WS-4016,Paxello,Team,NA,6,6,1,0,0,0,0,0,0,0,0.00
+2026-09-28,ACC-18216,Lusana Insurance,WS-4326,Lusana,Business,EMEA,27,27,2,6,24,6,4,14,7,0,1.46
+2026-09-28,ACC-18332,Mixeri Health,WS-3430,Mixeri – Payments,Business,NA,20,20,2,3,16,4,2,6,3,0,3.40
+2026-09-28,ACC-18332,Mixeri Health,WS-3617,Mixeri – Partner,Business,NA,54,54,1,3,11,5,2,5,2,0,3.56
+2026-09-28,ACC-18775,Virello Logistics,WS-3970,Virello,Business,NA,48,48,4,13,43,13,6,17,11,2,10.39
+2026-09-28,ACC-19467,Guxeon Learning,WS-9399,Guxeon,Business,EMEA,53,53,2,5,18,9,6,18,8,0,11.59
+2026-09-28,ACC-19999,Ovrin Health,WS-2337,Product & Research,Business,NA,64,64,3,13,43,17,6,30,14,0,3.38
+2026-09-28,ACC-20183,Quillfen Systems,WS-3426,Core Platform,Enterprise,NA,96,96,3,25,147,46,29,185,87,4,23.08
+2026-09-28,ACC-20183,Quillfen Systems,WS-3532,Developer Experience,Enterprise,NA,57,57,2,11,61,25,13,71,39,2,17.37
+2026-09-28,ACC-20183,Quillfen Systems,WS-4609,Growth,Enterprise,NA,26,26,3,5,19,10,7,35,21,0,2.75
+2026-09-28,ACC-20183,Quillfen Systems,WS-9733,Data Products,Enterprise,NA,48,48,2,9,27,4,3,22,14,0,5.69
+2026-09-28,ACC-20373,Dedari Energy,WS-7200,Dedari,Team,EMEA,21,21,0,0,0,0,0,0,0,0,0.00
+2026-09-28,ACC-20625,Sekica Commerce,WS-2743,Sekica,Team,APAC,15,15,3,3,31,10,2,0,0,1,14.70
+2026-09-28,ACC-21038,Climent Legal,WS-2849,Climent,Business,NA,41,41,3,12,87,28,16,62,28,1,10.75
+2026-09-28,ACC-21534,Nalion Commerce,WS-2306,Nalion,Team,NA,6,6,2,1,6,3,1,1,1,0,0.90
+2026-09-28,ACC-21766,Mirion Legal,WS-2897,Mirion – Payments,Business,NA,29,29,2,5,13,4,0,0,0,0,2.28
+2026-09-28,ACC-21766,Mirion Legal,WS-5224,Mirion – Platform,Business,NA,51,51,3,8,44,13,8,27,15,0,57.94
+2026-09-28,ACC-21987,Trevari Retail,WS-5546,Trevari – Data,Enterprise,NA,15,15,3,5,23,5,2,11,7,2,10.69
+2026-09-28,ACC-21987,Trevari Retail,WS-5930,Trevari – Customer,Enterprise,NA,39,39,1,2,13,4,3,24,15,0,2.20
+2026-09-28,ACC-21987,Trevari Retail,WS-8559,Trevari – Admin,Enterprise,NA,55,55,2,10,62,16,9,54,34,0,288.72
+2026-09-28,ACC-22497,Julent Bio,WS-7181,Julent,Team,NA,7,7,3,1,6,1,1,0,0,0,0.26
+2026-09-28,ACC-22681,Gruleri HR,WS-7441,Gruleri,Business,NA,42,42,3,7,34,14,4,17,10,0,8.22
+2026-09-28,ACC-24031,Braxyx Labs,WS-7799,Braxyx,Business,NA,67,67,2,14,60,13,8,32,16,1,33.00
+2026-09-28,ACC-24149,Sesota Data,WS-3580,Sesota – Platform,Business,NA,12,12,1,0,0,0,0,0,0,0,0.00
+2026-09-28,ACC-24149,Sesota Data,WS-8705,Sesota – Admin,Business,NA,23,23,2,2,2,0,0,0,0,0,1.20
+2026-09-28,ACC-24944,Tinent Freight,WS-5785,Tinent,Team,EMEA,22,22,3,7,18,7,3,3,2,0,6.94
+2026-09-28,ACC-25201,Rivade Health,WS-6819,Rivade,Business,NA,59,59,4,19,109,31,13,38,18,3,119.73
+2026-09-28,ACC-25282,Cilent Fleet,WS-3105,Cilent,Team,EMEA,14,14,3,4,11,2,0,0,0,0,1.02
+2026-09-28,ACC-25424,Jederi Analytics,WS-7983,Jederi,Business,APAC,35,35,4,6,36,14,9,23,10,0,5.24
+2026-09-28,ACC-25573,Nurivo Media,WS-9393,Nurivo,Team,APAC,11,11,2,2,5,2,0,0,0,0,2.61
+2026-09-28,ACC-25651,Rurova Retail,WS-8359,Rurova,Business,NA,65,65,1,0,0,0,0,0,0,0,0.00
+2026-09-28,ACC-25961,Dekeri Fleet,WS-1245,Dekeri,Business,APAC,26,26,2,2,6,3,2,11,6,0,2.57
+2026-09-28,ACC-27936,Gesuna Data,WS-9739,Gesuna,Business,NA,31,31,4,9,29,10,1,3,2,2,12.23
+2026-09-28,ACC-28881,Pudis Systems,WS-5734,Pudis,Business,NA,20,20,2,5,33,18,9,28,16,0,2.94
+2026-09-28,ACC-29742,Clolent Pay,WS-6628,Clolent,Team,EMEA,16,16,3,3,14,5,2,1,1,1,3.07
+2026-09-28,ACC-30795,Brireri Energy,WS-4536,Brireri,Business,EMEA,47,47,3,11,43,12,5,14,8,2,5.37
+2026-09-28,ACC-31181,Rekix Freight,WS-6132,Rekix – Ops 2,Enterprise,APAC,28,28,4,9,46,20,12,69,44,1,28.34
+2026-09-28,ACC-31181,Rekix Freight,WS-6390,Rekix – Ops,Enterprise,APAC,54,54,2,7,36,17,10,59,35,0,48.42
+2026-09-28,ACC-31181,Rekix Freight,WS-8821,Rekix – Ops 3,Enterprise,APAC,22,22,4,7,27,12,11,52,23,1,18.98
+2026-09-28,ACC-31257,Gronyx Labs,WS-1434,Gronyx – Admin,Business,EMEA,81,81,4,23,83,28,12,44,28,4,5.11
+2026-09-28,ACC-31257,Gronyx Labs,WS-8894,Gronyx – Mobile,Business,EMEA,40,40,1,6,26,11,9,30,16,1,5.62
+2026-09-28,ACC-31393,Loleon HR,WS-4383,Loleon,Business,EMEA,12,12,1,0,0,0,0,0,0,0,0.00
+2026-09-28,ACC-32132,Nunion Health,WS-6876,Nunion – Admin,Business,NA,29,29,2,3,15,3,2,9,6,0,2.03
+2026-09-28,ACC-32132,Nunion Health,WS-7291,Nunion – Mobile,Business,NA,14,14,0,0,0,0,0,0,0,0,0.00
+2026-09-28,ACC-32185,Grimade Pay,WS-7091,Grimade,Team,NA,18,18,1,1,4,1,0,0,0,0,0.83
+2026-09-28,ACC-32266,Funion Fleet,WS-8932,Funion,Team,NA,14,14,0,0,0,0,0,0,0,0,0.00
+2026-09-28,ACC-32286,Jolura Legal,WS-3268,Jolura,Enterprise,NA,61,61,4,18,80,21,14,59,38,0,26.32
+2026-09-28,ACC-32583,Lenane Bio,WS-8215,Lenane,Team,NA,15,15,2,1,2,2,1,0,0,0,0.04
+2026-09-28,ACC-32643,Bekota Travel,WS-6679,Bekota – Customer,Business,NA,82,0,0,0,0,0,0,0,0,0,0.00
+2026-09-28,ACC-32643,Bekota Travel,WS-6749,Bekota – Ops,Business,NA,16,0,3,0,0,0,0,0,0,0,0.00
+2026-09-28,ACC-33500,Drovura Legal,WS-4122,Drovura,Team,EMEA,12,12,2,1,1,0,0,0,0,0,0.11
+2026-09-28,ACC-33657,Brindlecart,WS-3020,Insights,Business,EMEA,6,6,4,2,47,13,10,88,41,1,97.71
+2026-09-28,ACC-33738,Skonade Retail,WS-3721,Skonade,Business,NA,27,27,1,4,11,5,2,7,3,0,2.81
+2026-09-28,ACC-34045,Frusivo Energy,WS-1726,Frusivo,Team,NA,21,21,0,0,0,0,0,0,0,0,0.00
+2026-09-28,ACC-35306,Lumuna Robotics,WS-9241,Lumuna,Enterprise,NA,24,24,1,2,4,1,1,7,4,0,1.05
+2026-09-28,ACC-35828,Stivane Freight,WS-1331,Stivane,Team,NA,9,9,3,1,7,3,2,1,1,0,2.65
+2026-09-28,ACC-36066,Lerivo Fleet,WS-1597,Lerivo – Growth,Enterprise,NA,37,37,5,13,69,13,8,56,36,0,123.06
+2026-09-28,ACC-36066,Lerivo Fleet,WS-4516,Lerivo – Partner,Enterprise,NA,83,83,2,17,122,33,18,93,51,1,66.77
+2026-09-28,ACC-36066,Lerivo Fleet,WS-8434,Lerivo – Admin,Enterprise,NA,39,39,4,9,44,11,8,38,19,1,16.76
+2026-09-28,ACC-37413,Masivo Freight,WS-5108,Masivo,Team,NA,15,15,0,1,20,3,1,1,0,0,1.96
+2026-09-28,ACC-37699,Bravica Fleet,WS-5338,Bravica,Team,NA,6,6,2,0,0,0,0,0,0,0,0.00
+2026-09-28,ACC-37740,Finumo Fleet,WS-9630,Finumo,Team,NA,6,6,2,1,7,3,2,0,0,0,1.13
+2026-09-28,ACC-37768,Zoryx HR,WS-4225,Zoryx – Data,Business,APAC,30,30,2,4,13,6,3,11,7,0,1.07
+2026-09-28,ACC-37768,Zoryx HR,WS-6142,Zoryx – Payments,Business,APAC,20,20,0,0,0,0,0,0,0,0,0.00
+2026-09-28,ACC-37819,Wonica Logistics,WS-5634,Wonica – Partner,Enterprise,NA,22,22,4,4,8,2,1,5,3,0,4.06
+2026-09-28,ACC-37819,Wonica Logistics,WS-6808,Wonica – Data,Enterprise,NA,39,39,4,8,37,8,4,19,12,0,7.77
+2026-09-28,ACC-37819,Wonica Logistics,WS-8361,Wonica – Ops,Enterprise,NA,39,39,3,11,45,10,5,41,19,0,14.44
+2026-09-28,ACC-37854,Moris Freight,WS-5794,Moris – Growth,Enterprise,EMEA,39,39,3,7,37,7,4,15,9,1,15.19
+2026-09-28,ACC-37854,Moris Freight,WS-7610,Moris – Payments,Enterprise,EMEA,38,38,3,11,88,30,17,102,47,0,140.95
+2026-09-28,ACC-37918,Tesumo Labs,WS-8309,Tesumo,Business,NA,46,46,4,16,107,26,10,39,22,0,43.30
+2026-09-28,ACC-38083,Rumis Analytics,WS-6421,Rumis – Core,Enterprise,EMEA,39,39,3,8,29,11,8,51,25,1,6.66
+2026-09-28,ACC-38083,Rumis Analytics,WS-7782,Rumis – Data,Enterprise,EMEA,61,61,4,15,81,24,11,61,38,2,11.19
+2026-09-28,ACC-38083,Rumis Analytics,WS-9504,Rumis – Platform,Enterprise,EMEA,65,65,4,22,117,46,27,150,97,4,23.07
+2026-09-28,ACC-38658,Mikari Legal,WS-3076,Mikari,Business,APAC,24,24,1,0,0,0,0,0,0,0,0.00
+2026-09-28,ACC-38781,Kettlewick,WS-6165,Kettlewick,Team,NA,12,12,3,7,23,12,3,3,2,0,1.90
+2026-09-28,ACC-39253,Wexion Travel,WS-9565,Wexion,Business,EMEA,33,33,2,4,17,6,3,8,4,0,2.20
+2026-09-28,ACC-39513,Zusana Health,WS-6326,Zusana,Business,NA,17,17,1,1,5,1,1,3,2,0,0.81
+2026-09-28,ACC-39531,Skeveri Labs,WS-1915,Skeveri – Partner,Enterprise,EMEA,28,28,4,9,32,8,4,23,10,1,20.06
+2026-09-28,ACC-39531,Skeveri Labs,WS-8781,Skeveri – Customer,Enterprise,EMEA,17,17,2,5,33,10,8,46,23,0,124.24
+2026-09-28,ACC-39703,Namumo Cloud,WS-1894,Namumo,Business,NA,39,39,4,12,117,42,18,62,34,5,49.85
+2026-09-28,ACC-39738,Faruna Energy,WS-4712,Faruna – Ops,Business,EMEA,29,0,1,0,0,0,0,0,0,0,0.00
+2026-09-28,ACC-39738,Faruna Energy,WS-7351,Faruna – Customer,Business,EMEA,77,0,2,0,0,0,0,0,0,0,0.00
+2026-09-28,ACC-39986,Wunis Media,WS-4165,Wunis,Business,NA,43,43,3,8,52,18,8,28,14,2,18.77
+2026-09-28,ACC-39995,Miroro Analytics,WS-4966,Miroro,Team,EMEA,18,18,0,0,0,0,0,0,0,0,0.00
+2026-09-28,ACC-40679,Bruxivo Security,WS-8290,Bruxivo,Team,NA,16,16,2,3,17,4,2,3,2,0,2.96
+2026-09-28,ACC-40747,Skomivo Energy,WS-4306,Skomivo,Team,EMEA,16,16,3,4,12,0,0,0,0,0,3.06
+2026-09-28,ACC-40937,Neroro Learning,WS-6037,Neroro,Business,NA,35,35,2,3,8,4,2,9,5,0,1.67
+2026-09-28,ACC-41384,Pesota Cloud,WS-6945,Pesota,Business,NA,21,21,1,2,29,8,4,16,8,0,50.87
+2026-09-28,ACC-41464,Tresota Health,WS-3208,Tresota,Business,NA,28,28,2,3,12,3,1,4,2,0,4.35
+2026-09-28,ACC-41664,Rolana Analytics,WS-5021,Rolana,Team,NA,19,19,0,1,7,1,0,0,0,0,0.28
+2026-09-28,ACC-42157,Trolumo Legal,WS-2190,Trolumo,Business,NA,36,36,3,4,19,5,1,4,3,0,4.24
+2026-09-28,ACC-42359,Drereon HR,WS-5982,Drereon – Platform,Enterprise,NA,23,23,4,11,67,31,21,125,66,0,54.66
+2026-09-28,ACC-42359,Drereon HR,WS-7284,Drereon – Mobile,Enterprise,NA,67,67,3,13,64,19,15,85,52,0,46.85
+2026-09-28,ACC-42359,Drereon HR,WS-8545,Drereon – Data,Enterprise,NA,51,51,2,9,75,25,16,97,61,1,53.83
+2026-09-28,ACC-42565,Nidari Cloud,WS-9520,Nidari,Business,APAC,22,22,2,4,8,2,1,4,2,0,1.08
+2026-09-28,ACC-43188,Givari Data,WS-1688,Givari,Team,EMEA,10,10,1,0,0,0,0,0,0,0,0.00
+2026-09-28,ACC-43487,Tarrow Freight,WS-4850,Carrier Platform,Business,NA,22,0,2,0,0,0,0,0,0,0,0.00
+2026-09-28,ACC-43487,Tarrow Freight,WS-8701,Product,Business,NA,58,0,3,0,0,0,0,0,0,0,0.00
+2026-09-28,ACC-43902,Zaseri Bio,WS-5341,Zaseri – Customer,Enterprise,NA,36,36,1,6,15,4,2,11,6,0,8.04
+2026-09-28,ACC-43902,Zaseri Bio,WS-9248,Zaseri – Platform,Enterprise,NA,70,70,2,12,75,25,19,115,62,0,72.74
+2026-09-28,ACC-43902,Zaseri Bio,WS-9642,Zaseri – Core,Enterprise,NA,56,56,2,9,44,13,7,41,25,1,4.88
+2026-09-28,ACC-44063,Trenuna Mobility,WS-1214,Trenuna – Admin,Enterprise,NA,46,46,1,3,11,3,2,8,5,1,4.16
+2026-09-28,ACC-44063,Trenuna Mobility,WS-3358,Trenuna – Partner,Enterprise,NA,56,56,3,13,34,7,5,25,14,0,5.64
+2026-09-28,ACC-44063,Trenuna Mobility,WS-6620,Trenuna – Core,Enterprise,NA,51,51,4,14,84,26,13,80,39,1,29.87
+2026-09-28,ACC-44430,Skixura Health,WS-2312,Skixura,Team,NA,18,18,1,3,10,3,1,0,0,0,0.97
+2026-09-28,ACC-44687,Oxbury Mobility,WS-2718,Rider App,Business,EMEA,38,38,2,2,11,4,4,19,11,0,0.54
+2026-09-28,ACC-44687,Oxbury Mobility,WS-6654,Fleet Ops Tools,Business,EMEA,26,26,1,0,0,0,0,0,0,0,0.00
+2026-09-28,ACC-44844,Daseri Bio,WS-1549,Daseri,Team,EMEA,18,18,0,0,0,0,0,0,0,0,0.00
+2026-09-28,ACC-44936,Zavota Retail,WS-7429,Zavota,Team,EMEA,17,17,2,1,11,6,2,1,1,0,1.21
+2026-09-28,ACC-45102,Bavade Commerce,WS-7712,Bavade,Team,NA,7,7,1,0,0,0,0,0,0,0,0.00
+2026-09-28,ACC-45738,Zaxeri Pay,WS-7885,Zaxeri – Platform,Business,APAC,88,88,3,18,100,34,23,68,35,0,40.02
+2026-09-28,ACC-45738,Zaxeri Pay,WS-8396,Zaxeri – Core,Business,APAC,25,25,3,5,24,8,4,9,5,1,3.65
+2026-09-28,ACC-45958,Corvantis,WS-2018,Payments Product,Enterprise,NA,72,72,4,32,174,62,42,239,154,1,9.12
+2026-09-28,ACC-45958,Corvantis,WS-3564,Risk & Compliance,Enterprise,NA,28,28,3,11,92,25,13,70,34,1,16.86
+2026-09-28,ACC-45958,Corvantis,WS-8423,Merchant Experience (MX),Enterprise,NA,44,44,4,16,113,37,20,93,53,3,125.34
+2026-09-28,ACC-46650,Dasoro Systems,WS-7954,Dasoro,Team,NA,6,6,1,0,0,0,0,0,0,0,0.00
+2026-09-28,ACC-46791,Rinica Energy,WS-3540,Rinica,Business,EMEA,17,17,3,7,38,10,3,9,5,2,1.72
+2026-09-28,ACC-48082,Clinari Labs,WS-8394,Clinari,Business,NA,18,18,1,1,5,1,1,2,1,0,0.21
+2026-09-28,ACC-48298,Saxana Robotics,WS-3429,Saxana,Enterprise,APAC,39,39,3,11,66,25,20,111,68,1,5.64
+2026-09-28,ACC-48303,Comeon Analytics,WS-2020,Comeon – Admin,Business,EMEA,74,74,3,16,124,40,22,77,42,3,51.59
+2026-09-28,ACC-48303,Comeon Analytics,WS-4334,Comeon – Data,Business,EMEA,32,32,3,7,36,13,7,24,15,0,2.57
+2026-09-28,ACC-48787,Mukana Robotics,WS-1302,Mukana,Business,EMEA,23,23,2,3,10,4,2,7,4,1,1.13
+2026-09-28,ACC-48934,Pocketloom,WS-7670,Pocketloom,Team,APAC,9,9,0,0,0,0,0,0,0,0,0.00
+2026-10-05,ACC-00001,Lamelle (internal),WS-8935,Lamelle – Product (dogfood),Enterprise,NA,168,168,6,102,938,312,135,299,159,5,313.07
+2026-10-05,ACC-00001,Lamelle (internal),WS-9183,Lamelle – Research Ops,Enterprise,NA,24,24,5,17,106,26,16,39,23,2,31.06
+2026-10-05,ACC-00007,QA – Synthesis staging,WS-9101,qa-synth-regression,Business,NA,14,14,5,14,4334,173,0,0,0,0,98.74
+2026-10-05,ACC-00012,Sales Demo – NA sandbox,WS-1979,Demo – Fintech story,Enterprise,NA,12,12,4,4,23,7,5,9,6,0,4.47
+2026-10-05,ACC-00012,Sales Demo – NA sandbox,WS-7014,Demo – Retail story,Enterprise,NA,18,18,4,7,35,12,8,12,7,0,6.30
+2026-10-05,ACC-11255,Rilent Cloud,WS-2384,Rilent – Data,Business,EMEA,39,39,1,3,4,1,0,0,0,0,1.60
+2026-10-05,ACC-11255,Rilent Cloud,WS-7783,Rilent – Partner,Business,EMEA,40,40,1,0,0,0,0,0,0,0,0.00
+2026-10-05,ACC-11612,Sameon Media,WS-9060,Sameon,Team,NA,8,0,0,0,0,0,0,0,0,0,0.00
+2026-10-05,ACC-12590,Trelumo Cloud,WS-2502,Trelumo – Growth 3,Enterprise,NA,73,73,1,7,28,11,8,46,25,0,4.29
+2026-10-05,ACC-12590,Trelumo Cloud,WS-5665,Trelumo – Growth,Enterprise,NA,27,27,4,5,18,6,4,17,10,0,7.06
+2026-10-05,ACC-12590,Trelumo Cloud,WS-5872,Trelumo – Payments,Enterprise,NA,85,85,3,29,109,40,29,167,97,2,58.83
+2026-10-05,ACC-12613,Fakivo Data,WS-1721,Fakivo,Team,NA,4,0,0,0,0,0,0,0,0,0,0.00
+2026-10-05,ACC-13026,Jorura Labs,WS-4848,Jorura,Business,NA,89,89,4,20,59,15,7,24,13,0,6.64
+2026-10-05,ACC-13193,Dodova Retail,WS-6769,Dodova,Team,EMEA,8,8,1,0,0,0,0,0,0,0,0.00
+2026-10-05,ACC-13459,Prexis HR,WS-1347,Prexis – Payments,Enterprise,NA,22,22,4,8,50,20,12,64,30,1,42.19
+2026-10-05,ACC-13459,Prexis HR,WS-6881,Prexis – Core,Enterprise,NA,31,31,1,1,6,1,1,7,3,0,1.27
+2026-10-05,ACC-14342,Vumade HR,WS-5909,Vumade,Enterprise,NA,38,38,3,11,69,23,15,77,43,2,98.20
+2026-10-05,ACC-14875,Fromello Logistics,WS-3257,Fromello,Team,NA,15,15,1,0,0,0,0,0,0,0,0.00
+2026-10-05,ACC-14884,Dinivo Freight,WS-3868,Dinivo – Mobile,Business,EMEA,23,23,3,8,32,12,8,35,22,0,4.80
+2026-10-05,ACC-14884,Dinivo Freight,WS-4347,Dinivo – Payments,Business,EMEA,34,34,1,4,16,6,3,6,3,0,1.27
+2026-10-05,ACC-14886,Posari Logistics,WS-8987,Posari,Business,APAC,30,30,4,15,67,27,11,39,20,0,24.07
+2026-10-05,ACC-16140,Trusova Software,WS-8704,Trusova,Team,NA,19,19,3,4,31,11,4,3,1,1,8.18
+2026-10-05,ACC-17151,Bisana Data,WS-5147,Bisana,Business,APAC,120,120,3,19,76,18,8,36,22,1,13.58
+2026-10-05,ACC-17200,Dreleri Learning,WS-4093,Dreleri,Team,EMEA,19,19,3,2,7,3,3,3,1,0,1.86
+2026-10-05,ACC-17301,Draveri Security,WS-1619,Draveri,Business,NA,34,34,1,1,6,3,0,0,0,0,0.62
+2026-10-05,ACC-17521,Drikane Retail,WS-9570,Drikane,Business,EMEA,23,23,2,2,7,3,2,7,4,0,2.76
+2026-10-05,ACC-17744,Paxello Mobility,WS-4016,Paxello,Team,NA,6,6,1,0,0,0,0,0,0,0,0.00
+2026-10-05,ACC-18216,Lusana Insurance,WS-4326,Lusana,Business,EMEA,27,27,2,4,14,6,2,8,5,0,0.76
+2026-10-05,ACC-18332,Mixeri Health,WS-3430,Mixeri – Payments,Business,NA,20,20,2,5,29,6,0,0,0,1,7.78
+2026-10-05,ACC-18332,Mixeri Health,WS-3617,Mixeri – Partner,Business,NA,54,54,1,3,11,3,1,6,4,0,3.39
+2026-10-05,ACC-18775,Virello Logistics,WS-3970,Virello,Business,NA,48,48,4,11,64,20,6,20,13,0,21.02
+2026-10-05,ACC-19467,Guxeon Learning,WS-9399,Guxeon,Business,EMEA,53,53,2,6,28,10,3,7,4,0,18.64
+2026-10-05,ACC-19999,Ovrin Health,WS-2337,Product & Research,Business,NA,64,64,3,18,73,22,8,35,21,2,6.07
+2026-10-05,ACC-20183,Quillfen Systems,WS-3426,Core Platform,Enterprise,NA,96,96,3,21,127,44,25,159,102,3,24.13
+2026-10-05,ACC-20183,Quillfen Systems,WS-3532,Developer Experience,Enterprise,NA,57,57,2,9,36,14,8,49,32,1,10.52
+2026-10-05,ACC-20183,Quillfen Systems,WS-4609,Growth,Enterprise,NA,26,26,3,5,16,1,0,0,0,0,2.98
+2026-10-05,ACC-20183,Quillfen Systems,WS-9733,Data Products,Enterprise,NA,48,48,2,7,22,10,6,33,17,0,4.68
+2026-10-05,ACC-20373,Dedari Energy,WS-7200,Dedari,Team,EMEA,21,21,0,0,0,0,0,0,0,0,0.00
+2026-10-05,ACC-20625,Sekica Commerce,WS-2743,Sekica,Team,APAC,15,15,3,5,78,23,9,11,7,0,26.57
+2026-10-05,ACC-21038,Climent Legal,WS-2849,Climent,Business,NA,41,41,3,13,81,30,16,60,31,1,8.14
+2026-10-05,ACC-21534,Nalion Commerce,WS-2306,Nalion,Team,NA,6,6,2,2,8,1,1,0,0,0,1.50
+2026-10-05,ACC-21766,Mirion Legal,WS-2897,Mirion – Payments,Business,NA,29,29,2,3,12,2,2,7,3,0,2.24
+2026-10-05,ACC-21766,Mirion Legal,WS-5224,Mirion – Platform,Business,NA,51,51,3,10,48,15,11,30,18,0,38.02
+2026-10-05,ACC-21987,Trevari Retail,WS-5546,Trevari – Data,Enterprise,NA,15,15,3,3,16,5,3,11,5,0,10.79
+2026-10-05,ACC-21987,Trevari Retail,WS-5930,Trevari – Customer,Enterprise,NA,39,39,1,3,14,4,3,13,8,0,1.60
+2026-10-05,ACC-21987,Trevari Retail,WS-8559,Trevari – Admin,Enterprise,NA,55,55,2,10,39,14,8,37,20,0,179.42
+2026-10-05,ACC-22497,Julent Bio,WS-7181,Julent,Team,NA,7,7,3,1,17,3,1,1,0,0,0.73
+2026-10-05,ACC-22681,Gruleri HR,WS-7441,Gruleri,Business,NA,42,42,3,11,52,19,7,25,16,0,10.54
+2026-10-05,ACC-24031,Braxyx Labs,WS-7799,Braxyx,Business,NA,67,67,2,15,65,31,11,47,23,0,25.24
+2026-10-05,ACC-24149,Sesota Data,WS-3580,Sesota – Platform,Business,NA,12,12,1,0,0,0,0,0,0,0,0.00
+2026-10-05,ACC-24149,Sesota Data,WS-8705,Sesota – Admin,Business,NA,23,23,2,4,12,1,1,3,2,0,8.77
+2026-10-05,ACC-24944,Tinent Freight,WS-5785,Tinent,Team,EMEA,22,22,3,9,26,7,3,1,1,0,10.74
+2026-10-05,ACC-25201,Rivade Health,WS-6819,Rivade,Business,NA,59,59,4,20,95,21,12,30,16,2,87.50
+2026-10-05,ACC-25282,Cilent Fleet,WS-3105,Cilent,Team,EMEA,14,14,3,3,20,6,2,4,2,0,1.85
+2026-10-05,ACC-25424,Jederi Analytics,WS-7983,Jederi,Business,APAC,35,35,4,11,55,16,8,35,16,0,6.63
+2026-10-05,ACC-25573,Nurivo Media,WS-9393,Nurivo,Team,APAC,11,11,2,4,19,7,2,1,1,0,8.93
+2026-10-05,ACC-25651,Rurova Retail,WS-8359,Rurova,Business,NA,65,65,1,0,0,0,0,0,0,0,0.00
+2026-10-05,ACC-25961,Dekeri Fleet,WS-1245,Dekeri,Business,APAC,26,26,2,4,39,10,6,20,11,0,15.79
+2026-10-05,ACC-27936,Gesuna Data,WS-9739,Gesuna,Business,NA,31,31,4,9,42,14,5,19,9,1,18.17
+2026-10-05,ACC-28881,Pudis Systems,WS-5734,Pudis,Business,NA,20,20,2,3,22,7,1,3,2,1,2.32
+2026-10-05,ACC-29742,Clolent Pay,WS-6628,Clolent,Team,EMEA,16,16,3,7,27,10,2,5,3,1,5.12
+2026-10-05,ACC-30795,Brireri Energy,WS-4536,Brireri,Business,EMEA,47,47,3,9,36,13,8,33,21,0,3.79
+2026-10-05,ACC-31181,Rekix Freight,WS-6132,Rekix – Ops 2,Enterprise,APAC,28,28,4,10,64,21,9,59,33,1,35.15
+2026-10-05,ACC-31181,Rekix Freight,WS-6390,Rekix – Ops,Enterprise,APAC,54,54,2,13,71,25,9,48,24,0,125.66
+2026-10-05,ACC-31181,Rekix Freight,WS-8821,Rekix – Ops 3,Enterprise,APAC,22,22,4,8,34,7,4,21,10,0,22.55
+2026-10-05,ACC-31257,Gronyx Labs,WS-1434,Gronyx – Admin,Business,EMEA,81,81,4,22,81,35,16,51,31,0,5.67
+2026-10-05,ACC-31257,Gronyx Labs,WS-8894,Gronyx – Mobile,Business,EMEA,40,40,1,3,22,5,2,3,2,0,4.16
+2026-10-05,ACC-31393,Loleon HR,WS-4383,Loleon,Business,EMEA,12,12,1,2,4,3,0,0,0,0,0.30
+2026-10-05,ACC-32132,Nunion Health,WS-6876,Nunion – Admin,Business,NA,29,29,2,1,1,0,0,0,0,0,0.17
+2026-10-05,ACC-32132,Nunion Health,WS-7291,Nunion – Mobile,Business,NA,14,14,0,1,1,0,0,0,0,0,0.95
+2026-10-05,ACC-32185,Grimade Pay,WS-7091,Grimade,Team,NA,18,18,1,1,4,1,0,0,0,0,0.79
+2026-10-05,ACC-32266,Funion Fleet,WS-8932,Funion,Team,NA,14,14,0,0,0,0,0,0,0,0,0.00
+2026-10-05,ACC-32286,Jolura Legal,WS-3268,Jolura,Enterprise,NA,61,61,4,16,90,18,9,46,24,1,26.38
+2026-10-05,ACC-32583,Lenane Bio,WS-8215,Lenane,Team,NA,15,15,2,2,5,0,0,0,0,0,0.10
+2026-10-05,ACC-32643,Bekota Travel,WS-6679,Bekota – Customer,Business,NA,82,0,0,0,0,0,0,0,0,0,0.00
+2026-10-05,ACC-32643,Bekota Travel,WS-6749,Bekota – Ops,Business,NA,16,0,3,0,0,0,0,0,0,0,0.00
+2026-10-05,ACC-33500,Drovura Legal,WS-4122,Drovura,Team,EMEA,12,12,2,2,9,2,1,2,1,0,0.98
+2026-10-05,ACC-33657,Brindlecart,WS-3020,Insights,Business,EMEA,6,6,4,2,37,14,9,74,43,1,137.83
+2026-10-05,ACC-33738,Skonade Retail,WS-3721,Skonade,Business,NA,27,27,1,2,3,2,2,7,4,0,0.67
+2026-10-05,ACC-34045,Frusivo Energy,WS-1726,Frusivo,Team,NA,21,21,0,0,0,0,0,0,0,0,0.00
+2026-10-05,ACC-35306,Lumuna Robotics,WS-9241,Lumuna,Enterprise,NA,24,24,1,4,14,3,3,26,16,0,2.87
+2026-10-05,ACC-35828,Stivane Freight,WS-1331,Stivane,Team,NA,9,9,3,1,2,0,0,0,0,0,1.04
+2026-10-05,ACC-36066,Lerivo Fleet,WS-1597,Lerivo – Growth,Enterprise,NA,37,37,5,13,56,20,14,88,42,0,112.80
+2026-10-05,ACC-36066,Lerivo Fleet,WS-4516,Lerivo – Partner,Enterprise,NA,83,83,2,20,94,34,23,140,73,0,59.46
+2026-10-05,ACC-36066,Lerivo Fleet,WS-8434,Lerivo – Admin,Enterprise,NA,39,39,4,7,60,19,10,52,29,2,18.41
+2026-10-05,ACC-37413,Masivo Freight,WS-5108,Masivo,Team,NA,15,15,0,2,13,6,3,6,3,0,1.63
+2026-10-05,ACC-37699,Bravica Fleet,WS-5338,Bravica,Team,NA,6,6,2,0,0,0,0,0,0,0,0.00
+2026-10-05,ACC-37740,Finumo Fleet,WS-9630,Finumo,Team,NA,6,6,2,1,4,1,0,0,0,0,0.60
+2026-10-05,ACC-37768,Zoryx HR,WS-4225,Zoryx – Data,Business,APAC,30,30,2,7,19,5,2,10,6,0,2.01
+2026-10-05,ACC-37768,Zoryx HR,WS-6142,Zoryx – Payments,Business,APAC,20,20,0,1,15,6,3,15,8,0,5.43
+2026-10-05,ACC-37819,Wonica Logistics,WS-5634,Wonica – Partner,Enterprise,NA,22,22,4,7,44,12,10,51,31,1,30.86
+2026-10-05,ACC-37819,Wonica Logistics,WS-6808,Wonica – Data,Enterprise,NA,39,39,4,8,52,14,7,37,23,2,12.78
+2026-10-05,ACC-37819,Wonica Logistics,WS-8361,Wonica – Ops,Enterprise,NA,39,39,3,8,71,26,13,66,42,1,36.32
+2026-10-05,ACC-37854,Moris Freight,WS-5794,Moris – Growth,Enterprise,EMEA,39,39,3,10,36,14,6,37,22,0,14.00
+2026-10-05,ACC-37854,Moris Freight,WS-7610,Moris – Payments,Enterprise,EMEA,38,38,3,11,50,15,10,56,31,1,99.84
+2026-10-05,ACC-37918,Tesumo Labs,WS-8309,Tesumo,Business,NA,46,46,4,12,57,17,6,22,12,0,22.23
+2026-10-05,ACC-38083,Rumis Analytics,WS-6421,Rumis – Core,Enterprise,EMEA,39,39,3,10,35,13,12,63,29,0,7.78
+2026-10-05,ACC-38083,Rumis Analytics,WS-7782,Rumis – Data,Enterprise,EMEA,61,61,4,18,103,33,18,106,67,1,23.39
+2026-10-05,ACC-38083,Rumis Analytics,WS-9504,Rumis – Platform,Enterprise,EMEA,65,65,4,18,85,24,11,62,35,1,15.39
+2026-10-05,ACC-38658,Mikari Legal,WS-3076,Mikari,Business,APAC,24,24,1,1,4,1,0,0,0,0,0.20
+2026-10-05,ACC-38781,Kettlewick,WS-6165,Kettlewick,Team,NA,12,12,3,7,22,3,0,0,0,0,1.99
+2026-10-05,ACC-39253,Wexion Travel,WS-9565,Wexion,Business,EMEA,33,33,2,8,36,13,7,23,15,0,4.81
+2026-10-05,ACC-39513,Zusana Health,WS-6326,Zusana,Business,NA,17,17,1,0,0,0,0,0,0,0,0.00
+2026-10-05,ACC-39531,Skeveri Labs,WS-1915,Skeveri – Partner,Enterprise,EMEA,28,28,4,10,43,15,11,56,34,2,29.03
+2026-10-05,ACC-39531,Skeveri Labs,WS-8781,Skeveri – Customer,Enterprise,EMEA,17,17,2,5,25,8,5,26,13,0,102.56
+2026-10-05,ACC-39703,Namumo Cloud,WS-1894,Namumo,Business,NA,39,39,4,12,63,17,10,30,15,1,35.54
+2026-10-05,ACC-39738,Faruna Energy,WS-4712,Faruna – Ops,Business,EMEA,29,0,1,0,0,0,0,0,0,0,0.00
+2026-10-05,ACC-39738,Faruna Energy,WS-7351,Faruna – Customer,Business,EMEA,77,0,2,0,0,0,0,0,0,0,0.00
+2026-10-05,ACC-39986,Wunis Media,WS-4165,Wunis,Business,NA,43,43,3,7,49,12,7,22,13,0,18.10
+2026-10-05,ACC-39995,Miroro Analytics,WS-4966,Miroro,Team,EMEA,18,18,0,0,0,0,0,0,0,0,0.00
+2026-10-05,ACC-40679,Bruxivo Security,WS-8290,Bruxivo,Team,NA,16,16,2,4,17,6,2,3,2,0,2.41
+2026-10-05,ACC-40747,Skomivo Energy,WS-4306,Skomivo,Team,EMEA,16,16,3,7,34,5,2,3,2,0,9.46
+2026-10-05,ACC-40937,Neroro Learning,WS-6037,Neroro,Business,NA,35,35,2,5,21,6,5,14,6,0,3.48
+2026-10-05,ACC-41384,Pesota Cloud,WS-6945,Pesota,Business,NA,21,21,1,2,4,2,1,3,2,0,8.16
+2026-10-05,ACC-41464,Tresota Health,WS-3208,Tresota,Business,NA,28,28,2,6,51,13,6,23,14,0,18.90
+2026-10-05,ACC-41664,Rolana Analytics,WS-5021,Rolana,Team,NA,19,19,0,0,0,0,0,0,0,0,0.00
+2026-10-05,ACC-42157,Trolumo Legal,WS-2190,Trolumo,Business,NA,36,36,3,2,28,9,3,11,6,1,5.70
+2026-10-05,ACC-42359,Drereon HR,WS-5982,Drereon – Platform,Enterprise,NA,23,23,4,11,58,17,11,59,36,2,50.83
+2026-10-05,ACC-42359,Drereon HR,WS-7284,Drereon – Mobile,Enterprise,NA,67,67,3,11,35,15,10,53,29,1,22.02
+2026-10-05,ACC-42359,Drereon HR,WS-8545,Drereon – Data,Enterprise,NA,51,51,2,9,30,9,5,33,19,0,19.83
+2026-10-05,ACC-42565,Nidari Cloud,WS-9520,Nidari,Business,APAC,22,22,2,4,11,4,2,6,3,0,1.31
+2026-10-05,ACC-43188,Givari Data,WS-1688,Givari,Team,EMEA,10,10,1,1,6,2,0,0,0,0,0.74
+2026-10-05,ACC-43487,Tarrow Freight,WS-4850,Carrier Platform,Business,NA,22,0,2,0,0,0,0,0,0,0,0.00
+2026-10-05,ACC-43487,Tarrow Freight,WS-8701,Product,Business,NA,58,0,3,0,0,0,0,0,0,0,0.00
+2026-10-05,ACC-43902,Zaseri Bio,WS-5341,Zaseri – Customer,Enterprise,NA,36,36,1,5,14,2,2,11,6,0,8.48
+2026-10-05,ACC-43902,Zaseri Bio,WS-9248,Zaseri – Platform,Enterprise,NA,70,70,2,15,85,25,20,120,77,2,76.20
+2026-10-05,ACC-43902,Zaseri Bio,WS-9642,Zaseri – Core,Enterprise,NA,56,56,2,6,44,13,2,15,10,1,4.19
+2026-10-05,ACC-44063,Trenuna Mobility,WS-1214,Trenuna – Admin,Enterprise,NA,46,46,1,3,19,9,7,50,29,0,7.57
+2026-10-05,ACC-44063,Trenuna Mobility,WS-3358,Trenuna – Partner,Enterprise,NA,56,56,3,14,65,20,12,64,34,1,8.19
+2026-10-05,ACC-44063,Trenuna Mobility,WS-6620,Trenuna – Core,Enterprise,NA,51,51,4,13,83,23,13,66,40,2,24.81
+2026-10-05,ACC-44430,Skixura Health,WS-2312,Skixura,Team,NA,18,18,1,0,0,0,0,0,0,0,0.00
+2026-10-05,ACC-44687,Oxbury Mobility,WS-2718,Rider App,Business,EMEA,38,38,2,3,15,8,4,8,4,0,0.95
+2026-10-05,ACC-44687,Oxbury Mobility,WS-6654,Fleet Ops Tools,Business,EMEA,26,26,1,1,7,5,2,2,1,0,1.73
+2026-10-05,ACC-44844,Daseri Bio,WS-1549,Daseri,Team,EMEA,18,18,0,1,3,0,0,0,0,0,0.25
+2026-10-05,ACC-44936,Zavota Retail,WS-7429,Zavota,Team,EMEA,17,17,2,3,20,5,0,0,0,1,3.68
+2026-10-05,ACC-45102,Bavade Commerce,WS-7712,Bavade,Team,NA,7,7,1,1,2,0,0,0,0,0,0.08
+2026-10-05,ACC-45738,Zaxeri Pay,WS-7885,Zaxeri – Platform,Business,APAC,88,88,3,18,117,37,20,62,40,1,53.03
+2026-10-05,ACC-45738,Zaxeri Pay,WS-8396,Zaxeri – Core,Business,APAC,25,25,3,5,37,9,3,13,7,0,5.64
+2026-10-05,ACC-45958,Corvantis,WS-2018,Payments Product,Enterprise,NA,72,72,4,27,130,33,19,118,53,2,8.84
+2026-10-05,ACC-45958,Corvantis,WS-3564,Risk & Compliance,Enterprise,NA,28,28,3,10,64,24,19,118,65,1,10.97
+2026-10-05,ACC-45958,Corvantis,WS-8423,Merchant Experience (MX),Enterprise,NA,44,44,4,17,151,51,32,199,90,3,118.72
+2026-10-05,ACC-46650,Dasoro Systems,WS-7954,Dasoro,Team,NA,6,6,1,0,0,0,0,0,0,0,0.00
+2026-10-05,ACC-46791,Rinica Energy,WS-3540,Rinica,Business,EMEA,17,17,3,7,40,15,7,30,19,1,2.72
+2026-10-05,ACC-48082,Clinari Labs,WS-8394,Clinari,Business,NA,18,18,1,0,0,0,0,0,0,0,0.00
+2026-10-05,ACC-48298,Saxana Robotics,WS-3429,Saxana,Enterprise,APAC,39,39,3,5,43,20,12,48,27,0,2.99
+2026-10-05,ACC-48303,Comeon Analytics,WS-2020,Comeon – Admin,Business,EMEA,74,74,3,10,71,27,14,57,35,0,38.88
+2026-10-05,ACC-48303,Comeon Analytics,WS-4334,Comeon – Data,Business,EMEA,32,32,3,6,28,9,5,16,9,0,1.91
+2026-10-05,ACC-48787,Mukana Robotics,WS-1302,Mukana,Business,EMEA,23,23,2,3,19,6,2,10,6,0,1.66
+2026-10-05,ACC-48934,Pocketloom,WS-7670,Pocketloom,Team,APAC,9,9,0,0,0,0,0,0,0,0,0.00
+2026-10-12,ACC-00001,Lamelle (internal),WS-8935,Lamelle – Product (dogfood),Enterprise,NA,168,168,6,57,139,46,19,36,18,1,43.44
+2026-10-12,ACC-00001,Lamelle (internal),WS-9183,Lamelle – Research Ops,Enterprise,NA,24,24,5,10,29,13,8,15,7,0,7.06
+2026-10-12,ACC-00007,QA – Synthesis staging,WS-9101,qa-synth-regression,Business,NA,14,14,5,14,1181,47,0,0,0,0,20.36
+2026-10-12,ACC-00012,Sales Demo – NA sandbox,WS-1979,Demo – Fintech story,Enterprise,NA,12,12,4,4,8,3,1,0,0,0,1.58
+2026-10-12,ACC-00012,Sales Demo – NA sandbox,WS-7014,Demo – Retail story,Enterprise,NA,18,18,4,5,14,5,1,1,1,0,2.58
+2026-10-12,ACC-11255,Rilent Cloud,WS-2384,Rilent – Data,Business,EMEA,39,39,1,2,6,1,0,0,0,0,2.05
+2026-10-12,ACC-11255,Rilent Cloud,WS-7783,Rilent – Partner,Business,EMEA,40,40,1,0,0,0,0,0,0,0,0.00
+2026-10-12,ACC-11612,Sameon Media,WS-9060,Sameon,Team,NA,8,0,0,0,0,0,0,0,0,0,0.00
+2026-10-12,ACC-12590,Trelumo Cloud,WS-2502,Trelumo – Growth 3,Enterprise,NA,73,73,1,1,1,0,0,0,0,0,0.12
+2026-10-12,ACC-12590,Trelumo Cloud,WS-5665,Trelumo – Growth,Enterprise,NA,27,27,4,4,6,2,2,9,6,0,2.24
+2026-10-12,ACC-12590,Trelumo Cloud,WS-5872,Trelumo – Payments,Enterprise,NA,85,85,3,13,20,7,5,33,16,0,13.58
+2026-10-12,ACC-12613,Fakivo Data,WS-1721,Fakivo,Team,NA,4,0,0,0,0,0,0,0,0,0,0.00
+2026-10-12,ACC-13026,Jorura Labs,WS-4848,Jorura,Business,NA,89,89,4,8,8,0,0,0,0,0,1.08
+2026-10-12,ACC-13193,Dodova Retail,WS-6769,Dodova,Team,EMEA,8,8,1,0,0,0,0,0,0,0,0.00
+2026-10-12,ACC-13459,Prexis HR,WS-1347,Prexis – Payments,Enterprise,NA,22,22,4,4,5,2,1,3,1,0,4.74
+2026-10-12,ACC-13459,Prexis HR,WS-6881,Prexis – Core,Enterprise,NA,31,31,1,0,0,0,0,0,0,0,0.00
+2026-10-12,ACC-14342,Vumade HR,WS-5909,Vumade,Enterprise,NA,38,38,3,6,11,2,1,5,2,0,11.07
+2026-10-12,ACC-14875,Fromello Logistics,WS-3257,Fromello,Team,NA,15,15,1,0,0,0,0,0,0,0,0.00
+2026-10-12,ACC-14884,Dinivo Freight,WS-3868,Dinivo – Mobile,Business,EMEA,23,23,3,3,7,3,1,5,3,0,0.76
+2026-10-12,ACC-14884,Dinivo Freight,WS-4347,Dinivo – Payments,Business,EMEA,34,34,1,1,1,1,0,0,0,0,0.07
+2026-10-12,ACC-14886,Posari Logistics,WS-8987,Posari,Business,APAC,30,30,4,11,18,5,4,14,8,1,7.47
+2026-10-12,ACC-16140,Trusova Software,WS-8704,Trusova,Team,NA,19,19,3,2,2,2,2,3,1,0,0.43
+2026-10-12,ACC-17151,Bisana Data,WS-5147,Bisana,Business,APAC,120,120,3,13,35,10,6,12,6,1,7.03
+2026-10-12,ACC-17200,Dreleri Learning,WS-4093,Dreleri,Team,EMEA,19,19,3,2,2,2,2,4,2,0,0.43
+2026-10-12,ACC-17301,Draveri Security,WS-1619,Draveri,Business,NA,34,34,1,0,0,0,0,0,0,0,0.00
+2026-10-12,ACC-17521,Drikane Retail,WS-9570,Drikane,Business,EMEA,23,23,2,3,6,2,1,6,3,0,2.10
+2026-10-12,ACC-17744,Paxello Mobility,WS-4016,Paxello,Team,NA,6,6,1,1,2,1,0,0,0,0,0.19
+2026-10-12,ACC-18216,Lusana Insurance,WS-4326,Lusana,Business,EMEA,27,27,2,3,11,5,3,10,5,1,0.64
+2026-10-12,ACC-18332,Mixeri Health,WS-3430,Mixeri – Payments,Business,NA,20,20,2,1,1,1,1,5,3,0,0.31
+2026-10-12,ACC-18332,Mixeri Health,WS-3617,Mixeri – Partner,Business,NA,54,54,1,0,0,0,0,0,0,0,0.00
+2026-10-12,ACC-18775,Virello Logistics,WS-3970,Virello,Business,NA,48,48,4,4,11,3,2,6,3,0,4.22
+2026-10-12,ACC-19467,Guxeon Learning,WS-9399,Guxeon,Business,EMEA,53,53,2,5,8,1,0,0,0,0,4.75
+2026-10-12,ACC-19999,Ovrin Health,WS-2337,Product & Research,Business,NA,64,64,3,8,12,4,1,4,2,0,0.86
+2026-10-12,ACC-20183,Quillfen Systems,WS-3426,Core Platform,Enterprise,NA,96,96,3,12,37,10,5,19,10,1,6.54
+2026-10-12,ACC-20183,Quillfen Systems,WS-3532,Developer Experience,Enterprise,NA,57,57,2,5,5,2,1,10,6,0,1.16
+2026-10-12,ACC-20183,Quillfen Systems,WS-4609,Growth,Enterprise,NA,26,26,3,1,1,0,0,0,0,0,0.20
+2026-10-12,ACC-20183,Quillfen Systems,WS-9733,Data Products,Enterprise,NA,48,48,2,3,3,0,0,0,0,0,0.65
+2026-10-12,ACC-20373,Dedari Energy,WS-7200,Dedari,Team,EMEA,21,21,0,1,1,0,0,0,0,0,0.08
+2026-10-12,ACC-20625,Sekica Commerce,WS-2743,Sekica,Team,APAC,15,15,3,4,8,1,1,2,1,0,2.05
+2026-10-12,ACC-21038,Climent Legal,WS-2849,Climent,Business,NA,41,41,3,5,24,3,2,6,3,0,1.83
+2026-10-12,ACC-21534,Nalion Commerce,WS-2306,Nalion,Team,NA,6,6,2,0,0,0,0,0,0,0,0.00
+2026-10-12,ACC-21766,Mirion Legal,WS-2897,Mirion – Payments,Business,NA,29,29,2,2,2,0,0,0,0,0,0.52
+2026-10-12,ACC-21766,Mirion Legal,WS-5224,Mirion – Platform,Business,NA,51,51,3,5,8,1,1,5,3,0,6.68
+2026-10-12,ACC-21987,Trevari Retail,WS-5546,Trevari – Data,Enterprise,NA,15,15,3,5,6,2,1,8,4,0,4.30
+2026-10-12,ACC-21987,Trevari Retail,WS-5930,Trevari – Customer,Enterprise,NA,39,39,1,2,8,3,1,9,6,0,0.92
+2026-10-12,ACC-21987,Trevari Retail,WS-8559,Trevari – Admin,Enterprise,NA,55,55,2,5,7,2,1,3,2,0,37.40
+2026-10-12,ACC-22497,Julent Bio,WS-7181,Julent,Team,NA,7,7,3,0,0,0,0,0,0,0,0.00
+2026-10-12,ACC-22681,Gruleri HR,WS-7441,Gruleri,Business,NA,42,42,3,6,8,2,1,6,3,1,2.65
+2026-10-12,ACC-24031,Braxyx Labs,WS-7799,Braxyx,Business,NA,67,67,2,10,20,5,3,12,6,0,6.32
+2026-10-12,ACC-24149,Sesota Data,WS-3580,Sesota – Platform,Business,NA,12,12,1,0,0,0,0,0,0,0,0.00
+2026-10-12,ACC-24149,Sesota Data,WS-8705,Sesota – Admin,Business,NA,23,23,2,3,3,1,1,2,1,0,2.16
+2026-10-12,ACC-24944,Tinent Freight,WS-5785,Tinent,Team,EMEA,22,22,3,6,6,1,0,0,0,0,1.97
+2026-10-12,ACC-25201,Rivade Health,WS-6819,Rivade,Business,NA,59,59,4,13,21,6,1,4,2,0,20.57
+2026-10-12,ACC-25282,Cilent Fleet,WS-3105,Cilent,Team,EMEA,14,14,3,3,13,3,1,2,1,0,1.33
+2026-10-12,ACC-25424,Jederi Analytics,WS-7983,Jederi,Business,APAC,35,35,4,5,17,7,4,18,10,0,2.51
+2026-10-12,ACC-25573,Nurivo Media,WS-9393,Nurivo,Team,APAC,11,11,2,1,1,1,1,2,1,0,0.43
+2026-10-12,ACC-25651,Rurova Retail,WS-8359,Rurova,Business,NA,65,65,1,0,0,0,0,0,0,0,0.00
+2026-10-12,ACC-25961,Dekeri Fleet,WS-1245,Dekeri,Business,APAC,26,26,2,3,8,5,5,14,7,0,3.49
+2026-10-12,ACC-27936,Gesuna Data,WS-9739,Gesuna,Business,NA,31,31,4,5,9,4,2,7,3,0,3.39
+2026-10-12,ACC-28881,Pudis Systems,WS-5734,Pudis,Business,NA,20,20,2,2,10,3,1,3,2,0,0.93
+2026-10-12,ACC-29742,Clolent Pay,WS-6628,Clolent,Team,EMEA,16,16,3,1,1,0,0,0,0,0,0.18
+2026-10-12,ACC-30795,Brireri Energy,WS-4536,Brireri,Business,EMEA,47,47,3,2,3,1,0,0,0,0,0.26
+2026-10-12,ACC-31181,Rekix Freight,WS-6132,Rekix – Ops 2,Enterprise,APAC,28,28,4,3,5,3,2,9,4,0,3.07
+2026-10-12,ACC-31181,Rekix Freight,WS-6390,Rekix – Ops,Enterprise,APAC,54,54,2,8,21,9,7,39,21,0,30.58
+2026-10-12,ACC-31181,Rekix Freight,WS-8821,Rekix – Ops 3,Enterprise,APAC,22,22,4,7,12,4,3,16,9,0,8.01
+2026-10-12,ACC-31257,Gronyx Labs,WS-1434,Gronyx – Admin,Business,EMEA,81,81,4,18,29,6,1,1,1,1,2.48
+2026-10-12,ACC-31257,Gronyx Labs,WS-8894,Gronyx – Mobile,Business,EMEA,40,40,1,0,0,0,0,0,0,0,0.00
+2026-10-12,ACC-31393,Loleon HR,WS-4383,Loleon,Business,EMEA,12,12,1,0,0,0,0,0,0,0,0.00
+2026-10-12,ACC-32132,Nunion Health,WS-6876,Nunion – Admin,Business,NA,29,29,2,1,1,0,0,0,0,0,0.13
+2026-10-12,ACC-32132,Nunion Health,WS-7291,Nunion – Mobile,Business,NA,14,14,0,0,0,0,0,0,0,0,0.00
+2026-10-12,ACC-32185,Grimade Pay,WS-7091,Grimade,Team,NA,18,18,1,0,0,0,0,0,0,0,0.00
+2026-10-12,ACC-32266,Funion Fleet,WS-8932,Funion,Team,NA,14,14,0,0,0,0,0,0,0,0,0.00
+2026-10-12,ACC-32286,Jolura Legal,WS-3268,Jolura,Enterprise,NA,61,61,4,6,12,5,4,25,14,0,4.83
+2026-10-12,ACC-32583,Lenane Bio,WS-8215,Lenane,Team,NA,15,15,2,0,0,0,0,0,0,0,0.00
+2026-10-12,ACC-32643,Bekota Travel,WS-6679,Bekota – Customer,Business,NA,82,0,0,0,0,0,0,0,0,0,0.00
+2026-10-12,ACC-32643,Bekota Travel,WS-6749,Bekota – Ops,Business,NA,16,0,3,0,0,0,0,0,0,0,0.00
+2026-10-12,ACC-33500,Drovura Legal,WS-4122,Drovura,Team,EMEA,12,12,2,1,1,1,0,0,0,0,0.14
+2026-10-12,ACC-33657,Brindlecart,WS-3020,Insights,Business,EMEA,6,6,4,2,14,7,4,40,8,2,38.47
+2026-10-12,ACC-33738,Skonade Retail,WS-3721,Skonade,Business,NA,27,27,1,1,1,0,0,0,0,0,0.25
+2026-10-12,ACC-34045,Frusivo Energy,WS-1726,Frusivo,Team,NA,21,21,0,0,0,0,0,0,0,0,0.00
+2026-10-12,ACC-35306,Lumuna Robotics,WS-9241,Lumuna,Enterprise,NA,24,24,1,0,0,0,0,0,0,0,0.00
+2026-10-12,ACC-35828,Stivane Freight,WS-1331,Stivane,Team,NA,9,9,3,1,3,2,0,0,0,0,1.43
+2026-10-12,ACC-36066,Lerivo Fleet,WS-1597,Lerivo – Growth,Enterprise,NA,37,37,5,8,13,0,0,0,0,0,22.36
+2026-10-12,ACC-36066,Lerivo Fleet,WS-4516,Lerivo – Partner,Enterprise,NA,83,83,2,5,15,6,4,18,9,0,8.59
+2026-10-12,ACC-36066,Lerivo Fleet,WS-8434,Lerivo – Admin,Enterprise,NA,39,39,4,7,14,5,2,12,7,0,4.55
+2026-10-12,ACC-37413,Masivo Freight,WS-5108,Masivo,Team,NA,15,15,0,1,1,0,0,0,0,0,0.09
+2026-10-12,ACC-37699,Bravica Fleet,WS-5338,Bravica,Team,NA,6,6,2,1,1,1,1,1,1,0,0.08
+2026-10-12,ACC-37740,Finumo Fleet,WS-9630,Finumo,Team,NA,6,6,2,1,1,0,0,0,0,0,0.15
+2026-10-12,ACC-37768,Zoryx HR,WS-4225,Zoryx – Data,Business,APAC,30,30,2,3,3,1,1,2,1,0,0.29
+2026-10-12,ACC-37768,Zoryx HR,WS-6142,Zoryx – Payments,Business,APAC,20,20,0,0,0,0,0,0,0,0,0.00
+2026-10-12,ACC-37819,Wonica Logistics,WS-5634,Wonica – Partner,Enterprise,NA,22,22,4,1,1,0,0,0,0,0,0.71
+2026-10-12,ACC-37819,Wonica Logistics,WS-6808,Wonica – Data,Enterprise,NA,39,39,4,3,8,2,0,0,0,1,2.62
+2026-10-12,ACC-37819,Wonica Logistics,WS-8361,Wonica – Ops,Enterprise,NA,39,39,3,6,9,3,1,3,2,0,3.37
+2026-10-12,ACC-37854,Moris Freight,WS-5794,Moris – Growth,Enterprise,EMEA,39,39,3,5,5,1,0,0,0,0,1.75
+2026-10-12,ACC-37854,Moris Freight,WS-7610,Moris – Payments,Enterprise,EMEA,38,38,3,5,5,3,2,11,7,0,11.12
+2026-10-12,ACC-37918,Tesumo Labs,WS-8309,Tesumo,Business,NA,46,46,4,9,22,7,2,8,5,0,9.63
+2026-10-12,ACC-38083,Rumis Analytics,WS-6421,Rumis – Core,Enterprise,EMEA,39,39,3,4,7,3,2,9,6,1,1.20
+2026-10-12,ACC-38083,Rumis Analytics,WS-7782,Rumis – Data,Enterprise,EMEA,61,61,4,14,24,4,3,24,14,0,3.62
+2026-10-12,ACC-38083,Rumis Analytics,WS-9504,Rumis – Platform,Enterprise,EMEA,65,65,4,7,14,2,2,14,7,0,2.96
+2026-10-12,ACC-38658,Mikari Legal,WS-3076,Mikari,Business,APAC,24,24,1,0,0,0,0,0,0,0,0.00
+2026-10-12,ACC-38781,Kettlewick,WS-6165,Kettlewick,Team,NA,12,12,3,5,6,3,2,2,1,0,0.65
+2026-10-12,ACC-39253,Wexion Travel,WS-9565,Wexion,Business,EMEA,33,33,2,3,4,0,0,0,0,0,0.61
+2026-10-12,ACC-39513,Zusana Health,WS-6326,Zusana,Business,NA,17,17,1,0,0,0,0,0,0,0,0.00
+2026-10-12,ACC-39531,Skeveri Labs,WS-1915,Skeveri – Partner,Enterprise,EMEA,28,28,4,6,11,6,5,32,16,0,7.22
+2026-10-12,ACC-39531,Skeveri Labs,WS-8781,Skeveri – Customer,Enterprise,EMEA,17,17,2,1,1,1,0,0,0,0,3.59
+2026-10-12,ACC-39703,Namumo Cloud,WS-1894,Namumo,Business,NA,39,39,4,8,11,3,2,2,1,0,4.65
+2026-10-12,ACC-39738,Faruna Energy,WS-4712,Faruna – Ops,Business,EMEA,29,0,1,0,0,0,0,0,0,0,0.00
+2026-10-12,ACC-39738,Faruna Energy,WS-7351,Faruna – Customer,Business,EMEA,77,0,2,0,0,0,0,0,0,0,0.00
+2026-10-12,ACC-39986,Wunis Media,WS-4165,Wunis,Business,NA,43,43,3,4,26,8,4,16,9,0,8.53
+2026-10-12,ACC-39995,Miroro Analytics,WS-4966,Miroro,Team,EMEA,18,18,0,0,0,0,0,0,0,0,0.00
+2026-10-12,ACC-40679,Bruxivo Security,WS-8290,Bruxivo,Team,NA,16,16,2,0,0,0,0,0,0,0,0.00
+2026-10-12,ACC-40747,Skomivo Energy,WS-4306,Skomivo,Team,EMEA,16,16,3,3,5,2,1,1,1,0,1.36
+2026-10-12,ACC-40937,Neroro Learning,WS-6037,Neroro,Business,NA,35,35,2,5,5,1,0,0,0,0,1.02
+2026-10-12,ACC-41384,Pesota Cloud,WS-6945,Pesota,Business,NA,21,21,1,0,0,0,0,0,0,0,0.00
+2026-10-12,ACC-41464,Tresota Health,WS-3208,Tresota,Business,NA,28,28,2,3,4,2,0,0,0,0,1.45
+2026-10-12,ACC-41664,Rolana Analytics,WS-5021,Rolana,Team,NA,19,19,0,0,0,0,0,0,0,0,0.00
+2026-10-12,ACC-42157,Trolumo Legal,WS-2190,Trolumo,Business,NA,36,36,3,2,3,0,0,0,0,0,0.60
+2026-10-12,ACC-42359,Drereon HR,WS-5982,Drereon – Platform,Enterprise,NA,23,23,4,4,6,3,3,16,10,0,4.98
+2026-10-12,ACC-42359,Drereon HR,WS-7284,Drereon – Mobile,Enterprise,NA,67,67,3,2,6,1,1,6,4,0,4.27
+2026-10-12,ACC-42359,Drereon HR,WS-8545,Drereon – Data,Enterprise,NA,51,51,2,4,4,0,0,0,0,0,2.52
+2026-10-12,ACC-42565,Nidari Cloud,WS-9520,Nidari,Business,APAC,22,22,2,1,1,1,0,0,0,0,0.10
+2026-10-12,ACC-43188,Givari Data,WS-1688,Givari,Team,EMEA,10,10,1,0,0,0,0,0,0,0,0.00
+2026-10-12,ACC-43487,Tarrow Freight,WS-4850,Carrier Platform,Business,NA,22,0,2,0,0,0,0,0,0,0,0.00
+2026-10-12,ACC-43487,Tarrow Freight,WS-8701,Product,Business,NA,58,0,3,0,0,0,0,0,0,0,0.00
+2026-10-12,ACC-43902,Zaseri Bio,WS-5341,Zaseri – Customer,Enterprise,NA,36,36,1,0,0,0,0,0,0,0,0.00
+2026-10-12,ACC-43902,Zaseri Bio,WS-9248,Zaseri – Platform,Enterprise,NA,70,70,2,11,14,1,0,0,0,0,9.05
+2026-10-12,ACC-43902,Zaseri Bio,WS-9642,Zaseri – Core,Enterprise,NA,56,56,2,5,9,4,4,26,16,0,1.01
+2026-10-12,ACC-44063,Trenuna Mobility,WS-1214,Trenuna – Admin,Enterprise,NA,46,46,1,2,3,1,1,4,2,0,1.28
+2026-10-12,ACC-44063,Trenuna Mobility,WS-3358,Trenuna – Partner,Enterprise,NA,56,56,3,6,9,4,3,15,9,0,1.05
+2026-10-12,ACC-44063,Trenuna Mobility,WS-6620,Trenuna – Core,Enterprise,NA,51,51,4,8,27,7,5,25,16,0,5.26
+2026-10-12,ACC-44430,Skixura Health,WS-2312,Skixura,Team,NA,18,18,1,1,2,0,0,0,0,0,0.17
+2026-10-12,ACC-44687,Oxbury Mobility,WS-2718,Rider App,Business,EMEA,38,38,2,4,6,1,0,0,0,0,0.36
+2026-10-12,ACC-44687,Oxbury Mobility,WS-6654,Fleet Ops Tools,Business,EMEA,26,26,1,0,0,0,0,0,0,0,0.00
+2026-10-12,ACC-44844,Daseri Bio,WS-1549,Daseri,Team,EMEA,18,18,0,0,0,0,0,0,0,0,0.00
+2026-10-12,ACC-44936,Zavota Retail,WS-7429,Zavota,Team,EMEA,17,17,2,2,11,4,2,4,2,0,1.66
+2026-10-12,ACC-45102,Bavade Commerce,WS-7712,Bavade,Team,NA,7,7,1,1,2,2,0,0,0,0,0.08
+2026-10-12,ACC-45738,Zaxeri Pay,WS-7885,Zaxeri – Platform,Business,APAC,88,88,3,9,19,7,5,11,7,0,7.06
+2026-10-12,ACC-45738,Zaxeri Pay,WS-8396,Zaxeri – Core,Business,APAC,25,25,3,0,0,0,0,0,0,0,0.00
+2026-10-12,ACC-45958,Corvantis,WS-2018,Payments Product,Enterprise,NA,72,72,4,18,31,9,7,34,18,0,1.82
+2026-10-12,ACC-45958,Corvantis,WS-3564,Risk & Compliance,Enterprise,NA,28,28,3,5,19,6,2,6,3,0,3.49
+2026-10-12,ACC-45958,Corvantis,WS-8423,Merchant Experience (MX),Enterprise,NA,44,44,4,9,29,8,7,50,26,1,21.80
+2026-10-12,ACC-46650,Dasoro Systems,WS-7954,Dasoro,Team,NA,6,6,1,0,0,0,0,0,0,0,0.00
+2026-10-12,ACC-46791,Rinica Energy,WS-3540,Rinica,Business,EMEA,17,17,3,2,2,1,0,0,0,0,0.13
+2026-10-12,ACC-48082,Clinari Labs,WS-8394,Clinari,Business,NA,18,18,1,0,0,0,0,0,0,0,0.00
+2026-10-12,ACC-48298,Saxana Robotics,WS-3429,Saxana,Enterprise,APAC,39,39,3,6,15,5,2,3,2,0,1.17
+2026-10-12,ACC-48303,Comeon Analytics,WS-2020,Comeon – Admin,Business,EMEA,74,74,3,10,28,10,3,13,6,1,12.66
+2026-10-12,ACC-48303,Comeon Analytics,WS-4334,Comeon – Data,Business,EMEA,32,32,3,2,2,0,0,0,0,0,0.18
+2026-10-12,ACC-48787,Mukana Robotics,WS-1302,Mukana,Business,EMEA,23,23,2,3,4,1,0,0,0,0,0.33
+2026-10-12,ACC-48934,Pocketloom,WS-7670,Pocketloom,Team,APAC,9,9,0,0,0,0,0,0,0,0,0.00
