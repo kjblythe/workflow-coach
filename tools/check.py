@@ -112,7 +112,8 @@ for md in public_md:
         continue
     text = re.sub(r'```.*?```', '', md.read_text(), flags=re.S)
     text = re.sub(r'`[^`\n]*`', '', text)  # examples in inline code aren't links
-    targets = re.findall(r'\]\(([^)\s]+)\)', text)
+    targets = re.findall(r'\]\(([^)\s<]+)\)', text)
+    targets += re.findall(r'\]\(<([^>]+)>\)', text)  # a link whose target has spaces
     targets += re.findall(r'(?:src|srcset|href)="([^"]+)"', text)
     for t in targets:
         counts['links'] += 1
@@ -206,7 +207,8 @@ for f in sorted(plugin_dir.rglob('*')):
                     'find the type at run time instead')
 
 # 6. Sources ------------------------------------------------------------------------------------
-LEAK_NAME = re.compile(r'answer|scenario|rubric|grading|planted|\.(log|err|jsonl?)$', re.I)
+LEAK_NAME = re.compile(r'answer[-_ ]?key|^scenario\.md$|rubric|grading|planted|\.(log|err|jsonl?)$', re.I)
+TEXT_SUFFIXES = {'.md', '.txt', '.csv', '.svg', '.html', '.css'}  # the scan below can read these
 LEAKS = [
     (re.compile(r'answer[ -]key|planted|rubric|grader|grading|seeded (?:error|problem)', re.I), 'scenario design'),
     (re.compile(r'\b(?:claude|anthropic|workflow[ -]coach)\b', re.I), 'the plugin or its maker'),
@@ -215,7 +217,9 @@ LEAKS = [
 ]
 home_text = home.read_text() if home.is_file() else ''
 readme_text = (ROOT / 'README.md').read_text() if (ROOT / 'README.md').is_file() else ''
-for sample in sorted(p for p in SAMPLES.iterdir() if p.is_dir()):
+if not SAMPLES.is_dir():
+    problem('sources: docs/samples/ is missing')
+for sample in sorted(p for p in SAMPLES.iterdir() if p.is_dir()) if SAMPLES.is_dir() else []:
     src = sample / 'sources'
     name = sample.name
     if not (src / 'README.md').is_file():
@@ -233,6 +237,9 @@ for sample in sorted(p for p in SAMPLES.iterdir() if p.is_dir()):
         counts['source files'] += 1
         if LEAK_NAME.search(f.name):
             problem(f'sources: {rel}: the name looks like a scenario, answer or log file')
+        if f.suffix.lower() not in TEXT_SUFFIXES:
+            problem(f'sources: {rel}: not a text file, so it can\'t be scanned; look at it, then add its type')
+            continue
         if f == src / 'README.md':
             continue  # written for the reader, so it names the plugin
         for n, line in enumerate(f.read_text(errors='replace').splitlines(), 1):
