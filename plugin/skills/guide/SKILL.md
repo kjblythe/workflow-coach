@@ -240,6 +240,8 @@ Each is called when installed; without it, guide does the same work itself:
 - a research-study planning skill, when one is installed and the deliverable is a research study;
 - `data:validate-data` inside reviews of an analysis (the check skill calls it).
 
+The `data:` and `design:` skills come from Anthropic's optional `data` and `design` plugins, in the `anthropics/knowledge-work-plugins` marketplace.
+
 ## Reference files
 
 Read each file once, when its step starts, and only the ones that step needs: every file read stays in

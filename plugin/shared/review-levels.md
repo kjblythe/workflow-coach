@@ -29,8 +29,8 @@ own.
 - Before any review, say in one plain line what's happening: "A fresh reviewer is taking a quick look at
   the plan. Say skip to skip it." No level names or reviewer labels in the chat; labels like "helper
   agent, effort not pinned" belong in a saved report.
-- The user can cancel any review except the one at a gate; for that, say in one line that the gate needs
-  it and takes two to three minutes, then run it.
+- The user can cancel any review. At a gate, first say in one line that it takes two to three minutes;
+  if they still ask, skip it and say plainly, in one line, what was skipped.
 
 ## Who reviews
 
@@ -103,3 +103,5 @@ Call these when installed; otherwise run the same check with a fresh helper agen
 - `design:accessibility-review` at milestones
 - `data:validate-data` for analyses
 - `/code-review` for the code inside a build
+
+The `data:` and `design:` skills come from Anthropic's optional `data` and `design` plugins, in the `anthropics/knowledge-work-plugins` marketplace.
