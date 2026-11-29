@@ -439,7 +439,7 @@ async function main() {
   await cdp('Target.closeTarget', { targetId: solo.targetId });
 
   await preview(port);
-  await hosted(port, beats);
+  await hosted(beats);
   await linked();
   report();
 }
@@ -451,7 +451,7 @@ async function main() {
    server counts as a local preview, never hosted). Like a claude.ai Artifact's frame, the host passes
    on no referrer, allows copying to the clipboard, and keeps any window it opens in its sandbox; it
    refuses pop-ups unless ?popups=1 and full screen always. */
-async function hosted(port, beats) {
+async function hosted(beats) {
   const deckAt = 'https://deck.test/index.html?host-token=a%2Fb';
   onPaused = (p) => answer(p, fromFolder(DECK, p.request.url));
   await cdp('Fetch.enable', { patterns: [{ urlPattern: 'https://deck.test/*' }] });
@@ -656,17 +656,19 @@ async function preview(port) {
   try {
     writeFileSync(join(dir, 'pane.html'), frame(pathToFileURL(join(DECK, 'index.html')).href + '#1'));
     const win = await openWindow(pathToFileURL(join(dir, 'pane.html')).href, { focus: false });
-    let seen = null;
+    let seen = null, world = null;
     for (let k = 0; k < 50 && !seen; k++) {
       await sleep(100);
       try {
-        const tree = await cdp('Page.getFrameTree', {}, win.sessionId);
-        const child = (tree.frameTree.childFrames || [])[0];
-        if (!child) continue;
-        const { executionContextId } = await cdp('Page.createIsolatedWorld', { frameId: child.frame.id, worldName: 'preview-check' }, win.sessionId);
-        const r = await cdp('Runtime.evaluate', { expression: `document.querySelector('.stage') && document.querySelector('.help') ? ${LOOK} : ''`, contextId: executionContextId, returnByValue: true }, win.sessionId);
+        if (!world) {
+          const tree = await cdp('Page.getFrameTree', {}, win.sessionId);
+          const child = (tree.frameTree.childFrames || [])[0];
+          if (!child || !child.frame.url.startsWith('file:')) continue;
+          world = (await cdp('Page.createIsolatedWorld', { frameId: child.frame.id, worldName: 'preview-check' }, win.sessionId)).executionContextId;
+        }
+        const r = await cdp('Runtime.evaluate', { expression: `document.querySelector('.stage') && document.querySelector('.help') ? ${LOOK} : ''`, contextId: world, returnByValue: true }, win.sessionId);
         if (r.result && r.result.value) seen = JSON.parse(r.result.value);
-      } catch (e) { /* still loading */ }
+      } catch (e) { world = null; /* still loading: the frame's document was replaced */ }
     }
     await settle(800);
     if (!seen) fail('preview', 'the deck did not load from file: inside the preview page');

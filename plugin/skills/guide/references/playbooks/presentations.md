@@ -188,7 +188,7 @@ Then the hand-over tells the presenter, in plain words:
   ```
 
   When the presenter is someone other than the author, they won't have the deck's folder: give the
-  one-line form instead, which needs none. First quit Chrome completely (Cmd-Q; the setting applies
+  one-line form instead, which needs none. First quit the browser completely (Cmd-Q; the setting applies
   only when it starts), then run, in its own code block (`Microsoft Edge` in place of `Google Chrome`
   for Edge):
 

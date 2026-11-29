@@ -86,6 +86,7 @@ def fonts(deck_dir):
 
 
 PAGE = re.compile(rb"/Type\s*/Page(?![A-Za-z])")
+COUNT = re.compile(rb"/Type\s*/Pages\b[^>]*?/Count\s+(\d+)|/Count\s+(\d+)[^>]*?/Type\s*/Pages\b", re.S)
 
 
 def print_pages(deck_dir, slides):
@@ -105,6 +106,11 @@ def print_pages(deck_dir, slides):
     if not data.startswith(b"%PDF"):
         return "FAIL print: the browser wrote no PDF (print the deck by hand: README, Export a PDF)"
     n = len(PAGE.findall(data))
+    if not n:                      # page objects packed into object streams: read the page tree's count
+        m = COUNT.search(data)
+        n = int(m.group(1) or m.group(2)) if m else 0
+    if not n:
+        return "FAIL print: the PDF's pages could not be counted (open it and count them by hand)"
     if n != slides:
         return (f"FAIL print: the PDF has {n} page{'s' if n != 1 else ''} for {slides} slide{'s' if slides != 1 else ''}; "
                 f"each slide must print on exactly one page (look for an element outside the slides that prints, "

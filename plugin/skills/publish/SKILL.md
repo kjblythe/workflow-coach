@@ -147,7 +147,7 @@ setup, guide and check skills.
      ```
 
      When the presenter is someone other than the author, they won't have that folder: give them
-     the one-line form instead, which needs none. First quit Chrome completely (Cmd-Q; the setting
+     the one-line form instead, which needs none. First quit the browser completely (Cmd-Q; the setting
      applies only when it starts), then run, in its own code block, `Microsoft Edge` in place of
      `Google Chrome` for Edge:
 
