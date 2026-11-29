@@ -187,10 +187,20 @@ Then the hand-over tells the presenter, in plain words:
   bash "<deck folder>/present.sh" chrome "<the link>"
   ```
 
+  When the presenter is someone other than the author, they won't have the deck's folder: give the
+  one-line form instead, which needs none. First quit Chrome completely (Cmd-Q; the setting applies
+  only when it starts), then run, in its own code block (`Microsoft Edge` in place of `Google Chrome`
+  for Edge):
+
+  ```bash
+  open -na "Google Chrome" --args --disable-backgrounding-occluded-windows "<the link>"
+  ```
+
   Say why: macOS stops drawing a browser window it counts as hidden (on another screen or Space,
   covered, or shared on a call), so the room sees a frozen slide while the presenter view still says
-  it's in step, and this reopens the browser with that turned off. Say when to quit: it quits the open
-  browser first (it asks), and the setting lasts until the browser quits, so quit it after the talk.
+  it's in step, and this reopens the browser with that turned off. Say when to quit: `present.sh`
+  quits the open browser first (it asks; with the one-line form the presenter quits it), and the
+  setting lasts until the browser quits, so quit it after the talk.
   And one more step: drag the audience tab out into a window of its own, then move that window to the
   room's screen.
 
