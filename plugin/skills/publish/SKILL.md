@@ -106,6 +106,12 @@ setup, guide and check skills.
    `link "<copy folder>" "<the link>"`, then publish again to that `url` with the same files. It is
    the same yes, and the link stays the same. When publishing again, run `link` after `make` and
    before the one publish, since `make` starts the copy afresh.
+   **A `claude.ai/code/artifact/` link** is refused by `link`, which takes only the
+   `claude.ai/artifact/<id>` form, the one tested as a page's own. Then the link can't be written
+   in: don't publish again, since the page as published is complete. Its presenter view still works,
+   opened from a second tab at the deck's own link with `#presenter` at the end. In step 6, skip the
+   P check and open the second tab that way; in step 7, give that `#presenter` link, and say that
+   pressing **Presenter view** or P on this link only shows a notice saying the same.
    **Publishing again** (the page has a link in the README, `CLAUDE.md` or this session): read that
    artifact and list its files first, then publish to its `url` with every file in the copy, and `null`
    for each published file the copy no longer has, so nothing old stays readable at the link. Name each
