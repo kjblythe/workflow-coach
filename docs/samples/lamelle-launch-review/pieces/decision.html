@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Decision</title>
+<meta name="description" content="Lamelle, Synthesis launch review: the decision. The launch-readiness checklist resolves check by check, and the January date gives way to Q2.">
+<style>
+:root{--sans:"Instrument Sans","Helvetica Neue",Arial,sans-serif;--mono:"Azeret Mono",Menlo,Consolas,monospace}
+html,body{margin:0;background:#15171c;font-family:var(--sans)}
+.wrap{width:1600px;transform-origin:0 0}
+.slide{position:relative;width:1600px;height:900px;overflow:hidden;font-family:var(--sans);
+  --ink:#1B1E25;--ink2:#4A4F5C;--cap:#5E6370;--win:#FFFFFF;--winHi:#FFF7F8;--hair:#D3D8E2;--bar:#D2D7E0;--sunk:#E4E7EE;
+  --on:#8C1237;--onGlow:rgba(200,35,76,.45);--off:#C9CDD5;--cone:rgba(255,190,204,.55);--coneEdge:rgba(200,35,76,0);
+  --pDim:#C3C8D1;--pDim2:#A9AFBA;--pLit1:#F27896;--pLit2:#B5163F;--pGlow:rgba(200,35,76,.45);--shelf:rgba(27,30,37,.10);
+  --gridl:rgba(92,107,133,.10);--watch:#87570E;--labBg:rgba(255,255,255,.82);--garnetL:#C8234C;
+  background:radial-gradient(ellipse 980px 760px at 1120px 420px,#FFFFFF 0%,#EEF0F4 52%,#E0E3EA 100%);color:var(--ink)}
+.slide[data-theme="dark"]{--ink:#F3F1F4;--ink2:#E3D8DD;--cap:#D2C2CA;--win:#4A1D35;--winHi:#56223F;--hair:rgba(255,255,255,.11);--bar:rgba(255,255,255,.20);--sunk:rgba(255,255,255,.08);
+  --on:#FF8FA6;--onGlow:rgba(255,143,166,.8);--off:rgba(255,255,255,.18);--cone:rgba(255,170,190,.30);--coneEdge:rgba(255,143,166,0);
+  --pDim:rgba(255,255,255,.16);--pDim2:rgba(255,255,255,.08);--pLit1:#FFFFFF;--pLit2:#FF9DB3;--pGlow:rgba(255,143,166,.75);--shelf:rgba(0,0,0,.25);
+  --gridl:rgba(255,201,207,.07);--watch:#E0A443;--labBg:rgba(58,20,40,.78);--garnetL:#FF8FA6;
+  background:radial-gradient(ellipse 1000px 780px at 1120px 420px,#7A1640 0%,#561934 38%,#3A1428 70%,#280D1B 100%)}
+.grid{position:absolute;left:640px;top:0;right:0;bottom:0;background-image:linear-gradient(var(--gridl) 1px,transparent 1px),linear-gradient(90deg,var(--gridl) 1px,transparent 1px);background-size:24px 24px;
+  -webkit-mask-image:radial-gradient(ellipse 55% 60% at 52% 50%,#000 30%,transparent 88%);mask-image:radial-gradient(ellipse 55% 60% at 52% 50%,#000 30%,transparent 88%)}
+.words{position:absolute;left:96px;top:120px;width:470px;z-index:3}
+.eyebrow{margin:0;font:500 14px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--cap)}
+.status{display:inline-flex;align-items:center;gap:9px;margin:28px 0 0;height:34px;padding:0 15px 0 12px;border-radius:17px;font:600 14px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--watch);box-shadow:inset 0 0 0 1.5px var(--watch)}
+.status svg{width:13px;height:13px;display:block}
+.title{margin:22px 0 0;font:600 68px/1.03 var(--sans);font-stretch:87.5%;letter-spacing:-.02em;text-wrap:balance}
+.lead{margin:26px 0 0;font:400 23px/1.5 var(--sans);color:var(--ink2)}
+.hero{position:absolute;left:96px;top:572px;display:flex;align-items:baseline;gap:18px;z-index:3}
+.hero .v{font:600 92px/1 var(--sans);font-stretch:87.5%;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.hero .u{font:400 20px/1.4 var(--sans);color:var(--ink2)}.hero .u b{font-weight:600;color:var(--ink)}
+.source{position:absolute;left:96px;width:540px;bottom:62px;margin:0;font:500 12px/1.55 var(--mono);letter-spacing:.04em;color:var(--cap);z-index:3}
+.foot{position:absolute;left:96px;right:96px;bottom:22px;display:flex;justify-content:space-between;align-items:center;z-index:3}
+.foot .mk{width:32px;height:32px;display:block}.foot .num{font:500 13px var(--mono);letter-spacing:.08em;color:var(--cap)}
+/* the product: Connect your sources */
+.panel{position:absolute;left:0;top:0;width:400px;border-radius:14px;transform-origin:50% 0;background:linear-gradient(180deg,var(--winHi),var(--win));z-index:2;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 0 0 1px var(--hair),0 30px 60px -24px rgba(90,15,46,.38)}
+.slide[data-theme="dark"] .panel{box-shadow:inset 0 1px 0 rgba(255,201,207,.35),0 0 0 1px rgba(255,177,185,.22),0 30px 70px -24px rgba(10,2,6,.7)}
+.panel .hd{padding:18px 20px 12px;border-bottom:1px solid var(--hair)}
+.panel .hd b{display:block;font:600 19px var(--sans);font-stretch:87.5%;color:var(--ink)}
+.panel .hd span{display:block;margin-top:4px;font:500 11.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--cap)}
+.src{display:flex;align-items:center;gap:12px;height:46px;padding:0 20px;border-bottom:1px solid var(--hair)}
+.src:last-child{border-bottom:0}
+.src .ic{width:24px;height:24px;border-radius:6px;background:var(--sunk);display:grid;place-items:center;color:var(--cap)}
+.src .nm{flex:1;font:500 16px var(--sans);color:var(--ink)}
+.tg{position:relative;width:38px;height:22px;border-radius:11px;background:var(--off)}
+.tg i{position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.tg .fill{position:absolute;inset:0;border-radius:11px;background:var(--on);opacity:0;box-shadow:0 0 14px var(--onGlow)}
+.wlab{position:absolute;font:600 13px/1.3 var(--mono);padding:6px 10px;border-radius:8px;background:var(--labBg);letter-spacing:.07em;text-transform:uppercase;color:var(--ink);white-space:nowrap;text-align:center;z-index:3}
+.wlab small{display:block;font:500 12px var(--mono);letter-spacing:.04em;text-transform:none;color:var(--cap);margin-top:2px}
+.pct{position:absolute;font:600 64px/1 var(--sans);font-stretch:87.5%;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--ink);text-align:center;width:200px;z-index:3}
+.pct small{display:block;font:500 12.5px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--cap);margin-top:8px}
+svg.stage{position:absolute;left:0;top:0;width:1600px;height:900px;overflow:visible;z-index:1}
+.ctl{height:84px;display:flex;align-items:center;gap:14px;padding:0 32px;background:#1d2028}
+.ctl button{font:600 15px var(--sans);color:#fff;background:#8C1237;border:0;border-radius:8px;height:44px;padding:0 18px;cursor:pointer}
+.ctl button.g{background:transparent;color:#e9eaee;border:1px solid #4a4f5c}
+.ctl input{flex:1;accent-color:#C8234C}.ctl .time{font:500 15px var(--mono);color:#e9eaee;width:70px;text-align:right}
+
+.ck{position:absolute;left:700px;top:96px;width:820px;width:780px;border-radius:16px;background:linear-gradient(180deg,var(--winHi),var(--win));z-index:2;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 0 0 1px var(--hair),0 30px 60px -24px rgba(90,15,46,.38),0 60px 120px -60px rgba(58,20,40,.35)}
+.slide[data-theme="dark"] .ck{box-shadow:inset 0 1px 0 rgba(255,201,207,.35),0 0 0 1px rgba(255,177,185,.22),0 30px 70px -24px rgba(10,2,6,.7),0 0 90px -30px rgba(229,72,111,.35)}
+.ck .hd{display:flex;align-items:center;justify-content:space-between;padding:20px 26px;border-bottom:1px solid var(--hair)}
+.ck .hd b{font:600 22px var(--sans);font-stretch:87.5%}
+.ck .hd span{font:500 11.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--cap)}
+.row{display:grid;grid-template-columns:150px 1fr auto;align-items:center;gap:18px;padding:0 26px;height:98px;border-bottom:1px solid var(--hair);position:relative}
+.row .chipw{position:relative;height:30px}
+.row .chip{position:absolute;left:0;top:0;display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 13px 0 11px;border-radius:15px;font:600 12.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.row .chip svg{width:12px;height:12px}
+.row .chip.pend{color:var(--cap);box-shadow:inset 0 0 0 1.2px var(--hair)}
+.row .what{font:500 22px/1.25 var(--sans);color:var(--ink)}
+.row .what small{display:block;margin-top:3px;font:500 12px var(--mono);letter-spacing:.03em;color:var(--cap)}
+.row .fig{font:600 30px var(--sans);font-stretch:87.5%;font-variant-numeric:tabular-nums;color:var(--ink);text-align:right}
+.row .fig small{display:block;font:500 11.5px var(--mono);letter-spacing:.04em;color:var(--cap);margin-top:2px}
+.row .scan{position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--garnetL);opacity:0;box-shadow:0 0 14px var(--garnetL)}
+.ft{display:flex;align-items:center;gap:16px;padding:18px 26px}
+.ft .lab{font:500 11.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--cap)}
+.ft .date{position:relative;height:40px;min-width:170px;border-radius:10px;box-shadow:inset 0 0 0 1px var(--hair);background:var(--sunk);display:flex;align-items:center;padding:0 14px;font:600 18px var(--sans);font-stretch:87.5%;color:var(--ink)}
+.ft .date .old,.ft .date .new{position:absolute;left:14px}
+.ft .date .old::after{content:"";position:absolute;left:-3px;right:-3px;top:50%;height:2px;background:var(--ink);transform-origin:0 50%;transform:scaleX(var(--strike,0))}
+.ft .sp{flex:1}
+.ft .go{height:44px;padding:0 22px;border-radius:11px;display:flex;align-items:center;font:600 16px var(--sans);color:#fff;background:#8C1237}
+.props{position:absolute;left:96px;top:470px;width:520px;display:grid;gap:14px;z-index:3}
+.prop{display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:baseline}
+.prop i{font:600 13px var(--mono);font-style:normal;color:var(--cap)}
+.prop b{display:block;font:600 21px/1.2 var(--sans);font-stretch:87.5%;color:var(--ink)}
+.prop span{display:block;margin-top:3px;font:400 16px/1.4 var(--sans);color:var(--ink2)}
+@media (prefers-reduced-motion:reduce){.ctl{display:none}}
+</style><style>@font-face{font-family:"Instrument Sans";font-style:normal;font-weight:400 700;font-stretch:75% 100%;font-display:block;src:url("../fonts/instrument-sans-latin.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Instrument Sans";font-style:normal;font-weight:400 700;font-stretch:75% 100%;font-display:block;src:url("../fonts/instrument-sans-latin-ext.woff2") format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Azeret Mono";font-style:normal;font-weight:400 600;font-display:block;src:url("../fonts/azeret-mono-latin.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Azeret Mono";font-style:normal;font-weight:400 600;font-display:block;src:url("../fonts/azeret-mono-latin-ext.woff2") format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap">
+<div class="slide" id="slide">
+  <div class="grid"></div>
+  <div class="ck" id="ck">
+    <div class="hd"><b>Launch readiness · Synthesis GA</b><span>Exec review · Nov 19, 2026</span></div>
+    <div id="rows"></div>
+    <div class="ft"><span class="lab">GA date</span><span class="date"><span class="old" id="old">Jan 26, 2027</span><span class="new" id="new" style="opacity:0">Q2 2027</span></span><span class="sp"></span><span class="go" id="go">Launch to every plan</span></div>
+  </div>
+  <div class="words">
+    <p class="eyebrow" data-in="0">Synthesis launch review · The decision</p>
+    <h1 class="title" data-in="80">Not January. Q2, once accuracy holds.</h1>
+  </div>
+  <div class="props" id="props">
+    <div class="prop" data-in="7000"><i>01</i><div><b>Launch in Q2, not January</b><span>Fix exact-line citations and customer counts first; tell Sales by Dec 23.</span></div></div>
+    <div class="prop" data-in="7200"><i>02</i><div><b>Don’t price per editor seat yet</b><span>Run a randomised test of per-workspace pricing; viewers get the value.</span></div></div>
+    <div class="prop" data-in="7400"><i>03</i><div><b>The first 90 days must show</b><span>Flags under 2% every week, 2+ sources at setup, 30% of seats active.</span></div></div>
+  </div>
+  <p class="source" data-in="7600">Figures: customer workspaces, beta weeks 1–10 (Synthesis exports and price test, Oct 2026). Proposals are the review’s, for the exec team to decide. Checklist shown with placeholder layout.</p>
+  <div class="foot"><img class="mk" src="../media/lamelle-mark-small.svg" alt="Lamelle"></div>
+</div>
+<div class="ctl"><button id="replay">Replay</button><button class="g" id="skip">Skip</button><button class="g" id="theme">Light / dark</button><input id="scrub" type="range" min="0" max="8200" step="10" value="0"><span class="time" id="time">0.0 s</span></div>
+</div>
+<script>
+const Q=new URLSearchParams(location.search), DARK=Q.get('theme')==='dark'||location.hash==='#dark';
+document.getElementById('slide').dataset.theme=DARK?'dark':'light';
+const ST={ready:['Ready',DARK?'#4FBF86':'#1E7B4F','<path d="M2 7.5l3.2 3.2L12 3.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'],
+  notyet:['Not yet',DARK?'#E0A443':'#87570E','<path d="M7 1.8l5.6 10H1.4z" fill="currentColor"/>'],
+  blocked:['Blocked',DARK?'#F3F1F4':'#1B1E25','<rect x="2" y="2" width="10" height="10" rx="1.2" fill="currentColor"/>'],
+  unclear:['Can’t tell',DARK?'#B3A4AC':'#5E6370','<rect x="2" y="6" width="10" height="2.2" rx="1.1" fill="currentColor"/>'],
+  watch:['Watch',DARK?'#E0A443':'#87570E','<path d="M7 1.8l5.6 10H1.4z" fill="currentColor"/>']};
+const ROWS=[['ready','People who start, stay','Active in their 4th week','56%','target 40%'],
+  ['notyet','Enough people start','Seats active in the best week','19.8%','target 30%'],
+  ['blocked','Briefs cite their evidence','Briefs flagged by users','3.8%','limit 2%'],
+  ['unclear','We know the right price','Price test confounded by region','—','retest'],
+  ['watch','Cost stays covered','Workspaces costing over $8 a seat','8','of 144']];
+const rowsEl=document.getElementById('rows'), R=[];
+ROWS.forEach(([k,what,sub,fig,fs])=>{const [w,c,ic]=ST[k]; const d=document.createElement('div'); d.className='row';
+  const solid=k==='blocked'&&!DARK;
+  d.innerHTML=`<span class="scan"></span><span class="chipw"><span class="chip pend"><svg viewBox="0 0 14 14"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Checking</span>
+   <span class="chip st" style="opacity:0;color:${solid?'#EEF0F4':c};${solid?'background:'+c:'box-shadow:inset 0 0 0 1.5px '+c+'88'}"><svg viewBox="0 0 14 14">${ic}</svg>${w}</span></span>
+   <span class="what">${what}<small>${sub}</small></span><span class="fig">${fig}<small>${fs}</small></span>`;
+  rowsEl.appendChild(d); R.push({d,pend:d.querySelector('.pend'),st:d.querySelector('.st'),scan:d.querySelector('.scan'),fig:d.querySelector('.fig')});});
+const END=8200, T={in:300,check:1300,step:700,date:5200,go:5500};
+const clamp=x=>Math.max(0,Math.min(1,x)), p=(t,s,d)=>clamp((t-s)/d), ease=x=>1-Math.pow(1-x,3);
+const reg=t=>{const c=[.2,.7,.1,1];let lo=0,hi=1;for(let k=0;k<22;k++){const m=(lo+hi)/2,bx=3*c[0]*m*(1-m)**2+3*c[2]*m*m*(1-m)+m**3;bx<t?lo=m:hi=m;}const m=(lo+hi)/2;return 3*c[1]*m*(1-m)**2+3*c[3]*m*m*(1-m)+m**3;};
+const ins=[...document.querySelectorAll('[data-in]')], ck=document.getElementById('ck'), old=document.getElementById('old'), nw=document.getElementById('new'), go=document.getElementById('go');
+function render(t){
+  ins.forEach(e=>{const k=ease(p(t,+e.dataset.in,520));e.style.opacity=k;e.style.transform=`translate(${(1-k)*-8}px,${(1-k)*-8}px)`;});
+  const a=reg(p(t,T.in,700)); ck.style.opacity=Math.min(1,a*1.4); ck.style.transform=`translate(${(1-a)*-24}px,${(1-a)*-24}px)`;
+  // each check runs in turn: a scan passes down its row, then the status lands
+  R.forEach((r,i)=>{const s=T.check+i*T.step, sc=p(t,s,420), land=ease(p(t,s+380,300));
+    r.scan.style.opacity=Math.sin(sc*Math.PI); r.pend.style.opacity=1-land; r.st.style.opacity=land; r.st.style.transform=`scale(${.9+.1*land})`;
+    r.fig.style.opacity=.35+.65*land;});
+  // three checks not passed: the January date is struck and gives way to Q2; the launch button stands down
+  const sk=ease(p(t,T.date,420)), nk=ease(p(t,T.date+380,420)), gk=ease(p(t,T.go,420));
+  old.style.setProperty('--strike',sk); old.style.opacity=1-nk; old.style.transform=`translateY(${-14*nk}px)`;
+  nw.style.opacity=nk; nw.style.transform=`translateY(${12*(1-nk)}px)`;
+  go.style.opacity=1-.55*gk; go.style.filter=`saturate(${1-gk})`; go.textContent=gk>.5?'Launch when these checks pass':'Launch to every plan';
+  scrub.value=t; time.textContent=(t/1000).toFixed(1)+' s';
+}
+const scrub=document.getElementById('scrub'), time=document.getElementById('time');
+let t0,raf; function play(){cancelAnimationFrame(raf);t0=performance.now();const fr=n=>{const t=Math.min(END,n-t0);render(t);if(t<END)raf=requestAnimationFrame(fr)};raf=requestAnimationFrame(fr);}
+document.getElementById('replay').onclick=play; document.getElementById('skip').onclick=()=>{cancelAnimationFrame(raf);render(END)};
+document.getElementById('theme').onclick=()=>{location.hash=DARK?'light':'dark';location.reload();};
+scrub.oninput=()=>{cancelAnimationFrame(raf);render(+scrub.value)};
+function fit(){document.getElementById('wrap').style.transform=`scale(${Math.min(1,innerWidth/1600)})`}addEventListener('resize',fit);fit();
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.fonts.ready.then(()=>{ if(Q.has('rest')||reduce) render(END); else if(Q.has('t')) render(+Q.get('t')); else play(); });
+</script>
+
+<style>.ctl,.bar{display:none!important}</style>
+<script>
+(function(){
+  if (window.parent === window) return;
+  const say = (m) => parent.postMessage(m, '*');
+  let loop = null, tv = 0, last = 0, rate = 1, drawing = false;
+  const setDrawing = (v) => { if (drawing !== v) { drawing = v; say({ type: 'piece:playing', playing: v }); } };
+  const stop = () => { cancelAnimationFrame(loop); try { cancelAnimationFrame(raf); } catch (e) {} };
+  function frame(n) {
+    tv = Math.min(END, tv + (n - last) * rate); last = n; render(tv); say({ type: 'piece:clock', t: tv });
+    if (tv < END) loop = requestAnimationFrame(frame); else setDrawing(false);
+  }
+  function play(from = 0) { stop(); tv = Math.max(0, Math.min(END, from)); rate = 1; render(tv); last = performance.now(); setDrawing(true); loop = requestAnimationFrame(frame); }
+  function rest() { stop(); render(END); setDrawing(false); }
+  /* a press mid-drawing: the rest of it plays fast, never a jump */
+  function finish() { if (drawing) rate = Math.max(rate, (END - tv) / 260); }
+  /* the study sets itself up once its fonts are in (positions read from the text); a step sent
+     before then waits for it */
+  let ready = false, pending = null;
+  const apply = (d) => {
+    if (d.type === 'deck:step') d.mode === 'play' ? play() : rest();
+    if (d.type === 'deck:finish') finish();
+    if (d.type === 'deck:resume') play(d.t);            /* the same moment, redrawn in the other palette */
+  };
+  addEventListener('message', (e) => { const d = e.data || {}; if (ready) apply(d); else if (d.type === 'deck:step' || d.type === 'deck:resume') pending = d; });
+  addEventListener('keydown', (e) => { if (!/^[fFpP]$/.test(e.key)) say({ type: 'piece:key', key: e.key, shiftKey: e.shiftKey }); });   /* no full screen or presenter view */
+  /* a click on the slide is a press, as it is on the deck */
+  addEventListener('click', (e) => say({ type: 'piece:key', key: ' ', shiftKey: e.shiftKey }));
+  document.fonts.ready.then(() => { ready = true; say({ type: 'piece:ready', steps: 1 }); if (pending) apply(pending); });
+})();
+</script>
+</body></html>

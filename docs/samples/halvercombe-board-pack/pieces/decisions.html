@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quiet summary</title>
+<meta name="description" content="Halvercombe decisions slide, E2 11 approach: four small counted pictures, one line each; three lit, the fourth left for the board.">
+<style>
+@font-face{font-family:"Literata";font-style:normal;font-weight:200 900;font-display:block;src:url("../fonts/literata-latin.woff2") format("woff2")}
+@font-face{font-family:"Atkinson Hyperlegible Next";font-style:normal;font-weight:200 800;font-display:block;src:url("../fonts/atkinson-next-latin.woff2") format("woff2")}
+:root{
+  --ink:#F6F2E9; --muted:#B9CFCB; --quiet:#A2BFBA; --context:#669A92; --faint:#3A6A68;
+  --accent:#EFA62F; --accent-text:#FFD891; --lit-text:#DDF3EC;
+  --font-text:"Atkinson Hyperlegible Next","Segoe UI",Arial,sans-serif; --font-display:"Literata",Georgia,serif;
+  --pad:80px; --lx:800px; --ly:640px;
+}
+html,body{margin:0;background:#020c0d;color:var(--ink);font-family:var(--font-text)}
+.wrap{width:1600px;transform-origin:0 0}
+.slide{position:relative;width:1600px;height:900px;overflow:hidden;background:#041718}
+.room{position:absolute;inset:0;background:radial-gradient(ellipse 1200px 860px at var(--lx) var(--ly),#144543 0%,#0C3334 32%,#072526 62%,#041819 84%,#031314 100%)}
+.pool{position:absolute;left:var(--lx);top:var(--ly);width:1500px;height:900px;transform:translate(-50%,-50%);border-radius:50%;
+  background:radial-gradient(closest-side,rgba(255,214,150,.15) 0%,rgba(239,166,47,.07) 30%,rgba(239,166,47,.025) 60%,rgba(239,166,47,0) 100%)}
+.veil{position:absolute;inset:0;z-index:5;pointer-events:none;background:radial-gradient(ellipse 115% 105% at 50% 46%,rgba(0,0,0,0) 58%,rgba(0,0,0,.32) 100%)}
+.veil::before{content:"";position:absolute;inset:0;background:url("../media/grain.png") 0 0/128px 128px repeat;opacity:.5}
+
+.head{position:absolute;left:var(--pad);top:70px;right:var(--pad)}
+.kicker{font:700 19px/1.2 var(--font-text);letter-spacing:.14em;text-transform:uppercase;color:#A6C4BF;margin:0 0 18px}
+.title{font:600 56px/1.08 var(--font-display);letter-spacing:-.015em;font-variation-settings:"opsz" 72;margin:0;color:var(--ink)}
+.lead{font-size:26px;line-height:1.42;color:var(--muted);margin:24px 0 0;max-width:60ch}
+
+.row{position:absolute;left:var(--pad);right:var(--pad);top:404px;display:grid;grid-template-columns:repeat(4,300px);column-gap:80px}
+.col{position:relative}
+.col+.col::before{content:"";position:absolute;left:-40px;top:0;bottom:6px;width:1px;background:rgba(185,207,203,.16);opacity:var(--div,1)}
+.col svg{display:block;width:100%;height:150px;overflow:visible}
+.lab{margin:22px 0 0;font:700 17px/1.2 var(--font-text);letter-spacing:.13em;text-transform:uppercase;color:var(--quiet)}
+.lab.lit{color:var(--accent-text)}
+.line{margin:12px 0 0;font:600 30px/1.16 var(--font-display);color:var(--ink);text-wrap:balance}
+.line .n{font-variant-numeric:lining-nums tabular-nums}
+
+.notes{position:absolute;left:var(--pad);right:var(--pad);bottom:84px;display:grid;gap:4px}
+.notes p{margin:0;font-size:20px;line-height:1.42;color:var(--quiet)}
+.notes .base{color:var(--muted)}
+.foot{position:absolute;left:var(--pad);right:var(--pad);bottom:28px;display:flex;justify-content:space-between;align-items:center}
+.foot img{height:30px;opacity:.9}
+.foot .num{font:600 20px var(--font-display);color:var(--quiet)}
+
+svg text{font-family:var(--font-text);font-size:17px;fill:var(--muted)}
+svg .v{font:600 20px var(--font-display);fill:var(--ink);font-variant-numeric:lining-nums tabular-nums}
+
+.bar{height:84px;display:flex;align-items:center;gap:20px;padding:0 32px;background:#061415;border-top:1px solid #12302f}
+.bar button{font:700 17px var(--font-text);letter-spacing:.05em;color:#081a1b;background:var(--accent);border:0;border-radius:8px;height:44px;min-width:110px;cursor:pointer}
+.bar button.ghost{background:transparent;color:#cfdedb;border:1px solid #2c5452}
+.bar input{flex:1;accent-color:var(--accent)}
+.bar .time{font:600 19px var(--font-display);color:#e8efe9;width:80px;text-align:right;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){.bar{display:none}}
+</style></head>
+<body>
+<div class="wrap" id="wrap">
+<div class="slide" id="slide">
+  <div class="room"></div><div class="pool" id="pool"></div>
+
+  <div class="head">
+    <p class="kicker" data-in="0">For decision tonight</p>
+    <h1 class="title" data-in="80">Four decisions, and what we propose</h1>
+    <p class="lead" data-in="260">Three we recommend tonight, Saturdays after staff consultation. The fourth needs the board to choose a combination before the Council’s February budget.</p>
+  </div>
+
+  <div class="row">
+    <div class="col">
+      <svg id="p1" viewBox="0 0 300 150" aria-label="Four small branches, each with five weekday afternoons; one afternoon at each moves to Saturday."></svg>
+      <p class="lab lit" data-print="0">1 · Saturdays</p>
+      <p class="line" data-print="0">Swap an afternoon to Saturday</p>
+    </div>
+    <div class="col">
+      <svg id="p2" viewBox="0 0 300 150" aria-label="144 dots for a full year of Late Lab at three sites; 72 lit for the proposal."></svg>
+      <p class="lab lit" data-print="1">2 · Late Lab</p>
+      <p class="line" data-print="1"><span class="n">72</span> sessions a year, about <span class="n">£36,000</span></p>
+    </div>
+    <div class="col">
+      <svg id="p3" viewBox="0 0 300 150" aria-label="This year's budget for licences, stock and programmes, one spine per 10,000 pounds; licences lit."></svg>
+      <p class="lab lit" data-print="2">3 · Growth money</p>
+      <p class="line" data-print="2">Licences first: e&#8209;loans up <span class="n">22%</span></p>
+    </div>
+    <div class="col">
+      <svg id="p4" viewBox="0 0 300 150" aria-label="Nine costed options as bars, each shorter than the 323,080 pound gap including Late Lab."></svg>
+      <p class="lab" data-print="3">4 · The 2027/28 gap</p>
+      <p class="line" data-print="3">No single option closes <span class="n">£323,080</span></p>
+    </div>
+  </div>
+
+  <div class="notes" data-in="5000">
+    <p class="base">The gap is Finance’s base case, £287,080, plus £36,000 for Late Lab. Bars to scale.</p>
+    <p>Proposals from the Chief Executive’s paper to the board, 9 December 2026; costs from Finance’s budget summary draft 2.</p>
+  </div>
+  <div class="foot"><img src="../media/halvercombe-logo-reversed.svg" alt="Halvercombe Libraries"></div>
+  <div class="veil"></div>
+</div>
+<div class="bar"><button id="replay">Replay</button><button class="ghost" id="skip">Skip</button><input id="scrub" type="range" min="0" max="5000" step="10" value="0"><span class="time" id="time">0.0 s</span></div>
+</div>
+
+<script>
+const NS='http://www.w3.org/2000/svg', END=5600;
+const clamp=x=>Math.max(0,Math.min(1,x));
+const ease=x=>1-Math.pow(1-x,3);
+const easeIO=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const p=(t,s,d)=>clamp((t-s)/d);
+const mix=(a,b,k)=>a+(b-a)*k;
+function el(par,tag,attrs){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);par.appendChild(e);return e}
+const GHOST='#8DB9B1';
+const A=[]; function reg(e,k,d,u,x){A.push([e,k,Math.round(d),Math.round(u),x]);}
+
+// shared light: lit marks are lamp-lit (warm top, deeper base, soft glow, shadow falling away); quiet marks sit on the ground
+const defs=el(el(document.body,'svg',{width:0,height:0,style:'position:absolute'}),'defs',{});
+defs.innerHTML=`
+<linearGradient id="litV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFDB97"/><stop offset=".45" stop-color="#F2AA36"/><stop offset="1" stop-color="#D58A1C"/></linearGradient>
+<linearGradient id="ctxV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#80B2AA"/><stop offset="1" stop-color="#57877F"/></linearGradient>
+<radialGradient id="litDot" cx=".36" cy=".32" r=".7"><stop offset="0" stop-color="#FFE6B0"/><stop offset=".55" stop-color="#EFA62F"/><stop offset="1" stop-color="#C47F18"/></radialGradient>
+<linearGradient id="ledge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2E5A57"/><stop offset="1" stop-color="#0B2627"/></linearGradient>
+<filter id="sit" x="-40%" y="-40%" width="180%" height="200%"><feDropShadow dx="0" dy="1.6" stdDeviation="1.3" flood-color="#000" flood-opacity=".38"/></filter>
+<filter id="lamp" x="-80%" y="-80%" width="260%" height="300%">
+  <feGaussianBlur in="SourceGraphic" stdDeviation="4" result="b"/><feComponentTransfer in="b" result="h"><feFuncA type="linear" slope=".42"/></feComponentTransfer>
+  <feDropShadow in="SourceGraphic" dx="0" dy="2.4" stdDeviation="2" flood-color="#000" flood-opacity=".45" result="s"/>
+  <feMerge><feMergeNode in="h"/><feMergeNode in="s"/></feMerge></filter>`;
+
+// Timeline (ms): words; pictures build quietly left to right; the lamp reaches 1, 2, 3, one at a time; 4 stays unlit; the note last.
+const T={build:[700,1000,1300,1600], lit:[2700,3400,4100], litDur:560, print:[2950,3650,4350,4800]};
+const fades=[]; // [element, start, dur, maxOpacity]
+function head(svg,i,x,txt,anchor){const e=el(svg,'text',{x,y:16,'text-anchor':anchor||'start'});e.textContent=txt;fades.push([e,T.build[i],500,1]);reg(e,'fade',T.build[i],500);return e}
+
+// ---------- 1 · Saturdays: four rows, one per small branch; five weekday afternoons and an empty Saturday ----------
+const p1=document.getElementById('p1'); const S1=[];
+head(p1,0,0,'Weekday afternoons'); head(p1,0,300,'Sat','end');
+for(let r=0;r<4;r++){
+  const y=34+r*29, row={pips:[]};
+  row.sat=el(p1,'rect',{x:262,y,width:38,height:18,rx:4,fill:'none',stroke:GHOST,'stroke-width':1.4,'stroke-dasharray':'4 3'});
+  row.left=el(p1,'rect',{x:176,y,width:38,height:18,rx:4,fill:'none',stroke:GHOST,'stroke-width':1.4,'stroke-dasharray':'4 3',opacity:0});
+  reg(row.sat,'fade',T.build[0]+r*90,480); reg(row.left,'fade',T.lit[0]+r*60+200,360);
+  for(let i=0;i<5;i++){const go=el(p1,'g',{}); const g=el(go,'g',{}); reg(go,'fade',T.build[0]+r*90+i*40,320); if(i===4) reg(g,'move',T.lit[0]+r*60,T.litDur);
+    const q=el(g,'rect',{x:i*44,y,width:38,height:18,rx:4,fill:'url(#ctxV)',filter:'url(#sit)'});
+    const l=i===4?el(g,'rect',{x:i*44,y,width:38,height:18,rx:4,fill:'url(#litV)',filter:'url(#lamp)',opacity:0}):null;
+    if(l){g.appendChild(el(g,'rect',{x:i*44,y,width:38,height:18,rx:4,fill:'url(#litV)',class:'litface',opacity:0})); reg(l,'fade',T.lit[0]+r*60,T.litDur); reg(g.querySelector('.litface'),'fade',T.lit[0]+r*60,T.litDur);}
+    row.pips.push({g:go,mv:g,q,l,face:g.querySelector('.litface')});}
+  S1.push(row);
+}
+function draw1(t){
+  S1.forEach((row,r)=>{
+    const b=ease(p(t,T.build[0]+r*90,480)), m=easeIO(p(t,T.lit[0]+r*60,T.litDur));
+    row.pips.forEach((o,i)=>{o.g.setAttribute('opacity',ease(p(t,T.build[0]+r*90+i*40,320)));
+      if(i===4){o.mv.setAttribute('transform',`translate(${86*m},0)`);o.l.setAttribute('opacity',m);o.face.setAttribute('opacity',m);}});
+    row.sat.setAttribute('opacity',(1-m)*b*.9);
+    row.left.setAttribute('opacity',ease(p(t,T.lit[0]+r*60+200,360))*.9);   // where the afternoon came from stays marked
+  });
+}
+
+// ---------- 2 · Late Lab: 144 dots (a full school year at all three sites), 72 lit ----------
+const p2=document.getElementById('p2'); const D2=[];
+head(p2,1,0,'A full year at all three sites: 144');
+const cols2=24, rows2=6, gap2=300/cols2;
+for(let i=0;i<144;i++){
+  const c=i%cols2, r=Math.floor(i/cols2), k=c*rows2+r, cx=c*gap2+gap2/2, cy=42+r*gap2*1.02;
+  const o=el(p2,'circle',{cx,cy,r:4.6,fill:'rgba(4,23,24,.5)',stroke:GHOST,'stroke-width':1.3});
+  const l=k<72?el(p2,'circle',{cx,cy,r:5,fill:'url(#litDot)',filter:'url(#lamp)',opacity:0}):null;
+  reg(o,'fade',T.build[1]+k*3.2,260); if(l) reg(l,'fade',T.lit[1]+k*4,240);
+  D2.push({k,o,l});
+}
+function draw2(t){
+  D2.forEach(({k,o,l})=>{const b=ease(p(t,T.build[1]+k*3.2,260));o.setAttribute('opacity',b*.75);
+    if(l) l.setAttribute('opacity',ease(p(t,T.lit[1]+k*4,240)));});
+}
+
+// ---------- 3 · Growth money: this year's budget on one shelf, one spine = £10,000; licences lit ----------
+const p3=document.getElementById('p3'); const S3=[];
+head(p3,2,0,'This year’s budget, one spine = £10,000');
+const BAYS=[['Licences',17,true],['Stock',32,false],['Programmes',10,false]], BG=18, pitch=(300-2*BG)/59, SW=pitch-1.3, TOP=36, LEDGE=102;
+let x=0, n=0;
+BAYS.forEach(([name,count,lit],b)=>{
+  const x0=x;
+  for(let j=0;j<count;j++,n++){
+    const hgt=60;
+    const q=el(p3,'rect',{x:x+.3,y:LEDGE-hgt,width:SW,height:hgt,rx:.8,fill:'url(#ctxV)',filter:'url(#sit)'});
+    const l=lit?el(p3,'rect',{x:x+.3,y:LEDGE-hgt,width:SW,height:hgt,rx:.8,fill:'url(#litV)',filter:'url(#lamp)',opacity:0}):null;
+    reg(q,'growY',T.build[2]+n*6,320); if(l) reg(l,'fade',T.lit[2]+j*18,280);
+    S3.push({n,j,q,l,hgt}); x+=pitch;
+  }
+  const lab=el(p3,'text',{x:b===2?300:x0,y:128,'text-anchor':b===2?'end':'start'}); lab.textContent=name; fades.push([lab,T.build[2]+300,500,1]); reg(lab,'fade',T.build[2]+300,500);
+  x+=BG;
+});
+const shelf=el(p3,'rect',{x:0,y:LEDGE,width:300,height:5,rx:1,fill:'url(#ledge)'}); fades.push([shelf,T.build[2],400,1]); reg(shelf,'fade',T.build[2],400);
+const lip=el(p3,'rect',{x:0,y:LEDGE,width:300,height:1,fill:'rgba(246,199,123,.28)'}); fades.push([lip,T.build[2],400,1]); reg(lip,'fade',T.build[2],400);
+function draw3(t){
+  S3.forEach(({n,j,q,l,hgt})=>{const b=ease(p(t,T.build[2]+n*6,320));q.setAttribute('opacity',b);
+    q.setAttribute('height',hgt*b);q.setAttribute('y',LEDGE-hgt*b);
+    if(l){const m=ease(p(t,T.lit[2]+j*18,280));l.setAttribute('opacity',m);}});
+}
+
+// ---------- 4 · The gap: nine costed options to scale against £323,080 (base case plus Late Lab); unlit ----------
+const p4=document.getElementById('p4');
+head(p4,3,0,'Nine costed options');
+const GAP=323080, OPTS=[118000,96000,88000,34000,31800,24000,20160,17000,6300], W=272, sc=W/GAP;
+const gapLine=el(p4,'rect',{x:W-1,y:24,width:2,height:126,fill:'#DDF3EC'});
+const gapLbl=el(p4,'text',{x:W,y:16,'text-anchor':'middle'}); gapLbl.textContent='gap';
+const ghost4=OPTS.map((v,i)=>el(p4,'rect',{x:v*sc+3,y:35.5+i*13,width:Math.max(0,W-v*sc-6),height:1,fill:'rgba(185,207,203,.22)'}));
+const B4=OPTS.map((v,i)=>el(p4,'rect',{x:0,y:32+i*13,width:0,height:8,rx:2,fill:'url(#ctxV)',filter:'url(#sit)'}));
+const v4=el(p4,'text',{x:118000*sc+10,y:41,class:'v'}); v4.textContent='£118,000';
+reg(gapLine,'growYtop',T.build[3],420); reg(gapLbl,'fade',T.build[3],420);
+B4.forEach((e,i)=>reg(e,'growX',T.build[3]+260+i*80,520)); ghost4.forEach((e,i)=>reg(e,'fade',T.build[3]+700+i*80,400)); reg(v4,'fade',T.print[3],420);
+function draw4(t){
+  const g=ease(p(t,T.build[3],420));
+  gapLine.setAttribute('height',126*g);gapLine.setAttribute('opacity',g);gapLbl.setAttribute('opacity',g);
+  B4.forEach((e,i)=>{const b=ease(p(t,T.build[3]+260+i*80,520));e.setAttribute('width',OPTS[i]*sc*b);e.setAttribute('opacity',b>0?1:0);});
+  ghost4.forEach((e,i)=>e.setAttribute('opacity',ease(p(t,T.build[3]+700+i*80,400))));
+  v4.setAttribute('opacity',ease(p(t,T.print[3],420)));
+}
+
+// ---------- words ----------
+const ins=[...document.querySelectorAll('[data-in]')], prints=[...document.querySelectorAll('[data-print]')];
+const dividers=document.styleSheets; // dividers fade with the row
+const row=document.querySelector('.row');
+function drawWords(t){
+  ins.forEach(e=>{const k=ease(p(t,+e.dataset.in,560));e.style.opacity=k;e.style.transform=`translateY(${(1-k)*12}px)`;});
+  prints.forEach(e=>{const k=ease(p(t,T.print[+e.dataset.print],420));e.style.opacity=k;e.style.filter=`blur(${(1-k)*3}px)`;});
+  fades.forEach(([e,s,d,mx])=>e.setAttribute('opacity',ease(p(t,s,d))*mx));
+  row.style.setProperty('--div',ease(p(t,T.build[0],600)));
+  document.getElementById('pool').style.opacity=ease(p(t,600,1400));
+}
+function render(t){drawWords(t);draw1(t);draw2(t);draw3(t);draw4(t);scrub.value=t;time.textContent=(t/1000).toFixed(1)+' s';}
+
+// ---------- player ----------
+const scrub=document.getElementById('scrub'), time=document.getElementById('time');
+scrub.max=END;
+let t0=null, raf=null;
+function play(){cancelAnimationFrame(raf);t0=performance.now();const step=n=>{const t=Math.min(END,n-t0);render(t);if(t<END)raf=requestAnimationFrame(step);};raf=requestAnimationFrame(step);}
+document.getElementById('replay').onclick=play;
+document.getElementById('skip').onclick=()=>{cancelAnimationFrame(raf);render(END);};
+scrub.oninput=()=>{cancelAnimationFrame(raf);render(+scrub.value);};
+function fit(){const s=Math.min(1,innerWidth/1600);document.getElementById('wrap').style.transform=`scale(${s})`;}
+addEventListener('resize',fit);fit();
+const q=new URLSearchParams(location.search);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.fonts.ready.then(()=>{
+  if(q.has('export')){render(END);
+    ins.forEach(e=>reg(e,'rise',+e.dataset.in,560)); prints.forEach(e=>reg(e,'print',T.print[+e.dataset.print],420)); reg(document.getElementById('pool'),'fade',600,1400);
+    A.forEach(([e,k,d,u])=>{e.classList.add('a-'+k);e.style.setProperty('--d',d+'ms');e.style.setProperty('--u',u+'ms');
+      if(k!=='move'){e.style.opacity=e.getAttribute('opacity')??e.style.opacity;} });
+    document.querySelectorAll('[data-in],[data-print]').forEach(e=>{e.style.transform='';e.style.filter='';});
+    document.body.setAttribute('data-exported','1');}
+  else if(q.has('rest')||reduce) render(END);
+  else if(q.has('t')) render(+q.get('t'));
+  else play();
+});
+</script>
+
+<style>.ctl,.bar{display:none!important}</style>
+<script>
+(function(){
+  if (window.parent === window) return;
+  const say = (m) => parent.postMessage(m, '*');
+  let loop = null, tv = 0, last = 0, rate = 1, drawing = false;
+  const setDrawing = (v) => { if (drawing !== v) { drawing = v; say({ type: 'piece:playing', playing: v }); } };
+  const stop = () => { cancelAnimationFrame(loop); try { cancelAnimationFrame(raf); } catch (e) {} };
+  function frame(n) {
+    tv = Math.min(END, tv + (n - last) * rate); last = n; render(tv); say({ type: 'piece:clock', t: tv });
+    if (tv < END) loop = requestAnimationFrame(frame); else setDrawing(false);
+  }
+  function play(from = 0) { stop(); tv = Math.max(0, Math.min(END, from)); rate = 1; render(tv); last = performance.now(); setDrawing(true); loop = requestAnimationFrame(frame); }
+  function rest() { stop(); render(END); setDrawing(false); }
+  /* a press mid-drawing: the rest of it plays fast, never a jump */
+  function finish() { if (drawing) rate = Math.max(rate, (END - tv) / 260); }
+  /* the study sets itself up once its fonts are in (positions read from the text); a step sent
+     before then waits for it */
+  let ready = false, pending = null;
+  const apply = (d) => {
+    if (d.type === 'deck:step') d.mode === 'play' ? play() : rest();
+    if (d.type === 'deck:finish') finish();
+    if (d.type === 'deck:resume') play(d.t);            /* the same moment, redrawn in the other palette */
+  };
+  addEventListener('message', (e) => { const d = e.data || {}; if (ready) apply(d); else if (d.type === 'deck:step' || d.type === 'deck:resume') pending = d; });
+  addEventListener('keydown', (e) => { if (!/^[fFpP]$/.test(e.key)) say({ type: 'piece:key', key: e.key, shiftKey: e.shiftKey }); });   /* no full screen or presenter view */
+  /* a click on the slide is a press, as it is on the deck */
+  addEventListener('click', (e) => say({ type: 'piece:key', key: ' ', shiftKey: e.shiftKey }));
+  document.fonts.ready.then(() => { ready = true; say({ type: 'piece:ready', steps: 1 }); if (pending) apply(pending); });
+})();
+</script>
+</body></html>

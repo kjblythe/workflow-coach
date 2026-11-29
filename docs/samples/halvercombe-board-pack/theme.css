@@ -1,0 +1,15 @@
+/* theme.css: Halvercombe's one palette for the deck around the slides, and the controls' tokens. */
+@font-face { font-family: "Atkinson Hyperlegible Next"; font-style: normal; font-weight: 200 800; font-display: block; src: url("fonts/atkinson-next-latin.woff2") format("woff2"); }
+:root {
+  --font-text: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  --ink: #F6F2E9; --muted: #B9CFCB; --faint: #3A6A68; --accent: #EFA62F; --surface: #0A2426;
+  --ground: #041718; --letterbox: #020C0D;
+  --ch-font: var(--font-text); --ch-mono: var(--font-text);
+  --ch-bg: rgba(8,36,38,.66); --ch-bg-hover: rgba(18,56,58,.92); --ch-border: rgba(162,191,186,.26);
+  --ch-icon: #F6F2E9; --ch-mute: #B9CFCB; --ch-accent: #FFD891; --ch-accent-line: rgba(239,166,47,.5);
+  --ch-mark: rgba(162,191,186,.25); --ch-mark-past: #669A92;
+}
+
+.layout-full { padding: 0; }
+.piece-full { position: absolute; inset: 0; width: 1600px; height: 900px; }
+.piece-full iframe { width: 1600px; height: 900px; }

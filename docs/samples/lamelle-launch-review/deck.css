@@ -1,0 +1,299 @@
+/* deck.css: the deck's tokens, the stage, beats, the presenter view and print.
+
+   Every value under :root is a placeholder. The design contract written at the end of the Design
+   stage replaces them: ground, type, accent, depth and motion. Nothing here is a brand or a house
+   style; change the tokens, not the rules below them. */
+
+:root {
+  /* the slide: authored at this size, scaled to fit any window */
+  --slide-w: 1600px;
+  --slide-h: 900px;
+  --pad: 112px;
+
+  /* color (placeholders) */
+  --ground: #ececea;
+  --surface: #f8f8f6;
+  --ink: #1d1e20;
+  --muted: #5e6166;
+  --faint: #c9cac7;
+  --accent: #2f5bd3;          /* marks only what a beat is about, with one meaning */
+  --letterbox: #d9d9d6;       /* around the slide when the window's shape differs */
+
+  /* type (placeholders: the design contract names the faces and says why). A named face is copied
+     into fonts/ with an @font-face rule here, never loaded from a font service: the fonts check fails */
+  --font-text: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --size-title: 76px;
+  --size-lead: 34px;
+  --size-body: 28px;
+  --size-label: 18px;         /* the smallest text on a slide */
+  --size-stat: 128px;         /* a stat slide's numbers */
+  --size-hero: 104px;         /* a title slide's title */
+
+  /* depth */
+  --radius: 22px;
+  --shadow: 0 1px 2px rgba(20, 22, 26, .06), 0 18px 48px -18px rgba(20, 22, 26, .28);
+  /* macOS Preview draws a PDF's soft shadows as grey boxes, so print swaps in a crisp edge */
+  --shadow-print: 0 0 0 1px rgba(20, 22, 26, .12);
+
+  /* motion: every building block reads these, so the look is tuned here, once (README, "Motion")
+     --enter and --slide-move are names, read by deck.js; the rest are times, distances and curves. */
+  --enter: rise;              /* the entrance of a data-beat element with no data-in: rise | fade | reveal | reveal-up | scale | draw | none */
+  --beat-in: 700ms;           /* an entrance (rise, fade, reveal, scale) */
+  --beat-rise: 18px;          /* how far rise travels */
+  --in-scale: .96;            /* where scale starts */
+  --ease-settle: cubic-bezier(.2, .7, .2, 1);
+  --stagger: 110ms;           /* between children of a data-stagger parent (set it on a parent to change one) */
+  --arrive-delay: 160ms;      /* entrances on arrival wait this long into the move between slides */
+  --draw: 1100ms;             /* an SVG stroke drawn on */
+  --ease-draw: cubic-bezier(.45, .05, .25, 1);
+  --count: 1200ms;            /* a number counting up */
+  --dim: .38;                 /* earlier items of a build-up list */
+  --change: 900ms;            /* a change in place (grows, swaps, moves) */
+  --slide-move: fade;         /* the move between slides: fade | push | none */
+  --move: 480ms;
+  --ease-move: cubic-bezier(.4, 0, .2, 1);
+}
+
+/* High contrast (H, or the system setting): faint and muted marks step up */
+[data-contrast="high"] {
+  --muted: #2c2e31;
+  --faint: #7d7f83;
+  --letterbox: #bdbdb9;
+}
+
+/* ---------- the page ---------- */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--letterbox);
+  color: var(--ink);
+  font-family: var(--font-text);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+body.idle { cursor: none; }
+
+/* ---------- the stage: one per view; scaled to its box ---------- */
+.stage { position: absolute; inset: 0; overflow: hidden; }
+.stage-inner {
+  position: absolute; left: 50%; top: 50%;
+  width: var(--slide-w); height: var(--slide-h);
+  transform-origin: 0 0;
+}
+.slide {
+  position: absolute; inset: 0;
+  width: var(--slide-w); height: var(--slide-h);
+  padding: var(--pad);
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--font-text);
+  overflow: hidden;
+  visibility: hidden;          /* never display:none: a hidden slide keeps its layout and its frames */
+  opacity: 0;
+}
+.slide.current { visibility: visible; opacity: 1; z-index: 1; }
+
+/* the move between slides (--slide-move), played going forward only; back, a jump and print cut */
+.stage-inner { overflow: hidden; }
+.stage.moving .slide.leaving { visibility: visible; opacity: 1; z-index: 0; }
+/* fade goes through the ground: the old slide's content leaves first, then the new slide arrives */
+.stage.move-fade .slide.current { animation: move-fade-in var(--move) var(--ease-move) both; }
+.stage.move-fade .slide.leaving > * { animation: move-fade-out var(--move) var(--ease-move) both; }
+.stage.move-push .slide.current { animation: move-push-in var(--move) var(--ease-move) both; }
+.stage.move-push .slide.leaving { animation: move-push-out var(--move) var(--ease-move) both; }
+@keyframes move-fade-in { from, 40% { opacity: 0; } }
+@keyframes move-fade-out { 55%, to { opacity: 0; } }
+@keyframes move-push-in { from { translate: 100% 0; } }
+@keyframes move-push-out { to { translate: -100% 0; } }
+
+/* ---------- beats and the motion building blocks ----------
+   An element with data-beat="k" appears at beat k (no data-beat, with data-in: beat 1, on arrival).
+   Moving forward onto beat k plays its entrance; going back, jumping, print, the still mirror and
+   reduced motion show it at rest. Every entrance is a from-only keyframe with backwards fill, so the
+   end of the motion and the rest frame are the same frame, and nothing moves after it lands.
+     data-in="rise|fade|reveal|reveal-up|scale|draw|none"   the entrance
+     data-stagger      on a parent: its children enter one after another (--stagger apart)
+     data-build        on a list: one item per beat; earlier items step back to --dim
+     data-count        a number counts up to its own text on its beat (deck.js)
+   For a change in place, style the slide's .at-k class (set for every beat up to the current one),
+   with a transition on the element: [data-slide="x"].at-2 .bar { transform: scaleX(.7); }
+   deck.js sets --d on an entering element: its stagger place, plus --arrive-delay on arrival. */
+.slide [data-beat]:not(.shown) { visibility: hidden; opacity: 0; }
+.slide .enter {
+  animation-duration: var(--beat-in);
+  animation-timing-function: var(--ease-settle);
+  animation-fill-mode: backwards;
+  animation-delay: var(--d, 0ms);
+}
+.slide .enter[data-in="rise"] { animation-name: in-rise; }
+.slide .enter[data-in="fade"] { animation-name: in-fade; }
+.slide .enter[data-in="scale"] { animation-name: in-scale; }
+.slide .enter[data-in="reveal"] { animation-name: in-reveal; }
+.slide .enter[data-in="reveal-up"] { animation-name: in-reveal-up; }
+.slide .enter[data-in="none"] { animation-name: in-none; animation-duration: 1ms; }
+/* translate and scale (not transform), so an element's own transform is kept */
+@keyframes in-rise { from { opacity: 0; translate: 0 var(--beat-rise); } }
+@keyframes in-fade { from { opacity: 0; } }
+@keyframes in-scale { from { opacity: 0; scale: var(--in-scale); } }
+/* a wipe from the left (reveal) or the bottom (reveal-up); the 60px bleed keeps shadows and descenders */
+@keyframes in-reveal { from { clip-path: inset(-60px 100% -60px -60px); } to { clip-path: inset(-60px); } }
+@keyframes in-reveal-up { from { clip-path: inset(100% -60px -60px -60px); } to { clip-path: inset(-60px); } }
+@keyframes in-none { from { visibility: hidden; } }
+
+/* draw: deck.js gives every stroked shape inside pathLength="1" and the class .drawn */
+.slide .drawn { stroke-dasharray: 1 1; }
+.slide .enter[data-in="draw"] .drawn, .slide .enter.drawn {
+  animation: in-draw var(--draw) var(--ease-draw) var(--d, 0ms) backwards;
+}
+@keyframes in-draw { from { stroke-dashoffset: 1; opacity: 0; } 6% { opacity: 1; } }
+
+/* build-up: the newest item stays full; earlier ones step back. A printed page has no newest item,
+   so print shows every item at full strength. */
+.slide .build-item.past { opacity: var(--dim); transition: opacity var(--change) var(--ease-settle); }
+body.printing .slide .build-item.past { opacity: 1; }
+
+/* count up: the final text keeps the space, so nothing around the number moves */
+.slide [data-count] { position: relative; display: inline-block; font-variant-numeric: tabular-nums; }
+.slide [data-count] .count-run { position: absolute; inset: 0; text-align: inherit; white-space: nowrap; visibility: hidden; }
+.slide [data-count].counting .count-final { visibility: hidden; }
+.slide [data-count].counting .count-run { visibility: inherit; }
+
+.slide.instant, .slide.instant * { transition: none !important; animation: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .slide, .slide * { transition: none !important; animation: none !important; }
+}
+
+/* ---------- shared slide parts ---------- */
+.kicker { font: 500 var(--size-label)/1.2 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 28px; }
+.title { font-size: var(--size-title); line-height: 1.04; font-weight: 650; letter-spacing: -.02em; margin: 0; max-width: 15ch; text-wrap: balance; }
+.lead { font-size: var(--size-lead); line-height: 1.3; color: var(--muted); margin: 28px 0 0; max-width: 30ch; }
+.caption { font-size: var(--size-body); line-height: 1.35; color: var(--muted); margin: 0; max-width: 28ch; }
+.card { border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
+.list { margin: 48px 0 0; padding: 0; list-style: none; display: grid; gap: 22px; counter-reset: item; }
+.list > li { counter-increment: item; display: grid; grid-template-columns: 56px 1fr; font-size: var(--size-body); line-height: 1.3; max-width: 30ch; }
+.list > li::before { content: counter(item, decimal-leading-zero); font: 500 var(--size-label)/1.9 var(--font-mono); color: var(--accent); }
+
+/* ---------- shared layouts ----------
+   One class per kind of slide, set in slides.js (layout: 'stat' puts .layout-stat on the slide).
+   Style a layout here, once, and every slide of that kind changes with it. A slide's own css is for
+   what only that slide has. */
+.layout-title { display: grid; align-content: center; }
+.layout-title .title { font-size: var(--size-hero); max-width: 16ch; }
+
+.layout-stat { display: grid; grid-template-rows: auto 1fr auto; row-gap: 48px; }
+.layout-stat .stats { align-self: end; margin: 0; padding: 0; list-style: none; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 40px; }
+.layout-stat .stat { padding: 40px 40px 44px; border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
+.layout-stat .stat .num { font-size: var(--size-stat); line-height: 1; font-weight: 650; letter-spacing: -.03em; }
+.layout-stat .stat p { font-size: var(--size-body); line-height: 1.3; color: var(--muted); margin: 22px 0 0; max-width: 18ch; }
+.layout-stat .foot { margin: 0; font-size: var(--size-body); color: var(--muted); }
+
+.layout-split { display: grid; grid-template-columns: 1fr 1.15fr; gap: 88px; align-items: center; }
+.layout-split .caption { margin-top: 44px; }
+
+.layout-list { display: grid; grid-template-rows: auto 1fr; }
+.layout-list .list { align-self: center; gap: 30px; }
+.layout-list .list > li { font-size: var(--size-lead); max-width: 40ch; }
+
+/* ---------- a live piece: a page in a frame, stepped by the deck ---------- */
+.piece { position: relative; justify-self: center; }
+.piece iframe { display: block; border: 0; width: 100%; height: 100%; background: transparent; }
+.piece-window {
+  width: 760px; height: 560px; border-radius: var(--radius);
+  background: var(--surface); box-shadow: var(--shadow); overflow: hidden;
+}
+.piece-device {
+  width: 340px; height: 700px; border-radius: 56px; padding: 14px;
+  background: var(--ink); box-shadow: var(--shadow);
+}
+.piece-device iframe { border-radius: 42px; background: var(--surface); }
+.piece-off {               /* a frame that isn't loaded (the presenter's next preview) */
+  display: grid; place-items: center; width: 100%; height: 100%;
+  font: var(--size-label) var(--font-mono); color: var(--muted);
+}
+
+/* ---------- beat pips: one per press the slide takes ---------- */
+.pips { position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); display: flex; gap: 8px; z-index: 5; }
+.pips i { width: 22px; height: 3px; border-radius: 2px; background: var(--faint); transition: background .2s, width .2s; }
+.pips i.on { background: var(--muted); }
+.pips i.now { width: 40px; background: var(--accent); }
+.pips:empty { display: none; }
+
+/* ---------- the key list (?), shown only when asked for ---------- */
+.help {
+  position: fixed; inset: 0; display: none; place-items: center; z-index: 50;
+  background: rgba(20, 22, 26, .38);
+}
+.help.open { display: grid; }
+.help dl {
+  display: grid; grid-template-columns: auto auto; gap: 10px 28px; margin: 0;
+  padding: 32px 40px; border-radius: 16px; background: var(--surface); box-shadow: var(--shadow);
+  font-size: 17px;
+}
+.help dt { font-family: var(--font-mono); color: var(--muted); text-align: right; }
+.help dd { margin: 0; }
+
+/* ---------- presenter view: neutral tool styling, never the slides' look ---------- */
+body.presenter { background: #17181a; color: #e9e9e7; }
+.pv { position: absolute; inset: 0; display: grid; grid-template-columns: 1.55fr 1fr; grid-template-rows: auto 1fr auto; gap: 16px; padding: 16px; }
+.pv-bar { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; font: 15px var(--font-text); }
+.pv-bar .where { font: 600 18px var(--font-mono); margin-right: auto; }
+.pv-bar .clock { font: 600 22px var(--font-mono); font-variant-numeric: tabular-nums; }
+.pv-bar .clock.over { color: #ff9b7a; }
+.pv-bar .slide-time, .pv-bar .drift { font: 14px var(--font-mono); color: #9a9c9f; font-variant-numeric: tabular-nums; }
+.pv-bar .drift.warn { color: #f2c46d; }
+.pv-bar .jump { font: 600 14px var(--font-text); color: #e9e9e7; background: #2a2c2f; border: 1px solid #3b3e42; border-radius: 8px; padding: 7px 10px; max-width: 18em; }
+/* the room chip: in step, out of step, not drawing, gone */
+.pv-bar .chip { font: 600 13px var(--font-mono); padding: 5px 10px; border-radius: 999px; background: #2a2c2f; color: #9a9c9f; }
+.pv-bar .chip.ok { background: #1d3a28; color: #8fd6a6; }
+.pv-bar .chip.warn { background: #3d3216; color: #f2c46d; }
+.pv-bar .chip.bad { background: #4a1f1a; color: #ffab95; }
+.pv-bar .press { min-width: 6.5em; background: #3a3d42; }
+.pv button {
+  font: 600 14px var(--font-text); color: #e9e9e7; background: #2a2c2f;
+  border: 1px solid #3b3e42; border-radius: 8px; padding: 8px 14px; cursor: pointer;
+}
+.pv button:hover { background: #34373b; }
+.pv-now, .pv-next { position: relative; border-radius: 10px; overflow: hidden; background: #0f1011; }
+.pv-now { grid-row: 2 / 4; }
+.pv-label { position: absolute; left: 12px; top: 10px; z-index: 3; font: 600 12px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: #9a9c9f; background: rgba(15, 16, 17, .7); padding: 4px 8px; border-radius: 6px; }
+.pv-side { display: grid; grid-template-rows: minmax(0, .9fr) auto minmax(0, 1.1fr); gap: 12px; grid-row: 2 / 4; }
+.pv-upnext { font: 14px var(--font-mono); color: #9a9c9f; }
+.pv-notes { overflow: auto; padding: 18px 22px; border-radius: 10px; background: #202225; font-size: 24px; line-height: 1.45; }
+.pv-notes ol { margin: 0; padding-left: 1.4em; }
+.pv-notes li { margin: 0 0 .6em; color: #8d9094; cursor: pointer; }
+.pv-notes li.past { color: #6d7074; }
+.pv-notes li.now, .pv-notes li.waiting { color: #f4f4f2; }
+.pv-notes li.waiting::after { content: ' (waiting for the first press)'; color: #f2c46d; font-size: .7em; }
+.pv-notes .then { margin-top: 18px; padding-top: 14px; border-top: 1px solid #34373b; font-size: 17px; color: #9a9c9f; }
+.pv-notes .then b { font: 600 12px var(--font-mono); letter-spacing: .08em; text-transform: uppercase; display: block; margin-bottom: 4px; }
+.pv-end { display: grid; place-items: center; height: 100%; font: 600 18px var(--font-mono); color: #9a9c9f; }
+
+/* a notice at the foot of the window (a blocked pop-up) */
+.toast { position: fixed; left: 50%; bottom: 24px; z-index: 20; transform: translateX(-50%); max-width: min(90vw, 640px); padding: 12px 18px; border-radius: 10px; font: 15px/1.4 var(--font-text); color: #f4f4f2; background: #2a2c2f; box-shadow: 0 8px 24px rgba(0, 0, 0, .3); visibility: hidden; opacity: 0; transition: opacity .2s; }
+.toast.open { visibility: visible; opacity: 1; }
+.toast-link { display: block; margin-top: 8px; padding: 6px 8px; border-radius: 6px; background: #17181a; font: 14px/1.4 var(--font-mono); word-break: break-all; user-select: all; }
+.toast-close { margin-top: 10px; font: 600 13px var(--font-text); color: #f4f4f2; background: #3a3d42; border: 0; border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+.toast-copy { margin-right: 8px; }
+
+/* hosted only (a deck shown inside another page, as an Artifact is): the controls for full screen and
+   the presenter view while the pointer moves, and a line saying a first click gives the keys focus */
+.controls { position: fixed; right: 20px; bottom: 20px; z-index: 15; display: flex; gap: 8px; transition: opacity .2s; }
+.controls button, .controls a { font: 600 14px var(--font-text); color: #f4f4f2; background: rgba(42, 44, 47, .88); border: 0; border-radius: 8px; padding: 8px 14px; cursor: pointer; text-decoration: none; }
+.controls button:hover, .controls button:focus-visible, .controls a:hover, .controls a:focus-visible { background: #3a3d42; }
+body.idle .controls, body.printing .controls { opacity: 0; pointer-events: none; }
+.hint { position: fixed; left: 50%; top: 20px; z-index: 16; transform: translateX(-50%); padding: 8px 14px; border-radius: 8px; font: 14px/1.3 var(--font-text); color: #f4f4f2; background: rgba(42, 44, 47, .88); pointer-events: none; visibility: hidden; opacity: 0; transition: opacity .2s; }
+.hint.open { visibility: visible; opacity: 1; }
+
+/* ---------- print: every slide on its own page, at its print beat ---------- */
+@page { size: 1600px 900px; margin: 0; }
+body.printing { overflow: visible; height: auto; background: var(--ground); --shadow: var(--shadow-print); }
+body.printing .stage { position: static; overflow: visible; }
+body.printing .stage-inner { position: static; transform: none !important; width: auto; height: auto; overflow: visible; }
+body.printing .slide { position: relative; visibility: visible; opacity: 1; break-after: page; page-break-after: always; }
+body.printing .pips, body.printing .help { display: none; }
+@media print {
+  html, body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .toast, .hint, .controls { display: none !important; }   /* a fixed notice would add a page */
+}

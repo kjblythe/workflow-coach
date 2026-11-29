@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cover</title>
+<meta name="description" content="Halvercombe deck cover: a year of weekend visits at all eight branches, one spine per weekend, standing on a lit plane in perspective.">
+<style>
+@font-face{font-family:"Literata";font-style:normal;font-weight:200 900;font-display:block;src:url("../fonts/literata-latin.woff2") format("woff2")}
+@font-face{font-family:"Atkinson Hyperlegible Next";font-style:normal;font-weight:200 800;font-display:block;src:url("../fonts/atkinson-next-latin.woff2") format("woff2")}
+:root{
+  --ink:#F6F2E9; --muted:#B9CFCB; --quiet:#A2BFBA; --accent:#EFA62F; --accent-text:#FFD891; --lit-text:#DDF3EC;
+  --font-text:"Atkinson Hyperlegible Next","Segoe UI",Arial,sans-serif; --font-display:"Literata",Georgia,serif;
+  --pad:80px; --lx:1120px; --ly:430px;
+}
+html,body{margin:0;background:#020c0d;color:var(--ink);font-family:var(--font-text)}
+.wrap{width:1600px;transform-origin:0 0}
+.slide{position:relative;width:1600px;height:900px;overflow:hidden;background:#041718;font-family:var(--font-text)}
+.room{position:absolute;inset:0;background:radial-gradient(ellipse 1300px 980px at var(--lx) var(--ly),#16494A 0%,#0D3536 30%,#072627 58%,#041819 82%,#031314 100%)}
+.veil{position:absolute;inset:0;z-index:5;pointer-events:none;background:radial-gradient(ellipse 115% 105% at 50% 46%,rgba(0,0,0,0) 56%,rgba(0,0,0,.38) 100%)}
+.veil::before{content:"";position:absolute;inset:0;background:url("../media/grain.png") 0 0/128px 128px repeat;opacity:.5}
+
+.words{position:absolute;left:var(--pad);top:96px;width:560px;z-index:3}
+.logo{height:38px;display:block;margin:0 0 64px}
+.kicker{font:700 19px/1.5 var(--font-text);letter-spacing:.14em;text-transform:uppercase;color:#A6C4BF;margin:0 0 24px}
+.title{font:500 80px/1.02 var(--font-display);letter-spacing:-.02em;font-variation-settings:"opsz" 72;margin:0;color:#EEEDE6;text-wrap:balance}
+.lead{font-size:23px;line-height:1.5;color:var(--muted);margin:32px 0 0;max-width:27ch}
+.fine{font-size:18px;line-height:1.45;color:var(--quiet);margin:18px 0 0;max-width:34ch}
+.n{font-family:var(--font-display);font-variant-numeric:lining-nums tabular-nums}
+
+/* one object: the year's spine field on a glass panel, tilted toward the lamp, with a rim light, a soft shadow and a reflection */
+.scene{position:absolute;left:640px;top:130px;width:1100px;height:760px;perspective:1700px;perspective-origin:30% 40%;z-index:2}
+.panel{position:absolute;left:40px;top:60px;width:1000px;height:540px;border-radius:18px;transform-origin:0% 50%;
+  transform:rotateY(-24deg) rotateX(8deg);
+  -webkit-box-reflect:below 14px linear-gradient(transparent 62%,rgba(255,255,255,.16));
+  background:linear-gradient(160deg,rgba(60,112,108,.42),rgba(14,48,48,.62) 45%,rgba(6,26,27,.78));
+  box-shadow:inset 0 1px 0 rgba(255,236,200,.35),inset 1px 0 0 rgba(255,236,200,.18),inset 0 0 60px rgba(120,190,180,.10),0 60px 90px -30px rgba(0,0,0,.75),0 10px 30px rgba(0,0,0,.35),6px 6px 0 -1px #0B2F30,7px 8px 0 -1px rgba(150,200,190,.14);
+  outline:1px solid rgba(185,207,203,.16);outline-offset:-1px}
+.panel::before{content:"";position:absolute;inset:0;border-radius:18px;pointer-events:none;
+  background:radial-gradient(ellipse 50% 70% at 22% 8%,rgba(255,226,170,.16),rgba(255,226,170,0) 70%)}
+.panel svg{position:absolute;left:0;top:0;width:1000px;height:540px;overflow:visible}
+.panel text{font-family:var(--font-text)}
+.bar{height:84px;display:flex;align-items:center;gap:20px;padding:0 32px;background:#061415;border-top:1px solid #12302f}
+.bar button{font:700 17px var(--font-text);letter-spacing:.05em;color:#081a1b;background:var(--accent);border:0;border-radius:8px;height:44px;min-width:110px;cursor:pointer}
+.bar button.ghost{background:transparent;color:#cfdedb;border:1px solid #2c5452}
+.bar input{flex:1;accent-color:var(--accent)}
+.bar .time{font:600 19px var(--font-display);color:#e8efe9;width:80px;text-align:right;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){.bar{display:none}}
+</style></head>
+<body>
+<div class="wrap" id="wrap">
+<div class="slide" id="slide">
+  <div class="room"></div>
+  <div class="scene"><div class="panel" id="panel"><svg id="field" viewBox="0 0 1000 540"></svg></div></div>
+  <div class="words">
+    <img class="logo" data-in="100" src="../media/halvercombe-logo-reversed.svg" alt="Halvercombe Libraries">
+    <p class="kicker" data-in="200">Board of Trustees<br>Wednesday <span class="n">9</span> December <span class="n">2026</span></p>
+    <h1 class="title" data-in="300">The year in review, and four decisions</h1>
+    <p class="lead" data-in="520">A year of weekend visits at our eight branches, one spine a weekend. The four in bold are the small branches.</p>
+    <p class="fine" data-in="700">Each row to its own busiest weekend. Gaps: Christmas, and six weeks without Saltry’s returns.</p>
+  </div>
+  <div class="veil"></div>
+</div>
+<div class="bar"><button id="replay">Replay</button><button class="ghost" id="skip">Skip</button><input id="scrub" type="range" min="0" max="4200" step="10" value="0"><span class="time" id="time">0.0 s</span></div>
+</div>
+<script>
+const DATA={"weeks": ["2025-10-06", "2025-10-13", "2025-10-20", "2025-10-27", "2025-11-03", "2025-11-10", "2025-11-17", "2025-11-24", "2025-12-01", "2025-12-08", "2025-12-15", "2025-12-22", "2025-12-29", "2026-01-05", "2026-01-12", "2026-01-19", "2026-01-26", "2026-02-02", "2026-02-09", "2026-02-16", "2026-02-23", "2026-03-02", "2026-03-09", "2026-03-16", "2026-03-23", "2026-03-30", "2026-04-06", "2026-04-13", "2026-04-20", "2026-04-27", "2026-05-04", "2026-05-11", "2026-05-18", "2026-05-25", "2026-06-01", "2026-06-08", "2026-06-15", "2026-06-22", "2026-06-29", "2026-07-06", "2026-07-13", "2026-07-20", "2026-07-27", "2026-08-03", "2026-08-10", "2026-08-17", "2026-08-24", "2026-08-31", "2026-09-07", "2026-09-14", "2026-09-21", "2026-09-28"], "b": {"HOB": [131.0, 134.0, 151.0, 147.0, 129.0, 120.0, 135.0, 122.0, 147.0, 112.0, 133.0, 0.0, 105.0, 84.0, 90.0, 76.0, 82.0, 77.0, 79.0, 88.0, 69.0, 78.0, 93.0, 78.0, 75.0, 77.0, 84.0, 74.0, 63.0, 76.0, 66.0, 63.0, 75.0, 73.0, 61.0, 65.0, 79.0, 66.0, 66.0, 70.0, 69.0, 77.0, 79.0, 75.0, 91.0, 74.0, 79.0, 70.0, 67.0, 72.0, 68.0, 60.0], "TAN": [155.0, 154.0, 147.0, 161.0, 151.0, 138.0, 136.0, 134.0, 125.0, 127.0, 127.0, 0.0, 99.0, 84.0, 82.0, 96.0, 89.0, 85.0, 98.0, 100.0, 86.0, 96.0, 88.0, 70.0, 78.0, 92.0, 78.0, 80.0, 87.0, 85.0, 82.0, 74.0, 88.0, 81.0, 85.0, 94.0, 81.0, 83.0, 83.0, 89.0, 85.0, 95.0, 100.0, 99.0, 99.0, 101.0, 92.0, 90.0, 93.0, 86.0, 75.0, 89.0], "HOL": [581.0, 523.0, 555.0, 554.0, 515.0, 570.0, 608.0, 604.0, 509.0, 571.0, 514.0, 0.0, 411.0, 600.0, 517.0, 634.0, 566.0, 564.0, 443.0, 595.0, 565.0, 518.0, 554.0, 596.0, 562.0, 531.0, 572.0, 635.0, 570.0, 547.0, 653.0, 569.0, 586.0, 650.0, 597.0, 550.0, 609.0, 544.0, 573.0, 661.0, 544.0, 689.0, 621.0, 664.0, 591.0, 646.0, 613.0, 575.0, 579.0, 537.0, 643.0, 512.0], "LIN": [429.0, 448.0, 392.0, 468.0, 389.0, 428.0, 424.0, 467.0, 394.0, 468.0, 385.0, 0.0, 347.0, 356.0, 428.0, 410.0, 425.0, 489.0, 363.0, 471.0, 422.0, 458.0, 457.0, 385.0, 454.0, 445.0, 403.0, 467.0, 469.0, 418.0, 516.0, 402.0, 440.0, 479.0, 439.0, 452.0, 405.0, 433.0, 422.0, 430.0, 465.0, 400.0, 497.0, 487.0, 522.0, 454.0, 499.0, 499.0, 382.0, 401.0, 458.0, 414.0], "CBC": [1301.0, 1355.0, 1302.0, 1396.0, 1373.0, 1209.0, 1106.0, 1306.0, 1203.0, 1079.0, 1225.0, 0.0, 1076.0, 1197.0, 1318.0, 1221.0, 1124.0, 1136.0, 1281.0, 1416.0, 1233.0, 1292.0, 1213.0, 1151.0, 1236.0, 1064.0, 1200.0, 1246.0, 1337.0, 1179.0, 1377.0, 1318.0, 1201.0, 1325.0, 1287.0, 1370.0, 1261.0, 1384.0, 1386.0, 1218.0, 1163.0, 1420.0, 1531.0, 1607.0, 1347.0, 1446.0, 1561.0, 1156.0, 1069.0, 1199.0, 1146.0, 1294.0], "WEN": [416.0, 383.0, 381.0, 428.0, 337.0, 401.0, 380.0, 425.0, 364.0, 352.0, 374.0, 0.0, 330.0, 388.0, 385.0, 347.0, 346.0, 346.0, 364.0, 392.0, 391.0, 394.0, 301.0, 353.0, 352.0, 348.0, 363.0, 391.0, 410.0, 394.0, 412.0, 370.0, 436.0, 432.0, 421.0, 347.0, 400.0, 368.0, 342.0, 358.0, 396.0, 479.0, 404.0, 515.0, 445.0, 483.0, 487.0, 413.0, 380.0, 367.0, 419.0, 440.0], "OXG": [105.0, 95.0, 93.0, 109.0, 98.0, 112.0, 104.0, 112.0, 80.0, 86.0, 95.0, 0.0, 82.0, 67.0, 62.0, 72.0, 66.0, 59.0, 57.0, 72.0, 59.0, 56.0, 58.0, 57.0, 62.0, 59.0, 51.0, 62.0, 63.0, 52.0, 60.0, 63.0, 60.0, 67.0, 61.0, 70.0, 64.0, 63.0, 58.0, 61.0, 65.0, 65.0, 78.0, 58.0, 71.0, 70.0, 62.0, 66.0, 59.0, 66.0, 62.0, 61.0], "SAL": [110.0, 121.0, 122.0, 146.0, 110.0, 118.0, 120.0, 108.0, 116.0, 103.0, 111.0, 0.0, 92.0, 68.0, 80.0, 84.0, 73.0, 76.0, null, null, null, null, null, null, 79.0, 73.0, 59.0, 60.0, 72.0, 72.0, 79.0, 65.0, 69.0, 84.0, 90.0, 79.0, 71.0, 76.0, 64.0, 58.0, 70.0, 78.0, 88.0, 90.0, 83.0, 75.0, 96.0, 70.0, 72.0, 69.0, 68.0, 66.0]}};
+const END=4200;
+const clamp=x=>Math.max(0,Math.min(1,x)), ease=x=>1-Math.pow(1-x,3), p=(t,s,d)=>clamp((t-s)/d);
+const A=[]; function reg(e,k,d,u){A.push([e,k,Math.round(d),Math.round(u)]);}
+function div(par,cls,style){const e=document.createElement(par===null?'div':'div');e.className=cls;if(style)e.setAttribute('style',style);par.appendChild(e);return e}
+const NS='http://www.w3.org/2000/svg';
+function el(par,tag,attrs){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);par.appendChild(e);return e}
+const panel=document.getElementById('panel'), svg=document.getElementById('field');
+const defs=el(svg,'defs',{}); defs.innerHTML=`
+<linearGradient id="sp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A9D3CB"/><stop offset=".12" stop-color="#7FB1A9"/><stop offset="1" stop-color="#3F726B"/></linearGradient>
+<linearGradient id="spS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C9E8E1"/><stop offset=".12" stop-color="#94C6BE"/><stop offset="1" stop-color="#4C8178"/></linearGradient>
+<linearGradient id="seam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE2A6"/><stop offset="1" stop-color="#EFA62F"/></linearGradient>
+<filter id="glow" x="-400%" y="-5%" width="900%" height="110%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
+const ORDER=[['HOB','Hobfell',1],['TAN','Tannersby',1],['HOL','Hollinsgate',0],['LIN','Lindmere',0],['CBC','Central',0],['WEN','Wendlecote',0],['OXG','Oxlade Green',1],['SAL','Saltry',1]];
+const LX=150, RX=968, PX=(RX-LX)/52, SW=PX-3, TOP=56, LANE=56, MAXH=40, JANI=13;
+const rises=[];
+ORDER.forEach(([code,name,small],r)=>{
+  const base=TOP+r*LANE+MAXH;
+  const t=el(svg,'text',{x:LX-16,y:base-4,'text-anchor':'end','font-size':17,'font-weight':small?700:400,fill:small?'#F1EEE6':'rgba(196,220,214,.75)'}); t.textContent=name; reg(t,'fade',700+r*60,500);
+  el(svg,'rect',{x:LX,y:base,width:RX-LX,height:1,fill:'rgba(185,207,203,.18)'});
+  const vals=DATA.b[code], mx=Math.max(...vals.filter(v=>v!==null));
+  vals.forEach((v,i)=>{
+    const x=LX+i*PX+1.5;
+    if(v===null){const e=el(svg,'rect',{x,y:base-MAXH*.5,width:SW,height:MAXH*.5,fill:'none',stroke:'rgba(185,207,203,.35)','stroke-dasharray':'2 2'});reg(e,'fade',900+i*26+r*50,400);return;}
+    if(v===0) return;
+    const h=Math.max(2,v/mx*MAXH);
+    const e=el(svg,'rect',{x,y:base-h,width:SW,height:h,rx:1,fill:small?'url(#spS)':'url(#sp)'});
+    const d=900+i*26+r*50; rises.push([e,d,460,base]); reg(e,'growUp',d,460);
+  });
+});
+const sx=LX+JANI*PX-1;
+const seam=el(svg,'rect',{x:sx,y:TOP-14,width:2.4,height:8*LANE+4,rx:1.2,fill:'url(#seam)',filter:'url(#glow)'}); reg(seam,'growYtop',2650,600);
+const sl=el(svg,'text',{x:sx+10,y:TOP-20,'font-size':16,'font-weight':700,fill:'#FFD891'}); sl.textContent='10 January: Saturdays close at 1 pm at the four small branches'; reg(sl,'print',3050,420);
+[[0,'Oct'],[13,'Jan'],[26,'Apr'],[39,'Jul'],[51,'Sep']].forEach(([i,m])=>{const e=el(svg,'text',{x:LX+i*PX+PX/2,y:TOP+8*LANE+18,'text-anchor':'middle','font-size':15,fill:'rgba(185,207,203,.7)'});e.textContent=m;reg(e,'fade',900+i*26,400);});
+reg(panel,'swing',0,1700);
+
+// ---------- player ----------
+const ins=[...document.querySelectorAll('[data-in]')];
+function render(t){
+  ins.forEach(e=>{const k=ease(p(t,+e.dataset.in,560));e.style.opacity=k;e.style.transform=`translateY(${(1-k)*12}px)`;});
+  rises.forEach(([e,s,d,base])=>{const k=ease(p(t,s,d));e.style.transformBox='fill-box';e.style.transformOrigin='50% 100%';e.style.transform=`scaleY(${Math.max(k,0.001)})`;e.style.opacity=k>0?1:0;});
+  { const q=ease(p(t,2650,600)); seam.style.transformBox='fill-box'; seam.style.transformOrigin='50% 0'; seam.style.transform=`scaleY(${Math.max(q,0.001)})`; seam.style.opacity=q; }
+  A.forEach(([e,k,s,d])=>{ if(k==='fade'||k==='print'){const q=ease(p(t,s,d));e.style.opacity=q;if(k==='print')e.style.filter=`blur(${(1-q)*3}px)`;} });
+  const tk=ease(p(t,0,1700)); panel.style.transform=`translateX(${(1-tk)*120}px) rotateY(${-44+20*tk}deg) rotateX(${14-6*tk}deg)`; panel.style.opacity=Math.min(1,tk*2.2);
+  document.getElementById('scrub').value=t; document.getElementById('time').textContent=(t/1000).toFixed(1)+' s';
+}
+let t0=null, raf=null;
+function play(){cancelAnimationFrame(raf);t0=performance.now();const step=n=>{const t=Math.min(END,n-t0);render(t);if(t<END)raf=requestAnimationFrame(step);};raf=requestAnimationFrame(step);}
+document.getElementById('replay').onclick=play;
+document.getElementById('skip').onclick=()=>{cancelAnimationFrame(raf);render(END);};
+document.getElementById('scrub').oninput=e=>{cancelAnimationFrame(raf);render(+e.target.value);};
+function fit(){const s=Math.min(1,innerWidth/1600);document.getElementById('wrap').style.transform=`scale(${s})`;}
+addEventListener('resize',fit);fit();
+const q=new URLSearchParams(location.search), reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.fonts.ready.then(()=>{
+  if(q.has('export')){render(END);
+    ins.forEach(e=>reg(e,'rise',+e.dataset.in,560));
+    A.forEach(([e,k,d,u])=>{e.classList.add('a-'+k);e.style.setProperty('--d',d+'ms');e.style.setProperty('--u',u+'ms');
+      e.style.transform='';e.style.filter='';e.style.transformBox='';e.style.transformOrigin='';if(k!=='growUp'&&k!=='growYtop'&&k!=='swing'){} if(k==='swing'){e.style.opacity='';}});
+    document.body.setAttribute('data-exported','1');}
+  else if(q.has('rest')||reduce) render(END);
+  else if(q.has('t')) render(+q.get('t'));
+  else play();
+});
+</script>
+
+<style>.ctl,.bar{display:none!important}</style>
+<script>
+(function(){
+  if (window.parent === window) return;
+  const say = (m) => parent.postMessage(m, '*');
+  let loop = null, tv = 0, last = 0, rate = 1, drawing = false;
+  const setDrawing = (v) => { if (drawing !== v) { drawing = v; say({ type: 'piece:playing', playing: v }); } };
+  const stop = () => { cancelAnimationFrame(loop); try { cancelAnimationFrame(raf); } catch (e) {} };
+  function frame(n) {
+    tv = Math.min(END, tv + (n - last) * rate); last = n; render(tv); say({ type: 'piece:clock', t: tv });
+    if (tv < END) loop = requestAnimationFrame(frame); else setDrawing(false);
+  }
+  function play(from = 0) { stop(); tv = Math.max(0, Math.min(END, from)); rate = 1; render(tv); last = performance.now(); setDrawing(true); loop = requestAnimationFrame(frame); }
+  function rest() { stop(); render(END); setDrawing(false); }
+  /* a press mid-drawing: the rest of it plays fast, never a jump */
+  function finish() { if (drawing) rate = Math.max(rate, (END - tv) / 260); }
+  /* the study sets itself up once its fonts are in (positions read from the text); a step sent
+     before then waits for it */
+  let ready = false, pending = null;
+  const apply = (d) => {
+    if (d.type === 'deck:step') d.mode === 'play' ? play() : rest();
+    if (d.type === 'deck:finish') finish();
+    if (d.type === 'deck:resume') play(d.t);            /* the same moment, redrawn in the other palette */
+  };
+  addEventListener('message', (e) => { const d = e.data || {}; if (ready) apply(d); else if (d.type === 'deck:step' || d.type === 'deck:resume') pending = d; });
+  addEventListener('keydown', (e) => { if (!/^[fFpP]$/.test(e.key)) say({ type: 'piece:key', key: e.key, shiftKey: e.shiftKey }); });   /* no full screen or presenter view */
+  /* a click on the slide is a press, as it is on the deck */
+  addEventListener('click', (e) => say({ type: 'piece:key', key: ' ', shiftKey: e.shiftKey }));
+  document.fonts.ready.then(() => { ready = true; say({ type: 'piece:ready', steps: 1 }); if (pending) apply(pending); });
+})();
+</script>
+</body></html>
