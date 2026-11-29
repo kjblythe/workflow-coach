@@ -55,7 +55,11 @@ for f in plugin_dir.rglob('*'):
 for f in ['skills', 'hooks', 'scripts', 'shared']:
     if (ROOT / f).exists():
         problem(f'layout: {f}/ sits at the repo root; the plugin lives in plugin/')
-if (ROOT / 'LICENSE').read_bytes() != (plugin_dir / 'LICENSE').read_bytes():
+licenses = [ROOT / 'LICENSE', plugin_dir / 'LICENSE']
+for lic in licenses:
+    if not lic.is_file():
+        problem(f'layout: {lic.relative_to(ROOT)} is missing')
+if all(lic.is_file() for lic in licenses) and licenses[0].read_bytes() != licenses[1].read_bytes():
     problem('layout: LICENSE and plugin/LICENSE differ')
 
 
@@ -68,7 +72,13 @@ def slug(heading):
 
 def anchors_of(md_path):
     text = re.sub(r'```.*?```', '', md_path.read_text(), flags=re.S)
-    return {slug(h) for h in re.findall(r'^#{1,6}\s+(.+?)\s*#*$', text, flags=re.M)}
+    seen, out = {}, set()
+    for h in re.findall(r'^#{1,6}\s+(.+?)\s*#*$', text, flags=re.M):
+        s = slug(h)
+        n = seen.get(s, 0)
+        out.add(s if n == 0 else f'{s}-{n}')  # GitHub numbers repeated headings
+        seen[s] = n + 1
+    return out
 
 
 def pages_target(url):
@@ -83,6 +93,7 @@ for md in public_md:
         problem(f'links: {md.relative_to(ROOT)} is missing')
         continue
     text = re.sub(r'```.*?```', '', md.read_text(), flags=re.S)
+    text = re.sub(r'`[^`\n]*`', '', text)  # examples in inline code aren't links
     targets = re.findall(r'\]\(([^)\s]+)\)', text)
     targets += re.findall(r'(?:src|srcset|href)="([^"]+)"', text)
     for t in targets:
@@ -104,7 +115,8 @@ for md in public_md:
 
 # 3. Samples ------------------------------------------------------------------------------------
 LOADS = [
-    r'<(?:script|img|source|iframe|audio|video|track|embed)\b[^>]*?\s(?:src|srcset)="([^"]+)"',
+    r'<(?:script|img|source|iframe|audio|video|track|embed)\b[^>]*?\ssrc="([^"]+)"',
+    r'<(?:img|source)\b[^>]*?\ssrcset="([^"]+)"',
     r'<link\b[^>]*?\shref="([^"]+)"',
     r'url\(\s*["\']?([^"\')]+)["\']?\s*\)',
     r'@import\s+["\']([^"\']+)["\']',
@@ -117,7 +129,10 @@ for f in sorted((ROOT / 'docs').rglob('*')):
     text = f.read_text(errors='replace')
     for pat in LOADS:
         for ref in re.findall(pat, text, flags=re.I):
-            for one in [r.strip().split(' ')[0] for r in ref.split(',')] if 'srcset' in pat else [ref.strip()]:
+            ref = ref.strip()
+            if ref.startswith(('data:', 'blob:')):
+                continue
+            for one in [r.strip().split(' ')[0] for r in ref.split(',')] if 'srcset=' in pat else [ref]:
                 if not one or one.startswith(('data:', 'blob:', '#', '{', '$', 'about:')) or '${' in one or '+' in one:
                     continue
                 counts['loads'] += 1
@@ -128,6 +143,18 @@ for f in sorted((ROOT / 'docs').rglob('*')):
                 path = unquote(one.split('#')[0].split('?')[0])
                 if path and not (f.parent / path).resolve().exists():
                     problem(f'samples: file not found: {where}')
+
+
+# The Pages home links to each sample; those links must land on a page.
+home = ROOT / 'docs' / 'index.html'
+if home.is_file():
+    for ref in re.findall(r'<a\b[^>]*?\shref="([^"]+)"', home.read_text()):
+        counts['links'] += 1
+        if re.match(r'^(https?:|mailto:|#)', ref):
+            continue
+        t = home.parent / unquote(ref.split('#')[0])
+        if not (t / 'index.html' if ref.endswith('/') else t).is_file():
+            problem(f'links: docs/index.html -> {ref}: no page there')
 
 
 # 4. Wording ------------------------------------------------------------------------------------

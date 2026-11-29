@@ -4,7 +4,7 @@
 
 If something feels off, or you have an idea, open an issue at [github.com/kjblythe/workflow-coach/issues](https://github.com/kjblythe/workflow-coach/issues). You need a free GitHub account. Issues are public, so leave out anything private.
 
-The easiest way to write one is to let the plugin draft it. Add `feedback` after the command you were using, such as `/workflow-coach:guide feedback`. Claude asks two short rounds of questions and writes a note about how the skill behaved. It leaves out your work: no file names, paths, links, names of people or companies, and none of your answers. You see the whole note first, and you choose whether to save it. Claude never sends it; you paste it into the issue yourself.
+The easiest way to write one is to let the plugin draft it. Add `feedback` after the command you were using, such as `/workflow-coach:guide feedback`. Claude asks two short rounds of questions and writes a note about how the skill behaved. It leaves out your work: no file names, paths, links, names of people or companies, and none of your answers to the skill's own questions. You see the whole note first, and you choose whether to save it. Claude never sends it; you paste it into the issue yourself.
 
 ## Then pull requests
 
