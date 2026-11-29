@@ -74,8 +74,16 @@ Ask these after the goal, one per question, your pick first; skip any answered, 
 
 ## Build
 
-First read the Dashboard type's instructions (Artifact `action: "read"`, `type_url:
-"https://claude.ai/artifact/GZLZthZ2sQjn7T16skfdeF"`); they win on mechanics, this file on content.
+**Find the Dashboard type first:** the Artifact tool's `list` with `scope: "types"`, and take the
+`type_url` of the type for dashboards from that listing (once titled "Dashboard", now "Data";
+its description names dashboards), never one written down earlier or in a file. If the listing says more types exist than it shows, page on or narrow it (`type_query`) before deciding. Say the
+outcome in one line:
+- **Listed:** read its instructions (Artifact `action: "read"` with that `type_url`); they win on
+  mechanics, this file on content. Then the steps below.
+- **Not listed** (the listing worked and has no such type): this account doesn't have it; build the
+  page in "If the Dashboard type isn't available", below.
+- **The listing failed,** or there is no Artifact tool in this session: say Claude couldn't check for
+  the type here, which is not the same as the account lacking it, and build the same fallback page.
 
 1. **Make the exports current:** the export's `--write`, then `--check`. Never build over one that fails.
 2. **Create the dashboard** with the `type_url`, a `title` in the user's words, and

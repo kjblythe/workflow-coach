@@ -11,9 +11,17 @@ it as **a motion study in Design**, the default way to review any beat that move
 deliverable**, up to five minutes with an original wordless score, or the approved reference a
 live animation is matched to frame by frame; and as **a video embed** in a deck or site, as its MP4.
 
-Create a film by publishing with the Motion `type_url`
-(`https://claude.ai/artifact/S4skLPbN9WeoFmuiTfaEFy`) and a `title` in the user's words. The type's own
-instructions come back with it; follow them on mechanics. This file decides what the film must be.
+**Find the Motion type first,** once per session: the Artifact tool's `list` with `scope: "types"`, and
+take the `type_url` of the type titled Motion (or, if it was renamed, the one whose description names
+animations and films) from that listing, never one written down earlier or in a
+file. If the listing says more types exist than it shows, page on or narrow it (`type_query`) before deciding. Three outcomes, each said in one line before going on:
+- **Listed:** create a film by publishing with that `type_url` and a `title` in the user's words. The
+  type's own instructions come back with it; follow them on mechanics. This file decides what the film
+  must be.
+- **Not listed** (the listing worked and has no Motion type): this account doesn't have it; use
+  "If Motion isn't available", at the end of this file.
+- **The listing failed,** or there is no Artifact tool in this session: say Claude couldn't check for
+  Motion here, which is not the same as the account lacking it, and use the same fallback.
 
 ## The format questions
 

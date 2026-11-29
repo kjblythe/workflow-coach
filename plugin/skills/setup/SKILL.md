@@ -1,6 +1,6 @@
 ---
 name: setup
-description: Gets a folder ready for Claude Code in a few minutes. Reads the files itself, asks about the user and the folder on one card, shows a short proposed setup in chat for one yes, then writes a CLAUDE.md that knows the user and lists what to watch out for in their files, with folders and READMEs for a home of ongoing work. A one-off gets a short CLAUDE.md and goes straight to the guide skill. When a CLAUDE.md exists, it audits the setup and proposes ranked improvements, applying only what is approved. Use when starting a project folder, organizing dropped-in files for Claude Code, writing or improving a CLAUDE.md or project structure, auditing a project's setup, or when the guide skill finds no setup marker. Also `/setup feedback`. Not for account, plugin, connector or writing-voice setup (that is setup-claude), a code review, or an app's build workflow.
+description: Gets a folder ready for Claude Code in a few minutes. Reads the files itself, asks about the user and the folder on one card, shows a short proposed setup in chat for one yes, then writes a CLAUDE.md that knows the user and lists what to watch out for in their files, with folders and READMEs for a home of ongoing work. A one-off gets a short CLAUDE.md and goes straight to the guide skill. When a CLAUDE.md exists, it audits the setup and proposes ranked improvements, applying only what is approved. Use when starting a project folder, organizing dropped-in files for Claude Code, writing or improving a CLAUDE.md or project structure, auditing a project's setup, or when the guide skill finds no setup marker. Also `/setup feedback`. Not for account, plugin, connector or writing-voice setup, a code review, or an app's build workflow.
 allowed-tools: Read(/${CLAUDE_PLUGIN_ROOT}/**)
 metadata:
   version: "2.0.0"
@@ -239,9 +239,13 @@ approved the work. The guide skill checks for it. If it is already there, leave 
   survey) or to compare with data that isn't in the folder.
 - Change the permission mode or the user's own settings file. Only if the user keeps hitting
   permission prompts, say one line: "Switch the mode selector under the message box to Auto."
-- Act as a code review (a bug noticed in passing gets one line pointing to `/code-review`), call
-  `productivity:start` or `memory-management`, create `TASKS.md` or a second memory folder, or handle
-  the account, plugins, connectors or writing voice (that is setup-claude).
+- Act as a code review (a bug noticed in passing gets one line pointing to `/code-review`), or create
+  `TASKS.md` or a second memory folder. If Anthropic's optional productivity plugin is installed (it
+  comes from the `anthropics/knowledge-work-plugins` marketplace), never call its `start` or
+  `memory-management` skills: they write their own memory files.
+- Handle the account, plugins, connectors or writing voice. When asked, say in one line that setup
+  doesn't cover them, and name a skill that does only if it is in this session's list of available
+  skills (`setup-claude`, say); never name one that isn't.
 
 ## Reference files
 

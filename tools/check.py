@@ -7,6 +7,8 @@
 3. Samples: no page under docs/ loads anything from outside its own site, and every file a page
    loads is there.
 4. Wording: no claims of better, unique or first on the public pages.
+5. Plugin links: no fixed claude.ai Artifact link in plugin/. Artifact types differ by account, so the
+   skills find a type at run time (Artifact list, scope types) instead of carrying its link.
 
 Prints one line per problem and exits 1 if there are any; says how much it checked either way.
 """
@@ -19,7 +21,7 @@ from urllib.parse import urlsplit, unquote
 ROOT = Path(__file__).resolve().parent.parent
 PAGES = 'https://kjblythe.github.io/workflow-coach/'
 problems = []
-counts = {'links': 0, 'pages files': 0, 'loads': 0}
+counts = {'links': 0, 'pages files': 0, 'loads': 0, 'plugin files': 0}
 
 
 def problem(msg):
@@ -166,9 +168,22 @@ for md in public_md + [ROOT / 'docs' / 'index.html']:
             if hit:
                 problem(f'wording: {md.relative_to(ROOT)}:{n}: "{hit.group(0)}"')
 
+# 5. Plugin links -------------------------------------------------------------------------------
+# A real Artifact id is long; short placeholders in the publish script's self-tests (AbC123) don't match.
+FIXED_ARTIFACT = re.compile(r'(?:https?:(?://|\\/\\/))?(?:www\.)?claude\.ai(?:/|\\/)(?:code(?:/|\\/)|public(?:/|\\/))?artifacts?(?:/|\\/)[A-Za-z0-9_-]{16,}', re.I)
+for f in sorted(plugin_dir.rglob('*')):
+    if not f.is_file() or f.suffix.lower() == '.png':
+        continue
+    counts['plugin files'] += 1
+    for n, line in enumerate(f.read_text(errors='replace').splitlines(), 1):
+        for hit in FIXED_ARTIFACT.findall(line):
+            problem(f'plugin links: {f.relative_to(ROOT)}:{n}: fixed Artifact link {hit}; '
+                    'find the type at run time instead')
+
 print(f"Checked {counts['links']} links in {len(public_md)} pages, "
-      f"{counts['loads']} loads in {counts['pages files']} sample files.")
-if counts['links'] == 0 or counts['loads'] == 0:
+      f"{counts['loads']} loads in {counts['pages files']} sample files, "
+      f"{counts['plugin files']} plugin files for fixed Artifact links.")
+if counts['links'] == 0 or counts['loads'] == 0 or counts['plugin files'] == 0:
     problem('check: nothing was checked, so nothing passed')
 for p in problems:
     print('  ' + p)

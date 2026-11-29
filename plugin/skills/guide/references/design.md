@@ -96,8 +96,8 @@ the build: how each kind of element arrives, how fast, and how one unit moves to
 "The look" and the build applies it everywhere by default.
 
 Any animated beat (a step-in, a transition, a chart that draws itself, a scene) is drafted before
-anything is built, as a short Motion study when the Motion type is available (an HTML animation when it
-isn't). The user comments at the exact second ("0:04 lands too fast"); the message that sends the study ends on
+anything is built, as a short Motion study when the Motion type is available (motion-video.md says how to find it;
+an HTML animation when it isn't). The user comments at the exact second ("0:04 lands too fast"); the message that sends the study ends on
 the comment line (planning-funnel.md, stage 5). Each hold lands; the final
 settle is clean; the resting frame matches the end of the motion. The approved study is the reference
 the live build is matched against, frame by frame. Answer Motion's own Style, Colors and

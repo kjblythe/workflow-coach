@@ -24,8 +24,8 @@ This file calls them the setup, guide and check skills.
 - First word `feedback`: follow [shared/feedback.md](../../shared/feedback.md) and do
   nothing else. This skill's short name there is `check`; its stage and gate names are at the end of
   this file.
-- `thorough` asks for the thorough review. `gate` means the guide skill is at a gate: a quick review that can't
-  be skipped. `block`, `page` and `quick` all mean the quick review; `full` means thorough.
+- `thorough` asks for the thorough review. `gate` means the guide skill is at a gate: a quick review the
+  user may skip only after hearing it takes two to three minutes (Skips, below). `block`, `page` and `quick` all mean the quick review; `full` means thorough.
 - Anything else names the target: a path, a Claude Doc link or title, a tab ("the Plan tab"), or words
   ("the board summary"). Nothing at all: ask (step 1).
 
@@ -68,11 +68,11 @@ The card has to make sense on its own (voice.md, Questions).
 
 The review is quick unless the user asked for a thorough one. Announce it in one plain line once the
 target is resolved (never name a target you haven't found): "A fresh reviewer is taking a quick look at
-the plan. Say skip to skip it." At a gate, say instead that it takes two to three minutes.
+the plan. Say skip to skip it." At a gate, leave out "Say skip to skip it."
 
 **Skips.** A user who says skip cancels that review; say so in one line. A review the user asks for
-directly always runs. At the guide skill's gate, a skip is the user's call once they've heard it takes two
-to three minutes. Approving the work is never this skill's to do.
+directly is never declined. At the guide skill's gate, if the user asks to skip it, say in one line that it takes
+two to three minutes; if they still ask, skip it and say in one line what was skipped. Approving the work is never this skill's to do.
 Never treat silence as a skip.
 
 ### 3. Gather the brief
@@ -155,7 +155,7 @@ on a wrong fact, add one line after the report with the evidence, and let the us
 
 When installed, the reviewer may call `design:accessibility-review` at milestones, `data:validate-data`
 for analyses and `/code-review` for the code inside a build. Without them, the same check runs in the
-reviewer's brief (review-levels.md, Optional skills).
+reviewer's brief (review-levels.md, Optional skills). The `data:` and `design:` skills come from Anthropic's optional `data` and `design` plugins, in the `anthropics/knowledge-work-plugins` marketplace.
 
 ## Reference files
 

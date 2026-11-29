@@ -4,10 +4,14 @@ Instructions for Claude: building and refreshing a dashboard that shows the stat
 research data, over the files `pipeline/export.py` writes. It makes the data's state visible the way
 the plan doc makes decisions visible. It doesn't replace the mechanical checks; they still run.
 
-It is built with Claude's **Dashboard** artifact type. Before the first build, read the type's own
-instructions: the Artifact tool with `action: "read"` and
-`type_url: "https://claude.ai/artifact/GZLZthZ2sQjn7T16skfdeF"`. They are the contract; where this
-file and they differ on mechanics, they win. This file says what to show and how to keep it honest.
+It is built with Claude's **Dashboard** artifact type. Before the first build, find the type: the
+Artifact tool's `list` with `scope: "types"`, and take the `type_url` of the type for dashboards from
+that listing (once titled "Dashboard", now "Data"; its description names dashboards), never one
+written down earlier. If the listing says more types exist than it shows, page on or narrow it (`type_query`) before deciding. Then read its instructions: the Artifact tool with `action: "read"` and that
+`type_url`. They are the contract; where this file and they differ on mechanics, they win. This file
+says what to show and how to keep it honest. If the listing worked and has no such type, the account
+doesn't have it; if the listing failed or there is no Artifact tool, Claude couldn't check. Say which in
+one line, then use the fallback page (the last section).
 
 ## What it shows
 
