@@ -12,6 +12,6 @@ Agree the change in an issue before you open a pull request, so neither of us sp
 
 - The plugin itself is in `plugin/`. That's the only folder people install.
 - The README's images and the live samples are in `docs/`, which GitHub Pages serves.
-- Before you open the pull request, run `python3 tools/check.py`. It checks that installs still copy only `plugin/`, that every link and image on the README and these pages resolves, and that the samples load nothing from outside their own site.
+- Before you open the pull request, run `python3 tools/check.py`. It checks that installs still copy only `plugin/`, that every link and image on the README and this page resolves, and that the samples load nothing from outside their own site.
 
 By contributing, you agree that your work is under the [MIT License](LICENSE).

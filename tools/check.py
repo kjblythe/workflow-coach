@@ -2,7 +2,7 @@
 """Checks the repo's shape before a release. Run from anywhere: python3 tools/check.py
 
 1. Layout: the marketplace installs only plugin/, and nothing for the README or Pages lives there.
-2. Links: every link and image in the README and the linked pages resolves, including anchors and
+2. Links: every link and image in README.md, CONTRIBUTING.md and any docs/*.md resolves, including anchors and
    the GitHub Pages addresses (each must match a file under docs/).
 3. Samples: no page under docs/ loads anything from outside its own site, and every file a page
    loads is there.
