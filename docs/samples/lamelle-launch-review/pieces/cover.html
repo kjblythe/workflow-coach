@@ -62,6 +62,7 @@ svg.stage{position:absolute;left:0;top:0;width:1600px;height:900px;overflow:visi
 .cover-words p{margin:26px 0 0;font:400 25px/1.45 var(--sans);color:var(--ink2);max-width:22ch}
 .ev{position:absolute;left:96px;right:96px;bottom:96px;display:flex;gap:30px;z-index:3;font:500 13px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--cap)}
 .ev b{color:var(--ink);font-weight:600}
+.fic{position:absolute;left:96px;bottom:38px;margin:0;font:500 12px/18px var(--mono);letter-spacing:.04em;color:var(--cap);z-index:3}
 .doc{position:absolute;left:0;top:0;width:290px;height:380px;border-radius:12px;padding:20px;box-sizing:border-box;transform-origin:50% 120%;
   background:linear-gradient(180deg,var(--winHi),var(--win));box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 0 0 1px var(--hair),0 26px 50px -22px rgba(90,15,46,.5)}
 .slide[data-theme="dark"] .doc{box-shadow:inset 0 1px 0 rgba(255,201,207,.40),0 0 0 1px rgba(255,177,185,.25),0 26px 50px -22px rgba(10,2,6,.85)}
@@ -92,6 +93,7 @@ svg.stage{position:absolute;left:0;top:0;width:1600px;height:900px;overflow:visi
     <p data-in="380">What we launch in January, at what price, and what the first 90 days must show.</p>
   </div>
   <div class="ev" id="ev" data-in="4200"><span><b>144</b> workspaces</span><span><b>398</b> survey responses</span><span><b>8</b> interviews</span><span><b>187</b> support tickets</span><span><b>1,560</b> accounts in the price test</span></div>
+  <p class="fic" data-in="380">A sample: the company, people and data are fictional.</p>
 </div>
 <div class="ctl"><button id="replay">Replay</button><button class="g" id="skip">Skip</button><button class="g" id="theme">Light / dark</button><input id="scrub" type="range" min="0" max="5200" step="10" value="0"><span class="time" id="time">0.0 s</span></div>
 </div>

@@ -24,6 +24,7 @@ html,body{margin:0;background:#020c0d;color:var(--ink);font-family:var(--font-te
 .lead{font-size:23px;line-height:1.5;color:var(--muted);margin:32px 0 0;max-width:27ch}
 .fine{font-size:18px;line-height:1.45;color:var(--quiet);margin:18px 0 0;max-width:34ch}
 .n{font-family:var(--font-display);font-variant-numeric:lining-nums tabular-nums}
+.fic{position:absolute;left:var(--pad);bottom:37px;margin:0;font-size:18px;line-height:26px;color:var(--quiet);z-index:3}
 
 /* one object: the year's spine field on a glass panel, tilted toward the lamp, with a rim light, a soft shadow and a reflection */
 .scene{position:absolute;left:640px;top:130px;width:1100px;height:760px;perspective:1700px;perspective-origin:30% 40%;z-index:2}
@@ -56,6 +57,7 @@ html,body{margin:0;background:#020c0d;color:var(--ink);font-family:var(--font-te
     <p class="lead" data-in="520">A year of weekend visits at our eight branches, one spine a weekend. The four in bold are the small branches.</p>
     <p class="fine" data-in="700">Each row to its own busiest weekend. Gaps: Christmas, and six weeks without Saltry’s returns.</p>
   </div>
+  <p class="fic" data-in="700">A sample: the company, people and data are fictional.</p>
   <div class="veil"></div>
 </div>
 <div class="bar"><button id="replay">Replay</button><button class="ghost" id="skip">Skip</button><input id="scrub" type="range" min="0" max="4200" step="10" value="0"><span class="time" id="time">0.0 s</span></div>
