@@ -298,7 +298,7 @@ for f in sorted(plugin_dir.rglob('*.md')):
             continue
         counts['type lookups'] += 1
         unit = lookup_unit(lines, n)
-        looked_up.update(t for t in FALLBACK_TYPES if re.search(t, unit, flags=re.I))
+        looked_up.update(t for t in FALLBACK_TYPES if re.search(rf'\b{t}\b(?: type)?', unit) and re.search(rf'\b(?:no|the) {t}\b|\b{t} (?:type|is not listed)\b', unit, flags=re.I))
         for pat, what in OUTCOMES:
             if not pat.search(unit):
                 problem(f'type lookups: {f.relative_to(ROOT)}:{n + 1}: the lookup never says {what}')
