@@ -11,7 +11,8 @@
 # It allows only what it can prove, and stays silent on any doubt:
 # - The path must arrive as a plain absolute path: no ".", ".." or empty parts, no "~", no escapes it
 #   can't read with certainty, no control characters. "C:\..." and "C:/..." count on Windows; a
-#   backslash anywhere else, a "\\server" share or a second colon does not.
+#   backslash anywhere else, a "\\server" share, a second colon, a part ending in a dot or a space
+#   (Windows trims those) or a Git Bash "/c/..." path (Read would open \c\... instead) does not.
 # - The file must exist as an ordinary file and not be a link itself. The folders above it are followed
 #   to where they really are, and then the plugin's folder must be one of them, compared by the file
 #   system's own identity (test -ef), not by spelling. So a look-alike folder (plugin-root-evil), a link
@@ -70,6 +71,7 @@ windows() {
 plain() {
   if p=$(windows "$1"); then
     case ${p#?:} in *:*) return 1 ;; esac
+    case "$p/" in *./*|*\ /*) return 1 ;; esac
   else
     case $1 in /*) p=$1 ;; *) return 1 ;; esac
     case $p in *\\*) return 1 ;; esac
@@ -78,9 +80,11 @@ plain() {
   printf '%s' "$p"
 }
 
-path=$(plain "$path") || exit 0
 given=$root
 root=$(plain "$given") || root=$(plain "${given%[\\/]}") || exit 0
+# On Windows (a root like C:/...), only a drive path names the same file for Git Bash and for Read.
+case $root in [A-Za-z]:/*) windows "$path" >/dev/null || exit 0 ;; esac
+path=$(plain "$path") || exit 0
 
 # The plugin's folder, where it really is, and only if it is this plugin.
 real_root=$(cd -P -- "$root" 2>/dev/null && pwd -P) || exit 0
@@ -102,7 +106,8 @@ while [ -n "$d" ]; do
     exit 0
   fi
   case $d in /|[A-Za-z]:/) break ;; esac
-  d=${d%/*}
-  case $d in "") d=/ ;; [A-Za-z]:) d=$d/ ;; esac
+  up=${d%/*}
+  [ "$up" != "$d" ] || break  # no slash left to climb: stop rather than spin
+  case $up in "") d=/ ;; [A-Za-z]:) d=$up/ ;; *) d=$up ;; esac
 done
 exit 0

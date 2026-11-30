@@ -13,6 +13,7 @@ never loop, and stay quiet when the session's log is missing or unreadable. Both
 
 Needs Python 3.8+ and sh with awk (Git Bash on Windows). Writes only to a temporary folder.
 """
+import io
 import json
 import os
 import shutil
@@ -278,6 +279,12 @@ class ReadHook(unittest.TestCase):
         self.assertIsNone(self.ask('\\\\localhost\\' + p[0] + '$' + p[2:]))  # a network share
         self.assertIsNone(self.ask(str(self.root) + '\\skills\\..\\..\\outside\\secret.md'))
         self.assertIsNone(self.ask(str(self.tmp / 'wc-evil' / 'skills' / 'guide' / 'SKILL.md')))
+        # Git Bash reads /c/... as C:\, but Read opens \c\... on the current drive.
+        self.assertIsNone(self.ask('/' + p[0].lower() + p[2:].replace('\\', '/')))
+        # Windows trims a dot or a space at the end of a part; the hook must not guess how.
+        self.assertIsNone(self.ask(str(self.root) + '\\skills.\\guide\\SKILL.md'))
+        self.assertIsNone(self.ask(str(self.root) + '\\skills \\guide\\SKILL.md'))
+        self.assertIsNone(self.ask(str(self.root) + '\\skills\\.. \\skills\\guide\\SKILL.md'))
 
     def test_registered_for_read_only_and_never_blocks(self):
         hooks = json.loads((PLUGIN / 'hooks' / 'hooks.json').read_text())['hooks']
@@ -503,6 +510,12 @@ FAULTS = [
     ('read', 'a second colon on Windows accepted (checked on Windows only)',
      '    case ${p#?:} in *:*) return 1 ;; esac', '',
      ['test_windows_forms'] if WINDOWS else []),  # the reverse: Windows only
+    ('read', 'a Git Bash /c/... path accepted on Windows (checked on Windows only)',
+     'case $root in [A-Za-z]:/*) windows "$path" >/dev/null || exit 0 ;; esac', '',
+     ['test_windows_forms'] if WINDOWS else []),
+    ('read', 'a part ending in a dot or a space accepted on Windows (checked on Windows only)',
+     '    case "$p/" in *./*|*\\ /*) return 1 ;; esac\n', '',
+     ['test_windows_forms'] if WINDOWS else []),
     ('read', 'any folder accepted as the plugin',
      '[ -f "$real_root/hooks/hooks.json" ] && [ -f "$real_root/.claude-plugin/plugin.json" ] || exit 0', '',
      ['test_silent_without_a_real_plugin_root']),
@@ -553,7 +566,8 @@ def run_tests(names=None):
         for name in loader.getTestCaseNames(case):
             if names is None or name in names:
                 suite.addTest(case(name))
-    return unittest.TextTestRunner(verbosity=0 if names else 1, stream=sys.stderr if names is None else open(os.devnull, 'w')).run(suite)
+    stream = sys.stderr if names is None else io.StringIO()  # a fault's expected failures stay quiet
+    return unittest.TextTestRunner(verbosity=0 if names else 1, stream=stream).run(suite)
 
 
 def prove():
