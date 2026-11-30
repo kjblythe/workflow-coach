@@ -119,7 +119,7 @@ All work, a one-pager included, goes through three stages. Each ends with a revi
 - **It costs** more time and more of your plan's usage than asking Claude directly, because it asks questions and reviews every stage.
 - **It leaves** a `CLAUDE.md`, a folder for each piece of work, and snapshots so a bad edit can be undone. Plans and designs are private pages in your Claude account. It never shares, pushes or changes your settings without asking.
 - **It runs** in Claude Code only.
-- **On your machine,** two small scripts run. Before Claude reads a file, one lets it read the plugin's own instructions without asking you; every other read asks as usual. After each reply, the other moves you on if it ends on "Next card", and otherwise does nothing. Neither writes anything or goes online.
+- **On your machine,** two small scripts run. One lets Claude read the plugin's own instructions without asking; every other read asks as usual. The other moves you on after a reply that ends on "Next card". Neither writes anything or goes online.
 - **It reads** your folder and your `~/.claude/CLAUDE.md`. `/guide` starts with about 8,000 words of instructions; anything else a skill runs asks through your Claude Code permissions.
 - **Feedback:** run any skill with `feedback` (such as `/guide feedback`) for a ready-made note to paste into a [GitHub issue](https://github.com/kjblythe/workflow-coach/issues).
 - **License:** MIT. Not affiliated with or endorsed by Anthropic.
