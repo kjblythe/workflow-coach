@@ -15,8 +15,9 @@ arriving last, are not captions.
 
 Then decks the slide around them can't see into, as a board pack built from full-bleed pieces is: a
 slide that is one live piece drawing itself on a script timeline (no CSS animation for the deck to
-read), and a slide that is one video. What each reports about itself counts; a piece that reports
-nothing, or a video with no data-words, is not measured (a NOTE line, never a PASS). Needs Chrome, Edge
+read), and a slide that is one video. What each reports about itself counts (its motion, the lines
+arriving after its marks move, and its words at the print step); a piece that reports nothing, or a
+video with no data-words or data-print-words, is not measured (a NOTE line, never a PASS). Needs Chrome, Edge
 or Chromium, like run.py. Exits 1 on any miss.
 """
 import importlib.util
@@ -75,12 +76,13 @@ p{position:absolute;left:10%;top:60%;color:#fff;font:32px system-ui}</style>
 </script>""".replace("REPORT", report)
 
 
-# The same piece's honest report: each step moves for 2.5 s, and its line arrives 0.9 s in.
-HONEST = ("{ motion: [2500, 2500, 2500], words: LINES.map((text, k) => ({ step: k + 1, at: 900, text })) }")
+# The same piece's honest report: each step moves for 2.5 s, its line arrives 0.9 s in, and at its print
+# step (the last) it shows that step's line, 7 words.
+HONEST = ("{ motion: [2500, 2500, 2500], words: LINES.map((text, k) => ({ step: k + 1, at: 900, text })), printWords: 7 }")
 
 # One slide that is one 7-second video, played at beat 1.
 VIDEO = """window.DECK = { title: 'video', minutes: 1, notes: 'slide', slides: [{ id: 'film', note: 'x',
-  html: `<video src="media/seven-seconds.webm" muted playsinline data-play-at="1" WORDS></video>`,
+  html: `<video src="media/seven-seconds.webm" muted playsinline data-play-at="1" WORDS PRINT></video>`,
   beats: [{}] }] };"""
 
 
@@ -117,24 +119,29 @@ def main():
         ("study 1v3 (rejected)", (FIX / "study-1v3-tonights-line.js").read_text("utf-8"), {}, {"motion", "captions", "words"}, 134, set()),
         ("a label and a source line after a mark", LABELS, {}, set(), None, set()),
         ("a full-bleed piece reporting 7.5 s and a sentence each beat", FULL_BLEED,
-         {"pieces/board.html": board_piece(HONEST)}, {"motion", "captions"}, None, set()),
+         {"pieces/board.html": board_piece(HONEST)}, {"motion", "captions"}, 7, set()),
         ("the same piece, its lines reported as short labels", FULL_BLEED,
-         {"pieces/board.html": board_piece("{ motion: [1000, 1000, 1000], words: [{ step: 1, at: 900, text: 'Week 6' }] }")},
-         set(), None, set()),
+         {"pieces/board.html": board_piece("{ motion: [1000, 1000, 1000], words: [{ step: 1, at: 900, text: 'Week 6' }], printWords: 2 }")},
+         set(), 2, set()),
+        ("the same piece, showing 200 words at its print step", FULL_BLEED,
+         {"pieces/board.html": board_piece("{ motion: [1000, 1000, 1000], words: [], printWords: 200 }")}, {"words"}, 200, set()),
         ("the same piece, reporting nothing", FULL_BLEED, {"pieces/board.html": board_piece("{}")},
-         set(), None, {"motion", "captions"}),
-        ("the same slide, its piece missing", FULL_BLEED, {}, set(), None, {"motion", "captions"}),
+         set(), None, {"motion", "captions", "words"}),
+        ("the same slide, its piece missing", FULL_BLEED, {}, set(), None, {"motion", "captions", "words"}),
         ("the same piece, its report unreadable", FULL_BLEED,
-         {"pieces/board.html": board_piece("{ motion: 'long', words: 'some' }")}, set(), None, {"motion", "captions"}),
-        ("a 7 s video with a sentence in its data-words", VIDEO.replace("WORDS", "data-words='[{\"at\": 2000, \"text\": \"The light stops at the break.\"}]'"),
+         {"pieces/board.html": board_piece("{ motion: 'long', words: 'some', printWords: 'many' }")}, set(), None,
+         {"motion", "captions", "words"}),
+        ("a 7 s video with a sentence in its data-words", VIDEO.replace("PRINT", 'data-print-words="0"').replace("WORDS", "data-words='[{\"at\": 2000, \"text\": \"The light stops at the break.\"}]'"),
          {"media/seven-seconds.webm": clip}, {"motion", "captions"}, None, set()),
-        ("the same video with no data-words", VIDEO.replace("WORDS", ""),
+        ("the same video with no data-words", VIDEO.replace("PRINT", 'data-print-words="0"').replace("WORDS", ""),
          {"media/seven-seconds.webm": clip}, {"motion"}, None, {"captions"}),
-        ("a video whose file is missing", VIDEO.replace("WORDS", "data-words='[]'"), {}, set(), None, {"motion"}),
-        ("a video played by hand, from its controls", VIDEO.replace('data-play-at="1" WORDS', "controls data-words='[]'"),
+        ("a video whose file is missing", VIDEO.replace("PRINT", 'data-print-words="0"').replace("WORDS", "data-words='[]'"), {}, set(), None, {"motion"}),
+        ("the same video with no data-print-words", VIDEO.replace("PRINT", "").replace("WORDS", "data-words='[]'"),
+         {"media/seven-seconds.webm": clip}, {"motion"}, None, {"words"}),
+        ("a video played by hand, from its controls", VIDEO.replace("PRINT", 'data-print-words="0"').replace('data-play-at="1" WORDS', "controls data-words='[]'"),
          {"media/seven-seconds.webm": clip}, set(), None, {"motion"}),
-        ("a video whose <source> is missing", VIDEO.replace('src="media/seven-seconds.webm" muted playsinline data-play-at="1" WORDS',
-         "muted playsinline data-play-at=\"1\" data-words='[]'><source src=\"media/gone.webm\""), {}, set(), None, {"motion"}),
+        ("a video whose <source> is missing", VIDEO.replace('src="media/seven-seconds.webm" muted playsinline data-play-at="1" WORDS PRINT',
+         "muted playsinline data-play-at=\"1\" data-words='[]' data-print-words=\"0\"><source src=\"media/gone.webm\""), {}, set(), None, {"motion"}),
     ]
     for label, js, files, want, words, unmeasured in cases:
         lines = craft_lines(js, files)

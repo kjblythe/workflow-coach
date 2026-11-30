@@ -174,7 +174,8 @@ something arrives, a list grows, a number counts, the object changes in place. A
 shows its last frame. The checks read its length from the file, but not the words drawn into its
 pictures: list each line that appears after its motion starts, with when, as
 `data-words='[{"at": 2000, "text": "18 people at week 6"}]'` (milliseconds from the press; `'[]'` when
-there are none). Without it, the slide's captions are reported as not measured.
+there are none), and count the words its last frame shows as `data-print-words="4"` (`"0"` for none).
+Without them, the slide's captions and words are reported as not measured.
 
 ## Motion
 
@@ -274,7 +275,7 @@ frame on the slide, and the deck's presses step it, so the slide's words and the
 
 | Message | Direction | Meaning |
 |---|---|---|
-| `{ type: 'piece:ready', steps, motion, words }` | piece to deck | Loaded; how many steps it has; and, for the craft warnings, how long each step moves (`motion: [ms, ms, ...]`, from the press until it rests; `loops: true` if something never stops) and each line of words that arrives after its marks start moving (`words: [{ step, at, text }]`, `at` in ms from the press; `[]` when none). Leave either out and that slide is reported as not measured |
+| `{ type: 'piece:ready', steps, motion, words, printWords }` | piece to deck | Loaded; how many steps it has; and, for the craft warnings, how long each step moves (`motion: [ms, ms, ...]`, from the press until it rests; `loops: true` if something never stops), each line of words that arrives after its marks start moving (`words: [{ step, at, text }]`, `at` in ms from the press; `[]` when none), and how many words it shows at its print step (`printWords`, every visible word, as the deck counts its own). Leave any out and that slide is reported as not measured |
 | `{ type: 'deck:step', step, mode }` | deck to piece | Show step `step` (the slide's beat). `mode` is `'play'` or `'rest'` |
 | `{ type: 'deck:visible', visible }` | deck to piece | Pause any loop while `visible` is false |
 | `{ type: 'piece:key', key, shiftKey }` | piece to deck | A key pressed inside the piece, so the arrows keep working |
@@ -331,15 +332,17 @@ FAIL, so "nothing found" and "not measured" never look the same.
 
 | Warning | Warns when |
 |---|---|
-| words | A slide carries more than 130 words at its print beat |
+| words | A slide carries more than 130 words at its print beat, its live pieces' and videos' reported words included |
 | motion | A slide's motion, its presses added up (each from the press to the last thing settling, the move between slides included), runs past about 6 s; or something never stops moving |
 | captions | A sentence (five or more words ending in . ! or ?, or twelve or more however it ends) arrives after the slide's first marks start moving. A short label with its mark, or anything in a `.source`, is not one |
 
 A live piece or a video moves inside itself, out of the checks' sight, so it reports itself: a piece
-in its `piece:ready` message (`motion` and `words`, A live piece), a video through its own length and
-its `data-words` (Add a beat). What it reports counts with the slide's own motion and words. What it
-doesn't report is not measured: a NOTE line for that slide, never a PASS. A slide that is one
-full-bleed piece is measured only through its report. The thresholds pass the densest slide this plugin's owner approved (a summary of four
+in its `piece:ready` message (`motion`, `words` and `printWords`, A live piece), a video through its
+own length, its `data-words` and its `data-print-words` (Add a beat). What it reports counts with the
+slide's own motion, captions and words. What it doesn't report is not measured: a NOTE line for that
+slide, never a PASS. A slide that is one full-bleed piece is measured only through its report.
+
+The thresholds pass the densest slide this plugin's owner approved (a summary of four
 small counted visuals: 124 words, 5.6 s, no captions).
 
 **Film a beat** for a review, as a strip of frames about every half second from the press until it

@@ -89,12 +89,14 @@ FAULTS = [
      "<p>The mark has just arrived, and this line says so.</p></div>';"),
     # a live piece reports what the deck can't see inside it (README, "A live piece"); its own report
     # counts with the slide's, and a piece that reports nothing leaves its slide not measured
+    ("words", "a live piece that shows 200 words at its print step",
+     PIECE + "planted({ type: 'piece:ready', steps: 1, motion: [0], words: [], printWords: 200 });"),
     ("motion", "a live piece that reports 7 s of motion",
-     PIECE + "planted({ type: 'piece:ready', steps: 1, motion: [7000], words: [] });"),
+     PIECE + "planted({ type: 'piece:ready', steps: 1, motion: [7000], words: [], printWords: 0 });"),
     ("captions", "a live piece whose sentence arrives after its marks move",
-     PIECE + "planted({ type: 'piece:ready', steps: 1, motion: [1200], words: [{ step: 1, at: 900, "
+     PIECE + "planted({ type: 'piece:ready', steps: 1, motion: [1200], printWords: 6, words: [{ step: 1, at: 900, "
      "text: 'The light stops at the break.' }] });"),
-    ("not measured", "a live piece that reports no motion or words",
+    ("not measured", "a live piece that reports no motion, words or word count",
      PIECE + "planted({ type: 'piece:ready', steps: 1 });"),
     ("craft", "a measuring page with no deck to measure",
      "window.DECK = { title: 'x', slides: [] };"),
@@ -334,10 +336,9 @@ def prove():
             with open(copy / "slides.js", "a") as fh:
                 fh.write("\n/* planted fault */\n" + js + "\n")
             ok, lines = run(copy)
-            if check == "not measured":   # both NOTE lines, and no PASS that covers the slide
-                caught = (any(l.startswith("NOTE motion: slide 1 ") for l in lines)
-                          and any(l.startswith("NOTE captions: slide 1 ") for l in lines)
-                          and not any(l.startswith(("PASS motion:", "PASS captions:")) and "measured" not in l
+            if check == "not measured":   # all three NOTE lines, and no PASS that covers the slide
+                caught = (all(any(l.startswith(f"NOTE {w}: slide 1 ") for l in lines) for w in WARNINGS)
+                          and not any(l.startswith(tuple(f"PASS {w}:" for w in WARNINGS)) and "measured" not in l
                                       for l in lines))
             else:
                 kind = "WARN " if check in WARNINGS else "FAIL "

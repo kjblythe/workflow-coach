@@ -6,7 +6,7 @@
    things, so nothing here counts marks or colours.
 
    words     a slide carries more than WORDS words at its print beat (every visible word: headline,
-             labels, numbers, source lines)
+             labels, numbers, source lines, and the words its live pieces and videos report)
    motion    a slide's motion, every press added up (each press: from the press to the last thing
              settling, the move between slides included), runs past MOTION_MS; or something loops
    captions  a sentence arrives after the slide's first marks have started moving: a caption
@@ -16,8 +16,9 @@
              no words: a shape, a bar, a block
    A live piece or a video moves inside itself, out of this page's sight, so it reports itself
    (README, "A live piece"). A piece's piece:ready message carries motion (ms per step, from the press
-   until it rests) and words (each line that arrives after its marks start moving: { step, at, text });
-   a video's length is read from the file, and its data-words attribute lists its words the same way.
+   until it rests), words (each line that arrives after its marks start moving: { step, at, text }) and
+   printWords (how many words it shows at its print step); a video's length is read from the file, its
+   data-words attribute lists its words the same way, and data-print-words counts its last frame's.
    Those count with the slide's own. Whatever a piece or video doesn't report stays not measured: a
    NOTE line, never a PASS.
 
@@ -93,6 +94,28 @@
       else add.wordsUnknown.push(what + (v.dataset.words === undefined ? ' with no data-words' : ' whose data-words can\'t be read'));
     });
     return add;
+  }
+
+  /* the words a slide's live pieces and videos show at its print beat, from their own reports:
+     { count, unknown } (what reported nothing, or something that can't be read) */
+  const isCount = (x) => Number.isInteger(x) && x >= 0;
+  function innerWords(sec) {
+    const out = { count: 0, unknown: [] };
+    sec.querySelectorAll('iframe[data-src]').forEach((f) => {
+      const d = reports.get(f.contentWindow);
+      const what = 'a live piece (' + f.dataset.src.slice(0, 40) + ')';
+      if (!d) out.unknown.push(what + ' that never said it was ready');
+      else if (isCount(d.printWords)) out.count += d.printWords;
+      else out.unknown.push(what + (d.printWords === undefined ? ' that reports no printWords' : ' whose printWords can\'t be read'));
+    });
+    sec.querySelectorAll('video').forEach((v) => {
+      const where = v.getAttribute('src') || (v.querySelector('source[src]') || { getAttribute: () => 'no src' }).getAttribute('src');
+      const what = 'a video (' + where.slice(0, 40) + ')';
+      const n = v.dataset.printWords;
+      if (n !== undefined && /^\s*\d+\s*$/.test(n)) out.count += parseInt(n, 10);
+      else out.unknown.push(what + (n === undefined ? ' with no data-print-words' : ' whose data-print-words can\'t be read'));
+    });
+    return out;
   }
 
   /* the visible words of the slide on screen: text whose element is drawn (not hidden, not see-through) */
@@ -179,15 +202,24 @@
       deck.go(i + 1, Math.min(n, Math.max(1, s.printBeat || n)), 'rest');
       /* a video's words on a beat other than its own: judged by the beat the video plays at */
       videoWords.forEach((x) => { if (isSentence(x.text)) captions.push(`beat ${x.step}, "${x.text.trim().replace(/\s+/g, ' ').slice(0, 60)}"`); });
-      rows.push({ s, i, words: visibleWords(sec), motion: Math.round(clock), loops, captions,
+      const inside = innerWords(sec);
+      rows.push({ s, i, words: visibleWords(sec) + inside.count, countUnknown: inside.unknown, motion: Math.round(clock), loops, captions,
         motionUnknown: [...motionUnknown], wordsUnknown: [...wordsUnknown] });
     });
     deck.go(1, 1, 'rest');
 
     /* ---- words ---- */
+    /* a slide whose piece or video doesn't report its words is not measured: it can warn (the words
+       around it already run long) but never pass */
     const wordy = rows.filter((r) => r.words > WORDS);
-    wordy.forEach((r) => say(`WARN words: ${name(r.s, r.i)} carries ${r.words} words at its print beat, over ${WORDS}; cut it to its one claim and the labels its marks need`));
-    if (!wordy.length) { const top = rows.reduce((a, r) => (r.words > a.words ? r : a)); say(`PASS words: every slide carries ${WORDS} words or fewer (most: ${top.words}, ${name(top.s, top.i)})`); }
+    wordy.forEach((r) => say(`WARN words: ${name(r.s, r.i)} carries ${r.countUnknown.length ? 'at least ' : ''}${r.words} words at its print beat, over ${WORDS}; cut it to its one claim and the labels its marks need`));
+    const counted = rows.filter((r) => !r.countUnknown.length);
+    if (!wordy.length && counted.length) {
+      const top = counted.reduce((a, r) => (r.words > a.words ? r : a));
+      const of = counted.length < rows.length ? `every slide measured (${counted.length} of ${rows.length}) carries` : 'every slide carries';
+      say(`PASS words: ${of} ${WORDS} words or fewer (most: ${top.words}, ${name(top.s, top.i)})`);
+    }
+    rows.filter((r) => r.countUnknown.length).forEach((r) => say(`NOTE words: ${name(r.s, r.i)} is not measured: it has ${r.countUnknown.join(' and ')}, so only the words around it are counted (README, A live piece)`));
 
     /* ---- motion ---- */
     /* a slide whose piece or video doesn't report is not measured: it can warn (what is seen already
@@ -211,7 +243,7 @@
     if (!told.length && read.length) say(`PASS captions: no sentence arrives after a slide's marks start moving${read.length < rows.length ? ` (${read.length} of ${rows.length} slides measured)` : ''}`);
     rows.filter((r) => r.wordsUnknown.length).forEach((r) => say(`NOTE captions: ${name(r.s, r.i)} is not measured: it has ${r.wordsUnknown.join(' and ')}, so its words inside aren't read (README, A live piece)`));
 
-    say('MEASURED: ' + rows.map((r) => `${r.i + 1}=${r.words}w/${r.motionUnknown.length ? '?' : ''}${r.motion}ms/${r.wordsUnknown.length ? '?' : ''}${r.captions.length}c`).join(' '));
+    say('MEASURED: ' + rows.map((r) => `${r.i + 1}=${r.countUnknown.length ? '?' : ''}${r.words}w/${r.motionUnknown.length ? '?' : ''}${r.motion}ms/${r.wordsUnknown.length ? '?' : ''}${r.captions.length}c`).join(' '));
     finish();
   }
 
