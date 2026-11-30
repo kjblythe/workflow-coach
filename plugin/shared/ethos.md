@@ -49,8 +49,9 @@ Each principle ends with the check that proves it.
    gradients show no banding, jaggies, hard halos or glow that reads as a drop shadow.
 8. **Motion that lands.**
    - Hold after each act long enough for the viewer to read what just happened before the next move
-     starts. A quick cascade of the same kind of mark (three highlights lighting in turn, a row of dots
-     arriving) is one act, held at its end; distinct steps each get their own hold.
+     starts. A quick cascade of one kind of change (the same meaning lighting in turn, as three
+     highlights do, even across several small visuals; a row of dots arriving) is one act, held at its
+     end; distinct kinds of change each get their own hold.
    - A unit's motion, all its presses added up, ends within about 6 seconds: the marks build, one thing
      lands, and the unit rests.
    - When a sequence runs long, cut a scene. Never speed everything up to fit.
