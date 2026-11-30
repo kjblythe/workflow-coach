@@ -159,7 +159,8 @@ The proposal is the audit's plan, and like a new setup's plan it is about how th
 the work in it: the ranked proposals for improving the setup (a check, a rule, a README, an agent, a
 hook), one failure each. Never an analysis plan, a finding or a deliverable step; those are the guide skill's.
 
-In a Claude Doc. Without Docs, write `setup-proposal.md` with the same content; in a proposals-only run
+In a Claude Doc. When the Docs type is not listed or the listing failed (say which in one line, as
+`shared/voice.md`, Long content goes in a Doc, says), write `setup-proposal.md` with the same content; in a proposals-only run
 or an app repository, put that file outside the project (your scratch or temp directory) and give its
 path, so nothing in the project changes. Keep it short for a user who asked for speed; it is still a
 Doc. Lead with one sentence: how many proposals, the most important failure they prevent, and how many

@@ -15,15 +15,23 @@
    Those files are published as they were given, so check 3 does not apply to them.
 7. Type lookups: every lookup in plugin/ written as the Artifact tool's `list` with scope types pages a
    long listing (`type_query`) and names three outcomes, in its own paragraph, list item or table row:
-   listed, not listed, and the listing failed (Claude couldn't check). Each type the skills fall back
-   from (Whiteboard, Slides, Docs, Motion, Dashboard) has such a lookup. It reads words, not meaning:
-   a line that mentions a type's absence without doing a lookup ("Without Docs, ...") isn't checked,
-   and a lookup with all the words that still merges the outcomes would pass.
+   listed, not listed, and the listing failed (Claude couldn't check); outcomes set out in the paragraph
+   right after the lookup count too. Each type the skills fall back from (Whiteboard, Slides, Docs,
+   Motion, Dashboard) has such a lookup. A line elsewhere that turns on one of those types being there
+   or not ("Without Docs, ...", "when the Motion type is available") must, within its paragraph, list
+   item or table row (or the paragraph after), either name a file that holds that type's lookup or say
+   the outcomes itself ("not listed", "the listing failed", "couldn't check"); the files holding a
+   type's lookup are exempt for that type. It reads words, not meaning: a lookup with all the words
+   that still merges the outcomes would pass.
+8. Local files: there is a .gitignore, and git tracks nothing it ignores (Python caches, .DS_Store
+   and the like), so none of it is committed or ships inside plugin/. Skipped, with a line saying so,
+   when the folder isn't a git checkout.
 
 Prints one line per problem and exits 1 if there are any; says how much it checked either way.
 """
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 from urllib.parse import urlsplit, unquote
@@ -33,7 +41,8 @@ PAGES = 'https://kjblythe.github.io/workflow-coach/'
 REPO = 'https://github.com/kjblythe/workflow-coach/'
 SAMPLES = ROOT / 'docs' / 'samples'
 problems = []
-counts = {'links': 0, 'pages files': 0, 'loads': 0, 'plugin files': 0, 'source files': 0, 'type lookups': 0}
+counts = {'links': 0, 'pages files': 0, 'loads': 0, 'plugin files': 0, 'source files': 0, 'type lookups': 0,
+          'type mentions': 0}
 
 
 def problem(msg):
@@ -266,11 +275,11 @@ FALLBACK_TYPES = ['Whiteboard', 'Slides', 'Docs', 'Motion', 'Dashboard']
 ITEM = re.compile(r'^(\s*)(?:[-*]|\d+\.)\s')
 
 
-def lookup_unit(lines, i):
-    """The text a lookup on line i must answer within: its table row; its list item with what is nested
+def unit_span(lines, i):
+    """The block line i belongs to, as (start, end): its table row; its list item with what is nested
     under it; or, outside a list item, the paragraph (up to a blank line or a heading)."""
     if lines[i].lstrip().startswith('|'):
-        return lines[i]
+        return i, i + 1
     start = i
     while start > 0 and lines[start - 1].strip() and not lines[start - 1].lstrip().startswith('#') \
             and not ITEM.match(lines[start]):
@@ -289,10 +298,50 @@ def lookup_unit(lines, i):
     else:
         while end < len(lines) and lines[end].strip() and not lines[end].lstrip().startswith('#'):
             end += 1
-    return '\n'.join(lines[start:end])
+    return start, end
 
+
+def units(lines, i):
+    """The text line i must answer within, then that text with the block after it added (a lookup that
+    ends "Three outcomes:" and sets them out in a list below a blank line)."""
+    start, end = unit_span(lines, i)
+    unit = '\n'.join(lines[start:end])
+    nxt = end
+    while nxt < len(lines) and not lines[nxt].strip():
+        nxt += 1
+    if nxt < len(lines) and not lines[nxt].lstrip().startswith('#') and not lines[i].lstrip().startswith('|'):
+        after = nxt
+        while after < len(lines) and lines[after].strip() and not lines[after].lstrip().startswith('#'):
+            after += 1
+        return [flat(unit), flat(unit + '\n' + '\n'.join(lines[nxt:after]))]
+    return [flat(unit)]
+
+
+def flat(text):
+    """Text with its line breaks and indents as single spaces, so a phrase wrapped across lines matches."""
+    return ' '.join(text.split())
+
+
+def lookup_unit(lines, i):
+    return units(lines, i)[0]
+
+
+# A line that turns on a type being there or not. Type names are matched with their capital, so "no
+# motion" or "without a dashboard" in ordinary prose isn't one.
+def absence(t):
+    return re.compile(
+        rf"\b(?i:without|no|lacks?|lacking|(?:doesn.t|does not|don.t|do not) have) (?i:the |a |an )?{t}\b"
+        rf"|\b{t}(?: type| artifact(?: type)?)? (?:is|isn.t|is not|was|wasn.t|was not|are|aren.t) (?:not )?"
+        rf"(?:available|listed|there|missing)\b"
+        rf"|\b{t}\b[^.;]*\b(?i:when|if|once|unless|while) (?:that|the|this|its) (?:type|artifact type) "
+        rf"(?:is|isn.t|is not)\b")
+
+
+ABSENCE = {t: absence(t) for t in FALLBACK_TYPES}
+SAYS_OUTCOMES = [re.compile(r'\bnot listed\b|\bhas no (?:such|\w+) type\b', re.I), OUTCOMES[2][0], OUTCOMES[3][0]]
 
 looked_up = set()
+lookup_files = {t: set() for t in FALLBACK_TYPES}   # the files holding each type's lookup
 for f in sorted(plugin_dir.rglob('*.md')):
     lines = f.read_text().splitlines()
     for n, line in enumerate(lines):
@@ -302,8 +351,12 @@ for f in sorted(plugin_dir.rglob('*.md')):
         if not (LOOKUP.search(line) or wrapped):
             continue
         counts['type lookups'] += 1
-        unit = lookup_unit(lines, n)
+        candidates = units(lines, n)
+        unit = next((u for u in candidates if all(pat.search(u) for pat, _ in OUTCOMES)), candidates[0])
         looked_up.update(t for t in FALLBACK_TYPES if re.search(rf'\b{t}\b(?: type)?', unit) and re.search(rf'\b(?:no|the) {t}\b|\b{t} (?:type|is not listed)\b', unit, flags=re.I))
+        for t in FALLBACK_TYPES:
+            if re.search(rf'\b{t}\b', unit):
+                lookup_files[t].add(f)
         for pat, what in OUTCOMES:
             if not pat.search(unit):
                 problem(f'type lookups: {f.relative_to(ROOT)}:{n + 1}: the lookup never says {what}')
@@ -312,10 +365,38 @@ for t in FALLBACK_TYPES:
         problem(f'type lookups: no lookup in plugin/ names the {t} type, so nothing says how to tell '
                 'it missing from the lookup failing')
 
+for f in sorted(p for p in plugin_dir.rglob('*') if p.suffix in ('.md', '.tmpl')):
+    lines = f.read_text().splitlines()
+    for n, line in enumerate(lines):
+        for t in FALLBACK_TYPES:
+            if not ABSENCE[t].search(line) or f in lookup_files[t]:
+                continue
+            counts['type mentions'] += 1
+            ok = any(any(h.name in u for h in lookup_files[t]) or all(p.search(u) for p in SAYS_OUTCOMES)
+                     for u in units(lines, n))
+            if not ok:
+                problem(f'type lookups: {f.relative_to(ROOT)}:{n + 1}: falls back when {t} is missing but neither '
+                        f'names the file that looks it up ({", ".join(sorted(h.name for h in lookup_files[t])) or "none found"}) '
+                        'nor says the outcomes (not listed, the listing failed, couldn\'t check)')
+
+# 8. Local files --------------------------------------------------------------------------------
+if not (ROOT / '.gitignore').is_file():
+    problem('local files: .gitignore is missing, so caches and .DS_Store can be committed')
+try:
+    tracked = subprocess.run(['git', '-C', str(ROOT), 'ls-files', '-ci', '--exclude-standard'],
+                             capture_output=True, text=True, check=True).stdout.split('\n')
+except (OSError, subprocess.CalledProcessError):
+    tracked = None
+    print('Not a git checkout, so tracked local files were not checked.')
+for t in tracked or []:
+    if t:
+        problem(f'local files: git tracks {t}, which .gitignore ignores; git rm --cached it')
+
 print(f"Checked {counts['links']} links in {len(public_md)} pages, "
       f"{counts['loads']} loads in {counts['pages files']} sample files, "
       f"{counts['plugin files']} plugin files for fixed Artifact links, "
-      f"{counts['source files']} source files, {counts['type lookups']} type lookups.")
+      f"{counts['source files']} source files, {counts['type lookups']} type lookups, "
+      f"{counts['type mentions']} lines that fall back from a type.")
 if counts['links'] == 0 or counts['loads'] == 0 or counts['plugin files'] == 0 or counts['source files'] == 0 \
         or counts['type lookups'] == 0:
     problem('check: nothing was checked, so nothing passed')
