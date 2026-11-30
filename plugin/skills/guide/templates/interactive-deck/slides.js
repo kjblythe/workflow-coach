@@ -20,7 +20,15 @@
      piece      optional; a live page in a frame, stepped by the deck (README, "A live piece")
                 { src, frame: 'window' | 'device', steps }  and a <div data-piece></div> in html
 
-   The three slides below show the layouts and the motion blocks. Replace them with the deck's own. */
+   The three slides below show the layouts and the motion blocks, and a quiet slide: one claim as the
+   headline, one visual whose marks count something real, one lit subset, motion that builds and then
+   lands (a few seconds a slide, presses added up), no caption narrating a beat, and a source line.
+   Their figures are samples. Replace the slides with the deck's own. */
+
+/* Marks drawn from data: one dot per person, in columns, quiet until the slide lights its subset. */
+const WEEKS = [9, 11, 12, 14, 13, 18, 16, 15];   // sample figures: people at each week's session
+const column = (n, w) => Array.from({ length: n }, (_, k) =>
+  `<circle cx="${40 + w * 76}" cy="${452 - k * 24}" r="9"/>`).join('');
 
 window.DECK = {
   title: 'Interactive deck starter',
@@ -29,23 +37,23 @@ window.DECK = {
 
   slides: [
     {
-      id: 'motion-set-once',
+      id: 'one-claim',
       layout: 'stat',
       html: `
-        <header data-stagger>
-          <p class="kicker">Interactive deck starter</p>
-          <h1 class="title">Motion is set once, for the whole deck</h1>
-        </header>
-        <ul class="stats" data-stagger data-beat="2">
-          <li class="stat"><b class="num" data-count>6</b><p>motion blocks, each one attribute on an element</p></li>
-          <li class="stat"><b class="num" data-count>1,600</b><p>pixels wide, authored once and scaled to any screen</p></li>
-          <li class="stat"><b class="num" data-count>100%</b><p>of beats end on their rest frame, going back and in print</p></li>
-        </ul>
-        <p class="foot" data-beat="3" data-in="reveal">Tune every entrance in one place: the motion tokens at the top of deck.css.</p>`,
+        <h1 class="title" data-in="rise">18 of 48 people came back for a second week</h1>
+        <p class="stat" data-beat="2" data-in="fade"><b class="num" data-count>18</b><span class="what">came back</span></p>
+        <div class="dots" data-stagger data-in="fade" style="--cols: 12; --dot: 34px; --dot-gap: 20px; --stagger: 12ms">
+          ${Array.from({ length: 48 }, (_, k) => `<i${k < 18 ? ' class="lit"' : ''}></i>`).join('')}
+        </div>
+        <p class="source">Sample figures, one dot per person. Replace them with the deck's own.</p>`,
+      css: `
+        [data-slide="one-claim"] .stat { grid-row: 2; }
+        [data-slide="one-claim"] .dots { grid-row: 2; }
+        /* change in place: at beat 2 the 18 light; everything else stays quiet */
+        [data-slide="one-claim"].at-2 .dots .lit { background: var(--accent); }`,
       beats: [
-        { note: `This is a stat slide: one shared layout, styled once in deck.css. The kicker and title arrive one after another because their parent carries data-stagger.` },
-        { note: `One press brings in three tiles, staggered, and each number counts up to the text written in the slide. Commas and percent signs are kept, and a press mid-count lands it.` },
-        { note: `The last line wipes in from the left with data-in set to reveal. Every timing here comes from the tokens, so changing the look changes every slide together.` },
+        { note: `A stat slide. The headline is the finding as a plain sentence, and one visual proves it: forty-eight dots, one per person, all quiet. They arrive one after another because their parent carries data-stagger.` },
+        { note: `One press lights the eighteen who came back, a change in place under this slide's .at-2 class, and the number counts up to the text written in the slide. Nothing else moves, and no caption tells the room what just happened: the marks show it.` },
       ],
     },
 
@@ -54,21 +62,19 @@ window.DECK = {
       layout: 'split',
       html: `
         <div class="words">
-          <header data-stagger>
-            <p class="kicker">Build-up list</p>
-            <h1 class="title">Each press adds one line</h1>
-          </header>
+          <h1 class="title" data-in="rise">Three things brought people back</h1>
           <ol class="list" data-build>
-            <li>Put data-build on a list. Its first item shows on arrival.</li>
-            <li>Each press adds the next item and steps the live piece.</li>
-            <li>Earlier items step back, so the room reads the newest.</li>
+            <li>A Saturday session</li>
+            <li>A named host</li>
+            <li>A reminder the day before</li>
           </ol>
         </div>
-        <div data-piece></div>`,
+        <div data-piece></div>
+        <p class="source">Sample figures. A live piece shows a working page; this one is a placeholder.</p>`,
       piece: { src: 'pieces/placeholder.html', frame: 'window', steps: 3 },
       beats: [
-        { note: `A split slide: words on the left, a live page on the right. The list carries data-build, so its first item arrives with the slide.` },
-        { note: `The same press adds the second item and steps the piece. The words and the picture always arrive together.` },
+        { note: `A split slide: words on the left, a live page on the right. The list carries data-build, so its first item arrives with the slide. Each item is a short label, not a sentence about what moved.` },
+        { note: `The same press adds the second item and steps the live piece, so the words and the picture arrive together.` },
         { note: `The third item arrives and the first two step back. In print every item shows at full strength, since a page has no newest line.` },
       ],
     },
@@ -78,52 +84,28 @@ window.DECK = {
       layout: 'split',
       html: `
         <div class="words">
-          <header data-stagger>
-            <p class="kicker">Draw and change in place</p>
-            <h1 class="title">A chart draws, then changes in place</h1>
-            <p class="lead">The line draws on arrival. The next press moves the marker, swaps the value and grows the bar.</p>
-          </header>
-          <p class="caption" data-beat="3" data-in="reveal">Going back shows each beat at rest. The PDF shows the last.</p>
+          <h1 class="title" data-in="rise">Week 6 was the busiest</h1>
         </div>
-        <figure class="card chart">
-          <figcaption class="head">
-            <span class="name">Sample series</span>
-            <span class="readout"><b class="v v1">32</b><b class="v v2">71</b></span>
-          </figcaption>
-          <svg viewBox="0 0 640 300" aria-hidden="true" data-stagger>
-            <g class="grid" data-in="none"><line x1="0" x2="640" y1="280" y2="280"/><line x1="0" x2="640" y1="176" y2="176"/><line x1="0" x2="640" y1="72" y2="72"/></g>
-            <path class="line" data-in="draw" d="M20 233 L120 207 L220 197 L320 155 L420 137 L520 95 L620 72"/>
-            <g class="marker" data-in="fade"><line x1="220" x2="220" y1="197" y2="280"/><circle cx="220" cy="197" r="10"/></g>
-          </svg>
-          <div class="meter"><i></i></div>
-        </figure>`,
+        <svg class="weeks" viewBox="0 0 640 520" aria-label="Eight weeks, one dot per person at each week's session; week 6, with 18, is lit.">
+          <line class="axis" data-in="draw" x1="10" x2="630" y1="478" y2="478"/>
+          <g data-stagger data-in="fade">
+            ${WEEKS.map((n, w) => `<g class="wk${w === 5 ? ' peak' : ''}">${column(n, w)}</g>`).join('')}
+            <g class="labels">${WEEKS.map((n, w) => `<text x="${40 + w * 76}" y="512">${w + 1}</text>`).join('')}</g>
+          </g>
+          <text class="value" data-beat="2" data-in="fade" x="420" y="${452 - 18 * 24}">18</text>
+        </svg>
+        <p class="source">Sample figures: one dot per person at each week's session, weeks 1 to 8.</p>`,
       css: `
-        [data-slide="draw-and-change"] .chart { margin: 0; padding: 36px 40px 44px; }
-        [data-slide="draw-and-change"] .head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 18px; }
-        [data-slide="draw-and-change"] .name { font: 500 var(--size-label) var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-        [data-slide="draw-and-change"] svg { display: block; width: 100%; height: auto; overflow: visible; --stagger: 380ms; }
-        [data-slide="draw-and-change"] .grid line { stroke: var(--faint); stroke-width: 2; }
-        [data-slide="draw-and-change"] .line { fill: none; stroke: var(--ink); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
-        [data-slide="draw-and-change"] .marker line { stroke: var(--accent); stroke-width: 3; }
-        [data-slide="draw-and-change"] .marker circle { fill: var(--accent); stroke: var(--surface); stroke-width: 5; }
-        [data-slide="draw-and-change"] .meter { height: 16px; margin-top: 28px; border-radius: 8px; background: var(--ground); overflow: hidden; }
-        [data-slide="draw-and-change"] .meter i { display: block; height: 100%; background: var(--accent); transform-origin: left; transform: scaleX(.32); }
-
-        /* change in place: the resting style of each state, with a transition on the element.
-           The highlight moves, the value swaps, the bar grows: transform and opacity only. */
-        [data-slide="draw-and-change"] .marker { transition: transform var(--change) var(--ease-settle); }
-        [data-slide="draw-and-change"] .readout { display: grid; overflow: hidden; padding: .06em 0; font-size: 64px; font-weight: 650; letter-spacing: -.02em; line-height: 1; font-variant-numeric: tabular-nums; }
-        [data-slide="draw-and-change"] .readout .v { grid-area: 1 / 1; text-align: right; transition: opacity var(--change) var(--ease-settle), translate var(--change) var(--ease-settle); }
-        [data-slide="draw-and-change"] .readout .v2 { opacity: 0; translate: 0 110%; }
-        [data-slide="draw-and-change"] .meter i { transition: transform var(--change) var(--ease-settle); }
-        [data-slide="draw-and-change"].at-2 .marker { transform: translate(300px, -102px); }
-        [data-slide="draw-and-change"].at-2 .readout .v1 { opacity: 0; translate: 0 -110%; }
-        [data-slide="draw-and-change"].at-2 .readout .v2 { opacity: 1; translate: 0 0; }
-        [data-slide="draw-and-change"].at-2 .meter i { transform: scaleX(.71); }`,
+        [data-slide="draw-and-change"] .weeks { display: block; width: 100%; height: auto; overflow: visible; --stagger: 50ms; }
+        [data-slide="draw-and-change"] .axis { stroke: var(--faint); stroke-width: 2; }
+        [data-slide="draw-and-change"] .wk circle { fill: var(--quiet); transition: fill var(--change) var(--ease-settle); }
+        [data-slide="draw-and-change"] .labels text { font-size: 20px; fill: var(--muted); text-anchor: middle; }
+        [data-slide="draw-and-change"] .value { font-size: 44px; font-weight: 650; fill: var(--ink); text-anchor: middle; }
+        /* change in place: at beat 2 week 6 lights, and its count appears above it */
+        [data-slide="draw-and-change"].at-2 .peak circle { fill: var(--accent); }`,
       beats: [
-        { note: `A split slide with a chart. The parts of the chart carry data-stagger: the gridlines show, the line draws on with data-in set to draw, and the marker fades in at the third point.` },
-        { note: `One press changes the chart in place: the marker moves to the sixth point, the value swaps from 32 to 71, and the bar grows. The styles live under this slide's .at-2 class.` },
-        { note: `One more line wipes in. Press the left arrow to see beat 2 at rest, without a replay; the PDF shows this last beat.` },
+        { note: `A chart slide. The baseline draws on with data-in set to draw, then each week's column of dots arrives in reading order. One dot is one person, so the room can count it.` },
+        { note: `One press lights week six and shows its count, eighteen. The styles live under this slide's .at-2 class. Press the left arrow to see the first beat at rest, without a replay; the PDF shows this last beat.` },
       ],
     },
   ],
