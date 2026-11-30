@@ -357,12 +357,6 @@ def result_line(tool_id, error=False):
     return compact({'type': 'user', 'message': {'role': 'user', 'content': [block]}})
 
 
-# A known gap, filed in the tracker: on Windows the session log's path has backslashes, which next-card.sh
-# takes as unreadable, so it stays quiet (one card fewer, never a loop). Once fixed, these tests pass
-# there, unittest counts that as a failure ("unexpected success"), and this mark must go.
-windows_log_gap = unittest.expectedFailure if WINDOWS else (lambda f: f)
-
-
 class NextCardHook(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -427,7 +421,6 @@ class NextCardHook(unittest.TestCase):
                        compact({'type': 'assistant', 'message': {'content': [{'type': 'text', 'text': self.CARD}]}}))
         self.assertIsNone(self.stop(self.CARD, active=True, transcript=log))
 
-    @windows_log_gap
     def test_carries_on_again_once_a_card_was_answered(self):
         log = self.log(hook_ask_line('pick a palette'), card_line('toolu_A'), result_line('toolu_A'))
         self.assertEqual(self.stop(self.CARD, active=True, transcript=log), 'pick a palette')
@@ -449,10 +442,30 @@ class NextCardHook(unittest.TestCase):
         raw = json.dumps({'stop_hook_active': True, 'last_assistant_message': self.CARD})  # no path at all
         self.assertIsNone(self.stop(None, raw=raw))
 
-    @windows_log_gap
     def test_a_log_path_with_spaces(self):
         log = self.log(hook_ask_line('x'), card_line('toolu_A'), result_line('toolu_A'), name='my log (1).jsonl')
         self.assertEqual(self.stop(self.CARD, active=True, transcript=log), 'pick a palette')
+
+    def test_backslashes_in_the_log_path(self):
+        if not WINDOWS:
+            # A backslash is part of a name here: the file is read as written, and a Windows path is no file.
+            log = self.log(hook_ask_line('x'), card_line('toolu_A'), result_line('toolu_A'), name='back\\slash.jsonl')
+            self.assertEqual(self.stop(self.CARD, active=True, transcript=log), 'pick a palette')
+            self.assertIsNone(self.stop(self.CARD, active=True, transcript='C:\\Users\\x\\log.jsonl'))
+            return
+        # On Windows, as Claude Code writes it (backslashes, escaped in the JSON) and as Git Bash does.
+        p = self.log(hook_ask_line('x'), card_line('toolu_A'), result_line('toolu_A'), name='win.jsonl')
+        for form in [p, p.replace('\\', '/'), p[0].lower() + p[1:]]:
+            self.assertEqual(self.stop(self.CARD, active=True, transcript=form), 'pick a palette', form)
+        self.log(hook_ask_line('x'), name='win.jsonl')
+        self.assertIsNone(self.stop(self.CARD, active=True, transcript=p), 'the loop guard holds on a Windows path')
+
+    def test_reads_only_the_last_8_mb(self):
+        # A long session's log is read from its end only, on every system: an ask further back than that
+        # isn't seen, so the hook stays quiet (one card fewer) rather than read hundreds of MB.
+        filler = compact({'type': 'user', 'message': {'content': 'x' * 2000}})
+        log = self.log(hook_ask_line('a'), card_line('toolu_A'), result_line('toolu_A'), *[filler] * 4500, name='long.jsonl')
+        self.assertIsNone(self.stop(self.CARD, active=True, transcript=log))
 
     def test_a_turn_the_user_started_always_gets_its_card(self):
         log = self.log(hook_ask_line('pick a palette'))
@@ -463,7 +476,6 @@ class NextCardHook(unittest.TestCase):
                     '{"last_assistant_message":"**Next card:** cut off']:
             self.assertIsNone(self.stop(None, raw=raw), raw)
 
-    @windows_log_gap
     def test_fast_on_a_big_log(self):
         filler = json.dumps({'type': 'user', 'message': {'content': 'x' * 2000}})
         lines = [filler] * 6000 + [hook_ask_line('a'), card_line('toolu_A'), result_line('toolu_A')]
@@ -477,8 +489,7 @@ class NextCardHook(unittest.TestCase):
 # (hook, what the fault is, text in the hook, what replaces it, tests that must fail). Where two guards
 # cover the same case, one fault breaks both: the texts and replacements are then lists, in step.
 # Some cases can't arise on Windows, so their tests can't fail there: no control characters in file
-# names, a backslash is a separator, Git Bash reads ".." as written rather than through a link, and
-# next-card.sh can't read the session log yet (windows_log_gap above).
+# names, a backslash is a separator, and Git Bash reads ".." as written rather than through a link.
 
 
 def not_windows(tests):
@@ -558,13 +569,26 @@ FAULTS = [
      ['test_loop_guard_after_its_own_ask_with_no_card', 'test_quiet_when_the_log_is_missing_or_bad']),
     ('next', 'a refused card counts as answered',
      'ok = !index(l, "\\"is_error\\":true")', 'ok = 1',
-     not_windows(['test_a_refused_card_does_not_count'])),
+     ['test_a_refused_card_does_not_count']),
     ('next', 'an unreadable log lets it carry on',
      'if (!read || !fired) return 1', 'if (!read || !fired) return 0',
-     not_windows(['test_quiet_when_the_log_is_missing_or_bad'])),
+     ['test_quiet_when_the_log_is_missing_or_bad']),
     ('next', 'a card from before its last ask counts',
      'fired = 1; pending = 1; split("", asked); next_result = 0; continue', 'fired = 1; continue',
-     not_windows(['test_a_card_from_before_its_ask_does_not_count'])),
+     ['test_a_card_from_before_its_ask_does_not_count']),
+    ('next', 'an escaped backslash in the log path taken as unreadable (every Windows path)',
+     '    path = restore(path, "\\001", "\\\\")\n', '    if (index(path, "\\001")) return 1\n',
+     ['test_backslashes_in_the_log_path'] + (['test_carries_on_again_once_a_card_was_answered', 'test_a_log_path_with_spaces',
+                                              'test_fast_on_a_big_log'] if WINDOWS else [])),
+    ('next', 'a Windows path kept with backslashes, so read whole, never by tail (checked on Windows only)',
+     '    if (path ~ /^[A-Za-z]:\\\\/ || substr(path, 1, 2) == "\\\\\\\\") path = restore(path, "\\\\", "/")\n', '',
+     ['test_reads_only_the_last_8_mb'] if WINDOWS else []),
+    ('next', 'tail refused for a drive letter or a short name (checked on Windows only)',
+     '/^([A-Za-z]:)?[A-Za-z0-9_\\/.+~-]+$/', '/^[A-Za-z0-9_\\/.+-]+$/',
+     ['test_reads_only_the_last_8_mb'] if WINDOWS else []),
+    ('next', 'the whole log read, however long',
+     'src = "tail -c 8000000 \\"" path "\\" 2>/dev/null"; else', 'src = ""; else',
+     ['test_reads_only_the_last_8_mb']),
     ('next', 'carries on after any reply',
      'if (substr(last, 1, 14) != "**Next card:**") exit 0', '',
      ['test_nothing_without_the_line']),

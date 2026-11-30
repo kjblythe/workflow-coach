@@ -61,11 +61,16 @@ awk '
   # transcript does not show a card answered since this hook last asked for one.
   function asked_for_nothing(active, path,    l, s, i, from, id, ok, read, fired, pending, asked, next_result, src) {
     if (!active) return 0
-    if (path == "\003" || path == "" || index(path, "\001") || index(path, "\002")) return 1
+    if (path == "\003" || path == "" || index(path, "\002")) return 1
+    # Each escaped backslash back as one. A Windows path (C:\Users\... or \\server\share) then goes to
+    # forward slashes, which Git Bash, its awk and its tail all read as the same file.
+    path = restore(path, "\001", "\\")
+    if (path ~ /^[A-Za-z]:\\/ || substr(path, 1, 2) == "\\\\") path = restore(path, "\\", "/")
     read = 0; fired = 0; pending = 0; next_result = 0
     # Only the last 8 MB of the log: the last ask and what followed it are recent, and the log of a long
-    # session can run to hundreds of MB. A path that tail could misread is read whole.
-    if (path ~ /^[A-Za-z0-9_\/.+-]+$/) src = "tail -c 8000000 \"" path "\" 2>/dev/null"; else src = ""
+    # session can run to hundreds of MB. A path that tail could misread is read whole. Windows short
+    # names (RUNNER~1) hold a tilde, which the double quotes keep as written.
+    if (path ~ /^([A-Za-z]:)?[A-Za-z0-9_\/.+~-]+$/) src = "tail -c 8000000 \"" path "\" 2>/dev/null"; else src = ""
     while ((src != "" ? (src | getline l) : (getline l < path)) > 0) {
       read = 1
       # An ask by this hook: its own printed output, however the line around it is labelled. Not the
