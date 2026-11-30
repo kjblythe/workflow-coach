@@ -729,7 +729,7 @@ def needed_files(page, also=()):
     return [os.path.relpath(f, base) for f in seen], sorted(outside), sorted(missing), built
 
 
-SKELETON = [r'<!doctype[^>]*>', r'</?html\b[^>]*>', r'</?head\b[^>]*>', r'</?body\b[^>]*>',
+SKELETON = [r'<!doctype[^>]*>', r'</?html(?![\w-])[^>]*>', r'</?head(?![\w-])[^>]*>', r'</?body(?![\w-])[^>]*>',   # not <body-text>
             r'<meta\s+charset[^>]*>', r'<meta\s+name=["\']viewport["\'][^>]*>']
 
 
@@ -741,7 +741,7 @@ def drop_skeleton(text):
     the html tag's classes and the body tag's classes, which a first-line script adds back)."""
     lost, classes, body_classes = [], [], []
     raw = [m.span() for m in RAW_SPANS.finditer(text)]   # a <html> in a script's string is text
-    for m in re.finditer(r'<(?:html|body)\b', text, re.I):
+    for m in re.finditer(r'<(?:html|body)(?![\w-])', text, re.I):   # a custom element such as <body-text> stays
         if any(a <= m.start() < b for a, b in raw):
             continue
         tag = parse_tag(text, m.start())
@@ -969,7 +969,7 @@ def check(folder, terms, phone=True, images_seen=False):
         re.findall(r'<script[^>]*>(.*?)</script>', ''.join(texts[p] for p in pages), re.S | re.I))
 
     # 1. The main page carries no skeleton; any other linked page keeps its own (it is served without one).
-    if re.search(r'<!doctype|<html\b|<head\b|<body\b', RAW_SPANS.sub('', page), re.I):   # not text in a script
+    if re.search(r'<!doctype|<(?:html|head|body)(?![\w-])', RAW_SPANS.sub('', page), re.I):   # not text in a script
         fails.append(f'{main} still has its own document skeleton (doctype, html, head or body tags)')
     for p in pages:
         if p != main and not re.match(r'\s*<!doctype', texts[p], re.I):
@@ -1066,11 +1066,11 @@ def check(folder, terms, phone=True, images_seen=False):
     elif 'artifact-link' in js and not written:
         notes.append('the page reads its own Artifact link (a deck opens its presenter view from it), and none is written yet: '
                      'after the first publish, run link with the link it gets, then publish again to that same link')
-    deck_css = [f for f in files if os.path.basename(f) == 'deck.css']
-    if deck_css and OLD_DECK.search(js) and any(os.path.basename(f) == 'deck.js' for f in files):
-        unstyled = [c for c in HOSTED_CLASSES if not any(re.search(r'\.' + c + r'(?![\w-])', texts[f]) for f in deck_css)]
+    if OLD_DECK.search(js) and any(os.path.basename(f) == 'deck.js' for f in files) \
+            and any(os.path.basename(f) == 'deck.css' for f in files):
+        unstyled = [c for c in HOSTED_CLASSES if not re.search(r'\.' + c + r'(?![\w-])', css)]   # any of its styles
         if unstyled:
-            notes.append(f'this deck\'s deck.css has no rules for {", ".join("." + c for c in unstyled)}, which the template\'s '
+            notes.append(f'this deck\'s styles have no rules for {", ".join("." + c for c in unstyled)}, which the template\'s '
                          f'deck.js shows on a published page (the notice, the Presenter view and Full screen controls, the "click '
                          f'once" line), so they would come up as bare buttons in the corner: with the user\'s yes, copy those rules '
                          f'from the plugin\'s template ({TEMPLATE_CSS}: the notice and "hosted only" blocks, and the print rule '
@@ -1273,6 +1273,10 @@ CASES = [
      {'html': '<html><body class="wide print-ready">'}, ('first', '<script>(function () { var c = ["wide", "print-ready"]; function add()')),
     ('classes on both the html and the body tag', lambda s: s, {'html': '<html class="dark"><body class="wide">'},
      ('first', '<script>document.documentElement.classList.add("dark"); (function () { var c = ["wide"];')),
+    ('a custom element whose name starts with body', lambda s: s + '<body-text class="x">kept</body-text>', {},
+     ('tidy', {'page.html': ['<body-text class="x">kept</body-text>']})),
+    ('a deck whose hosted-control rules sit in another stylesheet', lambda s: s + DECK_PAGE + '<link rel="stylesheet" href="chrome.css">',
+     {'deck_js': NEW_DECK_JS, 'deck_css': OLD_DECK_CSS, 'chrome_css': HOSTED_DECK_CSS}, ('quiet', 'no rules for')),
     ('attributes other than classes on the body tag', lambda s: s, {'html': '<html><body class="wide" data-theme="x">'},
      ('makefail', 'had attributes (data-theme="x")')),
     ('a page laid out for paper, at phone width', lambda s: s + PAPER_PAGE, {'phone': True}, ('fail', '--fit-width')),
@@ -1345,6 +1349,7 @@ def prove():
             open(os.path.join(src, 'data.js'), 'w').write(how.get('data_js', ''))
             open(os.path.join(src, 'deck.js'), 'w').write(how.get('deck_js', ''))
             open(os.path.join(src, 'deck.css'), 'w').write(how.get('deck_css', ''))
+            open(os.path.join(src, 'chrome.css'), 'w').write(how.get('chrome_css', ''))
             out = os.path.join(work, 'copy')
             real = sys.stdout
             sys.stdout = io.StringIO()

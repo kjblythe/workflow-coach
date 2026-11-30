@@ -156,8 +156,9 @@ def stop_group(proc):
 def headless(args, timeout=90, cmd=None):
     """Run headless Chrome with args on a fresh profile; return (finished, stdout)."""
     profile = tempfile.mkdtemp(prefix="deck-check-")
-    cmd = cmd or [browser(), "--headless=new", "--disable-gpu", "--no-first-run", "--no-default-browser-check",
-                  "--user-data-dir=" + profile] + args
+    if cmd is None:
+        cmd = [browser(), "--headless=new", "--disable-gpu", "--no-first-run", "--no-default-browser-check",
+               "--user-data-dir=" + profile] + args
     kwargs = {"start_new_session": True} if os.name == "posix" else {}
     proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, **kwargs)
     out = None
@@ -179,7 +180,7 @@ def prove_stop():
     """A browser that never finishes is stopped at the time limit, even where os.killpg doesn't exist
     (Windows): a stand-in browser that hangs, run with killpg hidden. True when it was stopped."""
     import threading
-    hang = [sys.executable, "-c", "import time; time.sleep(600)"]
+    hang = [sys.executable, "-c", "import time; time.sleep(60)"]   # past the 40 s wait, and gone soon after a miss
     saved = getattr(os, "killpg", None)
     result = []
     try:

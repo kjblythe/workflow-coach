@@ -74,7 +74,7 @@ const tempDir = (prefix) => { const d = mkdtempSync(join(tmpdir(), prefix)); tem
 const profile = tempDir('deck-two-');
 function cleanup() {
   for (const p of children) { try { process.kill(-p.pid, 'SIGKILL'); } catch (e) { try { p.kill('SIGKILL'); } catch (e2) { /* gone */ } } }
-  for (const d of temps) rmSync(d, { recursive: true, force: true });
+  for (const d of temps) { try { rmSync(d, { recursive: true, force: true }); } catch (e) { /* held open: the others still go */ } }
 }
 for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => { cleanup(); process.exit(130); });   // Ctrl-C leaves nothing running and no folder behind
 const limit = setTimeout(() => { fail('run', 'did not finish within 240 s'); report(); }, 240000);

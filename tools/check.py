@@ -332,7 +332,7 @@ def absence(t):
     return re.compile(
         rf"\b(?i:without|no|lacks?|lacking|(?:doesn.t|does not|don.t|do not) have) (?i:the |a |an )?{t}\b"
         rf"|\b{t}(?: type| artifact(?: type)?)? (?:is|isn.t|is not|was|wasn.t|was not|are|aren.t) (?:not )?"
-        rf"(?:available|listed|there|missing)\b"
+        rf"(?:available|unavailable|listed|there|missing|absent|in this session)\b"
         rf"|\b{t}\b[^.;]*\b(?i:when|if|once|unless|while) (?:that|the|this|its) (?:type|artifact type) "
         rf"(?:is|isn.t|is not)\b")
 
@@ -382,13 +382,14 @@ for f in sorted(p for p in plugin_dir.rglob('*') if p.suffix in ('.md', '.tmpl')
 # 8. Local files --------------------------------------------------------------------------------
 if not (ROOT / '.gitignore').is_file():
     problem('local files: .gitignore is missing, so caches and .DS_Store can be committed')
-try:
-    tracked = subprocess.run(['git', '-C', str(ROOT), 'ls-files', '-ci', '--exclude-standard'],
-                             capture_output=True, text=True, check=True).stdout.split('\n')
+try:   # only this repo's .gitignore counts, never a contributor's own global excludes
+    tracked = subprocess.run(['git', '-C', str(ROOT), 'ls-files', '-ci', '--exclude-from=' + str(ROOT / '.gitignore')],
+                             capture_output=True, text=True, check=True).stdout.split('\n') \
+        if (ROOT / '.gitignore').is_file() else []
 except (OSError, subprocess.CalledProcessError):
-    tracked = None
+    tracked = []
     print('Not a git checkout, so tracked local files were not checked.')
-for t in tracked or []:
+for t in tracked:
     if t:
         problem(f'local files: git tracks {t}, which .gitignore ignores; git rm --cached it')
 
