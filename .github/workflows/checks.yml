@@ -1,0 +1,98 @@
+# Runs the repo's own checks on every pull request and every push to main. Nothing here needs a secret,
+# signs in anywhere or writes to the repo: each job only reads the code it checked out.
+# Actions are pinned to full commit SHAs (the tag each one was is in its comment).
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }} # every push to main finishes
+
+jobs:
+  repo:
+    name: Repo check and plugin validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+      - name: Layout, links, samples, wording, plugin links, sources, type lookups
+        run: python tools/check.py
+      - name: Install Claude Code (pinned; used only to validate, never signed in)
+        run: npm install --global @anthropic-ai/claude-code@2.1.332
+      - name: Validate the plugin and the marketplace
+        run: |
+          claude plugin validate --strict ./plugin
+          claude plugin validate --strict .
+
+  hooks:
+    name: Hook tests (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash # Git Bash on Windows, the shell Claude Code runs hooks in there
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Read hook and Stop hook tests
+        run: python tools/test_hooks.py
+      - name: Each planted fault is caught
+        run: python tools/test_hooks.py --prove
+
+  deck:
+    name: Deck template checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+      - name: Quick checks in headless Chrome
+        run: python plugin/skills/guide/templates/interactive-deck/checks/run.py
+      - name: Each quick check catches its planted fault
+        run: python plugin/skills/guide/templates/interactive-deck/checks/run.py --prove
+      - name: Presenter and audience windows together
+        run: node plugin/skills/guide/templates/interactive-deck/checks/two-windows.mjs
+
+  publish:
+    name: Publish copy step
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Each prove case comes out as it must
+        run: python -I plugin/skills/publish/scripts/prepare_copy.py prove
