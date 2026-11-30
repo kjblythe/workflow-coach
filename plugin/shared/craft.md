@@ -37,8 +37,8 @@ A **unit** is the medium's natural step (a slide, a section, a scene, a panel, a
    arrives with each step so the words keep pace with the motion, or a name given to each step of a
    timeline. A sentence is five words or more ending in a full stop, or twelve words or more. Not
    captions: a label of a few words that names its own mark or picture, even when it arrives as that
-   picture resolves, and a source line, whenever it arrives. Test: count the captions; the answer is
-   zero.
+   picture resolves, and a source or base line (where the figures come from, or what they are measured
+   against), whenever it arrives. Test: count the captions; the answer is zero.
 6. **Air.** Words on one side, the one visual in its own space, and wide empty ground around both.
    Space is never filled because it is there, and nothing goes on every unit by habit: a card behind
    every number, a small label over every headline, a panel added to balance a layout. Test: point at
@@ -46,8 +46,9 @@ A **unit** is the medium's natural step (a slide, a section, a scene, a panel, a
    or it goes.
 
 **A summary unit** (the close of a deck, a page that sums up several findings) is the one place where
-several visuals share a unit: a few small counted visuals side by side, one short line each, quiet,
-with the same one meaning lit in each. Every other test still holds.
+several visuals share a unit: a few small counted visuals side by side, one short line each, quiet, with
+the same one meaning lit in each. Its headline may name what it sums up ("Four decisions, and what we
+propose"); each visual's own line carries that visual's claim. Every other test still holds.
 
 ## Too much is a finding
 
