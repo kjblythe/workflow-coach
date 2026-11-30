@@ -144,25 +144,25 @@ Doc's Editing pass tab, a table with a row per unit:
 
 | Unit | Claim | One mark is | Lit, and what it means | Motion, total |
 |---|---|---|---|---|
-| Its name | Its finding as one plain sentence | What one mark stands for ("one session", "£10,000"), or "words only" | The one thing the accent lights and what that means, or "nothing" | All its motion added up across its presses, or "still" |
+| Its name | Its finding as one plain sentence (for a title or section unit, what the piece or section is about) | What one mark stands for ("one session", "£10,000"), or "words only" | The one thing the accent lights and what that means, or "nothing" | All its motion added up across its presses, or "still" |
 
 Then cut, before the gate review: anything on a unit that serves none of its four lines (a caption, a
 card, a second chart, a label repeated on every unit, a beat) goes; a motion total over about 6 s loses
-a step rather than speeding up; and a unit with no claim is cut or folded into the unit whose claim it
+a step rather than speeding up; and a unit that says nothing of its own is cut or folded into the unit whose claim it
 serves. A cut unit is logged in the Decision log as your decision, never the user's. Hold each line to
 [shared/craft.md](../../../shared/craft.md); the reviewer gets the table. Say what you cut in one line
 when the work goes to the user.
 
 ## Work with no visual layer
 
-The structure is designed in a "Design" tab of the plan Doc: the instrument draft, the analysis plan or
+No editing pass table here: every question or section already traces to an objective (below). The structure is designed in a "Design" tab of the plan Doc: the instrument draft, the analysis plan or
 the report outline, following the family's playbook. The same loop: draft, the least-sure calls as open
 questions, comment rounds, each draft sent with the Doc comment line (planning-funnel.md, stage 5). Every question or
 section traces to an objective in the plan.
 
 ## Gate 2
 
-1. Before the gate, the editing pass (section 8), and name any unit in the plan that hasn't been drawn
+1. Before the gate, for visual work, the editing pass (section 8); for every deliverable, name any unit in the plan that hasn't been drawn
    ("the closing slide goes to the build undrawn"), so the approval covers it knowingly.
 2. The quick gate review on the design (the canvas, or the Design tab), started in the background when
    the picked direction goes to the user for their look; the fixes; then the approval card (SKILL.md,
