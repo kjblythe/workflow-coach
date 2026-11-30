@@ -933,6 +933,25 @@ def term_pattern(t):
     return re.compile('|'.join(pats), re.I)
 
 
+# The page's own background: a rule whose selector styles html, :root or body itself, with a background
+# declaration. Not a custom element such as <body-text>, not something inside body, not body::before, not
+# a value that only names one (var(--background)). A rule inside @media or @layer counts.
+INNER_RULE = re.compile(r'([^{};]*)\{([^{}]*)\}')
+PAGE_ELEMENT = re.compile(r'(?:html|body|:root)(?![\w-])'
+                          r'(?:(?!::|:(?:before|after|first-line|first-letter)(?![\w-]))[^\s>+~])*$', re.I)
+BACKGROUND = re.compile(r'(?:^|[;\s])background(?:-color|-image)?\s*:', re.I)
+
+
+def paints_page(css):
+    for selectors, declarations in INNER_RULE.findall(css):
+        if BACKGROUND.search(declarations):
+            for s in selectors.split(','):
+                styled = re.split(r'\s*[>+~]\s*|\s+', s.strip())[-1]   # the element the selector styles
+                if PAGE_ELEMENT.match(styled):
+                    return True
+    return False
+
+
 def check(folder, terms, phone=True, images_seen=False):
     folder = os.path.abspath(folder)
     if not os.path.isfile(os.path.join(folder, MARK)):
@@ -999,7 +1018,7 @@ def check(folder, terms, phone=True, images_seen=False):
         if not re.search(r':not\(\s*\[data-theme\s*=\s*["\']?light', css):
             fails.append('the dark colors ignore a light choice made inside Claude '
                          '(guard the system rule with :root:not([data-theme="light"]))')
-    if not re.search(r'(?:^|[}\s,])(?:html|body)\b[^{]*\{[^}]*background', css):
+    if not paints_page(css):
         fails.append('the page sets no background of its own on html or body')
     # 4. Sizes and counts.
     size = os.path.getsize(os.path.join(folder, main))
@@ -1185,6 +1204,15 @@ CASES = [
     ('dark colors from the system only', lambda s: s.replace(':root[data-theme="dark"]{--bg:#111}', ''), {}, ('fail', 'dark choice')),
     ('no guard for a light choice', lambda s: s.replace(':root:not([data-theme="light"])', ':root'), {}, ('fail', 'light choice')),
     ('no page background', lambda s: s.replace('body{background:var(--bg);margin:0}', 'body{margin:0}'), {}, ('fail', 'background')),
+    ('a background only on a custom element whose name starts with body',
+     lambda s: s.replace('body{background:var(--bg);margin:0}', 'body{margin:0} body-text{background:var(--bg)}'), {}, ('fail', 'background')),
+    ('a background only on what is inside body, or in a value that names one',
+     lambda s: s.replace('body{background:var(--bg);margin:0}', 'body{margin:0;color:var(--background)} body main{background:var(--bg)} '
+                         'html > body > div{background:#fff} body::before{background:#fff} body:after{background-color:#fff}'), {}, ('fail', 'background')),
+    ('a page background on :root, the html element',
+     lambda s: s.replace('body{background:var(--bg);margin:0}', ':root{background:var(--bg)} body{margin:0}'), {}, ('pass', None)),
+    ('a page background on body inside @layer, written without spaces',
+     lambda s: s.replace('body{background:var(--bg);margin:0}', '@layer base{html.page,body{background:var(--bg)}}'), {}, ('pass', None)),
     ('storage outside try', lambda s: s.replace('try { localStorage.getItem("x") } catch (e) {}', 'localStorage.getItem("x")'), {}, ('fail', 'storage')),
     ('a confidential figure', lambda s: s, {'terms': ['412']}, ('fail', 'confidential')),
     ('a confidential figure written another way', lambda s: s + '<p>Members: 4&nbsp;213</p>', {'terms': ['4,213 members']}, ('fail', 'confidential')),
