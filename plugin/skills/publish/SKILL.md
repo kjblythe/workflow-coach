@@ -52,7 +52,7 @@ setup, guide and check skills.
    Otherwise: `python3 -I "<this skill's folder>/scripts/prepare_copy.py" make "<page>" "<copy folder>"`.
    It copies the page and exactly the files it loads (no READMEs, check scripts, comments or caches)
    and drops the page's own document skeleton, which the Artifact page adds; classes on the page's
-   `html` tag go back on through a first-line script. Where code builds a file path from pieces, read
+   `html` and `body` tags go back on through a first-line script. Where code builds a file path from pieces, read
    that code and run `make` again with `--also <file>` for each file it can load, and `--paths-read`.
    Its FAIL lines block the publish as the check's do, and `check` repeats any about comments it
    couldn't take out. `make` starts the copy afresh each time, so make every fix by hand in the copy
@@ -84,7 +84,10 @@ setup, guide and check skills.
    which is blocked. The NOTE that the page reads its own link is for step 5, not the recap. The NOTE
    that a deck's `deck.js` is from an older template goes in step 4's recap: its presenter view won't
    open from the published link. Offer to copy `deck.js` from the template it names over the deck's
-   own, in the original, on the user's yes, then make the copy again.
+   own, in the original, on the user's yes, then make the copy again. The NOTE that a deck's `deck.css`
+   has no rules for the hosted controls goes there too: offer to copy just the rules it names from the
+   template's `deck.css` into the deck's own, keeping its tokens and layouts (never the whole file, which
+   holds the deck's look).
    **Confidential material found:** don't publish it. Say what and where in a recap, then a card:
    "Leave it off the published copy (Recommended)" · "Don't publish yet". Leaving it off removes it
    from the copy only, and the recap says what the page loses. If the list itself is out of date, that

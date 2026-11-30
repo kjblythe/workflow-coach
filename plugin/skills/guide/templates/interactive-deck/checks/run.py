@@ -11,8 +11,8 @@ a font is loaded from outside the deck's folder, since the deck must run with no
 the deck's print view to a PDF and fails unless it has exactly one page per slide (a stray element,
 such as a hidden notice fixed to the window, adds a blank page). Set CHROME=/path/to/browser if none is
 found.
-The browser runs with a fresh profile in a temporary folder, in its own process group; only that
-group is stopped, and the folder is deleted afterwards.
+The browser runs with a fresh profile in a temporary folder, in its own process group (on Windows, its
+own process tree); only that is stopped, and the folder is deleted afterwards.
 """
 import os
 import re
@@ -134,29 +134,65 @@ def browser():
 
 
 def stop_group(proc):
-    try:
-        os.killpg(proc.pid, signal.SIGKILL)
-    except (ProcessLookupError, PermissionError, AttributeError, OSError):
-        pass
+    """Stop the browser and the helpers it started, and nothing else."""
+    if hasattr(os, "killpg"):     # macOS and Linux: the browser's own process group
+        try:
+            os.killpg(proc.pid, signal.SIGKILL)
+        except (ProcessLookupError, PermissionError, OSError):
+            pass
+    else:                         # Windows has no process groups to signal: stop the tree under the browser
+        try:
+            subprocess.run(["taskkill", "/F", "/T", "/PID", str(proc.pid)], stdout=subprocess.DEVNULL,
+                           stderr=subprocess.DEVNULL, timeout=30)
+        except (OSError, subprocess.SubprocessError):
+            pass
+    if proc.poll() is None:       # the browser itself, whatever the above could reach
+        try:
+            proc.kill()
+        except OSError:
+            pass
 
 
-def headless(args):
+def headless(args, timeout=90, cmd=None):
     """Run headless Chrome with args on a fresh profile; return (finished, stdout)."""
     profile = tempfile.mkdtemp(prefix="deck-check-")
-    cmd = [browser(), "--headless=new", "--disable-gpu", "--no-first-run", "--no-default-browser-check",
-           "--user-data-dir=" + profile] + args
+    if cmd is None:
+        cmd = [browser(), "--headless=new", "--disable-gpu", "--no-first-run", "--no-default-browser-check",
+               "--user-data-dir=" + profile] + args
     kwargs = {"start_new_session": True} if os.name == "posix" else {}
     proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, **kwargs)
     out = None
     try:
-        out, _ = proc.communicate(timeout=90)
+        out, _ = proc.communicate(timeout=timeout)
     except subprocess.TimeoutExpired:
         pass
     finally:                      # also on Ctrl-C: nothing left running, no profile left behind
-        stop_group(proc)          # helpers of this browser only: its own process group
-        proc.wait()
+        stop_group(proc)          # helpers of this browser only, never another browser
+        try:
+            proc.wait(timeout=30)
+        except subprocess.TimeoutExpired:
+            pass
         shutil.rmtree(profile, ignore_errors=True)
     return out is not None, out
+
+
+def prove_stop():
+    """A browser that never finishes is stopped at the time limit, even where os.killpg doesn't exist
+    (Windows): a stand-in browser that hangs, run with killpg hidden. True when it was stopped."""
+    import threading
+    hang = [sys.executable, "-c", "import time; time.sleep(60)"]   # past the 40 s wait, and gone soon after a miss
+    saved = getattr(os, "killpg", None)
+    result = []
+    try:
+        if saved:
+            del os.killpg
+        t = threading.Thread(target=lambda: result.append(headless([], timeout=2, cmd=hang)), daemon=True)
+        t.start()
+        t.join(40)
+    finally:
+        if saved:
+            os.killpg = saved
+    return bool(result) and result[0][0] is False
 
 
 def run(deck_dir):
@@ -182,6 +218,11 @@ def run(deck_dir):
 
 
 def prove():
+    stopped = prove_stop()
+    print(("caught " if stopped else "MISSED ") + "time limit: a browser that hangs, with no process groups (as on Windows)")
+    if not stopped:
+        print("  the hung browser was not stopped within 40 s")
+        return 1
     ok, lines = run(DECK)
     if not ok:
         print("The deck must pass its checks before the checks can be proven:")

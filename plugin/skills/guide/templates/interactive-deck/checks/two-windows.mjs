@@ -69,12 +69,14 @@ const pass = (c, m) => lines.push(`PASS ${c}: ${m}`);
 const fail = (c, m) => { failed.add(c); lines.push(`FAIL ${c}: ${m}`); };
 
 const children = [];
-const profile = mkdtempSync(join(tmpdir(), 'deck-two-'));
+const temps = [];                       // every temporary folder this run makes, removed however it ends
+const tempDir = (prefix) => { const d = mkdtempSync(join(tmpdir(), prefix)); temps.push(d); return d; };
+const profile = tempDir('deck-two-');
 function cleanup() {
   for (const p of children) { try { process.kill(-p.pid, 'SIGKILL'); } catch (e) { try { p.kill('SIGKILL'); } catch (e2) { /* gone */ } } }
-  rmSync(profile, { recursive: true, force: true });
+  for (const d of temps) { try { rmSync(d, { recursive: true, force: true }); } catch (e) { /* held open: the others still go */ } }
 }
-for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => { cleanup(); process.exit(130); });   // Ctrl-C leaves nothing running
+for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => { cleanup(); process.exit(130); });   // Ctrl-C leaves nothing running and no folder behind
 const limit = setTimeout(() => { fail('run', 'did not finish within 240 s'); report(); }, 240000);
 function report() {
   const result = failed.size ? `RESULT: FAIL (${[...failed].join(', ')})` : 'RESULT: PASS';
@@ -652,7 +654,7 @@ async function preview(port) {
 
   /* file:, framed by a page in another folder; read through the frame's own isolated world, since a
      file: frame isn't a target of its own */
-  const dir = mkdtempSync(join(tmpdir(), 'deck-preview-'));
+  const dir = tempDir('deck-preview-');
   try {
     writeFileSync(join(dir, 'pane.html'), frame(pathToFileURL(join(DECK, 'index.html')).href + '#1'));
     const win = await openWindow(pathToFileURL(join(dir, 'pane.html')).href, { focus: false });
@@ -690,7 +692,7 @@ async function preview(port) {
    is stricter. */
 async function linked() {
   const LINK = 'https://claude.ai/artifact/test-id';
-  const copy = mkdtempSync(join(tmpdir(), 'deck-linked-'));
+  const copy = tempDir('deck-linked-');
   const tabs = [];
   try {
     cpSync(DECK, copy, { recursive: true });

@@ -1,0 +1,12 @@
+# Local files that must never be committed or ship inside plugin/.
+__pycache__/
+*.py[cod]
+.DS_Store
+._*
+Thumbs.db
+desktop.ini
+*.swp
+*~
+.vscode/
+.idea/
+node_modules/

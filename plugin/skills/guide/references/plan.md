@@ -90,8 +90,9 @@ Once the shape is settled:
 5. Open the Doc beside the chat, post the least-sure calls as comments (section 3), then send the
    what-happens-next message (planning-funnel.md, stage 5), ending on the app's next-step box.
 
-Without Docs, write `plan.md` in the deliverable's folder with the same sections and use the `>> note`
-fallback.
+When the Docs type is not listed or the listing failed (say which in one line, as
+[shared/voice.md](../../../shared/voice.md), Long content goes in a Doc, says), write `plan.md` in the
+deliverable's folder with the same sections and use the `>> note` fallback.
 
 ## 3. The least-sure calls, as comments in the Doc
 

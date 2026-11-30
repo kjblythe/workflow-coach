@@ -5,8 +5,8 @@ against the Artifact rules. Standard library only; the user's own files are only
     python3 -I prepare_copy.py make <page.html> <copy folder> [--also FILE ...] [--paths-read] [--fit-width]
         Copies the page and exactly the local files it loads (images, styles, scripts, data, linked pages)
         into the copy folder at the same relative paths, and drops the page's own document skeleton
-        (doctype, html, head and body tags), which the Artifact page adds itself; the html tag's classes go
-        back on through a first-line script. Prints the file list.
+        (doctype, html, head and body tags), which the Artifact page adds itself; the html and body tags'
+        classes go back on through a first-line script. Prints the file list.
         Rebuilt from the originals each time: an earlier copy in that folder is replaced.
         When code builds a file path from pieces, it fails until run again with --also <file> for each file
         that code can load, and --paths-read. Comments are ignored, and dropped from the copy's pages, SVG and
@@ -50,6 +50,11 @@ B64_URI = re.compile(r'data:([\w.+-]+/[\w.+-]+)?((?:;[\w.+-]+=[\w.+-]+)*);base64
 OLD_DECK = re.compile(r'''===?\s*["']presenter["']|[?&#]view=presenter|["']#presenter''')
 TEMPLATE_DECK = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'guide', 'templates',
                                               'interactive-deck', 'deck.js'))
+TEMPLATE_CSS = os.path.join(os.path.dirname(TEMPLATE_DECK), 'deck.css')
+# What the template's deck.js shows on a published page (the notice and its buttons, the Presenter view and Full
+# screen controls, the "click once" line), each styled only by the template's deck.css. A deck.css from before
+# 2.0 lacks some, and they come up as bare browser buttons in the page's corner.
+HOSTED_CLASSES = ['toast', 'toast-link', 'toast-copy', 'toast-close', 'controls', 'hint']
 # A page laid out for paper: outside its print rules, a width set in paper units (15 cm or more) or at A4 or
 # Letter's width in pixels.
 PRINT_RULES = re.compile(r'@media[^{]*\bprint\b[^{]*\{(?:[^{}]|\{[^{}]*\})*\}|@page\b[^{]*\{[^}]*\}', re.I)
@@ -724,7 +729,7 @@ def needed_files(page, also=()):
     return [os.path.relpath(f, base) for f in seen], sorted(outside), sorted(missing), built
 
 
-SKELETON = [r'<!doctype[^>]*>', r'</?html\b[^>]*>', r'</?head\b[^>]*>', r'</?body\b[^>]*>',
+SKELETON = [r'<!doctype[^>]*>', r'</?html(?![\w-])[^>]*>', r'</?head(?![\w-])[^>]*>', r'</?body(?![\w-])[^>]*>',   # not <body-text>
             r'<meta\s+charset[^>]*>', r'<meta\s+name=["\']viewport["\'][^>]*>']
 
 
@@ -733,18 +738,18 @@ RAW_SPANS = re.compile(r'<(script|style|textarea|title|template)\b.*?</\1\s*>', 
 
 def drop_skeleton(text):
     """The page without its skeleton. Returns (page, the html and body tags' attributes that are lost with it,
-    the html tag's classes, which a first-line script adds back)."""
-    lost, classes = [], []
+    the html tag's classes and the body tag's classes, which a first-line script adds back)."""
+    lost, classes, body_classes = [], [], []
     raw = [m.span() for m in RAW_SPANS.finditer(text)]   # a <html> in a script's string is text
-    for m in re.finditer(r'<(?:html|body)\b', text, re.I):
+    for m in re.finditer(r'<(?:html|body)(?![\w-])', text, re.I):   # a custom element such as <body-text> stays
         if any(a <= m.start() < b for a, b in raw):
             continue
         tag = parse_tag(text, m.start())
         for name, val, *_ in (tag[2] if tag else []):
             if tag[1] == 'html' and name == 'lang':   # the Artifact page sets its own
                 continue
-            if tag[1] == 'html' and name == 'class':
-                classes += (val or '').split()
+            if name == 'class':
+                (classes if tag[1] == 'html' else body_classes).extend((val or '').split())
             else:
                 lost.append(name if val is None else f'{name}="{val}"')
     parts, i = [], 0
@@ -753,7 +758,7 @@ def drop_skeleton(text):
         for pat in SKELETON:
             outside = re.sub(pat, '', outside, flags=re.I)
         parts += [outside, text[a:b]]; i = b
-    return ''.join(parts).strip() + '\n', ' '.join(lost), classes
+    return ''.join(parts).strip() + '\n', ' '.join(lost), classes, body_classes
 
 
 # Scales the whole page down to the screen's width where the screen is narrower than the page (a page laid out
@@ -764,9 +769,19 @@ FIT_WIDTH = ("(function () { var r = document.documentElement; function fit() { 
              "addEventListener('DOMContentLoaded', fit); addEventListener('load', fit); addEventListener('resize', fit); })();")
 
 
-def first_line_script(classes, fit):
-    """The script make puts first in the copy: the html tag's classes back on the page, and the fit to width."""
+# Puts the body tag's classes back on the Artifact page's own body, at once when the body is already there
+# (the script runs inside it), or as soon as the body is made.
+BODY_CLASSES = ("(function () { var c = %s; function add() { if (!document.body) return false; "
+                "document.body.classList.add.apply(document.body.classList, c); return true; } "
+                "if (!add()) { var o = new MutationObserver(function () { if (add()) o.disconnect(); }); "
+                "o.observe(document.documentElement, { childList: true }); } })();")
+
+
+def first_line_script(classes, fit, body_classes=()):
+    """The script make puts first in the copy: the html and body tags' classes back on the page, and the fit
+    to width."""
     parts = (['document.documentElement.classList.add(' + ', '.join(json.dumps(c) for c in classes) + ');'] if classes else []) + \
+            ([BODY_CLASSES % json.dumps(list(body_classes))] if body_classes else []) + \
             ([FIT_WIDTH] if fit else [])
     return ('<script>' + ' '.join(parts).replace('<', '\\u003c') + '</script>\n') if parts else ''
 
@@ -794,8 +809,8 @@ def make(page, out, also=(), paths_read=False, fit_width=False):
             if body != before:   # a file with nothing to take out stays byte for byte as it was
                 write_raw(dst, body)
     main = os.path.join(out, files[0])
-    text, attrs, classes = drop_skeleton(raw_text(main))
-    write_raw(main, first_line_script(classes, fit_width) + text)
+    text, attrs, classes, body_classes = drop_skeleton(raw_text(main))
+    write_raw(main, first_line_script(classes, fit_width, body_classes) + text)
     json.dump({'main': files[0], 'built_paths': [f'{f} line {l}: {s}' for f, l, s in built],
                'paths_read': paths_read, 'fit_width': fit_width}, open(os.path.join(out, MARK), 'w'), indent=1)
     print(f'Copy made in {out}')
@@ -808,6 +823,8 @@ def make(page, out, also=(), paths_read=False, fit_width=False):
         print(f'FAIL points at a file that isn\'t there: {ref}')
     if classes:
         print(f'Its html tag\'s classes ({" ".join(classes)}) are added back by a first-line script, since the html tag goes with the skeleton')
+    if body_classes:
+        print(f'Its body tag\'s classes ({" ".join(body_classes)}) are added back by a first-line script, since the body tag goes with the skeleton')
     if fit_width:
         print('A first-line script scales the page down to the screen\'s width where the screen is narrower than the page')
     if attrs:
@@ -952,7 +969,7 @@ def check(folder, terms, phone=True, images_seen=False):
         re.findall(r'<script[^>]*>(.*?)</script>', ''.join(texts[p] for p in pages), re.S | re.I))
 
     # 1. The main page carries no skeleton; any other linked page keeps its own (it is served without one).
-    if re.search(r'<!doctype|<html\b|<head\b|<body\b', RAW_SPANS.sub('', page), re.I):   # not text in a script
+    if re.search(r'<!doctype|<(?:html|head|body)(?![\w-])', RAW_SPANS.sub('', page), re.I):   # not text in a script
         fails.append(f'{main} still has its own document skeleton (doctype, html, head or body tags)')
     for p in pages:
         if p != main and not re.match(r'\s*<!doctype', texts[p], re.I):
@@ -1049,6 +1066,16 @@ def check(folder, terms, phone=True, images_seen=False):
     elif 'artifact-link' in js and not written:
         notes.append('the page reads its own Artifact link (a deck opens its presenter view from it), and none is written yet: '
                      'after the first publish, run link with the link it gets, then publish again to that same link')
+    if OLD_DECK.search(js) and any(os.path.basename(f) == 'deck.js' for f in files) \
+            and any(os.path.basename(f) == 'deck.css' for f in files):
+        unstyled = [c for c in HOSTED_CLASSES if not re.search(r'\.' + c + r'(?![\w-])', css)]   # any of its styles
+        if unstyled:
+            notes.append(f'this deck\'s styles have no rules for {", ".join("." + c for c in unstyled)}, which the template\'s '
+                         f'deck.js shows on a published page (the notice, the Presenter view and Full screen controls, the "click '
+                         f'once" line), so they would come up as bare buttons in the corner: with the user\'s yes, copy those rules '
+                         f'from the plugin\'s template ({TEMPLATE_CSS}: the notice and "hosted only" blocks, and the print rule '
+                         f'that hides them) into the deck\'s own deck.css in the original, keeping its tokens and layouts, then '
+                         f'make the copy again')
     # 7. Things that work locally but not on an Artifact page.
     if re.search(r'location\.search|URLSearchParams\s*\(\s*(?:window\.)?location', js) and 'location.hash' not in js:
         notes.append('it reads the part of the address after "?", which never reaches an Artifact page; only the # part does')
@@ -1141,6 +1168,11 @@ DATA_SHAPES = [('a table of rows', '[["week", "visits"], [1, 3], [2, 5]]'),
 LATIN_SVG = '<svg xmlns="http://www.w3.org/2000/svg"><!-- private note --><text y="20">Café £120</text></svg>'.encode('latin-1')
 LATIN_XML = '<?xml version="1.0" encoding="ISO-8859-1"?>\r\n<items><item>Café Résumé £120</item></items>\r\n'.encode('latin-1')
 OLD_DECK_JS = "const ROLE = params.get('view') === 'presenter' ? 'presenter' : 'audience';"
+NEW_DECK_JS = OLD_DECK_JS + " const OWN = document.querySelector('meta[name=\"artifact-link\"]');"
+OLD_DECK_CSS = '.stage { position: fixed; inset: 0 } .toast { position: fixed } .toast.open { opacity: 1 }'   # a 1.1.0 deck.css
+HOSTED_DECK_CSS = OLD_DECK_CSS + (' .toast-link { display: block } .toast-copy { margin-right: 8px } .toast-close { border: 0 }'
+                                  ' .controls { position: fixed } .controls a { color: #fff } .hint { position: fixed }')
+DECK_PAGE = '<link rel="stylesheet" href="deck.css"><script src="deck.js"></script>'
 PAPER_PAGE = '<style>@page { size: A4 } .sheet{width:210mm;min-height:297mm}</style><div class="sheet">A report</div>'
 # (what is planted, the page change, how the copy is made and checked, what must happen). Most must FAIL with
 # the words given; a few are about which files the copy holds.
@@ -1213,6 +1245,12 @@ CASES = [
     ('a deck on an older template, with a presenter view and no link reader', lambda s: s + '<script src="deck.js"></script>', {'deck_js': OLD_DECK_JS},
      ('note', 'older deck template')),
     ('a page that isn\'t a deck, with a presenter role', lambda s: s + '<script>' + OLD_DECK_JS + '</script>', {}, ('quiet', 'older deck template')),
+    ('a deck with the new deck.js and a deck.css from before the hosted controls', lambda s: s + DECK_PAGE,
+     {'deck_js': NEW_DECK_JS, 'deck_css': OLD_DECK_CSS}, ('note', 'no rules for .toast-link, .toast-copy, .toast-close, .controls, .hint')),
+    ('a deck on an older template whose deck.css also predates the hosted controls', lambda s: s + DECK_PAGE,
+     {'deck_js': OLD_DECK_JS, 'deck_css': OLD_DECK_CSS}, ('note', 'no rules for .toast-link')),
+    ('a deck whose deck.css styles the hosted controls', lambda s: s + DECK_PAGE,
+     {'deck_js': NEW_DECK_JS, 'deck_css': HOSTED_DECK_CSS}, ('quiet', 'no rules for')),
     ('a wide table on a page with a print stylesheet', lambda s: s + '<style>@media print { .sheet { width: 210mm } } @page { size: A4 }</style>'
      '<table style="width:900px"><tr><td>x</td></tr></table>', {'phone': True}, ('fail', 'scrolling box')),
     ('a page laid out for paper in pixels, at phone width', lambda s: s + '<div style="width:794px">A report</div>', {'phone': True}, ('fail', '--fit-width')),
@@ -1231,7 +1269,16 @@ CASES = [
      ('pass', 'brand.woff2')),
     ('classes on the html tag, which its styles target', lambda s: s + '<style>html.dark p{color:#eee}</style>', {'html': '<html class="dark" lang="en">'},
      ('first', '<script>document.documentElement.classList.add("dark");')),
-    ('attributes on the body tag', lambda s: s, {'html': '<html><body class="wide">'}, ('makefail', 'had attributes (class="wide")')),
+    ('classes on the body tag, which its styles target', lambda s: s + '<style>body.wide main{max-width:none}</style>',
+     {'html': '<html><body class="wide print-ready">'}, ('first', '<script>(function () { var c = ["wide", "print-ready"]; function add()')),
+    ('classes on both the html and the body tag', lambda s: s, {'html': '<html class="dark"><body class="wide">'},
+     ('first', '<script>document.documentElement.classList.add("dark"); (function () { var c = ["wide"];')),
+    ('a custom element whose name starts with body', lambda s: s + '<body-text class="x">kept</body-text>', {},
+     ('tidy', {'page.html': ['<body-text class="x">kept</body-text>']})),
+    ('a deck whose hosted-control rules sit in another stylesheet', lambda s: s + DECK_PAGE + '<link rel="stylesheet" href="chrome.css">',
+     {'deck_js': NEW_DECK_JS, 'deck_css': OLD_DECK_CSS, 'chrome_css': HOSTED_DECK_CSS}, ('quiet', 'no rules for')),
+    ('attributes other than classes on the body tag', lambda s: s, {'html': '<html><body class="wide" data-theme="x">'},
+     ('makefail', 'had attributes (data-theme="x")')),
     ('a page laid out for paper, at phone width', lambda s: s + PAPER_PAGE, {'phone': True}, ('fail', '--fit-width')),
     ('a page laid out for paper, fitted to the width', lambda s: s + PAPER_PAGE, {'phone': True, 'fit_width': True}, ('pass', None)),
     ('what make couldn\'t take out, still in the copy at check', lambda s: s + '<script type="text/x-dc">x // private note</script>', {},
@@ -1301,6 +1348,8 @@ def prove():
             open(os.path.join(src, 'page.html'), 'w').write('<!doctype html>' + top + plant(CLEAN) + '</body></html>')
             open(os.path.join(src, 'data.js'), 'w').write(how.get('data_js', ''))
             open(os.path.join(src, 'deck.js'), 'w').write(how.get('deck_js', ''))
+            open(os.path.join(src, 'deck.css'), 'w').write(how.get('deck_css', ''))
+            open(os.path.join(src, 'chrome.css'), 'w').write(how.get('chrome_css', ''))
             out = os.path.join(work, 'copy')
             real = sys.stdout
             sys.stdout = io.StringIO()

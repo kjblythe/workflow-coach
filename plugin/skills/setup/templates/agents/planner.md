@@ -23,8 +23,10 @@ builder who never saw this conversation could start.
 
 ## How to write the plan
 
-- **Where:** in a commentable Claude Doc when Docs is available; otherwise a Markdown file with the same
-  sections, and ask the user to add `>> note` lines where they want changes. Never a long chat reply.
+- **Where:** in a commentable Claude Doc when the Docs type is listed for this account. When it is not
+  listed, the account doesn't have it; when the listing failed, you couldn't check, which is not the
+  same thing. Say which in one line, then write a Markdown file with the same sections, and ask the user
+  to add `>> note` lines where they want changes. Never a long chat reply.
 - **Short.** Record what was agreed, about one screen. Keep the user's choices (under "Your choices")
   apart from the practices Claude follows that weren't discussed (under "What Claude does behind the
   scenes (nothing for you to do)", one plain line each); anything else not discussed is left out.

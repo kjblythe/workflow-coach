@@ -144,7 +144,8 @@ Rules:
   refuses text that names one. Respondent counts leave flagged test rows out.
 - A check fails when the export is older than the database, so a new pull can't sit behind a stale page.
   Prove it: load a pull, run the check before exporting, see it fail.
-- Build it as a Dashboard artifact when that type is available. Otherwise, or in a run that can't publish,
+- Build it as a Dashboard artifact when that type is listed; `data-health.md` says how to look it up and
+  how to tell the account lacking it from a listing that failed. Otherwise, or in a run that can't publish,
   use the fallback page, `templates/dashboard/build_dashboard.py`: one plain HTML file built from the
   export, every number traced to its export file and column, with a check that fails when the page is
   older than the export (`data-health.md`, last section).
