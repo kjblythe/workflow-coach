@@ -935,21 +935,93 @@ def term_pattern(t):
 
 # The page's own background: a rule whose selector styles html, :root or body itself, with a background
 # declaration. Not a custom element such as <body-text>, not something inside body, not body::before, not
-# a value that only names one (var(--background)). A rule inside @media or @layer counts.
+# a value that only names one (var(--background)). A rule inside @media or @layer counts, and so does a
+# selector that names the page inside :is() or :where() (:where(body), :is(html, .x)); what sits inside
+# :has(), :not(), [attribute values] and quotes never counts, and never splits the selector.
 INNER_RULE = re.compile(r'(?:^|(?<=[{};]))([^{};]*)\{([^{}]*)\}')   # starts only after a { } or ;, so a long run stays linear
-PAGE_ELEMENT = re.compile(r'(?:html|body|:root)(?![\w-])'
-                          r'(?:(?!::|:(?:before|after|first-line|first-letter)(?![\w-]))[^\s>+~])*$', re.I)
+PAGE_TYPE = re.compile(r'(?:html|body)(?![\w-])', re.I)
+ROOT = re.compile(r':root(?![\w-])', re.I)
+PSEUDO_ELEMENT = re.compile(r'::|:(?:before|after|first-line|first-letter)(?![\w-])', re.I)
+WRAPPER = re.compile(r':(?:is|where|matches|-webkit-any)\($', re.I)
 BACKGROUND = re.compile(r'(?:^|[;\s])background(?:-color|-image)?\s*:', re.I)
+
+
+def top_level(sel):
+    """Each character of a selector with whether it sits at the top: outside (), [] and quotes."""
+    depth, quote, k = 0, None, 0
+    while k < len(sel):
+        c = sel[k]
+        if quote:
+            if c == '\\':
+                yield k, c, False
+                k += 1
+                if k < len(sel):
+                    yield k, sel[k], False
+            elif c == quote:
+                quote = None
+                yield k, c, False
+            else:
+                yield k, c, False
+        elif c in '"\'':
+            quote = c
+            yield k, c, False
+        elif c in '([':
+            yield k, c, depth == 0
+            depth += 1
+        elif c in ')]':
+            depth = max(0, depth - 1)
+            yield k, c, depth == 0
+        else:
+            yield k, c, depth == 0
+        k += 1
+
+
+def split_top(sel, seps):
+    """The selector cut at each top-level character in seps."""
+    parts, start = [], 0
+    for k, c, top in top_level(sel):
+        if top and c in seps:
+            parts.append(sel[start:k])
+            start = k + 1
+    return parts + [sel[start:]]
+
+
+def styles_page(sel, depth=0):
+    """Whether this one selector (no top-level commas) styles html, :root or body itself."""
+    if depth > 8:          # :is() inside :is() eight deep: no page writes that
+        return False
+    subject = [x for x in split_top(sel.strip(), ' \t\n\r\f>+~') if x.strip()]
+    if not subject:
+        return False
+    compound = subject[-1].strip()
+    # the compound's own text, with every (...) and [...] left out; the wrappers kept to look inside
+    flat, wrappers, opened = [], [], None
+    for k, c, top in top_level(compound):
+        if top and c == '(' and opened is None:
+            opened = k
+            if WRAPPER.search(compound[max(0, k - 12):k + 1]):
+                wrappers.append(k)
+        elif top and c == ')' and opened is not None:
+            if opened in wrappers:
+                wrappers[wrappers.index(opened)] = (opened + 1, k)
+            opened = None
+        elif top and opened is None and c not in '[]':
+            flat.append(c)
+        elif not top and opened is None:
+            flat.append(' ')   # inside [...]: a gap, never a name
+    flat = ''.join(flat)
+    if PSEUDO_ELEMENT.search(flat):
+        return False
+    if PAGE_TYPE.match(flat) or ROOT.search(flat):
+        return True
+    return any(isinstance(w, tuple) and any(styles_page(x, depth + 1) for x in split_top(compound[w[0]:w[1]], ','))
+               for w in wrappers)
 
 
 def paints_page(css):
     for selectors, declarations in INNER_RULE.findall(css):
-        if BACKGROUND.search(declarations):
-            for s in selectors.split(','):
-                plain = re.sub(r'\[[^\]]*\]|\([^)]*\)', '', s).strip()   # [attr~="a b"] and :not(a b) hold no combinator
-                styled = re.split(r'\s*[>+~]\s*|\s+', plain)[-1] if plain else ''   # the element the selector styles
-                if PAGE_ELEMENT.match(styled):
-                    return True
+        if BACKGROUND.search(declarations) and any(styles_page(s) for s in split_top(selectors, ',')):
+            return True
     return False
 
 
@@ -1212,6 +1284,16 @@ CASES = [
                          'html > body > div{background:#fff} body::before{background:#fff} body:after{background-color:#fff}'), {}, ('fail', 'background')),
     ('a page background on body picked by attributes that hold ~= and spaces',
      lambda s: s.replace('body{background:var(--bg);margin:0}', 'body[class~="page"][data-x="a b"]:not(.a .b){background:var(--bg)}'), {}, ('pass', None)),
+    ('a page background on body named inside :where(), and on html inside :is() beside a class',
+     lambda s: s.replace('body{background:var(--bg);margin:0}', ':where(body){background:var(--bg)} :is(html, .x){background-color:#fff} body{margin:0}'), {}, ('pass', None)),
+    ('a page background on body picked by :has(> …), with a list inside it',
+     lambda s: s.replace('body{background:var(--bg);margin:0}', 'body:has(> :is(main, .app)){background:var(--bg)} body{margin:0}'), {}, ('pass', None)),
+    ('a page background on body picked by an attribute value holding spaces, a comma and a ]',
+     lambda s: s.replace('body{background:var(--bg);margin:0}', 'body[data-x="a ] b, c"]{background:var(--bg)} body{margin:0}'), {}, ('pass', None)),
+    ('a background only on what :is(body) holds, on body::before through :where(), inside :has(), or in an attribute value',
+     lambda s: s.replace('body{background:var(--bg);margin:0}', 'body{margin:0} :is(body) main{background:#fff} :where(body)::before{background:#fff} '
+                         '.x:has(> body){background:#fff} :is(body > main, .x){background:#fff} [data-x="a, body"]{background:#fff} :not(body){background:#fff}'),
+     {}, ('fail', 'background')),
     ('a page background on :root, the html element',
      lambda s: s.replace('body{background:var(--bg);margin:0}', ':root{background:var(--bg)} body{margin:0}'), {}, ('pass', None)),
     ('a page background on body inside @layer, written without spaces',

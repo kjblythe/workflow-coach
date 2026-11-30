@@ -11,7 +11,14 @@ starter's own run.py; the starter itself is never changed.
 
 It also checks the counts the fixtures were ported from (124 and 134 words: what each study renders) and
 a few cases the warnings must not mistake: a short label arriving with its mark, and a source line
-arriving last, are not captions. Needs Chrome, Edge or Chromium, like run.py. Exits 1 on any miss.
+arriving last, are not captions.
+
+Then decks the slide around them can't see into, as a board pack built from full-bleed pieces is: a
+slide that is one live piece drawing itself on a script timeline (no CSS animation for the deck to
+read), and a slide that is one video. What each reports about itself counts (its motion, the lines
+arriving after its marks move, and its words at the print step); a piece that reports nothing, or a
+video with no data-words or data-print-words, is not measured (a NOTE line, never a PASS). Needs Chrome, Edge
+or Chromium, like run.py. Exits 1 on any miss.
 """
 import importlib.util
 import re
@@ -35,12 +42,59 @@ LABELS = """window.DECK = { title: 'labels', minutes: 1, notes: 'slide', slides:
     <p class="source">Sample figures, one dot per person. Replace them with the deck's own.</p></div>` }] };"""
 
 
-def craft_lines(slides_js):
+# One slide that is one full-bleed live piece. The piece draws itself from a script clock, as the
+# board pack's pieces do, so only its own report tells the deck how long it moves and what it says.
+FULL_BLEED = """window.DECK = { title: 'full bleed', minutes: 1, notes: 'slide', slides: [{ id: 'board', note: 'x',
+  css: `[data-slide="board"] [data-piece] { position: absolute; inset: 0; }`,
+  html: `<div data-piece></div>`,
+  piece: { src: 'pieces/board.html', frame: 'window', steps: 3 },
+  beats: [{}, {}, {}] }] };"""
+
+
+def board_piece(report):
+    """A piece that moves on its own clock; report is the JavaScript for its piece:ready extras."""
+    return """<!doctype html><meta charset="utf-8"><title>Board</title>
+<style>html,body{margin:0;height:100%;background:#123} i{position:absolute;left:10%;top:40%;width:20px;height:20px;background:#fc3}
+p{position:absolute;left:10%;top:60%;color:#fff;font:32px system-ui}</style>
+<i></i><p></p>
+<script>
+  const dot = document.querySelector('i'), line = document.querySelector('p');
+  const LINES = ['The light stops at the break.', 'The largest falls short of the gap.', 'Saturdays carry the rest of the year.'];
+  let raf = 0;
+  function play(step, rest) {
+    cancelAnimationFrame(raf);
+    const t0 = performance.now(), END = 2500;
+    (function frame(now) {
+      const t = rest ? END : Math.min(END, now - t0);
+      dot.style.left = (10 + 70 * t / END) + '%';
+      line.textContent = t > 900 ? LINES[step - 1] || '' : '';
+      if (t < END) raf = requestAnimationFrame(frame);
+    })(t0);
+  }
+  addEventListener('message', (e) => { const d = e.data || {}; if (d.type === 'deck:step') play(d.step, d.mode !== 'play'); });
+  parent.postMessage(Object.assign({ type: 'piece:ready', steps: 3 }, REPORT), '*');
+</script>""".replace("REPORT", report)
+
+
+# The same piece's honest report: each step moves for 2.5 s, its line arrives 0.9 s in, and at its print
+# step (the last) it shows that step's line, 7 words.
+HONEST = ("{ motion: [2500, 2500, 2500], words: LINES.map((text, k) => ({ step: k + 1, at: 900, text })), printWords: 7 }")
+
+# One slide that is one 7-second video, played at beat 1.
+VIDEO = """window.DECK = { title: 'video', minutes: 1, notes: 'slide', slides: [{ id: 'film', note: 'x',
+  html: `<video src="media/seven-seconds.webm" muted playsinline data-play-at="1" WORDS PRINT></video>`,
+  beats: [{}] }] };"""
+
+
+def craft_lines(slides_js, files=None):
     tmp = Path(tempfile.mkdtemp(prefix="craft-cal-"))
     try:
         copy = tmp / "deck"
         shutil.copytree(DECK, copy, ignore=shutil.ignore_patterns("film", "exports", "*.pdf"))
         (copy / "slides.js").write_text(slides_js, encoding="utf-8")
+        for rel, data in (files or {}).items():
+            (copy / rel).parent.mkdir(parents=True, exist_ok=True)
+            (copy / rel).write_bytes(data if isinstance(data, bytes) else data.encode("utf-8"))
         return deck_run.craft(copy)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
@@ -58,13 +112,39 @@ def words_on(lines):
 
 def main():
     misses = []
+    clip = (FIX / "seven-seconds.webm").read_bytes()
+    # (label, slides.js, files, warnings wanted, words wanted, what must be not measured)
     cases = [
-        ("study 4 (approved)", (FIX / "study-4-quiet-summary.js").read_text("utf-8"), set(), 124),
-        ("study 1v3 (rejected)", (FIX / "study-1v3-tonights-line.js").read_text("utf-8"), {"motion", "captions", "words"}, 134),
-        ("a label and a source line after a mark", LABELS, set(), None),
+        ("study 4 (approved)", (FIX / "study-4-quiet-summary.js").read_text("utf-8"), {}, set(), 124, set()),
+        ("study 1v3 (rejected)", (FIX / "study-1v3-tonights-line.js").read_text("utf-8"), {}, {"motion", "captions", "words"}, 134, set()),
+        ("a label and a source line after a mark", LABELS, {}, set(), None, set()),
+        ("a full-bleed piece reporting 7.5 s and a sentence each beat", FULL_BLEED,
+         {"pieces/board.html": board_piece(HONEST)}, {"motion", "captions"}, 7, set()),
+        ("the same piece, its lines reported as short labels", FULL_BLEED,
+         {"pieces/board.html": board_piece("{ motion: [1000, 1000, 1000], words: [{ step: 1, at: 900, text: 'Week 6' }], printWords: 2 }")},
+         set(), 2, set()),
+        ("the same piece, showing 200 words at its print step", FULL_BLEED,
+         {"pieces/board.html": board_piece("{ motion: [1000, 1000, 1000], words: [], printWords: 200 }")}, {"words"}, 200, set()),
+        ("the same piece, reporting nothing", FULL_BLEED, {"pieces/board.html": board_piece("{}")},
+         set(), None, {"motion", "captions", "words"}),
+        ("the same slide, its piece missing", FULL_BLEED, {}, set(), None, {"motion", "captions", "words"}),
+        ("the same piece, its report unreadable", FULL_BLEED,
+         {"pieces/board.html": board_piece("{ motion: 'long', words: 'some', printWords: 'many' }")}, set(), None,
+         {"motion", "captions", "words"}),
+        ("a 7 s video with a sentence in its data-words", VIDEO.replace("PRINT", 'data-print-words="0"').replace("WORDS", "data-words='[{\"at\": 2000, \"text\": \"The light stops at the break.\"}]'"),
+         {"media/seven-seconds.webm": clip}, {"motion", "captions"}, None, set()),
+        ("the same video with no data-words", VIDEO.replace("PRINT", 'data-print-words="0"').replace("WORDS", ""),
+         {"media/seven-seconds.webm": clip}, {"motion"}, None, {"captions"}),
+        ("a video whose file is missing", VIDEO.replace("PRINT", 'data-print-words="0"').replace("WORDS", "data-words='[]'"), {}, set(), None, {"motion"}),
+        ("the same video with no data-print-words", VIDEO.replace("PRINT", "").replace("WORDS", "data-words='[]'"),
+         {"media/seven-seconds.webm": clip}, {"motion"}, None, {"words"}),
+        ("a video played by hand, from its controls", VIDEO.replace("PRINT", 'data-print-words="0"').replace('data-play-at="1" WORDS', "controls data-words='[]'"),
+         {"media/seven-seconds.webm": clip}, set(), None, {"motion"}),
+        ("a video whose <source> is missing", VIDEO.replace('src="media/seven-seconds.webm" muted playsinline data-play-at="1" WORDS PRINT',
+         "muted playsinline data-play-at=\"1\" data-words='[]' data-print-words=\"0\"><source src=\"media/gone.webm\""), {}, set(), None, {"motion"}),
     ]
-    for label, js, want, words in cases:
-        lines = craft_lines(js)
+    for label, js, files, want, words, unmeasured in cases:
+        lines = craft_lines(js, files)
         shown = measured(lines)
         print(label + ":")
         print("\n".join("  " + l for l in shown) or "  (nothing came back)")
@@ -76,6 +156,13 @@ def main():
             misses.append(f"{label}: expected warnings {sorted(want) or 'none'}, got {sorted(got) or 'none'}")
         if words is not None and words_on(lines) != words:
             misses.append(f"{label}: the fixture shows {words_on(lines)} words; the study renders {words}")
+        # not measured: a NOTE line for it, and no PASS that covers the slide
+        noted = {l.split(":")[0][5:] for l in lines if l.startswith("NOTE ") and "not measured" in l}
+        if noted != unmeasured:
+            misses.append(f"{label}: expected not measured {sorted(unmeasured) or 'nothing'}, got {sorted(noted) or 'nothing'}")
+        passed = {l.split(":")[0][5:] for l in lines if l.startswith("PASS ")}
+        if passed & unmeasured:
+            misses.append(f"{label}: {sorted(passed & unmeasured)} passed though not measured")
     print("every case came out as it must" if not misses else "\n".join("MISSED " + m for m in misses))
     return 1 if misses else 0
 

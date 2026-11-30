@@ -3,8 +3,10 @@
 <head>
 <meta charset="utf-8">
 <title>Deck craft warnings</title>
+<!-- every address on the slides (pieces, videos, images) is written from the deck's folder -->
+<base href="../">
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="../deck.css">
+<link rel="stylesheet" href="deck.css">
 <style>
   /* the deck draws itself here, out of the way; the result sits on top */
   #result { position: fixed; inset: 0; z-index: 100; margin: 0; padding: 32px; overflow: auto;
@@ -14,8 +16,14 @@
 </head>
 <body>
 <pre id="result">measuring... (run python3 checks/run.py, or open this page in a browser)</pre>
-<script src="../slides.js"></script>
-<script src="../deck.js"></script>
-<script src="craft.js"></script>
+<script>
+  /* the deck writes its place as '#3.2'; with the base above, that would move this page to the deck's
+     own folder, so the place stays on this page */
+  const ownReplace = history.replaceState.bind(history);
+  history.replaceState = (st, t, url) => ownReplace(st, t, typeof url === 'string' && url[0] === '#' ? location.pathname + location.search + url : url);
+</script>
+<script src="slides.js"></script>
+<script src="deck.js"></script>
+<script src="checks/craft.js"></script>
 </body>
 </html>

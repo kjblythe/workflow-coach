@@ -135,7 +135,10 @@ The Plan tab carries a slide list, one row per slide:
 - The starter's `python3 deck/checks/run.py` catches a broken beat, a missing note, notes that run long
   or well short of the planned minutes, and a font loaded from outside the folder; run it before the
   gate. It also warns, without failing, on a slide with too many words, motion past about 6 s (presses
-  added up) and captions narrating the motion: cut what it names, or log why the slide keeps it.
+  added up) and captions narrating the motion: cut what it names, or log why the slide keeps it. A live
+  piece or video is measured only through what it reports about itself (the starter's README, A live
+  piece); a NOTE that a slide is not measured means its piece or video doesn't report yet: add the
+  report, never read the NOTE as a pass.
 - **Film each slide that moves** for the gate review: `python3 deck/checks/run.py --film 3.2` shoots
   slide 3's beat 2 about every half second from the press until it rests, into `deck/checks/film/`. Slides with numbers get the one numbers check (build.md, Checks).
 

@@ -66,7 +66,15 @@
   /* ---- the protocol: keep this block in any piece the deck embeds ---- */
   const inDeck = window.parent !== window;
   if (inDeck) {
-    window.parent.postMessage({ type: 'piece:ready', steps: STEPS }, '*');
+    /* what the deck's craft warnings can't see from outside: how long each step moves, from its press
+       until it rests (step 1 arrives as it is drawn; steps 2 and 3 each take one --change), and each
+       line of words that arrives after this piece's marks start moving (none here: the step label
+       changes with the press), and how many words it shows at its print step (its label, which keeps
+       the same number of words on every step). Leave any out and the deck reports that slide as not
+       measured. */
+    const CHANGE = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--change')) || 0;
+    const printWords = document.body.innerText.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
+    window.parent.postMessage({ type: 'piece:ready', steps: STEPS, motion: [0, CHANGE, CHANGE], words: [], printWords }, '*');
     addEventListener('message', (e) => {
       const d = e.data || {};
       if (d.type === 'deck:step') setStep(d.step, d.mode);

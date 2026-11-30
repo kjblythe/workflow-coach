@@ -80,6 +80,8 @@ jobs:
         run: python plugin/skills/guide/templates/interactive-deck/checks/run.py
       - name: Each quick check catches its planted fault
         run: python plugin/skills/guide/templates/interactive-deck/checks/run.py --prove
+      - name: Craft warnings, calibrated on the approved and rejected studies, and on live pieces and videos
+        run: python tools/test_craft_warnings.py
       - name: Presenter and audience windows together
         run: node plugin/skills/guide/templates/interactive-deck/checks/two-windows.mjs
 

@@ -44,6 +44,12 @@ BROWSERS = [
     r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
 ]
 
+# A live piece on slide 1, written into its own address (a data: page), that sends the message given to
+# planted(...) when it loads. Used by the piece faults below.
+PIECE = ("function planted(msg) { const s = DECK.slides[0]; s.html += '<div data-piece></div>';"
+         " s.piece = { src: 'data:text/html,' + encodeURIComponent('<script>parent.postMessage('"
+         " + JSON.stringify(msg) + \", '*')<\\/script>\"), frame: 'window', steps: 1 }; } ")
+
 # One planted fault per check: (the check that must fail, what the fault is, the JavaScript appended to
 # a copy of slides.js). Faults act on whatever slides the deck has, so --prove works on any deck.
 FAULTS = [
@@ -81,6 +87,17 @@ FAULTS = [
     ("captions", "a sentence arriving after a mark, saying what it did",
      "DECK.slides[0].html += '<div data-stagger data-in=\"fade\"><i style=\"display:block;width:8px;height:8px\"></i>"
      "<p>The mark has just arrived, and this line says so.</p></div>';"),
+    # a live piece reports what the deck can't see inside it (README, "A live piece"); its own report
+    # counts with the slide's, and a piece that reports nothing leaves its slide not measured
+    ("words", "a live piece that shows 200 words at its print step",
+     PIECE + "planted({ type: 'piece:ready', steps: 1, motion: [0], words: [], printWords: 200 });"),
+    ("motion", "a live piece that reports 7 s of motion",
+     PIECE + "planted({ type: 'piece:ready', steps: 1, motion: [7000], words: [], printWords: 0 });"),
+    ("captions", "a live piece whose sentence arrives after its marks move",
+     PIECE + "planted({ type: 'piece:ready', steps: 1, motion: [1200], printWords: 6, words: [{ step: 1, at: 900, "
+     "text: 'The light stops at the break.' }] });"),
+    ("not measured", "a live piece that reports no motion, words or word count",
+     PIECE + "planted({ type: 'piece:ready', steps: 1 });"),
     ("craft", "a measuring page with no deck to measure",
      "window.DECK = { title: 'x', slides: [] };"),
 ]
@@ -178,7 +195,16 @@ def stop_group(proc):
 
 
 def headless(args, timeout=90, cmd=None):
-    """Run headless Chrome with args on a fresh profile; return (finished, stdout)."""
+    """Run headless Chrome with args on a fresh profile; return (finished, stdout). A page dump that
+    comes back empty (Chrome now and then exits with no output, about one run in a hundred under load)
+    is run once more."""
+    finished, out = headless_once(args, timeout, cmd)
+    if finished and not out and "--dump-dom" in args:
+        finished, out = headless_once(args, timeout, cmd)
+    return finished, out
+
+
+def headless_once(args, timeout=90, cmd=None):
     profile = tempfile.mkdtemp(prefix="deck-check-")
     if cmd is None:
         cmd = [browser(), "--headless=new", "--disable-gpu", "--no-first-run", "--no-default-browser-check",
@@ -297,8 +323,8 @@ def prove():
         print("  the hung browser was not stopped within 40 s")
         return 1
     ok, lines = run(DECK)
-    if not ok or any(l.startswith("WARN ") for l in lines):
-        print("The deck must pass its checks, with no warnings, before the checks can be proven:")
+    if not ok or any(l.startswith(("WARN ", "NOTE ")) for l in lines):
+        print("The deck must pass its checks, with no warnings and every slide measured, before the checks can be proven:")
         print("\n".join("  " + l for l in lines))
         return 1
     missed = 0
@@ -310,8 +336,13 @@ def prove():
             with open(copy / "slides.js", "a") as fh:
                 fh.write("\n/* planted fault */\n" + js + "\n")
             ok, lines = run(copy)
-            kind = "WARN " if check in WARNINGS else "FAIL "
-            caught = any(l.startswith(kind + check + ":") for l in lines)
+            if check == "not measured":   # all three NOTE lines, and no PASS that covers the slide
+                caught = (all(any(l.startswith(f"NOTE {w}: slide 1 ") for l in lines) for w in WARNINGS)
+                          and not any(l.startswith(tuple(f"PASS {w}:" for w in WARNINGS)) and "measured" not in l
+                                      for l in lines))
+            else:
+                kind = "WARN " if check in WARNINGS else "FAIL "
+                caught = any(l.startswith(kind + check + ":") for l in lines)
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
         print(("caught " if caught else "MISSED ") + check + ": " + what)

@@ -115,7 +115,7 @@
   pieces.forEach(({ s, i }) => {
     const f = document.createElement('iframe');
     f.dataset.i = i;
-    f.src = '../' + s.piece.src;
+    f.src = new URL(s.piece.src, new URL('../', location.href)).href;   // from the deck's folder; a full address as it is
     document.getElementById('frames').appendChild(f);
   });
 

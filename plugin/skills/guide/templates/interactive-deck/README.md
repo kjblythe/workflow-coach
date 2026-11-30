@@ -171,7 +171,11 @@ that slide has, such as a chart's marks.
 Add an entry to `beats`, then make that press do one thing, with the motion blocks below:
 something arrives, a list grows, a number counts, the object changes in place. A video plays with
 `<video src="media/clip.mp4" muted playsinline data-play-at="2"></video>`; at rest, and in print, it
-shows its last frame.
+shows its last frame. The checks read its length from the file, but not the words drawn into its
+pictures: list each line that appears after its motion starts, with when, as
+`data-words='[{"at": 2000, "text": "18 people at week 6"}]'` (milliseconds from the press; `'[]'` when
+there are none), and count the words its last frame shows as `data-print-words="4"` (`"0"` for none).
+Without them, the slide's captions and words are reported as not measured.
 
 ## Motion
 
@@ -271,7 +275,7 @@ frame on the slide, and the deck's presses step it, so the slide's words and the
 
 | Message | Direction | Meaning |
 |---|---|---|
-| `{ type: 'piece:ready', steps }` | piece to deck | Loaded; how many steps it has |
+| `{ type: 'piece:ready', steps, motion, words, printWords }` | piece to deck | Loaded; how many steps it has; and, for the craft warnings, how long each step moves (`motion: [ms, ms, ...]`, from the press until it rests; `loops: true` if something never stops), each line of words that arrives after its marks start moving (`words: [{ step, at, text }]`, `at` in ms from the press; `[]` when none), and how many words it shows at its print step (`printWords`, every visible word, as the deck counts its own). Leave any out and that slide is reported as not measured |
 | `{ type: 'deck:step', step, mode }` | deck to piece | Show step `step` (the slide's beat). `mode` is `'play'` or `'rest'` |
 | `{ type: 'deck:visible', visible }` | deck to piece | Pause any loop while `visible` is false |
 | `{ type: 'piece:key', key, shiftKey }` | piece to deck | A key pressed inside the piece, so the arrows keep working |
@@ -280,7 +284,8 @@ Things that bite:
 - **Print sends the piece its print step at rest.** The piece must draw that step without animating,
   and its resting state must be the end of its motion.
 - **A piece that fetches files** (data, images by URL) won't work from a double-clicked folder; serve
-  the deck instead: `python3 -m http.server 8000` in this folder, then open `http://localhost:8000/`.
+  the deck instead: `python3 -m http.server 8000` in this folder (on Windows, `py -m http.server 8000`,
+  or `python -m http.server 8000` where `py` isn't installed), then open `http://localhost:8000/`.
 - **Pieces load for the slide on screen and its neighbors only**, hidden, never `display: none`, so
   they arrive ready.
 - **Opened on its own,** a piece steps with its own arrows, for building and checking it alone.
@@ -327,12 +332,17 @@ FAIL, so "nothing found" and "not measured" never look the same.
 
 | Warning | Warns when |
 |---|---|
-| words | A slide carries more than 130 words at its print beat |
+| words | A slide carries more than 130 words at its print beat, its live pieces' and videos' reported words included |
 | motion | A slide's motion, its presses added up (each from the press to the last thing settling, the move between slides included), runs past about 6 s; or something never stops moving |
 | captions | A sentence (five or more words ending in . ! or ?, or twelve or more however it ends) arrives after the slide's first marks start moving. A short label with its mark, or anything in a `.source`, is not one |
 
-A live piece or a video moves inside itself, out of the checks' sight: the run says so in a NOTE line
-for that slide. The thresholds pass the densest slide this plugin's owner approved (a summary of four
+A live piece or a video moves inside itself, out of the checks' sight, so it reports itself: a piece
+in its `piece:ready` message (`motion`, `words` and `printWords`, A live piece), a video through its
+own length, its `data-words` and its `data-print-words` (Add a beat). What it reports counts with the
+slide's own motion, captions and words. What it doesn't report is not measured: a NOTE line for that
+slide, never a PASS. A slide that is one full-bleed piece is measured only through its report.
+
+The thresholds pass the densest slide this plugin's owner approved (a summary of four
 small counted visuals: 124 words, 5.6 s, no captions).
 
 **Film a beat** for a review, as a strip of frames about every half second from the press until it
@@ -344,7 +354,7 @@ browser), or open `checks/check.html` in a browser to read them there. Run them 
 `slides.js` and before every rehearsal. The fonts check reads the folder's files and the print check
 prints the deck, both in `run.py`; the rest run in `checks.js`, and the warnings in `craft.js`. A new
 check goes in `checks.js`, with a planted fault for it in `run.py`'s `FAULTS`, so `--prove` shows it
-catches what it should; `--prove` needs the starter to pass with no warnings first.
+catches what it should; `--prove` needs the starter to pass with no warnings and every slide measured first.
 
 **The two-window check** runs the presenter view and the audience window together, served over http
 on this machine only, and checks they stay in step: slide 1 waiting, every press forward and back, a
