@@ -11,9 +11,18 @@ a font is loaded from outside the deck's folder, since the deck must run with no
 the deck's print view to a PDF and fails unless it has exactly one page per slide (a stray element,
 such as a hidden notice fixed to the window, adds a blank page). Set CHROME=/path/to/browser if none is
 found.
+
+Then the craft warnings (craft.js, in checks/craft.html, which plays the real deck): words per slide,
+motion per slide with its presses added up, and captions narrating the motion. They print WARN and
+never fail the run; a measuring page that couldn't run prints FAIL craft, so "nothing found" and "not
+measured" never look the same.
+
+    python3 checks/run.py --film 3.2   film slide 3's beat 2 as a strip of frames, about every half
+                                       second from the press until it rests, into checks/film/
 The browser runs with a fresh profile in a temporary folder, in its own process group (on Windows, its
 own process tree); only that is stopped, and the folder is deleted afterwards.
 """
+import html
 import os
 import re
 import shutil
@@ -60,7 +69,22 @@ FAULTS = [
      "DECK.slides[0].css = (DECK.slides[0].css || '') + \" @import url('https://fonts.example.invalid/css2?family=Inter');\";"),
     ("print", "a hidden notice fixed to the window, left in print, adding a page",
      "DECK.slides[0].css = (DECK.slides[0].css || '') + ' @media print { .toast { display: block !important; } }';"),
+    # the craft warnings (craft.js): caught means a WARN line for that warning
+    ("words", "a slide carrying 200 words",
+     "DECK.slides[0].html += '<p>' + 'word '.repeat(200) + '</p>';"),
+    ("motion", "an entrance that takes 7 s",
+     "DECK.slides[0].html += '<i class=\"planted-slow\" data-in=\"fade\"></i>';"
+     " DECK.slides[0].css = (DECK.slides[0].css || '') + ' .planted-slow.enter { animation-duration: 7000ms !important; }';"),
+    ("motion", "something that never stops moving",
+     "DECK.slides[0].html += '<i class=\"planted-loop\"></i>';"
+     " DECK.slides[0].css = (DECK.slides[0].css || '') + ' @keyframes planted-spin { to { rotate: 1turn; } } .planted-loop { display: block; width: 4px; height: 4px; animation: planted-spin 1s linear infinite; }';"),
+    ("captions", "a sentence arriving after a mark, saying what it did",
+     "DECK.slides[0].html += '<div data-stagger data-in=\"fade\"><i style=\"display:block;width:8px;height:8px\"></i>"
+     "<p>The mark has just arrived, and this line says so.</p></div>';"),
+    ("craft", "a measuring page with no deck to measure",
+     "window.DECK = { title: 'x', slides: [] };"),
 ]
+WARNINGS = {"words", "motion", "captions"}
 
 # A font from outside the folder: a font service, an @import of an outside address, or an @font-face
 # whose source is an outside address.
@@ -211,10 +235,53 @@ def run(deck_dir):
     counted = [l for l in lines if l.startswith("SLIDES: ")]
     slides = int(counted[0].split()[1]) if counted and counted[0].split()[1].isdigit() else None
     lines = [l for l in lines if not l.startswith(("RESULT:", "SLIDES: "))]
-    lines += [fonts(deck_dir), print_pages(deck_dir, slides)]
+    lines += [fonts(deck_dir), print_pages(deck_dir, slides)] + craft(deck_dir)
     failed = sorted({l.split(":")[0][5:] for l in lines if l.startswith("FAIL ")})
-    lines.append("RESULT: FAIL (" + ", ".join(failed) + ")" if failed else "RESULT: PASS")
+    warned = sorted({l.split(":")[0][5:] for l in lines if l.startswith("WARN ")})
+    note = f" with warnings ({', '.join(warned)})" if warned else ""
+    lines.append("RESULT: FAIL (" + ", ".join(failed) + ")" if failed else "RESULT: PASS" + note)
     return not failed, lines
+
+
+def craft(deck_dir):
+    """The craft warnings: craft.html plays the deck and measures each slide (craft.js)."""
+    page = (Path(deck_dir) / "checks" / "craft.html").resolve().as_uri()
+    finished, out = headless(["--window-size=1600,900", "--virtual-time-budget=10000", "--dump-dom", page])
+    if not finished:
+        return ["FAIL craft: the browser did not finish measuring within 90 s"]
+    m = re.search(r"==CRAFT==(.*?)==END==", out.decode("utf-8", "replace"), re.S)
+    if not m:
+        return ["FAIL craft: the measuring page produced no result (open checks/craft.html in a browser to see why)"]
+    lines = [html.unescape(re.sub(r"<[^>]+>", "", l)).strip() for l in re.split(r"</div>|\n", m.group(1))]
+    return [l for l in lines if l and not l.startswith("MEASURED: ")]
+
+
+def film(deck_dir, place, out_dir):
+    """Film one beat as a strip of frames: the deck plays it at load (craft.html?film=i.b), and the
+    browser's virtual time stops at each moment. Times are about right, not exact."""
+    m = re.fullmatch(r"(\d+)(?:\.(\d+))?", place or "")
+    if not m:
+        sys.exit("--film needs a place, such as 3.2 (slide 3, beat 2)")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    page = (Path(deck_dir) / "checks" / "craft.html").resolve().as_uri() + f"?film={m.group(1)}.{m.group(2) or 1}"
+    prev, shots = None, []
+    for k in range(0, 21):
+        t = k * 500
+        shot = out_dir / f"slide{m.group(1)}-beat{m.group(2) or 1}-{t:05d}ms.png"
+        headless(["--window-size=1600,900", "--hide-scrollbars", f"--virtual-time-budget={max(t, 1)}", "--screenshot=" + str(shot), page])
+        data = shot.read_bytes() if shot.exists() else None
+        if data is None:
+            print(f"FAIL film: no frame came back at {t} ms")
+            return 1
+        shots.append(shot)
+        if data == prev:
+            shot.unlink()
+            shots.pop()
+            break
+        prev = data
+    print(f"{len(shots)} frames in {out_dir}, about 0.5 s apart from the press; the last is the rest frame"
+          + ("" if len(shots) < 21 else " (still moving at 10 s)"))
+    return 0
 
 
 def prove():
@@ -224,8 +291,8 @@ def prove():
         print("  the hung browser was not stopped within 40 s")
         return 1
     ok, lines = run(DECK)
-    if not ok:
-        print("The deck must pass its checks before the checks can be proven:")
+    if not ok or any(l.startswith("WARN ") for l in lines):
+        print("The deck must pass its checks, with no warnings, before the checks can be proven:")
         print("\n".join("  " + l for l in lines))
         return 1
     missed = 0
@@ -237,7 +304,8 @@ def prove():
             with open(copy / "slides.js", "a") as fh:
                 fh.write("\n/* planted fault */\n" + js + "\n")
             ok, lines = run(copy)
-            caught = any(l.startswith("FAIL " + check + ":") for l in lines)
+            kind = "WARN " if check in WARNINGS else "FAIL "
+            caught = any(l.startswith(kind + check + ":") for l in lines)
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
         print(("caught " if caught else "MISSED ") + check + ": " + what)
@@ -251,6 +319,10 @@ def prove():
 def main():
     if "--prove" in sys.argv[1:]:
         return prove()
+    if "--film" in sys.argv[1:]:
+        args = sys.argv[1:]
+        place = args[args.index("--film") + 1] if args.index("--film") + 1 < len(args) else ""
+        return film(DECK, place, HERE / "film")
     ok, lines = run(DECK)
     print("\n".join(lines))
     return 0 if ok else 1

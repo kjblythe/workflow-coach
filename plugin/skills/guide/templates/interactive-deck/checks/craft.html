@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Deck craft warnings</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../deck.css">
+<style>
+  /* the deck draws itself here, out of the way; the result sits on top */
+  #result { position: fixed; inset: 0; z-index: 100; margin: 0; padding: 32px; overflow: auto;
+    font: 15px/1.5 ui-monospace, Menlo, monospace; background: #f4f4f2; color: #1d1e20; white-space: pre-wrap; }
+  .fail { color: #b3261e; } .pass { color: #1f6b3a; } .warn { color: #8a5a00; }
+</style>
+</head>
+<body>
+<pre id="result">measuring... (run python3 checks/run.py, or open this page in a browser)</pre>
+<script src="../slides.js"></script>
+<script src="../deck.js"></script>
+<script src="craft.js"></script>
+</body>
+</html>

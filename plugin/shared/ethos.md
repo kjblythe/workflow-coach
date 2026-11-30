@@ -50,7 +50,11 @@ Each principle ends with the check that proves it.
 8. **Motion that lands.**
    - Hold after each act long enough for the viewer to read what just happened before the next move
      starts.
+   - A unit's motion, all its presses added up, ends within about 6 seconds: the marks build, one thing
+     lands, and the unit rests.
    - When a sequence runs long, cut a scene. Never speed everything up to fit.
+   - Nothing narrates the motion: no caption arrives after a step to say what just happened. The marks
+     show it; words name and claim.
    - The final settle into rest takes 500 ms or less, and nothing drifts, wobbles or loops after it.
    - The rest frame is the end of the motion: a skip, reduced-motion mode, print, PDF and a still capture
      all show exactly that frame.

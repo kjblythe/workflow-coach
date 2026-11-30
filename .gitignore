@@ -10,3 +10,6 @@ desktop.ini
 .vscode/
 .idea/
 node_modules/
+
+# Frames the deck starter films (checks/run.py --film); scratch output, never shipped.
+plugin/skills/guide/templates/interactive-deck/checks/film/

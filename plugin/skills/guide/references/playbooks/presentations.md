@@ -57,8 +57,10 @@ pieces, and let them pick which matters more. Log the engine pick in the Decisio
 4. Keep the sample slides as the reference for the mechanics until the first real slides go in; then
    delete them with their `css`.
 5. Leave the tokens in `deck.css` as they are; the look replaces them at the end of Design. The
-   starter's grey ground, cards and shadows are a neutral stand-in for the mechanics, never a starting
-   point for the boards. Nothing is branded unless the user named a brand guide to follow (design.md, A brand guide the user names).
+   starter's grey ground and quiet marks are a neutral stand-in for the mechanics, never a starting
+   point for the boards. Its sample slides show the quiet default: a claim as the headline, one
+   counted visual, one lit subset, no card behind a number, no small label over every headline, no
+   caption per beat. Nothing is branded unless the user named a brand guide to follow (design.md, A brand guide the user names).
 
 ## 3. Plan the beats in the Plan Doc
 
@@ -94,7 +96,9 @@ The Plan tab carries a slide list, one row per slide:
   Motion study the user comments on at the exact second ("0:04 lands too fast"). The approved film is
   the reference the live beat is built to match. Find the Motion type as `motion-video.md` says (listed, not listed, or the listing failed, said in one line); when it isn't listed or couldn't be checked, build that one slide in the starter
   and let the user press through it. Pace for landing: hold after each act, settle in 500 ms or less,
-  and cut a scene from a long beat rather than speed it up.
+  and cut a scene from a long beat rather than speed it up. A slide's motion, its presses added up,
+  ends within about 6 s, and nothing narrates it: no caption arrives after a beat to say what just
+  happened.
 - **Live pieces get a working slice** in their window or device frame before they are designed around.
 - **The look,** in a few lines under "The look" in the plan Doc and as `deck.css` tokens: ground, ink,
   the accent and its one meaning, type and why, the smallest text size (readable from the back of the
@@ -130,7 +134,10 @@ The Plan tab carries a slide list, one row per slide:
   name, pattern or a `grep` list, or every app on the user's computer closes.
 - The starter's `python3 deck/checks/run.py` catches a broken beat, a missing note, notes that run long
   or well short of the planned minutes, and a font loaded from outside the folder; run it before the
-  gate. Slides with numbers get the one numbers check (build.md, Checks).
+  gate. It also warns, without failing, on a slide with too many words, motion past about 6 s (presses
+  added up) and captions narrating the motion: cut what it names, or log why the slide keeps it.
+- **Film each slide that moves** for the gate review: `python3 deck/checks/run.py --film 3.2` shoots
+  slide 3's beat 2 about every half second from the press until it rests, into `deck/checks/film/`. Slides with numbers get the one numbers check (build.md, Checks).
 
 ## 6. The two essential checks
 
