@@ -4,8 +4,9 @@ Explain the stage in one sentence when it starts: "Now we decide how it looks an
 can comment on, before anything is built." For work with no visual layer: "Now we draft the
 [questionnaire | analysis plan | outline] itself, in the plan Doc, and get it right before it goes out."
 
-Read [shared/ethos.md](../../../shared/ethos.md) (References and directions) and
-[shared/banned-defaults.md](../../../shared/banned-defaults.md) before the first direction.
+Read [shared/ethos.md](../../../shared/ethos.md) (References and directions),
+[shared/banned-defaults.md](../../../shared/banned-defaults.md) and
+[shared/craft.md](../../../shared/craft.md) before the first direction.
 
 ## 1. References first, in the user's own words
 
@@ -20,12 +21,20 @@ Read [shared/ethos.md](../../../shared/ethos.md) (References and directions) and
 2. For each reference shared, ask what they like about it, in their words, before you offer any reading
    of your own. Ask for one thing they dislike. Record both under "The look" in the plan Doc (likes and dislikes
    in their words, the link or path, the date).
-3. With no references: contrast questions about how the subject could be shown, multiple choice with a
+3. **Read the whole set for its rules, before any direction.** For each kind of unit the deliverable
+   has (a title, a chart, a summary, a closing slide), look at every example of that kind across all
+   the references and write down what they all do: how many claims a unit makes, what one mark stands
+   for, what is lit and how much, how long the motion runs and how it ends, how many words, how much
+   empty ground. List those rules under "The look", each with the references it comes from, and only
+   then draw directions. Take the rules, never a reference's pictures or content. Never pick a single
+   reference to back an idea already chosen: a direction that breaks a rule the set agrees on says so,
+   and why.
+4. With no references: contrast questions about how the subject could be shown, multiple choice with a
    middle option, every option something Claude can make at full finish (Claude's lane, section 3): "Should
    the full docks read as a grid of slots filling up, or as one number that grows?" Never a genre or a
    trope label ("editorial", "midnight"), and never an option that needs a drawing of a thing, a person
    or a scene. Never ask an open look question twice.
-4. A quality bar in the plan that names a reference the user won't share ("like our spring deck") is
+5. A quality bar in the plan that names a reference the user won't share ("like our spring deck") is
    reworded in the Doc the same turn ("the look in your notes"), and the change logged.
 
 ## 2. A brand guide the user names
@@ -128,17 +137,33 @@ their words: at the top of its file, or under "The look" in the plan Doc for a p
 A "more polish" note never reopens what the user ruled out; "clean up" removes only what the user names
 (ethos.md, Edits keep what works).
 
+## 8. The editing pass
+
+Before Gate 2, and again before Gate 3 against the build, write four lines for each unit in the plan
+Doc's Editing pass tab, a table with a row per unit:
+
+| Unit | Claim | One mark is | Lit, and what it means | Motion, total |
+|---|---|---|---|---|
+| Its name | Its finding as one plain sentence (for a title or section unit, what the piece or section is about) | What one mark stands for ("one session", "£10,000"), or "words only" | The one thing the accent lights and what that means, or "nothing" | All its motion added up across its presses, or "still" |
+
+Then cut, before the gate review: anything on a unit that serves none of its four lines (a caption, a
+card, a second chart, a label repeated on every unit, a beat) goes; a motion total over about 6 s loses
+a step rather than speeding up; and a unit that says nothing of its own is cut or folded into the unit whose claim it
+serves. A cut unit is logged in the Decision log as your decision, never the user's. Hold each line to
+[shared/craft.md](../../../shared/craft.md); the reviewer gets the table. Say what you cut in one line
+when the work goes to the user.
+
 ## Work with no visual layer
 
-The structure is designed in a "Design" tab of the plan Doc: the instrument draft, the analysis plan or
+No editing pass table here: every question or section already traces to an objective (below). The structure is designed in a "Design" tab of the plan Doc: the instrument draft, the analysis plan or
 the report outline, following the family's playbook. The same loop: draft, the least-sure calls as open
 questions, comment rounds, each draft sent with the Doc comment line (planning-funnel.md, stage 5). Every question or
 section traces to an objective in the plan.
 
 ## Gate 2
 
-1. Before the gate, name any unit in the plan that hasn't been drawn ("the closing slide goes to the
-   build undrawn"), so the approval covers it knowingly.
+1. Before the gate, for visual work, the editing pass (section 8); for every deliverable, name any unit in the plan that hasn't been drawn
+   ("the closing slide goes to the build undrawn"), so the approval covers it knowingly.
 2. The quick gate review on the design (the canvas, or the Design tab), started in the background when
    the picked direction goes to the user for their look; the fixes; then the approval card (SKILL.md,
    Gates and reviews).

@@ -174,7 +174,8 @@ its report and stops; guide decides what happens next.
 **At each gate (about three minutes, five at most):**
 1. One plain line: "A fresh reviewer is taking a quick look at the plan before you approve it." Then
    `/workflow-coach:check gate <target>`: one reviewer, one read against the plan and the quality bar, given the
-   pictures and check results you made, at most five findings that would break the deliverable or
+   pictures, motion strips and check results you made, the editing pass and the craft rubric
+   (shared/craft.md), at most five findings that would break the deliverable or
    embarrass the user. If the user asks to skip it, say in one line that it takes
    about three minutes, five at most; if they still ask, skip it and say in one line what was skipped. At Design and Build, start it
    in the background when the work goes to the user for their look, so it reads while they do.
@@ -259,7 +260,7 @@ the conversation and is paid for on every later turn.
 | [templates/](templates/) | The plan Doc, the README, the design contract, the build brief, the interactive deck starter |
 | [shared/voice.md](../../shared/voice.md), [planning-funnel.md](../../shared/planning-funnel.md) | Always |
 | [shared/ethos.md](../../shared/ethos.md) | From step 3 on, with the playbook |
-| [shared/banned-defaults.md](../../shared/banned-defaults.md) | Design and build |
+| [shared/banned-defaults.md](../../shared/banned-defaults.md), [craft.md](../../shared/craft.md) | Design and build |
 | [shared/review-levels.md](../../shared/review-levels.md), [report-format.md](../../shared/report-format.md) | Reviews and gates |
 
 ## Names for feedback mode
