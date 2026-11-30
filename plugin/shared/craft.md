@@ -25,19 +25,20 @@ A **unit** is the medium's natural step (a slide, a section, a scene, a panel, a
    glows, nothing is lit. Test: name the lit thing and what it means. If two different things are lit,
    or what is lit isn't what the headline says, fix it.
 4. **Motion builds the evidence, lands one moment, then rests.** Marks arrive in reading order, one
-   thing resolves (lit, struck, bracketed, filled), and the unit is still. It transforms what is
-   already there rather than parading new things in. All of a unit's motion, added up across its
-   presses, ends within about 6 seconds. A quick cascade of one kind of change (the same meaning lighting
-   in turn, as three highlights do, even across several small visuals; a row of dots arriving) is one
-   step, held at its end; distinct kinds of change each get their own hold. Test: the unit's total motion time, read from its strip of
-   frames; over about 6 s, cut a step, never speed the rest up.
+   thing resolves (lit, struck, bracketed, filled), and the unit is still. It transforms what is already
+   there rather than parading new things in. All of a unit's motion, added up across its presses, ends
+   within about 6 seconds. A quick cascade of one kind of change (the same meaning lighting in turn, as
+   three highlights do, even across several small visuals; a row of dots arriving) is one step, held at
+   its end; distinct kinds of change each get their own hold. Test: the unit's total motion time, read
+   from its strip of frames; over about 6 s, cut a step, never speed the rest up.
 5. **No captions narrating the motion.** Words name and claim; they don't tell the story of what the
    marks just did. A caption is a sentence that arrives after marks have started moving: one that says
    what just happened ("the light stops at the break", "the largest falls short"), a sentence that
    arrives with each step so the words keep pace with the motion, or a name given to each step of a
-   timeline. A sentence is five words or more ending in a full stop, or twelve words or more. Not captions: a label of a few words that names its own mark or picture, even when
-   it arrives as that picture resolves, and a source line, whenever it arrives. Test: count the
-   captions; the answer is zero.
+   timeline. A sentence is five words or more ending in a full stop, or twelve words or more. Not
+   captions: a label of a few words that names its own mark or picture, even when it arrives as that
+   picture resolves, and a source line, whenever it arrives. Test: count the captions; the answer is
+   zero.
 6. **Air.** Words on one side, the one visual in its own space, and wide empty ground around both.
    Space is never filled because it is there, and nothing goes on every unit by habit: a card behind
    every number, a small label over every headline, a panel added to balance a layout. Test: point at
