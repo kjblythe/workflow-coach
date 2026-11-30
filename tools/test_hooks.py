@@ -446,6 +446,15 @@ class NextCardHook(unittest.TestCase):
 # Faults ----------------------------------------------------------------------------------------
 # (hook, what the fault is, text in the hook, what replaces it, tests that must fail). Where two guards
 # cover the same case, one fault breaks both: the texts and replacements are then lists, in step.
+# Some cases can't arise on Windows, so their tests can't fail there: no control characters in file
+# names, a backslash is a separator, Git Bash reads ".." as written rather than through a link, and
+# next-card.sh can't read the session log yet (windows_log_gap above).
+
+
+def not_windows(tests):
+    return [] if WINDOWS else tests
+
+
 FAULTS = [
     ('read', 'compares folders by spelling (a prefix) instead of by identity',
      '  if [ "$d" -ef "$real_root" ]; then', '  if case $real_dir in "$real_root"*) true;; *) false;; esac; then',
@@ -461,7 +470,7 @@ FAULTS = [
      ['test_silent_on_a_missing_file_and_a_folder']),
     ('read', '".." and "." accepted',
      '*//*|*/./*|*/../*) return 1', '*//*) return 1',
-     ['test_silent_on_dot_dot_through_a_link', 'test_silent_on_dot_dot_even_inside', 'test_silent_on_dot_and_doubled_slashes']),
+     ['test_silent_on_dot_dot_even_inside', 'test_silent_on_dot_and_doubled_slashes'] + not_windows(['test_silent_on_dot_dot_through_a_link'])),
     ('read', 'doubled slashes accepted',
      '*//*|*/./*|*/../*) return 1', '*/./*|*/../*) return 1',
      ['test_silent_on_dot_and_doubled_slashes']),
@@ -479,7 +488,7 @@ FAULTS = [
      ['test_silent_on_escapes_it_does_not_decode']),
     ('read', 'control characters accepted',
      '} else if (c ~ /[[:cntrl:]]/) return "\\003"', '}',
-     ['test_silent_on_control_characters']),
+     not_windows(['test_silent_on_control_characters'])),
     ('read', 'a value cut off at the end of the input is accepted (with control characters, which guard it too)',
      ['    return "\\003"\n  }\n  { input', '} else if (c ~ /[[:cntrl:]]/) return "\\003"'],
      ['    return out\n  }\n  { input', '}'],
@@ -490,10 +499,10 @@ FAULTS = [
     ('read', 'backslashes on a Mac or Linux taken as separators',
      "    [A-Za-z]:[\\\\/]*) printf '%s' \"$1\" | tr '\\\\' '/' ;;\n    *) return 1 ;;",
      "    *) printf '%s' \"$1\" | tr '\\\\' '/' ;;",
-     ['test_windows_forms']),
+     not_windows(['test_windows_forms'])),
     ('read', 'a second colon on Windows accepted (checked on Windows only)',
      '    case ${p#?:} in *:*) return 1 ;; esac', '',
-     ['test_windows_forms'] if WINDOWS else []),
+     ['test_windows_forms'] if WINDOWS else []),  # the reverse: Windows only
     ('read', 'any folder accepted as the plugin',
      '[ -f "$real_root/hooks/hooks.json" ] && [ -f "$real_root/.claude-plugin/plugin.json" ] || exit 0', '',
      ['test_silent_without_a_real_plugin_root']),
@@ -508,13 +517,13 @@ FAULTS = [
      ['test_loop_guard_after_its_own_ask_with_no_card', 'test_quiet_when_the_log_is_missing_or_bad']),
     ('next', 'a refused card counts as answered',
      'ok = !index(l, "\\"is_error\\":true")', 'ok = 1',
-     ['test_a_refused_card_does_not_count']),
+     not_windows(['test_a_refused_card_does_not_count'])),
     ('next', 'an unreadable log lets it carry on',
      'if (!read || !fired) return 1', 'if (!read || !fired) return 0',
-     ['test_quiet_when_the_log_is_missing_or_bad']),
+     not_windows(['test_quiet_when_the_log_is_missing_or_bad'])),
     ('next', 'a card from before its last ask counts',
      'fired = 1; pending = 1; split("", asked); next_result = 0; continue', 'fired = 1; continue',
-     ['test_a_card_from_before_its_ask_does_not_count']),
+     not_windows(['test_a_card_from_before_its_ask_does_not_count'])),
     ('next', 'carries on after any reply',
      'if (substr(last, 1, 14) != "**Next card:**") exit 0', '',
      ['test_nothing_without_the_line']),
@@ -554,7 +563,7 @@ def prove():
     try:
         for n, (which, what, old, new, expect) in enumerate(FAULTS, 1):
             if not expect:
-                print(f'  skip  {which}: {what}')
+                print(f'  skip  {which}: {what} (no test can fail for it on this system)')
                 continue
             text = real[which].read_text()
             olds, news = (old, new) if isinstance(old, list) else ([old], [new])
