@@ -193,7 +193,16 @@ def stop_group(proc):
 
 
 def headless(args, timeout=90, cmd=None):
-    """Run headless Chrome with args on a fresh profile; return (finished, stdout)."""
+    """Run headless Chrome with args on a fresh profile; return (finished, stdout). A page dump that
+    comes back empty (Chrome now and then exits with no output, about one run in a hundred under load)
+    is run once more."""
+    finished, out = headless_once(args, timeout, cmd)
+    if finished and not out and "--dump-dom" in args:
+        finished, out = headless_once(args, timeout, cmd)
+    return finished, out
+
+
+def headless_once(args, timeout=90, cmd=None):
     profile = tempfile.mkdtemp(prefix="deck-check-")
     if cmd is None:
         cmd = [browser(), "--headless=new", "--disable-gpu", "--no-first-run", "--no-default-browser-check",

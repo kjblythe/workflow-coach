@@ -45,6 +45,11 @@
     const d = e.data || {};
     if (d.type === 'piece:ready' && e.source) reports.set(e.source, d);
   });
+  /* a video whose <source> failed sets no error of its own: its source says so (errors don't bubble) */
+  const noSource = new Set();
+  document.addEventListener('error', (e) => {
+    if (e.target && e.target.tagName === 'SOURCE' && e.target.parentElement) noSource.add(e.target.parentElement);
+  }, true);
   const isMs = (x) => typeof x === 'number' && x >= 0 && !Number.isNaN(x);
   /* a list of { step, at, text } (a video's leaves out step), or null when it is missing or unreadable */
   function wordList(list, video) {
@@ -53,6 +58,7 @@
       && (video || (Number.isInteger(w.step) && w.step >= 1)));
     return ok ? list : null;
   }
+  const VIDEOS = 'video[data-play-at], video[autoplay], video[controls]';
   /* what a slide's live pieces and videos add to beat b (1-based): { motion, loops, words, unmeasured } */
   function inner(sec, s, b) {
     const add = { motion: 0, loops: false, words: [], motionUnknown: [], wordsUnknown: [] };
@@ -69,10 +75,13 @@
       if (w) w.filter((x) => x.step === b).forEach((x) => add.words.push(x));
       else add.wordsUnknown.push(what + (d.words === undefined ? ' that reports no words' : ' whose words report can\'t be read'));
     });
-    sec.querySelectorAll('video[data-play-at], video[autoplay]').forEach((v) => {
+    sec.querySelectorAll(VIDEOS).forEach((v) => {
       const k = +v.dataset.playAt || 1;
-      const what = 'a video (' + (v.getAttribute('src') || 'no src').slice(0, 40) + ')';
-      if (k === b) {
+      const where = v.getAttribute('src') || (v.querySelector('source[src]') || { getAttribute: () => 'no src' }).getAttribute('src');
+      const what = 'a video (' + where.slice(0, 40) + ')';
+      const byHand = !v.hasAttribute('data-play-at') && !v.autoplay;   // its controls play it, at no beat
+      if (byHand && b === 1) add.motionUnknown.push(what + ' played by hand');
+      else if (!byHand && k === b) {
         if (v.loop) add.loops = true;
         else if (isFinite(v.duration) && v.duration >= 0) add.motion = Math.max(add.motion, v.duration * 1000);
         else add.motionUnknown.push(what + ' whose length couldn\'t be read');
@@ -230,11 +239,11 @@
     if (!stage) return then();
     stage.sections.forEach((sec, k) => stage.loadPieces(k));
     const frames = [...document.querySelectorAll('iframe[data-src]')];
-    const videos = [...document.querySelectorAll('video[data-play-at], video[autoplay]')];
+    const videos = [...document.querySelectorAll(VIDEOS)];
     videos.forEach((v) => { v.preload = 'metadata'; });
     const started = Date.now();
     (function check() {
-      const waiting = frames.some((f) => !reports.has(f.contentWindow)) || videos.some((v) => v.readyState < 1 && !v.error);
+      const waiting = frames.some((f) => !reports.has(f.contentWindow)) || videos.some((v) => v.readyState < 1 && !v.error && !noSource.has(v));
       if (waiting && Date.now() - started < 4000) { setTimeout(check, 50); return; }
       then();
     })();

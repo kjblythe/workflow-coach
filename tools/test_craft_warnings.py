@@ -131,6 +131,10 @@ def main():
         ("the same video with no data-words", VIDEO.replace("WORDS", ""),
          {"media/seven-seconds.webm": clip}, {"motion"}, None, {"captions"}),
         ("a video whose file is missing", VIDEO.replace("WORDS", "data-words='[]'"), {}, set(), None, {"motion"}),
+        ("a video played by hand, from its controls", VIDEO.replace('data-play-at="1" WORDS', "controls data-words='[]'"),
+         {"media/seven-seconds.webm": clip}, set(), None, {"motion"}),
+        ("a video whose <source> is missing", VIDEO.replace('src="media/seven-seconds.webm" muted playsinline data-play-at="1" WORDS',
+         "muted playsinline data-play-at=\"1\" data-words='[]'><source src=\"media/gone.webm\""), {}, set(), None, {"motion"}),
     ]
     for label, js, files, want, words, unmeasured in cases:
         lines = craft_lines(js, files)

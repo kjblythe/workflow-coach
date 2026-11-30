@@ -351,7 +351,7 @@ browser), or open `checks/check.html` in a browser to read them there. Run them 
 `slides.js` and before every rehearsal. The fonts check reads the folder's files and the print check
 prints the deck, both in `run.py`; the rest run in `checks.js`, and the warnings in `craft.js`. A new
 check goes in `checks.js`, with a planted fault for it in `run.py`'s `FAULTS`, so `--prove` shows it
-catches what it should; `--prove` needs the starter to pass with no warnings first.
+catches what it should; `--prove` needs the starter to pass with no warnings and every slide measured first.
 
 **The two-window check** runs the presenter view and the audience window together, served over http
 on this machine only, and checks they stay in step: slide 1 waiting, every press forward and back, a
