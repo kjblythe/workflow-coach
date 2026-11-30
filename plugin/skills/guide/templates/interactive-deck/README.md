@@ -283,7 +283,8 @@ Things that bite:
 - **Print sends the piece its print step at rest.** The piece must draw that step without animating,
   and its resting state must be the end of its motion.
 - **A piece that fetches files** (data, images by URL) won't work from a double-clicked folder; serve
-  the deck instead: `python3 -m http.server 8000` in this folder, then open `http://localhost:8000/`.
+  the deck instead: `python3 -m http.server 8000` in this folder (on Windows, `py -m http.server 8000`,
+  or `python -m http.server 8000` where `py` isn't installed), then open `http://localhost:8000/`.
 - **Pieces load for the slide on screen and its neighbors only**, hidden, never `display: none`, so
   they arrive ready.
 - **Opened on its own,** a piece steps with its own arrows, for building and checking it alone.
