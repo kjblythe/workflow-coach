@@ -13,11 +13,13 @@
 #   can't read with certainty, no control characters. "C:\..." and "C:/..." count on Windows; a
 #   backslash anywhere else, a "\\server" share, a second colon, a part ending in a dot or a space
 #   (Windows trims those) or a Git Bash "/c/..." path (Read would open \c\... instead) does not.
+# - It must start with the plugin's folder exactly as Claude Code wrote it (only a drive letter may
+#   differ in case). So a link somewhere else can't lead in (it could be swapped between this check and
+#   the read), and "/users/..." for "/Users/..." gets no answer even where it's the same folder.
 # - The file must exist as an ordinary file and not be a link itself. The folders above it are followed
 #   to where they really are, and then the plugin's folder must be one of them, compared by the file
-#   system's own identity (test -ef), not by spelling. So a look-alike folder (plugin-root-evil), a link
-#   inside the plugin that points out of it, or "/USERS/..." on a disk that tells case apart can't pass;
-#   "/users/..." on a Mac's disk, or "c:\" for "C:\" on Windows, is the same folder and does.
+#   system's own identity (test -ef), not by spelling. So a look-alike folder (plugin-root-evil) or a
+#   link inside the plugin that points out of it can't pass.
 # - CLAUDE_PLUGIN_ROOT must name a folder that holds this plugin (its hooks.json and plugin.json), and
 #   never "/" or the home folder.
 #
@@ -26,6 +28,8 @@
 
 unset CDPATH
 root=${CLAUDE_PLUGIN_ROOT-}
+nl='
+'
 
 # The tool's name and its file_path, from the one JSON object Claude Code sends. Each key must appear
 # exactly once in the whole input, or a value written to look like a key could be read instead.
@@ -80,14 +84,31 @@ plain() {
   printf '%s' "$p"
 }
 
+# A drive letter in capitals, so c:/ and C:/ compare alike; anything else as it is.
+drive_up() {
+  case $1 in
+    [a-z]:/*) printf '%s%s' "$(printf '%s' "${1%"${1#?}"}" | tr a-z A-Z)" "${1#?}" ;;
+    *) printf '%s' "$1" ;;
+  esac
+}
+# Where a folder really is. The "." after pwd keeps a name that ends in a line break from being cut
+# short (as $(...) would), and any line break left means no answer.
+real() {
+  r=$(cd -P -- "$1" 2>/dev/null && pwd -P && echo .) || return 1
+  r=${r%?.}
+  case $r in ""|*"$nl"*) return 1 ;; esac
+  printf '%s' "$r"
+}
+
 given=$root
 root=$(plain "$given") || root=$(plain "${given%[\\/]}") || exit 0
-# On Windows (a root like C:/...), only a drive path names the same file for Git Bash and for Read.
-case $root in [A-Za-z]:/*) windows "$path" >/dev/null || exit 0 ;; esac
 path=$(plain "$path") || exit 0
+root=$(drive_up "$root")
+path=$(drive_up "$path")
+case $path in "$root"/*) ;; *) exit 0 ;; esac
 
 # The plugin's folder, where it really is, and only if it is this plugin.
-real_root=$(cd -P -- "$root" 2>/dev/null && pwd -P) || exit 0
+real_root=$(real "$root") || exit 0
 case $real_root in ""|/|/[A-Za-z]|[A-Za-z]:/) exit 0 ;; esac
 [ -n "${HOME-}" ] && [ "$real_root" -ef "$HOME" ] && exit 0
 [ -f "$real_root/hooks/hooks.json" ] && [ -f "$real_root/.claude-plugin/plugin.json" ] || exit 0
@@ -96,7 +117,7 @@ case $real_root in ""|/|/[A-Za-z]|[A-Za-z]:/) exit 0 ;; esac
 [ -f "$path" ] && [ ! -L "$path" ] || exit 0
 dir=${path%/*}
 case $dir in "") dir=/ ;; [A-Za-z]:) dir=$dir/ ;; esac
-real_dir=$(cd -P -- "$dir" 2>/dev/null && pwd -P) || exit 0
+real_dir=$(real "$dir") || exit 0
 
 # Climb from that folder to the top; allow only if the plugin's folder is on the way.
 d=$real_dir

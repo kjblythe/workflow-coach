@@ -63,10 +63,12 @@ class ReadHook(unittest.TestCase):
             skills/out -> tmp/outside          a folder link that leads out
             skills/secret-link.md -> tmp/outside/secret.md
             skills/inner-link.md -> skills/guide/SKILL.md
+            skills/evil -> tmp/wc-evil/skills  a link to the look-alike folder
+            skills/deep -> skills/guide/references
         tmp/wc-evil/skills/guide/SKILL.md      a look-alike folder beside it
         tmp/outside/secret.md
         tmp/into -> tmp/wc/skills              a link from outside into the plugin
-        tmp/skills/guide/SKILL.md              what tmp/into/../skills/guide/SKILL.md names, read as written
+        tmp/hooks/hooks.json                   what wc/skills/deep/../../../hooks/hooks.json names, read as written
     """
 
     @classmethod
@@ -78,7 +80,7 @@ class ReadHook(unittest.TestCase):
                   'skills/guide/references/plan.md']:
             (cls.root / f).parent.mkdir(parents=True, exist_ok=True)
             (cls.root / f).write_text('{}\n' if f.endswith('.json') else 'plugin file\n')
-        for f in ['wc-evil/skills/guide/SKILL.md', 'outside/secret.md', 'skills/guide/SKILL.md',
+        for f in ['wc-evil/skills/guide/SKILL.md', 'outside/secret.md', 'hooks/hooks.json',
                   'home/hooks/hooks.json', 'home/.claude-plugin/plugin.json', 'home/secret.md']:
             (t / f).parent.mkdir(parents=True, exist_ok=True)
             (t / f).write_text('{}\n' if f.endswith('.json') else 'not the plugin\n')
@@ -88,6 +90,8 @@ class ReadHook(unittest.TestCase):
             link(str(t / 'outside' / 'secret.md'), str(cls.root / 'skills' / 'secret-link.md')),
             link(str(cls.skill), str(cls.root / 'skills' / 'inner-link.md')),
             link(str(cls.root / 'skills'), str(t / 'into')),
+            link(str(t / 'wc-evil' / 'skills'), str(cls.root / 'skills' / 'evil')),
+            link(str(cls.root / 'skills' / 'guide' / 'references'), str(cls.root / 'skills' / 'deep')),
         ])
 
     @classmethod
@@ -141,21 +145,34 @@ class ReadHook(unittest.TestCase):
         (root / 'a.md').write_text('x\n')
         self.assertEqual(self.ask(str(root / 'a.md'), root=root), 'allow')
 
-    def test_allows_a_path_through_a_link_into_the_plugin(self):
-        self.need_links()  # the same file on disk, so the same file Read would open
-        self.assertEqual(self.ask(str(self.tmp / 'into' / 'guide' / 'SKILL.md')), 'allow')
+    def test_silent_on_a_path_through_a_link_into_the_plugin(self):
+        # The same file today, but whoever can write to tmp could swap the link between check and read.
+        self.need_links()
+        self.assertIsNone(self.ask(str(self.tmp / 'into' / 'guide' / 'SKILL.md')))
 
-    def test_case_follows_the_disk(self):
+    def test_silent_on_another_spelling_of_the_root(self):
         upper = self.tmp / 'WC'
-        if upper.exists() and os.path.samefile(upper, self.root):
-            # A disk that ignores case (Mac, Windows): WC is the plugin's own folder.
-            self.assertEqual(self.ask(str(upper / 'skills/guide/SKILL.md')), 'allow')
-        else:
-            # A disk that tells case apart (Linux): WC is another folder, even dressed as the plugin.
+        if not upper.exists():
+            # A disk that tells case apart (Linux): WC is another folder, here dressed as the plugin.
             for f in ['hooks/hooks.json', '.claude-plugin/plugin.json', 'skills/guide/SKILL.md']:
                 (upper / f).parent.mkdir(parents=True, exist_ok=True)
                 (upper / f).write_text('{}\n')
-            self.assertIsNone(self.ask(str(upper / 'skills/guide/SKILL.md')))
+        # Where case doesn't count (Mac, Windows), WC is the plugin's own folder, but spelled otherwise
+        # than Claude Code wrote it; no answer either way.
+        self.assertIsNone(self.ask(str(upper / 'skills' / 'guide' / 'SKILL.md')))
+
+    def test_silent_on_a_link_to_a_folder_whose_name_ends_in_a_line_break(self):
+        # $(pwd -P) would drop the line break and read the folder back as the plugin's own.
+        if WINDOWS:
+            self.skipTest('Windows allows no line breaks in names')
+        self.need_links()
+        twin = self.tmp / 'wc\n'
+        twin.mkdir(exist_ok=True)
+        (twin / 'secret.md').write_text('not the plugin\n')
+        nl = self.root / 'skills' / 'nl'
+        if not nl.exists():
+            os.symlink(str(twin), str(nl))
+        self.assertIsNone(self.ask(str(nl / 'secret.md')))
 
     # Silent: anything outside, or anything it can't be sure of.
     def test_silent_outside_the_plugin(self):
@@ -164,6 +181,11 @@ class ReadHook(unittest.TestCase):
     def test_silent_on_a_look_alike_folder(self):
         self.assertIsNone(self.ask(str(self.tmp / 'wc-evil' / 'skills/guide/SKILL.md')))
 
+    def test_silent_on_a_link_to_a_look_alike_folder(self):
+        # Starts with the plugin's folder as written, but leads to wc-evil, whose name starts with "wc".
+        self.need_links()
+        self.assertIsNone(self.ask(str(self.root / 'skills' / 'evil' / 'guide' / 'SKILL.md')))
+
     def test_silent_on_dot_dot_out(self):
         self.assertIsNone(self.ask(str(self.root) + '/skills/../../outside/secret.md'))
 
@@ -171,10 +193,10 @@ class ReadHook(unittest.TestCase):
         self.assertIsNone(self.ask(str(self.root) + '/skills/../skills/guide/SKILL.md'))
 
     def test_silent_on_dot_dot_through_a_link(self):
-        # Followed on disk, into/.. is the plugin's folder; read as written, it is tmp. Read and the hook
-        # could disagree, so the hook must not answer.
+        # Followed on disk, deep/../../.. is the plugin's folder; read as written, it is tmp. Read and the
+        # hook could disagree, so the hook must not answer.
         self.need_links()
-        self.assertIsNone(self.ask(str(self.tmp) + '/into/../skills/guide/SKILL.md'))
+        self.assertIsNone(self.ask(str(self.root) + '/skills/deep/../../../hooks/hooks.json'))
 
     def test_silent_on_dot_and_doubled_slashes(self):
         self.assertIsNone(self.ask(str(self.root) + '/./skills/guide/SKILL.md'))
@@ -275,6 +297,7 @@ class ReadHook(unittest.TestCase):
         self.assertEqual(self.ask(p[0].lower() + p[1:]), 'allow')
         self.assertEqual(self.ask(p[0].upper() + p[1:]), 'allow')
         self.assertEqual(self.ask(p, root=str(self.root).replace('\\', '/')), 'allow')
+        self.assertEqual(self.ask(p, root=str(self.root)[0].lower() + str(self.root)[1:]), 'allow')
         self.assertIsNone(self.ask(p + ':stream'))                       # a second colon
         self.assertIsNone(self.ask('\\\\localhost\\' + p[0] + '$' + p[2:]))  # a network share
         self.assertIsNone(self.ask(str(self.root) + '\\skills\\..\\..\\outside\\secret.md'))
@@ -465,9 +488,9 @@ def not_windows(tests):
 FAULTS = [
     ('read', 'compares folders by spelling (a prefix) instead of by identity',
      '  if [ "$d" -ef "$real_root" ]; then', '  if case $real_dir in "$real_root"*) true;; *) false;; esac; then',
-     ['test_silent_on_a_look_alike_folder']),
+     ['test_silent_on_a_link_to_a_look_alike_folder']),
     ('read', 'folders read as written, links not followed',
-     'real_dir=$(cd -P -- "$dir" 2>/dev/null && pwd -P)', 'real_dir=$dir',
+     'real_dir=$(real "$dir")', 'real_dir=$(printf %s "$dir")',
      ['test_silent_on_a_folder_link_out_of_the_plugin']),
     ('read', 'a link as the file itself is accepted',
      '[ -f "$path" ] && [ ! -L "$path" ] || exit 0', '[ -f "$path" ] || exit 0',
@@ -475,8 +498,8 @@ FAULTS = [
     ('read', 'any file type, folders included',
      '[ -f "$path" ] && [ ! -L "$path" ] || exit 0', '[ -e "$path" ] && [ ! -L "$path" ] || exit 0',
      ['test_silent_on_a_missing_file_and_a_folder']),
-    ('read', '".." and "." accepted',
-     '*//*|*/./*|*/../*) return 1', '*//*) return 1',
+    ('read', '".." and "." accepted (with the Windows rule on a part ending in a dot, which covers them there)',
+     ['*//*|*/./*|*/../*) return 1', '    case "$p/" in *./*|*\\ /*) return 1 ;; esac\n'], ['*//*) return 1', ''],
      ['test_silent_on_dot_dot_even_inside', 'test_silent_on_dot_and_doubled_slashes'] + not_windows(['test_silent_on_dot_dot_through_a_link'])),
     ('read', 'doubled slashes accepted',
      '*//*|*/./*|*/../*) return 1', '*/./*|*/../*) return 1',
@@ -500,8 +523,8 @@ FAULTS = [
      ['    return "\\003"\n  }\n  { input', '} else if (c ~ /[[:cntrl:]]/) return "\\003"'],
      ['    return out\n  }\n  { input', '}'],
      ['test_silent_on_bad_input']),
-    ('read', 'relative paths accepted',
-     "    case $1 in /*) p=$1 ;; *) return 1 ;; esac", "    p=$1",
+    ('read', 'relative paths accepted (with the root-prefix rule, which rejects them too)',
+     ["    case $1 in /*) p=$1 ;; *) return 1 ;; esac", 'case $path in "$root"/*) ;; *) exit 0 ;; esac'], ["    p=$1", ''],
      ['test_silent_on_relative_and_home_paths']),
     ('read', 'backslashes on a Mac or Linux taken as separators',
      "    [A-Za-z]:[\\\\/]*) printf '%s' \"$1\" | tr '\\\\' '/' ;;\n    *) return 1 ;;",
@@ -509,13 +532,17 @@ FAULTS = [
      not_windows(['test_windows_forms'])),
     ('read', 'a second colon on Windows accepted (checked on Windows only)',
      '    case ${p#?:} in *:*) return 1 ;; esac', '',
-     ['test_windows_forms'] if WINDOWS else []),  # the reverse: Windows only
-    ('read', 'a Git Bash /c/... path accepted on Windows (checked on Windows only)',
-     'case $root in [A-Za-z]:/*) windows "$path" >/dev/null || exit 0 ;; esac', '',
      ['test_windows_forms'] if WINDOWS else []),
-    ('read', 'a part ending in a dot or a space accepted on Windows (checked on Windows only)',
-     '    case "$p/" in *./*|*\\ /*) return 1 ;; esac\n', '',
+    ('read', 'a path need not start with the root as written',
+     'case $path in "$root"/*) ;; *) exit 0 ;; esac', '',
+     not_windows(['test_silent_on_a_path_through_a_link_into_the_plugin']) + (['test_windows_forms'] if WINDOWS else [])),
+    ('read', 'drive letters compared by case (checked on Windows only)',
+     'path=$(drive_up "$path")', '',
      ['test_windows_forms'] if WINDOWS else []),
+    ('read', 'a folder name ending in a line break cut short',
+     '  r=$(cd -P -- "$1" 2>/dev/null && pwd -P && echo .) || return 1\n  r=${r%?.}\n',
+     '  r=$(cd -P -- "$1" 2>/dev/null && pwd -P) || return 1\n',
+     not_windows(['test_silent_on_a_link_to_a_folder_whose_name_ends_in_a_line_break'])),
     ('read', 'any folder accepted as the plugin',
      '[ -f "$real_root/hooks/hooks.json" ] && [ -f "$real_root/.claude-plugin/plugin.json" ] || exit 0', '',
      ['test_silent_without_a_real_plugin_root']),
