@@ -936,7 +936,7 @@ def term_pattern(t):
 # The page's own background: a rule whose selector styles html, :root or body itself, with a background
 # declaration. Not a custom element such as <body-text>, not something inside body, not body::before, not
 # a value that only names one (var(--background)). A rule inside @media or @layer counts.
-INNER_RULE = re.compile(r'([^{};]*)\{([^{}]*)\}')
+INNER_RULE = re.compile(r'(?:^|(?<=[{};]))([^{};]*)\{([^{}]*)\}')   # starts only after a { } or ;, so a long run stays linear
 PAGE_ELEMENT = re.compile(r'(?:html|body|:root)(?![\w-])'
                           r'(?:(?!::|:(?:before|after|first-line|first-letter)(?![\w-]))[^\s>+~])*$', re.I)
 BACKGROUND = re.compile(r'(?:^|[;\s])background(?:-color|-image)?\s*:', re.I)
@@ -946,7 +946,8 @@ def paints_page(css):
     for selectors, declarations in INNER_RULE.findall(css):
         if BACKGROUND.search(declarations):
             for s in selectors.split(','):
-                styled = re.split(r'\s*[>+~]\s*|\s+', s.strip())[-1]   # the element the selector styles
+                plain = re.sub(r'\[[^\]]*\]|\([^)]*\)', '', s).strip()   # [attr~="a b"] and :not(a b) hold no combinator
+                styled = re.split(r'\s*[>+~]\s*|\s+', plain)[-1] if plain else ''   # the element the selector styles
                 if PAGE_ELEMENT.match(styled):
                     return True
     return False
@@ -1209,6 +1210,8 @@ CASES = [
     ('a background only on what is inside body, or in a value that names one',
      lambda s: s.replace('body{background:var(--bg);margin:0}', 'body{margin:0;color:var(--background)} body main{background:var(--bg)} '
                          'html > body > div{background:#fff} body::before{background:#fff} body:after{background-color:#fff}'), {}, ('fail', 'background')),
+    ('a page background on body picked by attributes that hold ~= and spaces',
+     lambda s: s.replace('body{background:var(--bg);margin:0}', 'body[class~="page"][data-x="a b"]:not(.a .b){background:var(--bg)}'), {}, ('pass', None)),
     ('a page background on :root, the html element',
      lambda s: s.replace('body{background:var(--bg);margin:0}', ':root{background:var(--bg)} body{margin:0}'), {}, ('pass', None)),
     ('a page background on body inside @layer, written without spaces',

@@ -462,9 +462,10 @@ class NextCardHook(unittest.TestCase):
 
     def test_reads_only_the_last_8_mb(self):
         # A long session's log is read from its end only, on every system: an ask further back than that
-        # isn't seen, so the hook stays quiet (one card fewer) rather than read hundreds of MB.
+        # isn't seen, so the hook stays quiet (one card fewer) rather than read hundreds of MB. A space and
+        # brackets in the name (a Windows user folder) still go to tail.
         filler = compact({'type': 'user', 'message': {'content': 'x' * 2000}})
-        log = self.log(hook_ask_line('a'), card_line('toolu_A'), result_line('toolu_A'), *[filler] * 4500, name='long.jsonl')
+        log = self.log(hook_ask_line('a'), card_line('toolu_A'), result_line('toolu_A'), *[filler] * 4500, name='long log (1).jsonl')
         self.assertIsNone(self.stop(self.CARD, active=True, transcript=log))
 
     def test_a_turn_the_user_started_always_gets_its_card(self):
@@ -583,9 +584,9 @@ FAULTS = [
     ('next', 'a Windows path kept with backslashes, so read whole, never by tail (checked on Windows only)',
      '    if (path ~ /^[A-Za-z]:\\\\/ || substr(path, 1, 2) == "\\\\\\\\") path = restore(path, "\\\\", "/")\n', '',
      ['test_reads_only_the_last_8_mb'] if WINDOWS else []),
-    ('next', 'tail refused for a drive letter or a short name (checked on Windows only)',
-     '/^([A-Za-z]:)?[A-Za-z0-9_\\/.+~-]+$/', '/^[A-Za-z0-9_\\/.+-]+$/',
-     ['test_reads_only_the_last_8_mb'] if WINDOWS else []),
+    ('next', 'tail refused for a space, brackets, a drive letter or a short name',
+     '/^([A-Za-z]:)?[A-Za-z0-9_\\/.+~ ()-]+$/', '/^[A-Za-z0-9_\\/.+-]+$/',
+     ['test_reads_only_the_last_8_mb']),
     ('next', 'the whole log read, however long',
      'src = "tail -c 8000000 \\"" path "\\" 2>/dev/null"; else', 'src = ""; else',
      ['test_reads_only_the_last_8_mb']),

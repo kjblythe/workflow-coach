@@ -91,10 +91,10 @@ const profile = tempDir('deck-two-');
 /* Stops a process this script started and everything it started, and nothing else: on a Mac or Linux its
    own process group; Windows has none to signal, so taskkill stops the tree under that one process id */
 function stop(p) {
-  if (p.exitCode !== null || p.signalCode !== null) return;
-  if (WINDOWS) spawnSync('taskkill', ['/F', '/T', '/PID', String(p.pid)], { stdio: 'ignore', windowsHide: true, timeout: 30000 });
-  else try { process.kill(-p.pid, 'SIGKILL'); } catch (e) { /* no group: the process alone, below */ }
-  try { p.kill('SIGKILL'); } catch (e) { /* gone */ }
+  const running = p.exitCode === null && p.signalCode === null;
+  if (!WINDOWS) try { process.kill(-p.pid, 'SIGKILL'); } catch (e) { /* the group is gone */ }   // its helpers too, even once it has exited
+  else if (running) spawnSync('taskkill', ['/F', '/T', '/PID', String(p.pid)], { stdio: 'ignore', windowsHide: true, timeout: 30000 });
+  if (running) try { p.kill('SIGKILL'); } catch (e) { /* gone */ }
 }
 function cleanup() {
   for (const p of children) stop(p);
@@ -154,10 +154,14 @@ async function click(win, x = 640, y = 400) {
 }
 /* The browser answers https://deck.test/ itself, from a folder on this machine (nothing leaves it): a
    deck there is on a site of its own, as an Artifact's files are, never this machine's own server */
-const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', woff2: 'font/woff2', mp4: 'video/mp4', json: 'application/json' };
+const TYPES = { html: 'text/html', htm: 'text/html', js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', json: 'application/json',
+  svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', avif: 'image/avif', ico: 'image/x-icon',
+  woff2: 'font/woff2', woff: 'font/woff', ttf: 'font/ttf', otf: 'font/otf', mp4: 'video/mp4', webm: 'video/webm', mp3: 'audio/mpeg', wav: 'audio/wav',
+  txt: 'text/plain', csv: 'text/csv', md: 'text/markdown', xml: 'application/xml', pdf: 'application/pdf' };
 function fromFolder(dir, url) {
-  let file = join(dir, decodeURIComponent(new URL(url).pathname));
-  if (file === dir || file === dir + sep) file = join(dir, 'index.html');
+  let file;
+  try { file = join(dir, decodeURIComponent(new URL(url).pathname)); } catch (e) { return { code: 400, type: 'text/plain', body: Buffer.from('bad address') }; }
+  if (file === dir || file === dir + sep || (existsSync(file) && statSync(file).isDirectory())) file = join(file, 'index.html');   // a folder: its index.html
   if (file.startsWith(dir + sep) && existsSync(file) && statSync(file).isFile()) return { code: 200, type: TYPES[file.split('.').pop()] || 'application/octet-stream', body: readFileSync(file) };
   return { code: 404, type: 'text/plain', body: Buffer.from('not found') };
 }
@@ -203,10 +207,10 @@ async function main() {
   let wsUrl = '';
   for (let k = 0; k < 100 && !wsUrl; k++) {
     const f = join(profile, 'DevToolsActivePort');
-    if (existsSync(f)) {
-      const [p, path] = readFileSync(f, 'utf8').trim().split(/\r?\n/);
-      if (p && path) wsUrl = `ws://127.0.0.1:${p}${path}`;
-    }
+    let text = '';
+    try { text = readFileSync(f, 'utf8'); } catch (e) { /* not there yet, or still being written (EBUSY on Windows) */ }
+    const [p, path] = text.trim().split(/\r?\n/);
+    if (/^\d+$/.test(p || '') && /^\/devtools\/browser\/[0-9a-f-]{36}$/.test(path || '')) wsUrl = `ws://127.0.0.1:${p}${path}`;   // whole, not half-written
     if (!wsUrl) await sleep(100);
   }
   if (!wsUrl) { fail('run', 'the browser did not start'); return report(); }
