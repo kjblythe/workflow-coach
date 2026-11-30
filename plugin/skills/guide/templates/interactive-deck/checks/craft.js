@@ -141,6 +141,11 @@
     const [i, b] = place.split('.').map((x) => Math.max(1, parseInt(x, 10) || 1));
     document.getElementById('result').remove();
     const D = window.DECK;
+    const n = D.slides[i - 1] ? Math.max(1, (D.slides[i - 1].beats || []).length) : 0;
+    if (!n || b > n) {
+      document.body.innerHTML = `<p style="font: 40px system-ui; padding: 80px">No slide ${i} beat ${b} in this deck (${D.slides.length} slides).</p>`;
+      return;
+    }
     if (b > 1) window.deck.go(i, b - 1, 'rest');
     else if (i > 1) window.deck.go(i - 1, Math.max(1, (D.slides[i - 2].beats || []).length), 'rest');
     window.deck.go(i, b, 'play');

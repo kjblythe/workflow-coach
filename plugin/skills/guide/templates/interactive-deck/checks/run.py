@@ -264,7 +264,12 @@ def film(deck_dir, place, out_dir):
         sys.exit("--film needs a place, such as 3.2 (slide 3, beat 2)")
     out_dir.mkdir(parents=True, exist_ok=True)
     page = (Path(deck_dir) / "checks" / "craft.html").resolve().as_uri() + f"?film={m.group(1)}.{m.group(2) or 1}"
-    prev, shots = None, []
+    finished, dom = headless(["--virtual-time-budget=2000", "--dump-dom", page])
+    found = re.search(r"No slide \d+ beat \d+ in this deck[^<]*", (dom or b"").decode("utf-8", "replace"))
+    if not finished or found:
+        print("FAIL film: " + (found.group(0) if found else "the deck did not load within 90 s"))
+        return 1
+    prev, shots, moved = None, [], False
     for k in range(0, 21):
         t = k * 500
         shot = out_dir / f"slide{m.group(1)}-beat{m.group(2) or 1}-{t:05d}ms.png"
@@ -274,10 +279,11 @@ def film(deck_dir, place, out_dir):
             print(f"FAIL film: no frame came back at {t} ms")
             return 1
         shots.append(shot)
-        if data == prev:
+        if data == prev and (moved or t >= 2000):   # rested: nothing changed since the last frame
             shot.unlink()
             shots.pop()
             break
+        moved = moved or (prev is not None and data != prev)
         prev = data
     print(f"{len(shots)} frames in {out_dir}, about 0.5 s apart from the press; the last is the rest frame"
           + ("" if len(shots) < 21 else " (still moving at 10 s)"))

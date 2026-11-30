@@ -205,7 +205,7 @@ body.printing .slide .build-item.past { opacity: 1; }
 
 /* split: words on the left, one object on the right; a source line under the words */
 .layout-split { display: grid; grid-template-columns: 1fr 1.15fr; grid-template-rows: 1fr auto; column-gap: 88px; align-items: center; }
-.layout-split > :not(.source) { grid-row: 1; }
+.layout-split > :nth-child(-n + 2):not(.source) { grid-row: 1; }
 .layout-split .source { grid-column: 1 / -1; grid-row: 2; }
 
 .layout-list { display: grid; grid-template-rows: auto 1fr; }
