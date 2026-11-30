@@ -62,7 +62,7 @@ Use this list two ways: avoid each item while making, and flag each one found wh
 
 | Banned | Do instead |
 |---|---|
-| Compressed motion: beats sped up to fit the time | Hold after each act; cut a scene to make room |
+| Compressed motion: beats sped up to fit the time | Hold after each act; cut a scene to make room. A quick cascade of the same kind of mark lighting in turn is one act, held at its end, not compressed motion |
 | Scroll-tied or scroll-scrubbed motion | Scroll or click picks the state; time plays it |
 | A slow, drifting or bouncing settle | A quick settle into rest, then stay still (see `ethos.md`, principle 8) |
 | A rest frame that differs from the played end | Make the resting state the animation's end; skip and reduced motion show the same frame |

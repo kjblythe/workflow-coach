@@ -27,7 +27,9 @@ A **unit** is the medium's natural step (a slide, a section, a scene, a panel, a
 4. **Motion builds the evidence, lands one moment, then rests.** Marks arrive in reading order, one
    thing resolves (lit, struck, bracketed, filled), and the unit is still. It transforms what is
    already there rather than parading new things in. All of a unit's motion, added up across its
-   presses, ends within about 6 seconds. Test: the unit's total motion time, read from its strip of
+   presses, ends within about 6 seconds. A quick cascade of the same kind of mark (three highlights
+   lighting in turn, a row of dots arriving) is one step, held at its end; distinct steps each get
+   their own hold. Test: the unit's total motion time, read from its strip of
    frames; over about 6 s, cut a step, never speed the rest up.
 5. **No captions narrating the motion.** Words name and claim; they don't tell the story of what the
    marks just did. A caption is a sentence about the motion itself, arriving after a step to say what
