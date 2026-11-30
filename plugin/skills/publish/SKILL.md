@@ -52,7 +52,7 @@ setup, guide and check skills.
    Otherwise: `python3 -I "<this skill's folder>/scripts/prepare_copy.py" make "<page>" "<copy folder>"`.
    It copies the page and exactly the files it loads (no READMEs, check scripts, comments or caches)
    and drops the page's own document skeleton, which the Artifact page adds; classes on the page's
-   `html` tag go back on through a first-line script. Where code builds a file path from pieces, read
+   `html` and `body` tags go back on through a first-line script. Where code builds a file path from pieces, read
    that code and run `make` again with `--also <file>` for each file it can load, and `--paths-read`.
    Its FAIL lines block the publish as the check's do, and `check` repeats any about comments it
    couldn't take out. `make` starts the copy afresh each time, so make every fix by hand in the copy

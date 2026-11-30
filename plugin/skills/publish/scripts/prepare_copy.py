@@ -5,8 +5,8 @@ against the Artifact rules. Standard library only; the user's own files are only
     python3 -I prepare_copy.py make <page.html> <copy folder> [--also FILE ...] [--paths-read] [--fit-width]
         Copies the page and exactly the local files it loads (images, styles, scripts, data, linked pages)
         into the copy folder at the same relative paths, and drops the page's own document skeleton
-        (doctype, html, head and body tags), which the Artifact page adds itself; the html tag's classes go
-        back on through a first-line script. Prints the file list.
+        (doctype, html, head and body tags), which the Artifact page adds itself; the html and body tags'
+        classes go back on through a first-line script. Prints the file list.
         Rebuilt from the originals each time: an earlier copy in that folder is replaced.
         When code builds a file path from pieces, it fails until run again with --also <file> for each file
         that code can load, and --paths-read. Comments are ignored, and dropped from the copy's pages, SVG and
@@ -733,8 +733,8 @@ RAW_SPANS = re.compile(r'<(script|style|textarea|title|template)\b.*?</\1\s*>', 
 
 def drop_skeleton(text):
     """The page without its skeleton. Returns (page, the html and body tags' attributes that are lost with it,
-    the html tag's classes, which a first-line script adds back)."""
-    lost, classes = [], []
+    the html tag's classes and the body tag's classes, which a first-line script adds back)."""
+    lost, classes, body_classes = [], [], []
     raw = [m.span() for m in RAW_SPANS.finditer(text)]   # a <html> in a script's string is text
     for m in re.finditer(r'<(?:html|body)\b', text, re.I):
         if any(a <= m.start() < b for a, b in raw):
@@ -743,8 +743,8 @@ def drop_skeleton(text):
         for name, val, *_ in (tag[2] if tag else []):
             if tag[1] == 'html' and name == 'lang':   # the Artifact page sets its own
                 continue
-            if tag[1] == 'html' and name == 'class':
-                classes += (val or '').split()
+            if name == 'class':
+                (classes if tag[1] == 'html' else body_classes).extend((val or '').split())
             else:
                 lost.append(name if val is None else f'{name}="{val}"')
     parts, i = [], 0
@@ -753,7 +753,7 @@ def drop_skeleton(text):
         for pat in SKELETON:
             outside = re.sub(pat, '', outside, flags=re.I)
         parts += [outside, text[a:b]]; i = b
-    return ''.join(parts).strip() + '\n', ' '.join(lost), classes
+    return ''.join(parts).strip() + '\n', ' '.join(lost), classes, body_classes
 
 
 # Scales the whole page down to the screen's width where the screen is narrower than the page (a page laid out
@@ -764,9 +764,19 @@ FIT_WIDTH = ("(function () { var r = document.documentElement; function fit() { 
              "addEventListener('DOMContentLoaded', fit); addEventListener('load', fit); addEventListener('resize', fit); })();")
 
 
-def first_line_script(classes, fit):
-    """The script make puts first in the copy: the html tag's classes back on the page, and the fit to width."""
+# Puts the body tag's classes back on the Artifact page's own body, at once when the body is already there
+# (the script runs inside it), or as soon as the body is made.
+BODY_CLASSES = ("(function () { var c = %s; function add() { if (!document.body) return false; "
+                "document.body.classList.add.apply(document.body.classList, c); return true; } "
+                "if (!add()) { var o = new MutationObserver(function () { if (add()) o.disconnect(); }); "
+                "o.observe(document.documentElement, { childList: true }); } })();")
+
+
+def first_line_script(classes, fit, body_classes=()):
+    """The script make puts first in the copy: the html and body tags' classes back on the page, and the fit
+    to width."""
     parts = (['document.documentElement.classList.add(' + ', '.join(json.dumps(c) for c in classes) + ');'] if classes else []) + \
+            ([BODY_CLASSES % json.dumps(list(body_classes))] if body_classes else []) + \
             ([FIT_WIDTH] if fit else [])
     return ('<script>' + ' '.join(parts).replace('<', '\\u003c') + '</script>\n') if parts else ''
 
@@ -794,8 +804,8 @@ def make(page, out, also=(), paths_read=False, fit_width=False):
             if body != before:   # a file with nothing to take out stays byte for byte as it was
                 write_raw(dst, body)
     main = os.path.join(out, files[0])
-    text, attrs, classes = drop_skeleton(raw_text(main))
-    write_raw(main, first_line_script(classes, fit_width) + text)
+    text, attrs, classes, body_classes = drop_skeleton(raw_text(main))
+    write_raw(main, first_line_script(classes, fit_width, body_classes) + text)
     json.dump({'main': files[0], 'built_paths': [f'{f} line {l}: {s}' for f, l, s in built],
                'paths_read': paths_read, 'fit_width': fit_width}, open(os.path.join(out, MARK), 'w'), indent=1)
     print(f'Copy made in {out}')
@@ -808,6 +818,8 @@ def make(page, out, also=(), paths_read=False, fit_width=False):
         print(f'FAIL points at a file that isn\'t there: {ref}')
     if classes:
         print(f'Its html tag\'s classes ({" ".join(classes)}) are added back by a first-line script, since the html tag goes with the skeleton')
+    if body_classes:
+        print(f'Its body tag\'s classes ({" ".join(body_classes)}) are added back by a first-line script, since the body tag goes with the skeleton')
     if fit_width:
         print('A first-line script scales the page down to the screen\'s width where the screen is narrower than the page')
     if attrs:
@@ -1231,7 +1243,12 @@ CASES = [
      ('pass', 'brand.woff2')),
     ('classes on the html tag, which its styles target', lambda s: s + '<style>html.dark p{color:#eee}</style>', {'html': '<html class="dark" lang="en">'},
      ('first', '<script>document.documentElement.classList.add("dark");')),
-    ('attributes on the body tag', lambda s: s, {'html': '<html><body class="wide">'}, ('makefail', 'had attributes (class="wide")')),
+    ('classes on the body tag, which its styles target', lambda s: s + '<style>body.wide main{max-width:none}</style>',
+     {'html': '<html><body class="wide print-ready">'}, ('first', '<script>(function () { var c = ["wide", "print-ready"]; function add()')),
+    ('classes on both the html and the body tag', lambda s: s, {'html': '<html class="dark"><body class="wide">'},
+     ('first', '<script>document.documentElement.classList.add("dark"); (function () { var c = ["wide"];')),
+    ('attributes other than classes on the body tag', lambda s: s, {'html': '<html><body class="wide" data-theme="x">'},
+     ('makefail', 'had attributes (data-theme="x")')),
     ('a page laid out for paper, at phone width', lambda s: s + PAPER_PAGE, {'phone': True}, ('fail', '--fit-width')),
     ('a page laid out for paper, fitted to the width', lambda s: s + PAPER_PAGE, {'phone': True, 'fit_width': True}, ('pass', None)),
     ('what make couldn\'t take out, still in the copy at check', lambda s: s + '<script type="text/x-dc">x // private note</script>', {},

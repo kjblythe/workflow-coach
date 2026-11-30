@@ -116,7 +116,13 @@ What differs from the folder:
 - **On a Mac with the audience tab on another screen or shared on a call,** the drawing problem in
   Present with two windows still applies: open the link with `bash present.sh chrome "<the link>"`
   (from the deck's folder), drag the audience tab out into its own window, and quit the browser after
-  the talk.
+  the talk. A presenter without the deck's folder uses the one-line form, which needs none: quit the
+  browser completely first (Cmd-Q; the setting applies only when it starts), then run, with
+  `Microsoft Edge` in place of `Google Chrome` for Edge:
+
+  ```bash
+  open -na "Google Chrome" --args --disable-backgrounding-occluded-windows "<the link>"
+  ```
 
 ## Add a slide
 
