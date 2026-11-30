@@ -530,9 +530,10 @@ FAULTS = [
      "    [A-Za-z]:[\\\\/]*) printf '%s' \"$1\" | tr '\\\\' '/' ;;\n    *) return 1 ;;",
      "    *) printf '%s' \"$1\" | tr '\\\\' '/' ;;",
      not_windows(['test_windows_forms'])),
-    ('read', 'a second colon on Windows accepted (checked on Windows only)',
+    # A second guard: Git Bash sees no file at name:stream either, so no test can fail without it.
+    ('read', 'a second colon on Windows accepted',
      '    case ${p#?:} in *:*) return 1 ;; esac', '',
-     ['test_windows_forms'] if WINDOWS else []),
+     []),
     ('read', 'a path need not start with the root as written',
      'case $path in "$root"/*) ;; *) exit 0 ;; esac', '',
      not_windows(['test_silent_on_a_path_through_a_link_into_the_plugin']) + (['test_windows_forms'] if WINDOWS else [])),
