@@ -83,9 +83,11 @@ default (ethos.md, principle 11).
 
 ## Gate 3
 
-1. The check passes (where there is one); a snapshot.
-2. Look at the finished render yourself first (every page, and at phone width where it's read on one);
-   a reviewer handed a wrong picture reports wrong findings. Then the quick gate review (SKILL.md, Gates
+1. The check passes (where there is one); the editing pass again, against the build, with each motion
+   total now read from the build itself, and its cuts made (design.md, The editing pass); a snapshot.
+2. Look at the finished render yourself first (every page, and at phone width where it's read on one),
+   and film each unit that moves as a strip of frames with its total motion time (the check skill's
+   brief.md, Motion strips); a reviewer handed a wrong picture reports wrong findings. Then the quick gate review (SKILL.md, Gates
    and reviews): "A fresh reviewer is taking a quick look at the finished [deliverable] while you try
    it." Fix what it finds.
 3. **The owner's try is the sign-off:** one card, "Try it the way it will be used, on your own device.

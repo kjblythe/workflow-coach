@@ -9,6 +9,8 @@ dashboard, a survey report, a document. It describes how good work is made, neve
   ours, Apple's or anyone's. Two users following this file should end up with work that looks nothing
   alike. If you notice yourself reaching for a look you have used before, stop and ask.
 - **The user's references come first.** See "References and directions" below.
+- **`craft.md` is the short test** an edited piece passes: six tests the maker applies before each
+  design and build gate and the reviewer applies at it.
 
 A **unit** below means the medium's natural step: a slide or beat in a deck, a section or screen on a
 site, a scene in a video, a panel on a dashboard, a page of a report.
@@ -34,7 +36,8 @@ Each principle ends with the check that proves it.
    stands for.
 4. **One large object.** Each unit has one dominant object the eye lands on, large enough to read from
    the back of the room or at arm's length on a phone. Check: name the object; if you name two, or it is
-   too small to read at the smallest size in scope, recompose.
+   too small to read at the smallest size in scope, recompose. A summary unit is the one exception: a
+   few small counted visuals side by side, one line each (`craft.md`).
 5. **Change in place.** Show change by transforming the object that is already there (it folds, fills,
    splits, re-sorts), not by flying new objects in. Check: everything that appears mid-unit grows out of,
    or replaces, something already on screen.

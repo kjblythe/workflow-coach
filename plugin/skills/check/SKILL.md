@@ -81,7 +81,9 @@ The reviewer sees only its brief, never this conversation. Build it from
 [references/brief.md](references/brief.md): the work itself (a Doc exported to a file, the files, or how
 to render the build), the plan and decision log, the design contract, the standing rules for each piece,
 the quality bar word for word, the user's references, and the earlier reports in the work's `reviews/`
-folder. A thing the brief needs but the folder doesn't have goes in the brief as missing, so the reviewer
+folder. For a design or build it also carries [shared/craft.md](../../shared/craft.md) word for word, the
+plan's editing pass, and a strip of frames for every unit that moves (brief.md, Motion strips): motion
+is reviewed like everything else, never left out. A thing the brief needs but the folder doesn't have goes in the brief as missing, so the reviewer
 lists it under Not checked.
 
 ### 4. Run the checks, then the reviewer
@@ -167,6 +169,7 @@ reviewer's brief (review-levels.md, Optional skills). The `data:` and `design:` 
 | [shared/report-format.md](../../shared/report-format.md) | Always: the report's shape, severity, what counts as a finding |
 | [shared/voice.md](../../shared/voice.md) | Always: how to speak to the user |
 | [shared/ethos.md](../../shared/ethos.md), [shared/banned-defaults.md](../../shared/banned-defaults.md) | Design and build reviews: the quality baseline the reviewer checks against |
+| [shared/craft.md](../../shared/craft.md) | Design and build reviews: the six craft tests, copied into the brief |
 
 ## Names for feedback mode
 

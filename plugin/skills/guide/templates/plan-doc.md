@@ -1,7 +1,8 @@
 # The plan Doc
 
 One Claude Doc per deliverable, titled "<Deliverable> · Plan", with two tabs: Plan and Decision log. A
-Build tracker tab only for big work with many pieces; a Research tab only when sources were gathered.
+Build tracker tab only for big work with many pieces; a Research tab only when sources were gathered;
+an Editing pass tab for visual work, from Design on.
 
 ## Plan (about one screen)
 
@@ -47,6 +48,11 @@ change is a new row that names the one it supersedes.
 ## Build tracker (big work only)
 
 A table: Piece · Status (dropdown: Not started · In progress · Done) · Notes, with a row per gate.
+
+## Editing pass (visual work, from Design on)
+
+A table, a row per unit: Unit · Claim · One mark is · Lit, and what it means · Motion, total. Written
+before Gate 2 and again before Gate 3 (design.md, The editing pass).
 
 ## Research (only when needed)
 

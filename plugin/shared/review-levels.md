@@ -6,7 +6,7 @@ merging (the built-in `/code-review` does that).
 
 | Level | Who and how long | When |
 |---|---|---|
-| **Quick** (the default) | One fresh reviewer, one read of the work against the plan and the quality bar, aiming for three minutes and stopped at five, with what it didn't get to under Not checked. It reads the pictures and check results Claude already made, spot-checks one result, and never re-renders, re-runs two windows, builds its own tools, measures pixels or reads code to time motion: it judges what a person sees. At most five findings, only ones that would break the work or embarrass its owner. No verifier | Every gate; any review the user asks for without saying "thorough" |
+| **Quick** (the default) | One fresh reviewer, one read of the work against the plan and the quality bar, aiming for three minutes and stopped at five, with what it didn't get to under Not checked. It reads the pictures and check results Claude already made, spot-checks one result, and never re-renders, re-runs two windows, builds its own tools, measures pixels or reads code to time motion: it judges what a person sees, motion included, from the strips of frames Claude made. At most five findings, only ones that would break the work or embarrass its owner. No verifier | Every gate; any review the user asks for without saying "thorough" |
 | **Thorough** (rare) | Up to three fresh reviewers, each from one angle, then a verifier that tests every finding. 15 to 20 minutes | Only when the user chooses it: at the final gate of genuinely massive work (a many-chapter report with its own site, say), offered as a question with Quick recommended, or when they ask for "a thorough review" |
 
 A one-pager, a short deck or a leadership summary gets the quick review. Process scales with the work;
@@ -60,9 +60,10 @@ works through them.
 - **Brief and quality bar:** each unit carries one idea, and its visual says something the unit needs.
 - **Ethos and banned defaults** (`ethos.md`, `banned-defaults.md`): clip art, genre looks, readable fake
   text, overlays that float in uninvited, and the rest of the list.
-- **Craft, against the picked direction:** does the work read as designed or as a default, and does any
-  space sit idle (a mark with no meaning, or an empty area nothing was composed around; ground left
-  around the one object is not idle)?
+- **Craft, against `craft.md` and the picked direction:** each unit against the six tests (one claim,
+  marks that count the real thing, one lit thing, motion that lands within about 6 s, no captions
+  narrating it, air), and whether the work reads as designed or as a default. Too much is a finding:
+  something to cut, naming the test it fails.
 - **Side by side with the user's references.**
 - **Standing rules per piece:** nothing the user ruled out comes back.
 - **Designs with no visual layer** (survey instrument, analysis plan, outline): checked against the
@@ -70,17 +71,20 @@ works through them.
   also each item: two questions in one, leading wording, overlapping or unbalanced options, a question
   shown to only some people with no planned base, and anything that breaks a promise made to
   respondents (anonymity, length).
-- **Motion studies:** each hold lands, the final settle is clean (see `ethos.md`, principle 8), and the
-  plan's look is kept over the motion tool's own defaults.
+- **Motion studies,** judged from their strips of frames (never exempt): each hold lands, the final
+  settle is clean (see `ethos.md`, principle 8), the unit's motion ends within about 6 s with nothing
+  narrating it (`craft.md`, tests 4 and 5), and the plan's look is kept over the motion tool's own
+  defaults.
 - Design notes come back before anything is built.
 
 ### Build
 
 **Quick:** Claude runs the deliverable's check and renders it the way it will be used (the format's
 essential condition: printed and on a phone, two windows for a deck, the exported file for a video) at
-the smallest and largest size in scope, before the review. The reviewer reads those pictures and the
-check results, spot-checks one result, compares the pictures with the approved design, asks the craft question
-(Design, above), and reads every changed passage.
+the smallest and largest size in scope, and films each unit that moves as a strip of frames with its
+total motion time (the check skill's brief.md, Motion strips), before the review. The reviewer reads
+those pictures, the strips and the check results, spot-checks one result, compares the pictures with
+the approved design, asks the craft questions (Design, above), and reads every changed passage.
 
 **Thorough** (only when chosen): every check, each proved to catch a planted fault; the full size and
 state sweep (live resizes, reduced motion, high contrast); playback the way it will really run on real

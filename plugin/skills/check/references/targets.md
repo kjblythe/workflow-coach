@@ -37,8 +37,8 @@ the copy and say under Not checked that it may differ from the live Doc.
 
 The reviewer works from files. Export the tab under review to Markdown in your scratch folder with the
 Docs `export` tool; where a finding must name a block, the Docs `read` of the tab keeps each block's id
-beside its text. Never retype a Doc into a file by hand: a retyped copy drifts from the real one. Export the Decision log tab the same way, and at a plan gate the Quality bar and Build tracker
-tabs too. Name both paths in the brief. The reviewer may also read
+beside its text. Never retype a Doc into a file by hand: a retyped copy drifts from the real one. Export the Decision log tab the same way, at a plan gate the Quality bar and Build tracker
+tabs too, and at a design or build gate the Editing pass tab. Name both paths in the brief. The reviewer may also read
 the Doc itself if it has the Docs tools.
 
 ## A part of the work

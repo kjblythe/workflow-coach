@@ -64,6 +64,10 @@ A finding must pass all of these:
 4. It isn't a request to add a caveat, disclaimer or "Illustrative" tag nobody would need (when a tag
    is needed: see `ethos.md`, principle 10).
 5. It comes from the work and its stated intent, not from outside knowledge the maker can't check.
+   For a visual piece, `ethos.md` and `craft.md` are part of its stated standard.
+
+Too much counts: something to cut (a caption narrating the motion, a second visual, everything lit,
+motion past about 6 s) is a finding like anything wrong, when it fails a test in `craft.md`.
 
 A concern that rests on an assumption the work doesn't make goes under Questions, not Findings.
 
