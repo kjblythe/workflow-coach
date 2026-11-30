@@ -84,7 +84,10 @@ setup, guide and check skills.
    which is blocked. The NOTE that the page reads its own link is for step 5, not the recap. The NOTE
    that a deck's `deck.js` is from an older template goes in step 4's recap: its presenter view won't
    open from the published link. Offer to copy `deck.js` from the template it names over the deck's
-   own, in the original, on the user's yes, then make the copy again.
+   own, in the original, on the user's yes, then make the copy again. The NOTE that a deck's `deck.css`
+   has no rules for the hosted controls goes there too: offer to copy just the rules it names from the
+   template's `deck.css` into the deck's own, keeping its tokens and layouts (never the whole file, which
+   holds the deck's look).
    **Confidential material found:** don't publish it. Say what and where in a recap, then a card:
    "Leave it off the published copy (Recommended)" · "Don't publish yet". Leaving it off removes it
    from the copy only, and the recap says what the page loses. If the list itself is out of date, that
