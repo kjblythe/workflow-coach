@@ -32,9 +32,10 @@ A **unit** is the medium's natural step (a slide, a section, a scene, a panel, a
    step, held at its end; distinct kinds of change each get their own hold. Test: the unit's total motion time, read from its strip of
    frames; over about 6 s, cut a step, never speed the rest up.
 5. **No captions narrating the motion.** Words name and claim; they don't tell the story of what the
-   marks just did. A caption is a sentence about the motion itself, arriving after a step to say what
-   happened ("the light stops at the break", "the largest falls short"), or a name given to each step
-   of a timeline. Not captions: a label of a few words that names its own mark or picture, even when
+   marks just did. A caption is a sentence that arrives after marks have started moving: one that says
+   what just happened ("the light stops at the break", "the largest falls short"), a sentence that
+   arrives with each step so the words keep pace with the motion, or a name given to each step of a
+   timeline. A sentence is five words or more ending in a full stop, or twelve words or more. Not captions: a label of a few words that names its own mark or picture, even when
    it arrives as that picture resolves, and a source line, whenever it arrives. Test: count the
    captions; the answer is zero.
 6. **Air.** Words on one side, the one visual in its own space, and wide empty ground around both.
