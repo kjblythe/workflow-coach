@@ -159,7 +159,7 @@ together. A slide names its layout with `layout: 'stat'`, and the deck puts `.la
 | `list` | Title, then one large `.list` |
 
 Shared parts any layout can use: `.title`, `.lead`, `.list`, `.source` (where the figures come from,
-never a caption), `.dots` (counted marks: one `<i>` per real unit, quiet in `--quiet` until the slide
+or what they are measured against; never a caption), `.dots` (counted marks: one `<i>` per real unit, quiet in `--quiet` until the slide
 lights its subset; `--cols`, `--dot` and `--dot-gap` set the grid) and `.kicker` (a small label over a
 headline, for the slide that needs one, not every slide). Nothing sits on a card by default: when the
 design calls for a surface, the design contract adds it. When a new kind of slide turns up twice, add
