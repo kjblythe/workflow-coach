@@ -43,25 +43,41 @@
                 in step, and P again opens no second one; a presenter tab opened first opens the
                 audience the same way with O; with pop-ups refused nothing opens and the notice keeps
                 the link, until a presenter tab opens
+   Last, cleanup: no temporary folder is left, which on Windows means no browser process outlived the stop.
    Each prints PASS or FAIL with the reason. Needs Node 22 or later. Set CHROME=/path/to/browser if
-   none is found. The browser and the server run with a fresh profile in a temporary folder and are
-   stopped by the process ids this script holds, never by name. */
-import { spawn } from 'node:child_process';
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+   none is found. The server is this script's own. The browser runs with a fresh profile in a
+   temporary folder and is stopped, with the processes it started, by the process id this script
+   holds, never by name. Runs on a Mac, Linux and Windows. */
+import { spawn, spawnSync } from 'node:child_process';
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { delimiter, dirname, join, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import net from 'node:net';
 import http from 'node:http';
 
 const DECK = join(dirname(fileURLToPath(import.meta.url)), '..');
+const WINDOWS = process.platform === 'win32';
+/* Where to look for a browser, as checks/run.py does: CHROME first, then the usual places, then the PATH */
 const BROWSERS = [
   process.env.CHROME,
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
   '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',
   '/Applications/Chromium.app/Contents/MacOS/Chromium',
   '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser',
+  'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+  'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
 ].filter(Boolean);
+function onPath(name) {
+  for (const dir of (process.env.PATH || '').split(delimiter).filter(Boolean)) {
+    for (const ext of WINDOWS ? ['.exe', ''] : ['']) {
+      const f = join(dir, name + ext);
+      try { if (statSync(f).isFile()) return f; } catch (e) { /* not here */ }
+    }
+  }
+  return null;
+}
+const findBrowser = () => BROWSERS.find((p) => existsSync(p))
+  || ['google-chrome', 'chromium', 'chrome', 'msedge'].map(onPath).find(Boolean);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const lines = [];
 const failed = new Set();
@@ -72,21 +88,32 @@ const children = [];
 const temps = [];                       // every temporary folder this run makes, removed however it ends
 const tempDir = (prefix) => { const d = mkdtempSync(join(tmpdir(), prefix)); temps.push(d); return d; };
 const profile = tempDir('deck-two-');
+/* Stops a process this script started and everything it started, and nothing else: on a Mac or Linux its
+   own process group; Windows has none to signal, so taskkill stops the tree under that one process id */
+function stop(p) {
+  if (p.exitCode !== null || p.signalCode !== null) return;
+  if (WINDOWS) spawnSync('taskkill', ['/F', '/T', '/PID', String(p.pid)], { stdio: 'ignore', windowsHide: true, timeout: 30000 });
+  else try { process.kill(-p.pid, 'SIGKILL'); } catch (e) { /* no group: the process alone, below */ }
+  try { p.kill('SIGKILL'); } catch (e) { /* gone */ }
+}
 function cleanup() {
-  for (const p of children) { try { process.kill(-p.pid, 'SIGKILL'); } catch (e) { try { p.kill('SIGKILL'); } catch (e2) { /* gone */ } } }
-  for (const d of temps) { try { rmSync(d, { recursive: true, force: true }); } catch (e) { /* held open: the others still go */ } }
+  for (const p of children) stop(p);
+  /* a browser just stopped on Windows can hold its profile's files for a moment */
+  for (const d of temps) { try { rmSync(d, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }); } catch (e) { /* held open: the others still go */ } }
 }
 for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => { cleanup(); process.exit(130); });   // Ctrl-C leaves nothing running and no folder behind
 const limit = setTimeout(() => { fail('run', 'did not finish within 240 s'); report(); }, 240000);
 function report() {
-  const result = failed.size ? `RESULT: FAIL (${[...failed].join(', ')})` : 'RESULT: PASS';
-  console.log([...lines, result].join('\n'));
   clearTimeout(limit);
   cleanup();
+  /* a folder still here means a process of the browser outlived the stop (Windows won't delete open files) */
+  const left = temps.filter((d) => existsSync(d));
+  if (left.length) fail('cleanup', `${left.length} temporary folder(s) still held after the browser was stopped: ${left.join(', ')}`);
+  const result = failed.size ? `RESULT: FAIL (${[...failed].join(', ')})` : 'RESULT: PASS';
+  console.log([...lines, result].join('\n'));
   process.exit(failed.size ? 1 : 0);
 }
 
-const freePort = () => new Promise((r) => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => r(p)); }); });
 
 /* ---- a minimal DevTools protocol client over the browser's own WebSocket ---- */
 let ws, seq = 0;
@@ -129,8 +156,9 @@ async function click(win, x = 640, y = 400) {
    deck there is on a site of its own, as an Artifact's files are, never this machine's own server */
 const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', woff2: 'font/woff2', mp4: 'video/mp4', json: 'application/json' };
 function fromFolder(dir, url) {
-  const file = join(dir, decodeURIComponent(new URL(url).pathname));
-  if (file.startsWith(dir) && existsSync(file)) return { code: 200, type: TYPES[file.split('.').pop()] || 'application/octet-stream', body: readFileSync(file) };
+  let file = join(dir, decodeURIComponent(new URL(url).pathname));
+  if (file === dir || file === dir + sep) file = join(dir, 'index.html');
+  if (file.startsWith(dir + sep) && existsSync(file) && statSync(file).isFile()) return { code: 200, type: TYPES[file.split('.').pop()] || 'application/octet-stream', body: readFileSync(file) };
   return { code: 404, type: 'text/plain', body: Buffer.from('not found') };
 }
 const answer = (p, { code, type, body }) => cdp('Fetch.fulfillRequest', { requestId: p.requestId, responseCode: code,
@@ -155,24 +183,28 @@ const at = (s) => `${s.i + 1}.${s.b}`;
 async function settle(ms = 250) { await sleep(ms); }
 
 async function main() {
-  const exe = BROWSERS.find((p) => existsSync(p));
+  const exe = findBrowser();
   if (!exe) { fail('run', 'no Chrome, Edge or Chromium found; set CHROME=/path/to/browser'); return report(); }
-  const port = await freePort();
-  const server = spawn('python3', ['-m', 'http.server', String(port), '--bind', '127.0.0.1', '--directory', DECK],
-    { stdio: 'ignore', detached: true });
-  children.push(server);
+  /* the deck's folder over http on this machine only, served from this script (nothing else to install) */
+  const server = http.createServer((req, res) => {
+    const { code, type, body } = fromFolder(DECK, `http://127.0.0.1${req.url}`);
+    res.writeHead(code, { 'content-type': type, 'cache-control': 'no-store' });
+    res.end(req.method === 'HEAD' ? undefined : body);
+  });
+  await new Promise((r, j) => { server.once('error', j); server.listen(0, '127.0.0.1', r); });
+  const port = server.address().port;
   const browser = spawn(exe, ['--headless=new', '--no-first-run', '--no-default-browser-check',
     '--user-data-dir=' + profile, '--remote-debugging-port=0', '--window-size=1280,800',
     '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding',
     '--disable-background-timer-throttling', '--block-new-web-contents=false', 'about:blank'],
-  { stdio: 'ignore', detached: true });
+  { stdio: 'ignore', detached: !WINDOWS, windowsHide: true });   // its own process group, to stop it whole
   children.push(browser);
 
   let wsUrl = '';
   for (let k = 0; k < 100 && !wsUrl; k++) {
     const f = join(profile, 'DevToolsActivePort');
     if (existsSync(f)) {
-      const [p, path] = readFileSync(f, 'utf8').trim().split('\n');
+      const [p, path] = readFileSync(f, 'utf8').trim().split(/\r?\n/);
       if (p && path) wsUrl = `ws://127.0.0.1:${p}${path}`;
     }
     if (!wsUrl) await sleep(100);
