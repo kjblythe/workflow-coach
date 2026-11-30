@@ -100,9 +100,11 @@ A still can't show motion, so every unit that moves goes to the reviewer as a st
 frame before the press, then one about every half second until it rests, then the rest frame, each
 labeled with its time from the press (a unit with several presses gets a strip per press). Write the
 unit's total motion time on the strip: every press's motion added up, from the press to the last thing
-settling. Shoot it from the work's own time control where it has one (a scrubber, or a time in the
-address), or from a recording of it playing. A strip whose times were guessed
-says so.
+settling. For a deck built from the guide's deck starter, shoot it with
+`python3 deck/checks/run.py --film 3.2` (slide 3, beat 2; one run per press), and write its times as
+"about": they come from the browser's virtual clock, close but not exact. For other work, shoot it from
+the work's own time control where it has one (a scrubber, or a time in the address), or from a
+recording of it playing. A strip whose times were guessed says so.
 
 ## Thorough reviews: several angles
 
