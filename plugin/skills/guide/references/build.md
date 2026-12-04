@@ -85,6 +85,9 @@ default (ethos.md, principle 11).
 
 1. The check passes (where there is one); the editing pass again, against the build, with each motion
    total now read from the build itself, and its cuts made (design.md, The editing pass); a snapshot.
+   Every craft warning the checks print or the pass finds is fixed now, or goes to the user on a card
+   before the sign-off card, never logged as accepted by you (SKILL.md, Gates and reviews: A craft
+   warning ends one of two ways).
 2. Look at the finished render yourself first (every page, and at phone width where it's read on one),
    and film each unit that moves as a strip of frames with its total motion time (the check skill's
    brief.md, Motion strips); a reviewer handed a wrong picture reports wrong findings. Then the quick gate review (SKILL.md, Gates
