@@ -69,6 +69,11 @@ included. Images in chat are a preview beside the canvas link, never a substitut
   scale, grid, color and motion it means, before anything is drawn, never as props that imitate it.
 - **One direction is the plainest strong answer:** the content carried by type, scale, grid and motion
   alone, at full finish. The others follow the brief.
+- **Numbers get a counted direction.** When the units on the boards carry quantities (a numbers slide,
+  a chart, a summary of decisions with their costs and counts), at least one direction is a counted
+  picture: marks that count the real thing, quiet, with one subset lit (craft.md, tests 2 and 3). Its
+  line in the message says what one mark is in each picture. Words-only directions may sit beside it;
+  the user picks.
 - **The user's visual language leads.** When the user names a look they want (a comic book, a field
   notebook, a museum sign), that is their reference: the directions are two or three distinct takes on
   it, each carrying the depth principles in ethos.md (one idea per unit, a clear hierarchy, real
@@ -145,7 +150,15 @@ Doc's Editing pass tab, a table with a row per unit:
 
 | Unit | Claim | One mark is | Lit, and what it means | Motion, total |
 |---|---|---|---|---|
-| Its name | Its finding as one plain sentence (for a title or section unit, what the piece or section is about) | What one mark stands for ("one session", "£10,000"), or "words only" | The one thing the accent lights and what that means, or "nothing" | All its motion added up across its presses, or "still" |
+| Its name | Its finding as one plain sentence (for a title or section unit, what the piece or section is about) | What one mark stands for ("one session", "£10,000", "one branch"), or "words only" for a unit with no quantities | The one thing the accent lights and what that means, or "nothing" | All its motion added up across its presses, or "still" |
+
+**Counting is the default where there are quantities.** When a unit's content has any (counts, money,
+sessions, hours, a share of people), its One mark is line names a counted picture: what one mark stands
+for (craft.md, test 2). A number written beside words is words: "words plus one key number" is not a
+counted picture. Where you think no counted picture fits, write the closest one and a short reason it
+doesn't, and put that to the user as a choice on a card before the gate: the counted picture first,
+then words or a table, with your reason in the option. Their pick goes in the Decision log as theirs;
+a table is right when they choose it.
 
 Then cut, before the gate review: anything on a unit that serves none of its four lines (a caption, a
 card, a second chart, a label repeated on every unit, a beat) goes; a motion total over about 6 s loses
@@ -163,8 +176,10 @@ section traces to an objective in the plan.
 
 ## Gate 2
 
-1. Before the gate, for visual work, the editing pass (section 8); for every deliverable, name any unit in the plan that hasn't been drawn
-   ("the closing slide goes to the build undrawn"), so the approval covers it knowingly.
+1. Before the gate, for visual work, the editing pass (section 8), each craft warning it finds fixed or
+   put to the user (SKILL.md, Gates and reviews: A craft warning ends one of two ways); for every
+   deliverable, name any unit in the plan that hasn't been drawn ("the closing slide goes to the build
+   undrawn"), so the approval covers it knowingly.
 2. The quick gate review on the design (the canvas, or the Design tab), started in the background when
    the picked direction goes to the user for their look; the fixes; then the approval card (SKILL.md,
    Gates and reviews).

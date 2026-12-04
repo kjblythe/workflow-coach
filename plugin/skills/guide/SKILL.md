@@ -191,6 +191,15 @@ its report and stops; guide decides what happens next.
    and move to [Design | Build | sign-off]" · "Change something first" · "I have a question", the fixes
    in the recap before it and in every option's preview. No option is marked recommended.
 
+**A craft warning ends one of two ways,** whether a deck check printed it, the editing pass found it or a
+review named it (a slide over its word limit, a caption narrating the motion, numbers with no counted
+picture): fixed before the gate, or put to the user on a card before the approval or sign-off card. The
+card says, a question per warning, what it is in plain words, what keeping it costs the audience
+("trustees read 173 words where 130 would do"), and offers "Fix it (Recommended)" · "Keep it as it is".
+Never log a warning as accepted, waived or "not applying" on your own judgement, however good the reason
+seems: a Decision log row that keeps one names the user as the decider and quotes their answer. It never
+blocks the work: the user may have a reason, and their "keep it" stands.
+
 **Between gates, no reviews,** unless the user asks for one. A Docs edit notice between gates is answered
 by the next gate review.
 

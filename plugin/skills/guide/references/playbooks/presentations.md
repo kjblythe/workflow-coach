@@ -89,7 +89,8 @@ The Plan tab carries a slide list, one row per slide:
 
 - **References first** (`ethos.md`, "References and directions"). Then two or three directions on the
   Design canvas, each shown on the same two or three slides: the opening, the hardest slide, and a
-  slide with a live piece if there is one. Same 16:9 size for all.
+  slide with a live piece if there is one. Same 16:9 size for all. When a slide carries numbers, at
+  least one direction shows them as a counted picture (design.md, Numbers get a counted direction).
 - **Beat by beat for the picked direction.** One board per beat, at its resting frame, so the user can
   comment on each step. One large object per slide; change in place; the accent only on what the slide is about (ethos principle 6).
 - **Judge motion before building.** A board can't show motion. Draft each animated beat as a short
@@ -135,7 +136,9 @@ The Plan tab carries a slide list, one row per slide:
 - The starter's `python3 deck/checks/run.py` catches a broken beat, a missing note, notes that run long
   or well short of the planned minutes, and a font loaded from outside the folder; run it before the
   gate. It also warns, without failing, on a slide with too many words, motion past about 6 s (presses
-  added up) and captions narrating the motion: cut what it names, or log why the slide keeps it. A live
+  added up) and captions narrating the motion. Each warning is fixed before the gate (cut what it
+  names), or put to the user on a card that says what it costs and recommends the fix; never log one as
+  accepted on your own (SKILL.md, Gates and reviews: A craft warning ends one of two ways). A live
   piece or video is measured only through what it reports about itself (the starter's README, A live
   piece); a NOTE that a slide is not measured means its piece or video doesn't report yet: add the
   report, never read the NOTE as a pass.

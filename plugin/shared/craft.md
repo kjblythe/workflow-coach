@@ -3,7 +3,8 @@
 Six tests every visual piece is held to before and at its design and build gates: by the maker, in the
 editing pass before each gate, and by the reviewer at it. It sits under `ethos.md`, which says how good
 work is made; this page says what it looks like once it has been edited. It describes no look: no
-palette, font or style. The user can override any line; log the override in the decision log.
+palette, font or style. The user can override any line; log the override in the decision log with
+their answer. Only the user overrides: the maker never waives a test on its own.
 
 A **unit** is the medium's natural step (a slide, a section, a scene, a panel, a page), as in
 `ethos.md`. A **mark** is one drawn thing in a visual: a dot, a bar, a block, a line.
@@ -18,8 +19,10 @@ A **unit** is the medium's natural step (a slide, a section, a scene, a panel, a
 2. **The visual counts the real thing.** Each mark is one real unit the viewer could count: seven
    circles are seven people, a dot is one session, a block is £10,000. Where the data has every case,
    show every case, gaps included: an average drawn as identical columns hides what the data says.
-   Nothing is a metaphor and nothing is there for decoration. Test: say in a few words what one mark
-   stands for. A mark you can't name goes.
+   Nothing is a metaphor and nothing is there for decoration. Where a unit's content has quantities
+   (people, sessions, pounds, branches), counting them is the default: a number set in type beside
+   words is not a counted picture. Words or a table instead is the user's choice, logged as theirs.
+   Test: say in a few words what one mark stands for. A mark you can't name goes.
 3. **One lit thing.** Everything sits quiet in one tone, and the accent lights only the part the claim
    is about (the 26 of 39, the 72 proposed of 144), however many marks that takes. When everything
    glows, nothing is lit. Test: name the lit thing and what it means. If two different things are lit,
