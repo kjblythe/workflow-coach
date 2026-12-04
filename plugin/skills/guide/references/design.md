@@ -73,7 +73,7 @@ included. Images in chat are a preview beside the canvas link, never a substitut
   a chart, a summary of decisions with their costs and counts), at least one direction is a counted
   picture: marks that count the real thing, quiet, with one subset lit (craft.md, tests 2 and 3). Its
   line in the message says what one mark is in each picture. Words-only directions may sit beside it;
-  the user picks.
+  the user picks, and a words-only pick is logged as theirs for those units.
 - **The user's visual language leads.** When the user names a look they want (a comic book, a field
   notebook, a museum sign), that is their reference: the directions are two or three distinct takes on
   it, each carrying the depth principles in ethos.md (one idea per unit, a clear hierarchy, real
@@ -152,10 +152,12 @@ Doc's Editing pass tab, a table with a row per unit:
 |---|---|---|---|---|
 | Its name | Its finding as one plain sentence (for a title or section unit, what the piece or section is about) | What one mark stands for ("one session", "£10,000", "one branch"), or "words only" for a unit with no quantities | The one thing the accent lights and what that means, or "nothing" | All its motion added up across its presses, or "still" |
 
-**Counting is the default where there are quantities.** When a unit's content has any (counts, money,
-sessions, hours, a share of people), its One mark is line names a counted picture: what one mark stands
-for (craft.md, test 2). A number written beside words is words: "words plus one key number" is not a
-counted picture. Where you think no counted picture fits, write the closest one and a short reason it
+**Counting is the default where there are quantities.** When a unit shows any (counts, money, sessions,
+hours, a share of people), its One mark is line names a counted picture: what one mark stands for
+(craft.md, test 2). The marks count the quantities themselves (the sessions, the pounds), not the items
+they belong to: a text block per decision is not a mark, and "words plus one key number" is not a
+counted picture. A unit the user already chose to keep as words or a table (a words-only direction
+they picked for it, logged as theirs) is settled: don't ask again. Where you think no counted picture fits, write the closest one and a short reason it
 doesn't, and put that to the user as a choice on a card before the gate: the counted picture first,
 then words or a table, with your reason in the option. Their pick goes in the Decision log as theirs;
 a table is right when they choose it.

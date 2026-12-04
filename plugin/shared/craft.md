@@ -19,9 +19,11 @@ A **unit** is the medium's natural step (a slide, a section, a scene, a panel, a
 2. **The visual counts the real thing.** Each mark is one real unit the viewer could count: seven
    circles are seven people, a dot is one session, a block is £10,000. Where the data has every case,
    show every case, gaps included: an average drawn as identical columns hides what the data says.
-   Nothing is a metaphor and nothing is there for decoration. Where a unit's content has quantities
-   (people, sessions, pounds, branches), counting them is the default: a number set in type beside
-   words is not a counted picture. Words or a table instead is the user's choice, logged as theirs.
+   Nothing is a metaphor and nothing is there for decoration. Where a unit shows quantities (people,
+   sessions, pounds, branches), counting them is the default: the marks count the quantities
+   themselves, and a number set in type beside words is not a counted picture. Words or a table
+   instead is the user's choice, logged as theirs. Not this case: a count word in a headline alone
+   ("three things we learned"), and a dashboard's single figure with its base (dashboards.md).
    Test: say in a few words what one mark stands for. A mark you can't name goes.
 3. **One lit thing.** Everything sits quiet in one tone, and the accent lights only the part the claim
    is about (the 26 of 39, the 72 proposed of 144), however many marks that takes. When everything

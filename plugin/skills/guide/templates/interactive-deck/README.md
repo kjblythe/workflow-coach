@@ -327,7 +327,8 @@ python3 checks/run.py --prove   # plant a fault for each check in a copy, confir
 Then three craft warnings, measured on the deck itself (`checks/craft.html` plays every beat of every
 slide and reads what moves from the browser's own list of animations). They count meanings, not
 pixels: a slide of 300 dots with one lit subset is one visual. A warning prints WARN and never fails
-the run; cut what it names, or log why the slide keeps it. If the measuring page can't run, that is a
+the run; cut what it names, or put it to the user on a card, and log their answer if they keep it
+(never keep one on your own). If the measuring page can't run, that is a
 FAIL, so "nothing found" and "not measured" never look the same.
 
 | Warning | Warns when |
