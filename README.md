@@ -116,7 +116,7 @@ All work, a one-pager included, goes through three stages. Each ends with a revi
 ## Good to know
 
 - **You need** a paid Claude plan (Pro, Max, Team or Enterprise), signed in with your Claude account. The design stage uses Claude's Design canvas, which an admin on a Team or Enterprise plan can turn off.
-- **It costs** more time and more of your plan's usage than asking Claude directly, because it asks questions and reviews every stage.
+- **It costs** 2 to 4 times the usage and 1.2 to 2.2 times the time of asking Claude directly, as it asks and reviews each stage.
 - **It leaves** a `CLAUDE.md`, a folder for each piece of work, and snapshots so a bad edit can be undone. Plans and designs are private pages in your Claude account. It never shares, pushes or changes your settings without asking.
 - **It runs** in Claude Code only.
 - **On your machine,** two small scripts run. One lets Claude read the plugin's own instructions without asking; every other read asks as usual. The other moves you on after a reply that ends on "Next card". Neither writes anything or goes online.
