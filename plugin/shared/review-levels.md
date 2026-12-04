@@ -64,7 +64,8 @@ works through them.
   marks that count the real thing, one lit thing, motion that lands within about 6 s, no captions
   narrating it, air), and whether the work reads as designed or as a default. Too much is a finding:
   something to cut, naming the test it fails. Numbers present with no counted picture is a finding
-  (test 2), unless the decision log records the user choosing words or a table.
+  (test 2), unless the decision log records the user choosing words or a table; with no decision log
+  to read, it goes to Questions.
 - **Side by side with the user's references.**
 - **Standing rules per piece:** nothing the user ruled out comes back.
 - **Designs with no visual layer** (survey instrument, analysis plan, outline): checked against the

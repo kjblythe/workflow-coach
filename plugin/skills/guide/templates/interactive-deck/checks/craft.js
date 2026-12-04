@@ -25,8 +25,8 @@
    craft.html?film=3.2 measures nothing: it plays slide 3's beat 2 for run.py --film to shoot.
 
    These are warnings: they print WARN and never fail the run. A deck can break one on purpose when
-   its owner says so (their answer logged); most of the time a warning means something to cut. run.py --prove plants a fault
-   for each one. The thresholds pass the densest slide the plugin's owner approved (a summary of four
+   its owner says so (their answer logged); most of the time a warning means something to cut.
+   run.py --prove plants a fault for each one. The thresholds pass the densest slide the plugin's owner approved (a summary of four
    small counted visuals: 124 words, 5.6 s of motion, no captions). */
 (function () {
   'use strict';

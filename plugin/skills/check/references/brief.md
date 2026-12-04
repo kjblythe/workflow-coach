@@ -49,8 +49,8 @@ against the craft rubric you're given, test by test, and ask whether the work re
 default against the picked direction. Too much counts: something to cut (a caption narrating the
 motion, a card or a glow on everything, a second visual, motion past about 6 s, everything lit) is a
 finding like any other, naming the test it fails and what to cut. A unit with numbers and no counted
-picture fails test 2, unless the decision log records the user choosing words or a table. Judge motion from the strips and the
-times on them; it is never exempt, and a unit that moves with no strip goes under Not checked. Report
+picture fails test 2, unless the decision log records the user choosing words or a table (with no
+decision log, ask it under Questions). Judge motion from the strips and the times on them; it is never exempt, and a unit that moves with no strip goes under Not checked. Report
 at most five findings, only ones that would break the work or embarrass its owner (a failed craft test
 is one of those); apply the five tests in 'What counts as a finding' yourself. A part of the request dropped or cut short
 with no logged decision is a finding." For a thorough review, copy the stage's checks, the angle line

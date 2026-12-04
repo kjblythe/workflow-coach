@@ -155,12 +155,12 @@ Doc's Editing pass tab, a table with a row per unit:
 **Counting is the default where there are quantities.** When a unit shows any (counts, money, sessions,
 hours, a share of people), its One mark is line names a counted picture: what one mark stands for
 (craft.md, test 2). The marks count the quantities themselves (the sessions, the pounds), not the items
-they belong to: a text block per decision is not a mark, and "words plus one key number" is not a
-counted picture. A unit the user already chose to keep as words or a table (a words-only direction
-they picked for it, logged as theirs) is settled: don't ask again. Where you think no counted picture fits, write the closest one and a short reason it
-doesn't, and put that to the user as a choice on a card before the gate: the counted picture first,
-then words or a table, with your reason in the option. Their pick goes in the Decision log as theirs;
-a table is right when they choose it.
+they belong to: a text block per decision is not a mark, and "words plus one key number" is not a counted
+picture. A unit the user already chose to keep as words or a table (a words-only direction they picked
+for it, logged as theirs) is settled: don't ask again. Where you think no counted picture fits, write the
+closest one and a short reason it doesn't, and put that to the user as a choice on a card before the
+gate: the counted picture first, then words or a table, with your reason in the option. Their pick goes
+in the Decision log as theirs; a table is right when they choose it.
 
 Then cut, before the gate review: anything on a unit that serves none of its four lines (a caption, a
 card, a second chart, a label repeated on every unit, a beat) goes; a motion total over about 6 s loses
