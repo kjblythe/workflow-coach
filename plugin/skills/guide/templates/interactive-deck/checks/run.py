@@ -15,8 +15,7 @@ found.
 Then the craft warnings (craft.js, in checks/craft.html, which plays the real deck): words per slide,
 motion per slide with its presses added up, and captions narrating the motion. They print WARN and
 never fail the run; a measuring page that couldn't run prints FAIL craft, so "nothing found" and "not
-measured" never look the same. A fourth warning, order, is for evidence first: a line in a picture's own
-panel on screen before that picture arrives on a later press. One more runs there and does fail: scale, a mark carrying data-value drawn
+measured" never look the same. One more runs there and does fail: scale, a mark carrying data-value drawn
 longer or shorter than its number on its chart's scale (README, Drawn to scale).
 
     python3 checks/run.py --film 3.2   film slide 3's beat 2 as a strip of frames, about every half
@@ -100,10 +99,6 @@ FAULTS = [
      "text: 'The light stops at the break.' }] });"),
     ("not measured", "a live piece that reports no motion, words or word count",
      PIECE + "planted({ type: 'piece:ready', steps: 1 });"),
-    ("order", "a panel's line on screen before its picture arrives",
-     "const s0 = DECK.slides[0]; if (s0.beats.length < 2) s0.beats.push({ note: 'The picture arrives.' });"
-     " s0.html += '<div><div data-beat=\"2\"><i style=\"display:block;width:40px;height:8px\"></i></div>"
-     "<p>Two more evening sessions every week, at no cost</p></div>';"),
     # drawn to scale (craft.js): a FAIL, since a mark that contradicts its number misleads
     ("scale", "a bar drawn shorter than the smaller number beside it",
      "DECK.slides[0].html += '<div data-scale aria-label=\"planted\" style=\"width:400px\">"
@@ -119,8 +114,7 @@ FAULTS = [
     ("craft", "a measuring page with no deck to measure",
      "window.DECK = { title: 'x', slides: [] };"),
 ]
-WARNINGS = {"words", "motion", "captions", "order"}
-REPORTED = {"words", "motion", "captions"}   # what a live piece or video reports about itself
+WARNINGS = {"words", "motion", "captions"}
 
 # A font from outside the folder: a font service, an @import of an outside address, or an @font-face
 # whose source is an outside address.
@@ -342,9 +336,8 @@ def prove():
         print("  the hung browser was not stopped within 40 s")
         return 1
     ok, lines = run(DECK)
-    # the starter draws no number by length, and no picture of its arrives on a later press inside a panel:
-    # those two NOTEs are expected
-    if not ok or any(l.startswith(("WARN ", "NOTE ")) and not l.startswith(("NOTE scale:", "NOTE order:")) for l in lines):
+    # the starter draws no number by length, so its scale check has nothing to hold: that NOTE is expected
+    if not ok or any(l.startswith(("WARN ", "NOTE ")) and not l.startswith("NOTE scale:") for l in lines):
         print("The deck must pass its checks, with no warnings and every slide measured, before the checks can be proven:")
         print("\n".join("  " + l for l in lines))
         return 1
@@ -358,8 +351,8 @@ def prove():
                 fh.write("\n/* planted fault */\n" + js + "\n")
             ok, lines = run(copy)
             if check == "not measured":   # all three NOTE lines, and no PASS that covers the slide
-                caught = (all(any(l.startswith(f"NOTE {w}: slide 1 ") for l in lines) for w in REPORTED)
-                          and not any(l.startswith(tuple(f"PASS {w}:" for w in REPORTED)) and "measured" not in l
+                caught = (all(any(l.startswith(f"NOTE {w}: slide 1 ") for l in lines) for w in WARNINGS)
+                          and not any(l.startswith(tuple(f"PASS {w}:" for w in WARNINGS)) and "measured" not in l
                                       for l in lines))
             else:
                 kind = "WARN " if check in WARNINGS else "FAIL "

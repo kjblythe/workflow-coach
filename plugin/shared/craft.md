@@ -31,19 +31,14 @@ A **unit** is the medium's natural step (a slide, a section, a scene, a panel, a
 3. **One lit thing.** Everything sits quiet in one tone, and the accent lights only the part the claim
    is about (the 26 of 39, the 72 proposed of 144), however many marks that takes. When everything
    glows, nothing is lit. Test: name the lit thing and what it means. If two different things are lit,
-   or what is lit isn't what the headline says, fix it. On a summary unit (below), name it in each
-   visual; one with nothing lit, beside others that are, fails.
+   or what is lit isn't what the headline says, fix it.
 4. **Motion builds the evidence, lands one moment, then rests.** Marks arrive in reading order, one
    thing resolves (lit, struck, bracketed, filled), and the unit is still. It transforms what is already
    there rather than parading new things in. All of a unit's motion, added up across its presses, ends
    within about 6 seconds. A quick cascade of one kind of change (the same meaning lighting in turn, as
    three highlights do, even across several small visuals; a row of dots arriving) is one step, held at
-   its end; distinct kinds of change each get their own hold. Evidence comes first: the opening frame
-   is the headline and quiet ground, never the words that read a picture not yet drawn, and each
-   picture's own line arrives with it or after it, as a short label (test 5). A full set of words over
-   empty charts gives the reader the conclusion before the evidence. Test: the unit's total motion
-   time, read from its strip of frames; over about 6 s, cut a step, never speed the rest up. And the
-   opening frame: no picture's line is on screen before its picture.
+   its end; distinct kinds of change each get their own hold. Test: the unit's total motion time, read
+   from its strip of frames; over about 6 s, cut a step, never speed the rest up.
 5. **No captions narrating the motion.** Words name and claim; they don't tell the story of what the
    marks just did. A caption is a sentence that arrives after marks have started moving: one that says
    what just happened ("the light stops at the break", "the largest falls short"), a sentence that
@@ -61,12 +56,7 @@ A **unit** is the medium's natural step (a slide, a section, a scene, a panel, a
 **A summary unit** (the close of a deck, a page that sums up several findings) is the one place where
 several visuals share a unit: a few small counted visuals side by side, one short line each, quiet, with
 the same one meaning lit in each. Its headline may name what it sums up ("Four decisions, and what we
-propose"); each visual's own line carries that visual's claim. Every other test still holds. The one
-meaning is chosen first (what we propose, what changed), and every visual that carries the headline's
-point is drawn so its part of that meaning can be lit: the new route within the whole network, the
-money moved within this year's budget. A visual with nothing to light is showing background,
-not its claim: redraw it around its claim. Lighting some visuals and not others says the unlit ones
-matter less, and fails test 3.
+propose"); each visual's own line carries that visual's claim. Every other test still holds.
 
 ## Too much is a finding
 

@@ -11,8 +11,7 @@ starter's own run.py; the starter itself is never changed.
 
 It also checks the counts the fixtures were ported from (124 and 134 words: what each study renders) and
 a few cases the warnings must not mistake: a short label arriving with its mark, and a source line
-arriving last, are not captions. A panel's line on screen before its picture arrives must warn (order);
-the same line arriving with its picture must not.
+arriving last, are not captions.
 
 Then decks the slide around them can't see into, as a board pack built from full-bleed pieces is: a
 slide that is one live piece drawing itself on a script timeline (no CSS animation for the deck to
@@ -44,24 +43,6 @@ LABELS = """window.DECK = { title: 'labels', minutes: 1, notes: 'slide', slides:
   html: `<h1 class="title" data-in="rise">Week 6 was the busiest</h1>
     <div data-stagger data-in="fade"><i style="display:block;width:8px;height:8px"></i><p>18 people at week 6</p>
     <p class="source">Sample figures, one dot per person. Replace them with the deck's own.</p></div>` }] };"""
-
-
-# A panel whose picture arrives at beat 2 under a line already on screen: words ahead of their evidence.
-# The same panel with the line arriving with its picture is evidence first.
-AHEAD = """window.DECK = { title: 'ahead', minutes: 1, notes: 'slide', slides: [{ id: 'a', note: 'x',
-  html: `<h1 class="title" data-in="rise">Four decisions, and what we propose</h1>
-    <section class="panel"><h2>a · Saturday hours</h2>
-      <div class="chart" data-beat="2" data-in="reveal"><i style="display:block;width:96px;height:13px"></i></div>
-      <p class="proposal" LINE>Saturday afternoons back, for one quiet weekday afternoon</p></section>`,
-  beats: [{}, {}] }] };"""
-
-
-# Two pictures in one panel, the second arriving later: the first chart's labels are not a line ahead of it.
-TWO_CHARTS = """window.DECK = { title: 'two charts', minutes: 1, notes: 'slide', slides: [{ id: 't', note: 'x',
-  html: `<h1 class="title">Two charts</h1><section class="panel">
-      <div class="chart" data-beat="2"><i style="display:block;width:96px;height:13px"></i><b>Northgate Eastfield Southmoor Westbury Ashby</b></div>
-      <div class="chart" data-beat="3"><i style="display:block;width:60px;height:13px"></i></div></section>`,
-  beats: [{}, {}, {}] }] };"""
 
 
 # One slide that is one full-bleed live piece. The piece draws itself from a script clock, as the
@@ -140,9 +121,6 @@ def main():
         ("study 4 (approved)", (FIX / "study-4-quiet-summary.js").read_text("utf-8"), {}, set(), 124, set()),
         ("study 1v3 (rejected)", (FIX / "study-1v3-tonights-line.js").read_text("utf-8"), {}, {"motion", "captions", "words"}, 134, set()),
         ("a label and a source line after a mark", LABELS, {}, set(), None, set()),
-        ("a panel's line on screen before its picture arrives", AHEAD.replace("LINE", ""), {}, {"order"}, None, set()),
-        ("two charts in one panel, the second arriving later", TWO_CHARTS, {}, set(), None, set()),
-        ("the same line arriving with its picture", AHEAD.replace("LINE", 'data-beat="2" data-in="fade"'), {}, set(), None, set()),
         ("a full-bleed piece reporting 7.5 s and a sentence each beat", FULL_BLEED,
          {"pieces/board.html": board_piece(HONEST)}, {"motion", "captions"}, 7, set()),
         ("the same piece, its lines reported as short labels", FULL_BLEED,
