@@ -37,8 +37,12 @@ A **unit** is the medium's natural step (a slide, a section, a scene, a panel, a
    there rather than parading new things in. All of a unit's motion, added up across its presses, ends
    within about 6 seconds. A quick cascade of one kind of change (the same meaning lighting in turn, as
    three highlights do, even across several small visuals; a row of dots arriving) is one step, held at
-   its end; distinct kinds of change each get their own hold. Test: the unit's total motion time, read
-   from its strip of frames; over about 6 s, cut a step, never speed the rest up.
+   its end; distinct kinds of change each get their own hold. Evidence comes first: the opening frame
+   is the headline and quiet ground, never the words that read a picture not yet drawn, and each
+   picture's own line arrives with it or after it, as a short label (test 5). A full set of words over
+   empty charts gives the reader the conclusion before the evidence. Test: the unit's total motion
+   time, read from its strip of frames; over about 6 s, cut a step, never speed the rest up. And the
+   opening frame: no picture's line is on screen before its picture.
 5. **No captions narrating the motion.** Words name and claim; they don't tell the story of what the
    marks just did. A caption is a sentence that arrives after marks have started moving: one that says
    what just happened ("the light stops at the break", "the largest falls short"), a sentence that

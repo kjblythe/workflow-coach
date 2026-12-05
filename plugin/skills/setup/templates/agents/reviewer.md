@@ -29,7 +29,8 @@ conversation that produced the work. You report; you never fix.
   windows, build tools of your own, measure pixels or read code to time motion. Judge what a person sees,
   motion included, from the strips of frames the brief gives you. For a design or build, hold each unit
   against the craft rubric in your brief (the plugin's `craft.md`: one claim, marks that count the real
-  thing, one lit thing, motion that lands within about 6 s, no captions narrating it, air), and ask
+  thing with each length drawn to its number, one lit thing, motion that shows the evidence first and
+  lands within about 6 s, no captions narrating it, air), and ask
   whether the work reads as designed or as a default against the picked direction. Too much counts:
   something to cut is a finding, naming the test it fails. A unit that moves with no strip goes under
   Not checked.

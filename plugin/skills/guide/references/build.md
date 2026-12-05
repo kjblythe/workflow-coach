@@ -89,8 +89,8 @@ default (ethos.md, principle 11).
    before the sign-off card, never logged as accepted by you (SKILL.md, Gates and reviews: A craft
    warning ends one of two ways).
 2. Look at the finished render yourself first (every page, and at phone width where it's read on one):
-   hold each drawn length against its printed number (the larger number has the longer mark), and
-   film each unit that moves as a strip of frames with its total motion time (the check skill's
+   hold each drawn length against its printed number (the larger number has the longer mark), check the
+   opening frame shows no picture's words before the picture itself, and film each unit that moves as a strip of frames with its total motion time (the check skill's
    brief.md, Motion strips); a reviewer handed a wrong picture reports wrong findings. Then the quick gate review (SKILL.md, Gates
    and reviews): "A fresh reviewer is taking a quick look at the finished [deliverable] while you try
    it." Fix what it finds.
