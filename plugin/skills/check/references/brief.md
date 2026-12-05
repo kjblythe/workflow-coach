@@ -25,8 +25,6 @@ Read first:
 - Motion strips: [for each unit that moves, its strip of frames with their times and the unit's total
   motion time (Motion strips, below), or "nothing moves"] (design and build)
 - The craft rubric: [craft.md, copied in] (design and build)
-- The editing pass: [the plan Doc's four lines per unit (guide's design.md, The editing pass), or "none
-  written"] (design and build)
 
 Missing: [anything above the folder doesn't have; list it under Not checked]
 Your label: [the reviewer label from SKILL.md, step 4]; end your Not checked line with it.
@@ -40,21 +38,18 @@ Report only; change nothing. You did not make this work.
 
 **A quick review's brief is short:** the work, the plan and decision log, the look, the quality bar word
 for word, the check results and the pictures Claude made, report-format.md's quick shape; for a design
-or build also the motion strips, the editing pass and craft.md copied in word for word; and: "One read,
+or build also the motion strips and craft.md copied in word for word; and: "One read,
 aiming for three minutes: at three minutes, stop and report what you have, with what you didn't get to under
 Not checked. If you are still running at five minutes, you are stopped. Read the check results and pictures you're given and spot-check one result; don't redo the
 checks, re-render, re-run two windows, build tools of your own, measure pixels or read the code to time
 the motion. Judge what a person sees, the way they'll see it. For a design or build, hold each unit
 against the craft rubric you're given, test by test, and ask whether the work reads as designed or as a
-default against the picked direction. Too much counts: something to cut (a caption narrating the
-motion, a card or a glow on everything, a second visual, motion past about 6 s, everything lit) is a
-finding like any other, naming the test it fails and what to cut. A unit with numbers and no counted
-picture fails test 2, unless the decision log records the user choosing words or a table (with no
-decision log, ask it under Questions). Hold each drawn length against its printed number, by eye: a
+default against the picked direction. A test fails only on a real defect a viewer would misread or be
+misled by; something to cut is a finding only where it fails a test, named with what to cut, and a
+taste preference is never one. Hold each drawn length against its printed number, by eye: a
 bar, column or block drawn shorter than a smaller number, or plainly out of proportion with the marks
 beside it, fails test 2. Judge motion from the strips and the times on them; it is never exempt, and a unit that moves with no strip goes under Not checked. Report
-at most five findings, only ones that would break the work or embarrass its owner (a failed craft test
-is one of those); apply the five tests in 'What counts as a finding' yourself. A part of the request dropped or cut short
+at most five findings, only ones that would break the work or embarrass its owner; apply the five tests in 'What counts as a finding' yourself. A part of the request dropped or cut short
 with no logged decision is a finding." For a thorough review, copy the stage's checks, the angle line
 and the report format into the brief **word for word**, rather
 than pointing at them: the reviewer may not have the skill's files. Add no instructions of your own: no
@@ -70,7 +65,7 @@ finding.
 - **Plan:** accuracy against sources, completeness, consistency against the decision log. For one piece,
   the piece with its whole tab around it, and the decision log entries it touches.
 - **Design:** the brief and the quality bar, ethos.md, banned-defaults.md and craft.md (copied in),
-  the editing pass, the user's references side by side, and the standing rules for each piece. The main session puts a picture of each
+  the user's references side by side, and the standing rules for each piece. The main session puts a picture of each
   board in the scratch folder and names them in the brief (boards on a Design canvas need its runtime);
   a quick reviewer looks at those pictures and renders nothing, and a board with no picture goes under
   Not checked. Each motion study goes in as its strip (Motion strips, below). A thorough reviewer is
@@ -85,7 +80,7 @@ finding.
   data, not repeated. Name the scripts and data files in the brief. A quick reviewer reruns the one
   number it most doubts; a thorough review, with no sizes to sweep, reruns every number the work states.
 - **Build:** the pictures Claude rendered at the sizes in scope, the motion strips, the check results,
-  the approved design to compare them against, the editing pass, and ethos.md, banned-defaults.md and
+  the approved design to compare them against, and ethos.md, banned-defaults.md and
   craft.md (copied in). Copy the level's build steps
   with the level's row of the table, so nothing points at a table the reviewer can't see. A quick
   reviewer reads the pictures and spot-checks one check result. A thorough reviewer is also told how to

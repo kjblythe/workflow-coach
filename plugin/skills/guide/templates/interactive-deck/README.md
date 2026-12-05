@@ -5,12 +5,9 @@ second window, live pages run inside slides, and every slide prints to a PDF. Pl
 JavaScript: no build step, no install, nothing fetched from the network. The same folder also runs
 from a claude.ai Artifact link, presenter view included (Present from an Artifact link).
 
-The three slides in `slides.js` show the mechanics, and what a quiet slide looks like: a stat slide whose
-48 dots (one per person) arrive staggered and whose 18 light as the number counts up, a list that builds
-one short item per press beside a live piece, and a chart whose baseline draws and whose busiest week
-lights in place. Each has one claim as its headline, one visual that counts something, one lit subset,
-a source line, and no card, small label or caption it doesn't need. Each sits on a shared layout; their
-figures are samples. Replace them with the deck's own.
+The three slides in `slides.js` show the mechanics: a stat slide that staggers and counts up, a list
+that builds one item per press beside a live piece, and a chart that draws and then changes in place.
+Each sits on a shared layout. Replace them with the deck's own.
 
 | File | What |
 |---|---|
@@ -153,29 +150,25 @@ together. A slide names its layout with `layout: 'stat'`, and the deck puts `.la
 
 | Layout | Holds |
 |---|---|
-| `title` | A large title and a lead, centered vertically |
-| `stat` | The claim on top; under it one `.stat` (`.num` and its line, `.what`) beside the marks that prove it, then a `.source` |
-| `split` | Two columns: words on the left (`.words`), one object on the right (a chart, a live piece, an image); a `.source` under both |
-| `list` | Title, then one large `.list` |
+| `title` | A large title, a kicker and a lead, centered vertically |
+| `stat` | Kicker and title on top, a row of `.stat` tiles (`.num` and a line under it), an optional `.foot` |
+| `split` | Two columns: words on the left (`.words`), one object on the right (a chart, a live piece, an image) |
+| `list` | Kicker and title, then one large `.list` |
 
-Shared parts any layout can use: `.title`, `.lead`, `.list`, `.source` (where the figures come from,
-or what they are measured against; never a caption), `.dots` (counted marks: one `<i>` per real unit, quiet in `--quiet` until the slide
-lights its subset; `--cols`, `--dot` and `--dot-gap` set the grid) and `.kicker` (a small label over a
-headline, for the slide that needs one, not every slide). Nothing sits on a card by default: when the
-design calls for a surface, the design contract adds it. When a new kind of slide turns up twice, add
-`.layout-<name>` to `deck.css` rather than copying a slide's `css`. A slide's own `css` is for what only
-that slide has, such as a chart's marks.
+Shared parts any layout can use: `.kicker`, `.title`, `.lead`, `.caption`, `.card`, `.list`, and `.source`
+(where the figures come from, or their base; never a caption). When a
+new kind of slide turns up twice, add `.layout-<name>` to `deck.css` rather than copying a slide's
+`css`. A slide's own `css` is for what only that slide has, such as a chart's marks.
 
 ## Add a beat
 
 Add an entry to `beats`, then make that press do one thing, with the motion blocks below:
 something arrives, a list grows, a number counts, the object changes in place. A video plays with
 `<video src="media/clip.mp4" muted playsinline data-play-at="2"></video>`; at rest, and in print, it
-shows its last frame. The checks read its length from the file, but not the words drawn into its
-pictures: list each line that appears after its motion starts, with when, as
-`data-words='[{"at": 2000, "text": "18 people at week 6"}]'` (milliseconds from the press; `'[]'` when
-there are none), and count the words its last frame shows as `data-print-words="4"` (`"0"` for none).
-Without them, the slide's captions and words are reported as not measured.
+shows its last frame. The checks can't read the words drawn into its pictures: list each line that
+appears after its motion starts, with when, as `data-words='[{"at": 2000, "text": "18 people at week 6"}]'`
+(milliseconds from the press; `'[]'` when there are none). Without it, the slide's captions are reported
+as not measured.
 
 ## Motion
 
@@ -202,33 +195,34 @@ number and a chart arrive) and use it on every slide, so no slide needs its moti
 | `--draw`, `--ease-draw` | How long a stroke takes to draw on |
 | `--count` | How long a count takes |
 | `--dim` | The strength of earlier build-up items |
-| `--change` | How long a change in place takes (a subset lights, a bar grows, a value swaps) |
+| `--change` | How long a change in place takes |
 | `--slide-move`, `--move`, `--ease-move` | The move between slides: `fade` (through the ground: the old slide's content leaves, then the new slide arrives), `push` (the new slide pushes the old one off to the left) or `none` |
 
 ```html
-<h1 class="title" data-in="rise">...</h1>      <!-- the claim, on arrival -->
-<div class="dots" data-stagger data-in="fade"> <!-- one dot per person, one after another, on arrival -->
-  <i></i><i class="lit"></i>...
-</div>
-<p class="stat" data-beat="2"><b class="num" data-count>18</b><span class="what">came back</span></p>
+<header data-stagger>                         <!-- kicker, then title, on arrival -->
+  <p class="kicker">...</p><h1 class="title">...</h1>
+</header>
+<ul class="stats" data-stagger data-beat="2">  <!-- three tiles, one after another, at beat 2 -->
+  <li class="stat"><b class="num" data-count>1,600</b><p>...</p></li> ...
+</ul>
 <ol class="list" data-build>...</ol>           <!-- one item per press -->
-<svg>                                          <!-- the baseline draws, then each column arrives -->
-  <line data-in="draw" .../><g data-stagger data-in="fade"><g>...</g><g>...</g></g>
+<svg data-stagger>                             <!-- gridlines, then the line draws, then the marker -->
+  <g data-in="none">...</g><path data-in="draw" d="..."/><g class="marker" data-in="fade">...</g>
 </svg>
 ```
 
-**Change in place** (a subset lights, a bar grows, a value swaps): write each state as the resting
+**Change in place** (a bar grows, a value swaps, a highlight moves): write each state as the resting
 style under the slide's `.at-k` class, with a `transition` on the element, using `transform`,
-`translate`, `scale`, `opacity` or a colour:
+`translate`, `scale` or `opacity`:
 
 ```css
-[data-slide="x"].at-2 .dots .lit { background: var(--accent); }   /* the 18 light at beat 2 */
-[data-slide="x"] .bar { transform: scaleX(.32); transition: transform var(--change) var(--ease-settle); }
-[data-slide="x"].at-2 .bar { transform: scaleX(.71); }             /* a bar grows at beat 2 */
+[data-slide="x"] .meter i { transform: scaleX(.32); transition: transform var(--change) var(--ease-settle); }
+[data-slide="x"].at-2 .meter i { transform: scaleX(.71); }      /* the bar grows at beat 2 */
+[data-slide="x"].at-2 .marker { transform: translate(300px, -102px); }   /* the highlight moves */
 ```
 
-For a value that swaps, stack both values in one grid cell and cross them over. The stat and chart
-slides in `slides.js` light their subsets this way.
+For a value that swaps, stack both values in one grid cell and cross them over (the chart slide in
+`slides.js` does all three).
 
 Every block keeps the rules that keep each view honest:
 - **It holds still once it lands.** Entrances are from-only keyframes, so the resting style is the
@@ -239,8 +233,8 @@ Every block keeps the rules that keep each view honest:
 - **A press mid-beat finishes it** (entrances, staggers, counts, draws, changes and the move between
   slides) in a fraction of a second, and the next press moves on.
 - **The move between slides plays going forward only**; back and jumps cut.
-- **Light on the machine:** only `opacity`, transforms and colour move, plus `stroke-dashoffset` for
-  draw and `clip-path` for reveal. Entrances use the `translate` and `scale` properties, so an element's
+- **Light on the machine:** only `opacity` and transforms move, plus `stroke-dashoffset` for draw
+  and `clip-path` for reveal. Entrances use the `translate` and `scale` properties, so an element's
   own `transform` is kept.
 
 Things that bite:
@@ -250,8 +244,7 @@ Things that bite:
   only at the end.
 - An element hidden until its beat still takes its space, so the layout never jumps.
 - Settle into rest in 500 ms or less, hold after each act long enough to read it, and when a slide
-  runs long, cut a beat instead of speeding the tokens up. A slide's motion, all its presses added up,
-  ends within about 6 s: the marks build, one thing lands, then it rests.
+  runs long, cut a beat instead of speeding the tokens up.
 - No caption narrates a beat. A sentence that arrives after the marks move, to say what they just did,
   is cut: the marks show it. A short label arriving with its own mark is fine, and so is a `.source`.
 
@@ -293,7 +286,7 @@ frame on the slide, and the deck's presses step it, so the slide's words and the
 
 | Message | Direction | Meaning |
 |---|---|---|
-| `{ type: 'piece:ready', steps, motion, words, printWords }` | piece to deck | Loaded; how many steps it has; and, for the craft warnings, how long each step moves (`motion: [ms, ms, ...]`, from the press until it rests; `loops: true` if something never stops), each line of words that arrives after its marks start moving (`words: [{ step, at, text }]`, `at` in ms from the press; `[]` when none), and how many words it shows at its print step (`printWords`, every visible word, as the deck counts its own). Leave any out and that slide is reported as not measured |
+| `{ type: 'piece:ready', steps, motion, loops, words }` | piece to deck | Loaded; how many steps it has; and, for the craft warnings, how long each step moves (`motion: [ms, ms, ...]`, from the press until it rests), whether something never stops (`loops: true`, or `false`; a `motion` list is enough when nothing loops), and each line of words that arrives after its marks start moving (`words: [{ step, at, text }]`, `at` in ms from the press; `[]` when none). Leave out `words`, or both `motion` and `loops`, and that slide is reported as not measured |
 | `{ type: 'deck:step', step, mode }` | deck to piece | Show step `step` (the slide's beat). `mode` is `'play'` or `'rest'` |
 | `{ type: 'deck:visible', visible }` | deck to piece | Pause any loop while `visible` is false |
 | `{ type: 'piece:key', key, shiftKey }` | piece to deck | A key pressed inside the piece, so the arrows keep working |
@@ -343,27 +336,24 @@ python3 checks/run.py --prove   # plant a fault for each check in a copy, confir
 | print | The print view, printed to a PDF in headless Chrome, doesn't have exactly one page per slide (something outside the slides prints, such as a hidden notice fixed to the window, or a slide runs taller than its page) |
 | scale | A mark with `data-value` is drawn longer or shorter than its number on its chart's scale (by more than 3% or 2 px), or sits outside any `data-scale` (Drawn to scale). Measured on the slide at its last beat, in `craft.js`. A deck with no `data-value` marks gets a NOTE: nothing was held against its number |
 
-Then three craft warnings, measured on the deck itself (`checks/craft.html` plays every beat of every
-slide and reads what moves from the browser's own list of animations). They count meanings, not
-pixels: a slide of 300 dots with one lit subset is one visual. A warning prints WARN and never fails
+Then two craft warnings, measured on the deck itself (`checks/craft.html` plays every beat of every
+slide and reads what moves from the browser's own list of animations). A warning prints WARN and never fails
 the run; cut what it names, or put it to the user on a card, and log their answer if they keep it
 (never keep one on your own). If the measuring page can't run, that is a
 FAIL, so "nothing found" and "not measured" never look the same.
 
 | Warning | Warns when |
 |---|---|
-| words | A slide carries more than 130 words at its print beat, its live pieces' and videos' reported words included |
-| motion | A slide's motion, its presses added up (each from the press to the last thing settling, the move between slides included), runs past about 6 s; or something never stops moving |
 | captions | A sentence (five or more words ending in . ! or ?, or twelve or more however it ends) arrives after the slide's first marks start moving. A short label with its mark, or anything in a `.source`, is not one |
+| loops | Something on a slide never stops moving (an animation that repeats forever, a looping video, a live piece that says it loops) |
 
 A live piece or a video moves inside itself, out of the checks' sight, so it reports itself: a piece
-in its `piece:ready` message (`motion`, `words` and `printWords`, A live piece), a video through its
-own length, its `data-words` and its `data-print-words` (Add a beat). What it reports counts with the
-slide's own motion, captions and words. What it doesn't report is not measured: a NOTE line for that
-slide, never a PASS. A slide that is one full-bleed piece is measured only through its report.
+in its `piece:ready` message (`motion`, `loops` and `words`, A live piece), a video through its `loop`
+attribute and its `data-words` (Add a beat). What it reports counts with the slide's own. What it
+doesn't report is not measured: a NOTE line for that slide, never a PASS. A slide that is one
+full-bleed piece is measured only through its report.
 
-The thresholds pass the densest slide this plugin's owner approved (a summary of four
-small counted visuals: 124 words, 5.6 s, no captions).
+There is no limit on a slide's words or on how long its motion runs: those are judgement, not checks.
 
 **Film a beat** for a review, as a strip of frames about every half second from the press until it
 rests: `python3 checks/run.py --film 3.2` (slide 3, beat 2) writes them into `checks/film/`. The times

@@ -60,14 +60,11 @@ works through them.
 - **Brief and quality bar:** each unit carries one idea, and its visual says something the unit needs.
 - **Ethos and banned defaults** (`ethos.md`, `banned-defaults.md`): clip art, genre looks, readable fake
   text, overlays that float in uninvited, and the rest of the list.
-- **Craft, against `craft.md` and the picked direction:** each unit against the six tests (one claim,
-  marks that count the real thing, one lit thing, motion that lands within about 6 s, no captions
-  narrating it, air), and whether the work reads as designed or as a default. Too much is a finding:
-  something to cut, naming the test it fails. Numbers present with no counted picture is a finding
-  (test 2), unless the decision log records the user choosing words or a table; with no decision log
-  to read, it goes to Questions. Each drawn length is held against its printed number, by eye: a bar,
-  column or block drawn shorter than a smaller number, or plainly out of proportion with the marks
-  beside it, fails test 2.
+- **Craft, against `craft.md` and the picked direction:** each unit against the six tests, and whether
+  the work reads as designed or as a default. Something to cut is a finding only where it fails a test,
+  named with it. Each drawn length is held against its printed number, by eye: a bar, column or block
+  drawn shorter than a smaller number, or plainly out of proportion with the marks beside it, fails
+  test 2. Numbers in type, a table or one large figure are never a finding.
 - **Side by side with the user's references.**
 - **Standing rules per piece:** nothing the user ruled out comes back.
 - **Designs with no visual layer** (survey instrument, analysis plan, outline): checked against the
@@ -76,8 +73,8 @@ works through them.
   shown to only some people with no planned base, and anything that breaks a promise made to
   respondents (anonymity, length).
 - **Motion studies,** judged from their strips of frames (never exempt): each hold lands, the final
-  settle is clean (see `ethos.md`, principle 8), the unit's motion ends within about 6 s with nothing
-  narrating it (`craft.md`, tests 4 and 5), and the plan's look is kept over the motion tool's own
+  settle is clean (see `ethos.md`, principle 8), nothing narrates it (`craft.md`, test 5), and the
+  plan's look is kept over the motion tool's own
   defaults.
 - Design notes come back before anything is built.
 

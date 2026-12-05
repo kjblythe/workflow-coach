@@ -123,8 +123,7 @@ then go to the gate.
 
 Two tabs: Plan and Decision log (numbered and dated, who decided and why; a later entry supersedes an
 earlier one, never an edit). Add a Build tracker tab only for big work with many pieces (a deck's slides,
-a site's sections), a Research tab only when sources were gathered, and, for visual work, the Editing
-pass tab when Design reaches its gate (design.md, The editing pass). When a decision lands, log it and
+a site's sections), and a Research tab only when sources were gathered. When a decision lands, log it and
 correct every plan passage it changes in the same pass. No reviews between rounds.
 
 ## 5. Gate 1

@@ -57,23 +57,19 @@ included. Images in chat are a preview beside the canvas link, never a substitut
   leave the "Plan map" and "Early sketches" pages as they are. A board on a whiteboard stays there.
 - **Early sketches from Plan:** one of the directions develops the user's sketch, drawn to the
   same finish as the others; the rest stay distinct, so the choice is real.
-- **Claude's lane.** Every direction is made from what Claude does well: layout, typography, color,
-  motion, counted data, diagrams, and real artefacts recreated (the actual screen, prompt, letter or
-  backlog, whole), with depth only as material (ethos.md, principle 7). Finish means the craft tests
-  (shared/craft.md), restraint included: a count that assembles itself one real unit at a time, the
-  proposed part lit within the whole, a chart that becomes the next slide, and nothing added for effect.
-  No clip art, and no drawn objects, people, mascots or scenes standing in for a noun, unless the user
-  supplies the images. The subject stays concrete, told through those means:
+- **Claude's lane.** Every direction is made from what Claude does at the highest level: layout,
+  typography, color, motion, data visualization, diagrams, real interfaces recreated, and abstract forms,
+  up to generative and 3D surfaces, shaders, light and physics. Aim high in finish, not in metaphor: a count
+  that assembles itself one real unit at a time, the proposed part in the accent within the whole, a chart that
+  becomes the next slide. Literal depiction is out: no drawn objects, people, mascots or scenes, and no
+  clip art, unless the user supplies the images. The subject stays concrete, told through those means:
   full docks as slots filling, not a drawn bike rack, and never a metaphor standing in for it (ripples,
   rivers, journeys). A feel the user names ("a field notebook") is said back in one line as the type,
   scale, grid, color and motion it means, before anything is drawn, never as props that imitate it.
 - **One direction is the plainest strong answer:** the content carried by type, scale, grid and motion
   alone, at full finish. The others follow the brief.
-- **Numbers get a counted direction.** When the units on the boards carry quantities (a numbers slide,
-  a chart, a summary of decisions with their costs and counts), at least one direction is a counted
-  picture: marks that count the real thing, quiet, with one subset lit (craft.md, tests 2 and 3). Its
-  line in the message says what one mark is in each picture. Words-only directions may sit beside it;
-  the user picks, and a words-only pick is logged as theirs for those units.
+- **Where units carry numbers,** a counted picture (marks that count the real thing) can be one
+  direction among the others, never a requirement: type, a table or one large figure are as sound.
 - **The user's visual language leads.** When the user names a look they want (a comic book, a field
   notebook, a museum sign), that is their reference: the directions are two or three distinct takes on
   it, each carrying the depth principles in ethos.md (one idea per unit, a clear hierarchy, real
@@ -87,8 +83,8 @@ included. Images in chat are a preview beside the canvas link, never a substitut
   The user picks between finished-looking options; the build then goes past the board (ethos.md,
   principle 11).
 - **Look before you send.** Render every board at its real size and look at it before the link goes
-  out; fix what you see first (a line that wraps, text that collides, an edge out of line, a glow or
-  gradient that belongs to nothing). Write all the boards, then publish once. The message that sends the link says, per board,
+  out; fix what you see first (a line that wraps, text that collides, an edge out of line, a surface that
+  reads flat). Write all the boards, then publish once. The message that sends the link says, per board,
   what you saw in its render; a board you haven't looked at is never sent.
 - Show each on the same real content at the same size: the opening unit and one dense unit (a title slide
   and a chart slide; a hero and a section; a scene and its hold). Real copy and real numbers from the
@@ -143,45 +139,17 @@ their words: at the top of its file, or under "The look" in the plan Doc for a p
 A "more polish" note never reopens what the user ruled out; "clean up" removes only what the user names
 (ethos.md, Edits keep what works).
 
-## 8. The editing pass
-
-Before Gate 2, and again before Gate 3 against the build, write four lines for each unit in the plan
-Doc's Editing pass tab, a table with a row per unit:
-
-| Unit | Claim | One mark is | Lit, and what it means | Motion, total |
-|---|---|---|---|---|
-| Its name | Its finding as one plain sentence (for a title or section unit, what the piece or section is about) | What one mark stands for ("one session", "£10,000", "one branch"), or "words only" for a unit with no quantities | The one thing the accent lights and what that means, or "nothing" | All its motion added up across its presses, or "still" |
-
-**Counting is the default where there are quantities.** When a unit shows any (counts, money, sessions,
-hours, a share of people), its One mark is line names a counted picture: what one mark stands for
-(craft.md, test 2). The marks count the quantities themselves (the sessions, the pounds), not the items
-they belong to: a text block per decision is not a mark, and "words plus one key number" is not a counted
-picture. A unit the user already chose to keep as words or a table (a words-only direction they picked
-for it, logged as theirs) is settled: don't ask again. Where you think no counted picture fits, write the
-closest one and a short reason it doesn't, and put that to the user as a choice on a card before the
-gate: the counted picture first, then words or a table, with your reason in the option. Their pick goes
-in the Decision log as theirs; a table is right when they choose it.
-
-Then cut, before the gate review: anything on a unit that serves none of its four lines (a caption, a
-card, a second chart, a label repeated on every unit, a beat) goes; a motion total over about 6 s loses
-a step rather than speeding up; and a unit that says nothing of its own is cut or folded into the unit whose claim it
-serves. A cut unit is logged in the Decision log as your decision, never the user's. Hold each line to
-[shared/craft.md](../../../shared/craft.md); the reviewer gets the table. Say what you cut in one line
-when the work goes to the user.
-
 ## Work with no visual layer
 
-No editing pass table here: every question or section already traces to an objective (below). The structure is designed in a "Design" tab of the plan Doc: the instrument draft, the analysis plan or
+The structure is designed in a "Design" tab of the plan Doc: the instrument draft, the analysis plan or
 the report outline, following the family's playbook. The same loop: draft, the least-sure calls as open
 questions, comment rounds, each draft sent with the Doc comment line (planning-funnel.md, stage 5). Every question or
 section traces to an objective in the plan.
 
 ## Gate 2
 
-1. Before the gate, for visual work, the editing pass (section 8), each craft warning it finds fixed or
-   put to the user (SKILL.md, Gates and reviews: A craft warning ends one of two ways); for every
-   deliverable, name any unit in the plan that hasn't been drawn ("the closing slide goes to the build
-   undrawn"), so the approval covers it knowingly.
+1. Before the gate, name any unit in the plan that hasn't been drawn ("the closing slide goes to the
+   build undrawn"), so the approval covers it knowingly.
 2. The quick gate review on the design (the canvas, or the Design tab), started in the background when
    the picked direction goes to the user for their look; the fixes; then the approval card (SKILL.md,
    Gates and reviews).

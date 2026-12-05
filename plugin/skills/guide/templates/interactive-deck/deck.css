@@ -16,8 +16,8 @@
   --ink: #1d1e20;
   --muted: #5e6166;
   --faint: #c9cac7;
-  --quiet: #a9aba7;           /* marks that sit quiet: every counted mark until one subset is lit */
-  --accent: #2f5bd3;          /* lights only what the slide is about, with one meaning */
+  --quiet: #a9aba7;           /* marks that sit quiet beside a lit one */
+  --accent: #2f5bd3;          /* marks only what a beat is about, with one meaning */
   --pip: var(--ink);          /* the current beat's pip: a neutral mark, never the accent, which means one thing */
   --letterbox: #d9d9d6;       /* around the slide when the window's shape differs */
 
@@ -32,30 +32,29 @@
   --size-stat: 128px;         /* a stat slide's numbers */
   --size-hero: 104px;         /* a title slide's title */
 
-  /* depth: for a live piece's frame; slides themselves carry no cards or shadows by default */
-  --radius: 18px;
-  --shadow: 0 1px 2px rgba(20, 22, 26, .06), 0 14px 36px -20px rgba(20, 22, 26, .24);
+  /* depth */
+  --radius: 22px;
+  --shadow: 0 1px 2px rgba(20, 22, 26, .06), 0 18px 48px -18px rgba(20, 22, 26, .28);
   /* macOS Preview draws a PDF's soft shadows as grey boxes, so print swaps in a crisp edge */
   --shadow-print: 0 0 0 1px rgba(20, 22, 26, .12);
 
   /* motion: every building block reads these, so the look is tuned here, once (README, "Motion")
      --enter and --slide-move are names, read by deck.js; the rest are times, distances and curves.
-     Each settles in 500 ms or less; a slide's motion, its presses added up, ends within about 6 s
-     (the craft warnings in checks/run.py measure it). A long slide loses a step; never speed these up. */
+     A slide that runs long usually has a step to cut: cut it rather than speeding these up. */
   --enter: rise;              /* the entrance of a data-beat element with no data-in: rise | fade | reveal | reveal-up | scale | draw | none */
-  --beat-in: 420ms;           /* an entrance (rise, fade, reveal, scale) */
-  --beat-rise: 12px;          /* how far rise travels */
-  --in-scale: .97;            /* where scale starts */
+  --beat-in: 700ms;           /* an entrance (rise, fade, reveal, scale) */
+  --beat-rise: 18px;          /* how far rise travels */
+  --in-scale: .96;            /* where scale starts */
   --ease-settle: cubic-bezier(.2, .7, .2, 1);
-  --stagger: 70ms;            /* between children of a data-stagger parent (set it on a parent to change one) */
-  --arrive-delay: 120ms;      /* entrances on arrival wait this long into the move between slides */
-  --draw: 600ms;              /* an SVG stroke drawn on */
+  --stagger: 110ms;           /* between children of a data-stagger parent (set it on a parent to change one) */
+  --arrive-delay: 160ms;      /* entrances on arrival wait this long into the move between slides */
+  --draw: 1100ms;             /* an SVG stroke drawn on */
   --ease-draw: cubic-bezier(.45, .05, .25, 1);
-  --count: 800ms;             /* a number counting up */
+  --count: 1200ms;            /* a number counting up */
   --dim: .38;                 /* earlier items of a build-up list */
-  --change: 450ms;            /* a change in place (lights, grows, swaps, moves) */
+  --change: 900ms;            /* a change in place (grows, swaps, moves) */
   --slide-move: fade;         /* the move between slides: fade | push | none */
-  --move: 400ms;
+  --move: 480ms;
   --ease-move: cubic-bezier(.4, 0, .2, 1);
 }
 
@@ -173,22 +172,16 @@ body.printing .slide .build-item.past { opacity: 1; }
   .slide, .slide * { transition: none !important; animation: none !important; }
 }
 
-/* ---------- shared slide parts ----------
-   Quiet by default: no card behind a number, no small label over every headline, no caption per beat.
-   The one visual carries the slide; the accent lights only what the slide is about. */
-.kicker { font: 500 var(--size-label)/1.2 var(--font-text); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 24px; }   /* optional, where a slide needs it; not on every slide */
+/* ---------- shared slide parts ---------- */
+.kicker { font: 500 var(--size-label)/1.2 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 28px; }
 .title { font-size: var(--size-title); line-height: 1.04; font-weight: 650; letter-spacing: -.02em; margin: 0; max-width: 15ch; text-wrap: balance; }
 .lead { font-size: var(--size-lead); line-height: 1.3; color: var(--muted); margin: 28px 0 0; max-width: 30ch; }
-.source { font-size: var(--size-label); line-height: 1.4; color: var(--muted); margin: 0; max-width: 60ch; }   /* where the figures come from, or their base; never a caption */
+.caption { font-size: var(--size-body); line-height: 1.35; color: var(--muted); margin: 0; max-width: 28ch; }
+.card { border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
 .list { margin: 48px 0 0; padding: 0; list-style: none; display: grid; gap: 22px; counter-reset: item; }
 .list > li { counter-increment: item; display: grid; grid-template-columns: 56px 1fr; font-size: var(--size-body); line-height: 1.3; max-width: 30ch; }
-.list > li::before { content: counter(item); font-size: var(--size-body); line-height: 1.3; color: var(--muted); font-variant-numeric: tabular-nums; }
-
-/* counted marks: one mark per real unit (a person, a session, a day), quiet until one subset is lit.
-   <div class="dots"><i></i><i class="lit"></i>...</div>; light the subset at a beat in the slide's css:
-   [data-slide="x"].at-2 .dots .lit { background: var(--accent); } */
-.dots { display: grid; grid-template-columns: repeat(var(--cols, 12), var(--dot, 22px)); gap: var(--dot-gap, 14px); margin: 0; }
-.dots i { display: block; width: var(--dot, 22px); height: var(--dot, 22px); border-radius: 50%; background: var(--quiet); transition: background var(--change) var(--ease-settle); }
+.list > li::before { content: counter(item, decimal-leading-zero); font: 500 var(--size-label)/1.9 var(--font-mono); color: var(--accent); }
+.source { font-size: var(--size-label); line-height: 1.4; color: var(--muted); margin: 0; max-width: 60ch; }   /* where the figures come from, or their base; never a caption */
 
 /* ---------- shared layouts ----------
    One class per kind of slide, set in slides.js (layout: 'stat' puts .layout-stat on the slide).
@@ -197,19 +190,15 @@ body.printing .slide .build-item.past { opacity: 1; }
 .layout-title { display: grid; align-content: center; }
 .layout-title .title { font-size: var(--size-hero); max-width: 16ch; }
 
-/* stat: the claim on top; under it one number with its line, beside the marks that prove it */
-.layout-stat { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto 1fr auto; column-gap: 120px; }
-.layout-stat > .title { grid-column: 1 / -1; }
-.layout-stat .stat { align-self: center; margin: 0; }
-.layout-stat .stat .num { display: block; font-size: var(--size-stat); line-height: 1; font-weight: 650; letter-spacing: -.03em; }
-.layout-stat .stat .what { display: block; font-size: var(--size-body); line-height: 1.3; color: var(--muted); margin-top: 16px; max-width: 14ch; }
-.layout-stat .dots { align-self: center; justify-self: start; }
-.layout-stat .source { grid-column: 1 / -1; }
+.layout-stat { display: grid; grid-template-rows: auto 1fr auto; row-gap: 48px; }
+.layout-stat .stats { align-self: end; margin: 0; padding: 0; list-style: none; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 40px; }
+.layout-stat .stat { padding: 40px 40px 44px; border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
+.layout-stat .stat .num { font-size: var(--size-stat); line-height: 1; font-weight: 650; letter-spacing: -.03em; }
+.layout-stat .stat p { font-size: var(--size-body); line-height: 1.3; color: var(--muted); margin: 22px 0 0; max-width: 18ch; }
+.layout-stat .foot { margin: 0; font-size: var(--size-body); color: var(--muted); }
 
-/* split: words on the left, one object on the right; a source line under the words */
-.layout-split { display: grid; grid-template-columns: 1fr 1.15fr; grid-template-rows: 1fr auto; column-gap: 88px; align-items: center; }
-.layout-split > :nth-child(-n + 2):not(.source) { grid-row: 1; }
-.layout-split .source { grid-column: 1 / -1; grid-row: 2; }
+.layout-split { display: grid; grid-template-columns: 1fr 1.15fr; gap: 88px; align-items: center; }
+.layout-split .caption { margin-top: 44px; }
 
 .layout-list { display: grid; grid-template-rows: auto 1fr; }
 .layout-list .list { align-self: center; gap: 30px; }

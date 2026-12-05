@@ -174,7 +174,7 @@ its report and stops; guide decides what happens next.
 **At each gate (about three minutes, five at most):**
 1. One plain line: "A fresh reviewer is taking a quick look at the plan before you approve it." Then
    `/workflow-coach:check gate <target>`: one reviewer, one read against the plan and the quality bar, given the
-   pictures, motion strips and check results you made, the editing pass and the craft rubric
+   pictures, motion strips and check results you made and the craft rubric
    (shared/craft.md), at most five findings that would break the deliverable or
    embarrass the user. If the user asks to skip it, say in one line that it takes
    about three minutes, five at most; if they still ask, skip it and say in one line what was skipped. At Design and Build, start it
@@ -191,15 +191,15 @@ its report and stops; guide decides what happens next.
    and move to [Design | Build | sign-off]" · "Change something first" · "I have a question", the fixes
    in the recap before it and in every option's preview. No option is marked recommended.
 
-**A craft warning ends one of two ways,** whether a deck check printed it, the editing pass found it or a
-review named it (a slide over its word limit, a caption narrating the motion, numbers with no counted
-picture): fixed before the gate, or put to the user on a card before the approval or sign-off card. The
-card has a question per kind of warning (the slides over the word limit together), four at most. Each
-says what it is in plain words and what keeping it costs the audience ("trustees read 173 words where 130
-would do"), and offers "Fix it (Recommended)" · "Keep it as it is" · "Change it another way". Never log a
-warning as accepted, waived or "not applying" on your own judgement, however good the reason seems: a
-Decision log row that keeps one names the user as the decider and quotes their answer. It never blocks
-the work: the user may have a reason, and their "keep it" stands.
+**A craft defect ends one of two ways,** whether a deck check printed it or a
+review named it (a caption narrating the motion, two things lit): fixed before the gate, or put to the
+user on a card before the approval or sign-off card, a question per kind of defect, four at most. Each
+says in plain words what keeping it costs the audience, and offers "Fix it (Recommended)" · "Keep it as
+it is" · "Change it another way". Never log one as accepted, waived or "not applying" on your own
+judgement, however good the reason seems; a Decision log row that keeps it names the user and quotes
+their answer. It never blocks the work: their "keep it" stands. A check that fails (a bar drawn against
+its number) is a fault, not a defect to keep: fix it. Only real defects go to the user (shared/craft.md);
+a different taste is not one, and a warning the checks print is never set aside as taste on your own.
 
 **Between gates, no reviews,** unless the user asks for one. A Docs edit notice between gates is answered
 by the next gate review.
