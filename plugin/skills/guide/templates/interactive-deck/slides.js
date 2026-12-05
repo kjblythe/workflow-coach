@@ -20,10 +20,8 @@
      piece      optional; a live page in a frame, stepped by the deck (README, "A live piece")
                 { src, frame: 'window' | 'device', steps }  and a <div data-piece></div> in html
 
-   The three slides below show the layouts and the motion blocks, and a quiet slide: one claim as the
-   headline, one visual whose marks count something real, one lit subset, motion that builds and then
-   lands (a few seconds a slide, presses added up), no caption narrating a beat, and a source line.
-   Their figures are samples. Replace the slides with the deck's own. */
+   The three slides below show the layouts and the motion blocks: samples of the mechanics, not a look
+   to follow. Their figures are made up. Replace the slides with the deck's own. */
 
 /* Marks drawn from data: one dot per person, in columns, quiet until the slide lights its subset. */
 const WEEKS = [9, 11, 12, 14, 13, 18, 16, 15];   // sample figures: people at each week's session

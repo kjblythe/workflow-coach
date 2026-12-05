@@ -192,12 +192,14 @@ its report and stops; guide decides what happens next.
    in the recap before it and in every option's preview. No option is marked recommended.
 
 **A craft defect ends one of two ways,** whether a deck check printed it, the editing pass found it or a
-review named it (a bar drawn out of proportion with its number, a caption narrating the motion): fixed
-before the gate, or put to the user on a card before the approval or sign-off card, a question per kind
-of defect, four at most. Each says in plain words what keeping it costs the audience, and offers "Fix it
-(Recommended)" · "Keep it as it is" · "Change it another way". Never log one as accepted on your own
-judgement; a Decision log row that keeps it names the user and quotes their answer. Only real defects
-go to the user (shared/craft.md): a taste preference is not one.
+review named it (a caption narrating the motion, two things lit): fixed before the gate, or put to the
+user on a card before the approval or sign-off card, a question per kind of defect, four at most. Each
+says in plain words what keeping it costs the audience, and offers "Fix it (Recommended)" · "Keep it as
+it is" · "Change it another way". Never log one as accepted, waived or "not applying" on your own
+judgement, however good the reason seems; a Decision log row that keeps it names the user and quotes
+their answer. It never blocks the work: their "keep it" stands. A check that fails (a bar drawn against
+its number) is a fault, not a defect to keep: fix it. Only real defects go to the user (shared/craft.md);
+a different taste is not one, and a warning the checks print is never set aside as taste on your own.
 
 **Between gates, no reviews,** unless the user asks for one. A Docs edit notice between gates is answered
 by the next gate review.

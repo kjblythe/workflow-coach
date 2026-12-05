@@ -5,12 +5,11 @@ second window, live pages run inside slides, and every slide prints to a PDF. Pl
 JavaScript: no build step, no install, nothing fetched from the network. The same folder also runs
 from a claude.ai Artifact link, presenter view included (Present from an Artifact link).
 
-The three slides in `slides.js` show the mechanics, and what a quiet slide looks like: a stat slide whose
-48 dots (one per person) arrive staggered and whose 18 light as the number counts up, a list that builds
-one short item per press beside a live piece, and a chart whose baseline draws and whose busiest week
-lights in place. Each has one claim as its headline, one visual that counts something, one lit subset,
-a source line, and no card, small label or caption it doesn't need. Each sits on a shared layout; their
-figures are samples. Replace them with the deck's own.
+The three slides in `slides.js` show the mechanics: a stat slide whose 48 dots arrive staggered and
+whose 18 light as the number counts up, a list that builds one short item per press beside a live piece,
+and a chart whose baseline draws and whose busiest week lights in place. Each sits on a shared layout.
+They are samples of the mechanics, not a look to follow, and their figures are made up. Replace them with
+the deck's own.
 
 | File | What |
 |---|---|
@@ -342,8 +341,7 @@ python3 checks/run.py --prove   # plant a fault for each check in a copy, confir
 | scale | A mark with `data-value` is drawn longer or shorter than its number on its chart's scale (by more than 3% or 2 px), or sits outside any `data-scale` (Drawn to scale). Measured on the slide at its last beat, in `craft.js`. A deck with no `data-value` marks gets a NOTE: nothing was held against its number |
 
 Then two craft warnings, measured on the deck itself (`checks/craft.html` plays every beat of every
-slide and reads what moves from the browser's own list of animations). They count meanings, not
-pixels: a slide of 300 dots with one lit subset is one visual. A warning prints WARN and never fails
+slide and reads what moves from the browser's own list of animations). A warning prints WARN and never fails
 the run; cut what it names, or put it to the user on a card, and log their answer if they keep it
 (never keep one on your own). If the measuring page can't run, that is a
 FAIL, so "nothing found" and "not measured" never look the same.

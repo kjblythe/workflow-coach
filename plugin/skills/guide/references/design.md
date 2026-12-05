@@ -150,8 +150,8 @@ pass tab:
 
 Then cut, before the gate review: anything on a unit that serves none of its lines (a caption, a card, a
 second chart, a label repeated on every unit) goes; a long motion loses a step rather than speeding up;
-a unit that says nothing of its own is folded into the unit whose claim it serves. A cut is logged as
-your decision, never the user's. Hold each line to [shared/craft.md](../../../shared/craft.md); the
+a unit that says nothing of its own is cut or folded into the unit whose claim it serves. A cut unit is
+logged in the Decision log as your decision, never the user's. Hold each line to [shared/craft.md](../../../shared/craft.md); the
 reviewer gets the table. Say what you cut in one line when the work goes to the user.
 
 ## Work with no visual layer
