@@ -307,10 +307,13 @@ From the deck's folder (an Artifact link can't print), press **E**, then print t
 on background graphics. Each slide prints on its own 1600 × 900 page at its `printBeat` (the last beat
 unless the slide says otherwise), with every live piece on its print step.
 
-Without a window, with Chrome:
+Without a window: the `CHROME` setting, then Playwright's headless shell, then the installed Chrome
+(which shows in the Dock while it runs):
 
 ```bash
-"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new \
+C=${CHROME:-$(find "$HOME/Library/Caches/ms-playwright" "$HOME/.cache/ms-playwright" -name chrome-headless-shell -type f 2>/dev/null | sort | tail -1)}
+C=${C:-"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"}
+"$C" --headless=new \
   --user-data-dir="$(mktemp -d)" --no-pdf-header-footer --virtual-time-budget=5000 \
   --print-to-pdf=deck.pdf "file://$PWD/index.html?print=1"
 ```
@@ -359,9 +362,9 @@ There is no limit on a slide's words or on how long its motion runs: those are j
 rests: `python3 checks/run.py --film 3.2` (slide 3, beat 2) writes them into `checks/film/`. The times
 come from the browser's virtual clock, so they are close, not exact.
 
-They run in headless Chrome or Edge against the real `slides.js` (set `CHROME=` to point at another
-browser), or open `checks/check.html` in a browser to read them there. Run them after every change to
-`slides.js` and before every rehearsal. The fonts check reads the folder's files and the print check
+They run in headless Chrome or Edge against the real `slides.js` (`CHROME=` names the browser; without
+it they use Playwright's headless shell when it's installed, so no browser shows in the Dock), or open
+`checks/check.html` in a browser to read them there. Run them after every change to `slides.js` and before every rehearsal. The fonts check reads the folder's files and the print check
 prints the deck, both in `run.py`; the rest run in `checks.js`, and the warnings in `craft.js`. A new
 check goes in `checks.js`, with a planted fault for it in `run.py`'s `FAULTS`, so `--prove` shows it
 catches what it should; `--prove` needs the starter to pass with no warnings and every slide measured first.

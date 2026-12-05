@@ -27,12 +27,18 @@
 8. Local files: there is a .gitignore, and git tracks nothing it ignores (Python caches, .DS_Store
    and the like), so none of it is committed or ships inside plugin/. Skipped, with a line saying so,
    when the folder isn't a git checkout.
+9. Browser choice: the browser lookup in shared/browser-safety.md, run in bash, and the deck checks'
+   and the publish phone check's own lookups pick the CHROME setting first, then Playwright's headless
+   shell, and the installed Chrome (which shows in the Dock on every start) only when neither is there.
+   Run with a stand-in home folder holding a stand-in headless shell, so nothing is started.
 
 Prints one line per problem and exits 1 if there are any; says how much it checked either way.
 """
 import json
+import os
 import re
 import subprocess
+import tempfile
 import sys
 from pathlib import Path
 from urllib.parse import urlsplit, unquote
@@ -43,7 +49,7 @@ REPO = 'https://github.com/kjblythe/workflow-coach/'
 SAMPLES = ROOT / 'docs' / 'samples'
 problems = []
 counts = {'links': 0, 'pages files': 0, 'loads': 0, 'plugin files': 0, 'source files': 0, 'type lookups': 0,
-          'type mentions': 0}
+          'type mentions': 0, 'browser lookups': 0}
 
 
 def problem(msg):
@@ -406,13 +412,50 @@ for t in tracked:
     if t:
         problem(f'local files: git tracks {t}, which .gitignore ignores; git rm --cached it')
 
+# 9. Browser choice ------------------------------------------------------------------------------
+SAFETY = ROOT / 'plugin' / 'shared' / 'browser-safety.md'
+lookup = re.search(r'```bash\n(.*?)```', SAFETY.read_text(), re.S)
+if not lookup:
+    problem('browser choice: shared/browser-safety.md has no bash block that picks the browser')
+SCRIPTS = {'checks/run.py': ROOT / 'plugin/skills/guide/templates/interactive-deck/checks/run.py',
+           'prepare_copy.py': ROOT / 'plugin/skills/publish/scripts/prepare_copy.py'}
+INSTALLED = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+with tempfile.TemporaryDirectory() as home:
+    shell = Path(home, '.cache', 'ms-playwright', 'chromium_headless_shell-1', 'chrome-headless-shell-linux64',
+                 'chrome-headless-shell')
+    shell.parent.mkdir(parents=True)
+    shell.write_text('')
+    own = Path(home, 'own-browser')
+    own.write_text('')
+    base = {k: v for k, v in os.environ.items() if k not in ('CHROME', 'PLAYWRIGHT_BROWSERS_PATH', 'LOCALAPPDATA')}
+    empty = Path(home, 'empty')
+    empty.mkdir()
+    cases = [('with a headless shell', {'HOME': home}, str(shell)),
+             ('with CHROME set', {'HOME': home, 'CHROME': str(own)}, str(own))]
+    for name, env, want in cases + [('with neither', {'HOME': str(empty)}, INSTALLED)]:
+        if not lookup:
+            break
+        got = subprocess.run(['bash', '-c', lookup.group(1) + 'printf %s "$C"'], capture_output=True, text=True,
+                             env={**base, **env, 'USERPROFILE': env['HOME']}).stdout
+        counts['browser lookups'] += 1
+        if got != want:
+            problem(f'browser choice: browser-safety.md, {name}, picks "{got}", not "{want}"')
+    for label, script in SCRIPTS.items():
+        for name, env, want in cases:
+            got = subprocess.run([sys.executable, '-c', 'import importlib.util as u, sys; s = u.spec_from_file_location("m", sys.argv[1]); '
+                                  'm = u.module_from_spec(s); s.loader.exec_module(m); print(m.browser(), end="")', str(script)],
+                                 capture_output=True, text=True, env={**base, **env, 'USERPROFILE': env['HOME']}).stdout
+            counts['browser lookups'] += 1
+            if got != want:
+                problem(f'browser choice: {label}, {name}, picks "{got}", not "{want}"')
+
 print(f"Checked {counts['links']} links in {len(public_md)} pages, "
       f"{counts['loads']} loads in {counts['pages files']} sample files, "
       f"{counts['plugin files']} plugin files for fixed Artifact links, "
       f"{counts['source files']} source files, {counts['type lookups']} type lookups, "
-      f"{counts['type mentions']} lines that fall back from a type.")
+      f"{counts['type mentions']} lines that fall back from a type, {counts['browser lookups']} browser lookups.")
 if counts['links'] == 0 or counts['loads'] == 0 or counts['plugin files'] == 0 or counts['source files'] == 0 \
-        or counts['type lookups'] == 0:
+        or counts['type lookups'] == 0 or counts['browser lookups'] == 0:
     problem('check: nothing was checked, so nothing passed')
 for p in problems:
     print('  ' + p)

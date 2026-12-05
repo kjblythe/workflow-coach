@@ -57,7 +57,9 @@ import http from 'node:http';
 
 const DECK = join(dirname(fileURLToPath(import.meta.url)), '..');
 const WINDOWS = process.platform === 'win32';
-/* Where to look for a browser, as checks/run.py does: CHROME first, then the usual places, then the PATH */
+/* Where to look for a browser: CHROME first, then the usual places, then the PATH. Not Playwright's headless
+   shell, which checks/run.py prefers: it opens no pop-up and loads no deck framed by another site, so key P,
+   preview, hosted and linked would fail in it */
 const BROWSERS = [
   process.env.CHROME,
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
