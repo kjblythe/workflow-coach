@@ -81,8 +81,8 @@ The reviewer sees only its brief, never this conversation. Build it from
 [references/brief.md](references/brief.md): the work itself (a Doc exported to a file, the files, or how
 to render the build), the plan and decision log, the design contract, the standing rules for each piece,
 the quality bar word for word, the user's references, and the earlier reports in the work's `reviews/`
-folder. For a design or build it also carries [shared/craft.md](../../shared/craft.md) word for word, the
-plan's editing pass, and a strip of frames for every unit that moves (brief.md, Motion strips): motion
+folder. For a design or build it also carries [shared/craft.md](../../shared/craft.md) word for word and a
+strip of frames for every unit that moves (brief.md, Motion strips): motion
 is reviewed like everything else, never left out. A thing the brief needs but the folder doesn't have goes in the brief as missing, so the reviewer
 lists it under Not checked.
 

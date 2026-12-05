@@ -25,8 +25,6 @@ Read first:
 - Motion strips: [for each unit that moves, its strip of frames with their times and the unit's total
   motion time (Motion strips, below), or "nothing moves"] (design and build)
 - The craft rubric: [craft.md, copied in] (design and build)
-- The editing pass: [the plan Doc's four lines per unit (guide's design.md, The editing pass), or "none
-  written"] (design and build)
 
 Missing: [anything above the folder doesn't have; list it under Not checked]
 Your label: [the reviewer label from SKILL.md, step 4]; end your Not checked line with it.
@@ -40,7 +38,7 @@ Report only; change nothing. You did not make this work.
 
 **A quick review's brief is short:** the work, the plan and decision log, the look, the quality bar word
 for word, the check results and the pictures Claude made, report-format.md's quick shape; for a design
-or build also the motion strips, the editing pass and craft.md copied in word for word; and: "One read,
+or build also the motion strips and craft.md copied in word for word; and: "One read,
 aiming for three minutes: at three minutes, stop and report what you have, with what you didn't get to under
 Not checked. If you are still running at five minutes, you are stopped. Read the check results and pictures you're given and spot-check one result; don't redo the
 checks, re-render, re-run two windows, build tools of your own, measure pixels or read the code to time
@@ -67,7 +65,7 @@ finding.
 - **Plan:** accuracy against sources, completeness, consistency against the decision log. For one piece,
   the piece with its whole tab around it, and the decision log entries it touches.
 - **Design:** the brief and the quality bar, ethos.md, banned-defaults.md and craft.md (copied in),
-  the editing pass, the user's references side by side, and the standing rules for each piece. The main session puts a picture of each
+  the user's references side by side, and the standing rules for each piece. The main session puts a picture of each
   board in the scratch folder and names them in the brief (boards on a Design canvas need its runtime);
   a quick reviewer looks at those pictures and renders nothing, and a board with no picture goes under
   Not checked. Each motion study goes in as its strip (Motion strips, below). A thorough reviewer is
@@ -82,7 +80,7 @@ finding.
   data, not repeated. Name the scripts and data files in the brief. A quick reviewer reruns the one
   number it most doubts; a thorough review, with no sizes to sweep, reruns every number the work states.
 - **Build:** the pictures Claude rendered at the sizes in scope, the motion strips, the check results,
-  the approved design to compare them against, the editing pass, and ethos.md, banned-defaults.md and
+  the approved design to compare them against, and ethos.md, banned-defaults.md and
   craft.md (copied in). Copy the level's build steps
   with the level's row of the table, so nothing points at a table the reviewer can't see. A quick
   reviewer reads the pictures and spot-checks one check result. A thorough reviewer is also told how to

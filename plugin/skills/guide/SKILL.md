@@ -174,7 +174,7 @@ its report and stops; guide decides what happens next.
 **At each gate (about three minutes, five at most):**
 1. One plain line: "A fresh reviewer is taking a quick look at the plan before you approve it." Then
    `/workflow-coach:check gate <target>`: one reviewer, one read against the plan and the quality bar, given the
-   pictures, motion strips and check results you made, the editing pass and the craft rubric
+   pictures, motion strips and check results you made and the craft rubric
    (shared/craft.md), at most five findings that would break the deliverable or
    embarrass the user. If the user asks to skip it, say in one line that it takes
    about three minutes, five at most; if they still ask, skip it and say in one line what was skipped. At Design and Build, start it
@@ -191,7 +191,7 @@ its report and stops; guide decides what happens next.
    and move to [Design | Build | sign-off]" · "Change something first" · "I have a question", the fixes
    in the recap before it and in every option's preview. No option is marked recommended.
 
-**A craft defect ends one of two ways,** whether a deck check printed it, the editing pass found it or a
+**A craft defect ends one of two ways,** whether a deck check printed it or a
 review named it (a caption narrating the motion, two things lit): fixed before the gate, or put to the
 user on a card before the approval or sign-off card, a question per kind of defect, four at most. Each
 says in plain words what keeping it costs the audience, and offers "Fix it (Recommended)" · "Keep it as

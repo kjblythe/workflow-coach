@@ -9,8 +9,8 @@ dashboard, a survey report, a document. It describes how good work is made, neve
   ours, Apple's or anyone's. Two users following this file should end up with work that looks nothing
   alike. If you notice yourself reaching for a look you have used before, stop and ask.
 - **The user's references come first.** See "References and directions" below.
-- **`craft.md` is the short test** an edited piece passes: six tests the maker applies before each
-  design and build gate and the reviewer applies at it, each failing only on a real defect, never on
+- **`craft.md` is the short test** a visual piece passes: six tests the reviewer applies at each design and
+  build gate, each failing only on a real defect, never on
   taste.
 
 A **unit** below means the medium's natural step: a slide or beat in a deck, a section or screen on a
@@ -29,13 +29,12 @@ Each principle ends with the check that proves it.
    for a moving visual, write the first frame, the last frame and the one moment between them that
    makes the point; if the first and last frames would mean the same thing, the unit needs a different
    visual or none. For a static one, state its point from a single glance.
-3. **The real thing, never a prop.** Show the idea with the real thing, its look set by the picked
-   direction: marks that stand for something real where there is data (a dot is one person; a bar's
-   length is the count), and the real artefact where there isn't (the actual screen, prompt, letter or
-   backlog, recreated whole). Never a pictogram or clip-art prop standing for a noun from the script,
-   never a drawn object, person or scene unless the user supplies the image, and never a metaphor
-   (ripples, a river, a journey) as a stand-in for the data. Check: for each object in the unit, say what
-   real thing it stands for or is; one that only depicts a noun goes.
+3. **Abstraction over literal props.** Show the idea with abstract forms, their look set by the picked
+   direction, not with pictograms of objects. Abstract means plain, not metaphorical: each mark stands for
+   something real the viewer could name (a dot is one person; a bar's length is the count), and a
+   metaphor (ripples, a river, a journey) is never a stand-in for the data. Check: no
+   object in the unit is there only to depict a noun from the script, and you can say what each mark
+   stands for.
 4. **One large object.** Each unit has one dominant object the eye lands on, large enough to read from
    the back of the room or at arm's length on a phone. Check: name the object; if you name two, or it is
    too small to read at the smallest size in scope, recompose.
@@ -115,7 +114,7 @@ doesn't apply to the format; a survey has no motion, for example.
 3. Record dislikes; they settle more than any rationale.
 4. With no references, ask contrast questions about how the subject could be shown, as multiple choice
    with a middle option, each option something you can make at full finish: layout, type, motion, data
-   and real artefacts recreated, never a drawing of a thing, a person or a scene, and never a trope label. Never ask an open design question
+   and abstract forms, never a drawing of a thing, a person or a scene, and never a trope label. Never ask an open design question
    twice: the second time, give options.
 
 **Proposing directions.**

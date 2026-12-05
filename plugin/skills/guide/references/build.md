@@ -83,10 +83,9 @@ default (ethos.md, principle 11).
 
 ## Gate 3
 
-1. The check passes (where there is one); the editing pass again, against the build, with each motion
-   total now read from the build itself, and its cuts made (design.md, The editing pass); a snapshot.
-   Every craft defect the checks print or the pass finds is fixed now, or goes to the user on a card
-   before the sign-off card (SKILL.md, Gates and reviews: A craft defect ends one of two ways).
+1. The check passes (where there is one); a snapshot. Every craft defect the checks print is fixed now,
+   or goes to the user on a card before the sign-off card (SKILL.md, Gates and reviews: A craft defect
+   ends one of two ways).
 2. Look at the finished render yourself first (every page, and at phone width where it's read on one):
    hold each drawn length against its printed number (the larger number has the longer mark), and
    film each unit that moves as a strip of frames with its total motion time (the check skill's

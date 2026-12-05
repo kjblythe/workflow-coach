@@ -139,34 +139,17 @@ their words: at the top of its file, or under "The look" in the plan Doc for a p
 A "more polish" note never reopens what the user ruled out; "clean up" removes only what the user names
 (ethos.md, Edits keep what works).
 
-## 8. The editing pass
-
-Before Gate 2, and again before Gate 3 against the build, write a row per unit in the plan Doc's Editing
-pass tab:
-
-| Unit | Claim | One mark is | Lit, and what it means | Motion, total |
-|---|---|---|---|---|
-| Its name | Its finding as one plain sentence (for a title or section unit, what it is about) | What one mark stands for, or "words", "a table" or "one figure" | The one thing the accent lights and what that means, or "nothing" | All its motion added up across its presses, or "still" |
-
-Then cut, before the gate review: anything on a unit that serves none of its lines (a caption, a card, a
-second chart, a label repeated on every unit) goes; a long motion loses a step rather than speeding up;
-a unit that says nothing of its own is cut or folded into the unit whose claim it serves. A cut unit is
-logged in the Decision log as your decision, never the user's. Hold each line to [shared/craft.md](../../../shared/craft.md); the
-reviewer gets the table. Say what you cut in one line when the work goes to the user.
-
 ## Work with no visual layer
 
-No editing pass table here: every question or section already traces to an objective (below). The structure is designed in a "Design" tab of the plan Doc: the instrument draft, the analysis plan or
+The structure is designed in a "Design" tab of the plan Doc: the instrument draft, the analysis plan or
 the report outline, following the family's playbook. The same loop: draft, the least-sure calls as open
 questions, comment rounds, each draft sent with the Doc comment line (planning-funnel.md, stage 5). Every question or
 section traces to an objective in the plan.
 
 ## Gate 2
 
-1. Before the gate, for visual work, the editing pass (section 8), each craft defect it finds fixed or
-   put to the user (SKILL.md, Gates and reviews: A craft defect ends one of two ways); for every
-   deliverable, name any unit in the plan that hasn't been drawn ("the closing slide goes to the build
-   undrawn"), so the approval covers it knowingly.
+1. Before the gate, name any unit in the plan that hasn't been drawn ("the closing slide goes to the
+   build undrawn"), so the approval covers it knowingly.
 2. The quick gate review on the design (the canvas, or the Design tab), started in the background when
    the picked direction goes to the user for their look; the fixes; then the approval card (SKILL.md,
    Gates and reviews).

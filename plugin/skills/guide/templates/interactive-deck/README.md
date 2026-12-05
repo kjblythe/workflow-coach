@@ -5,11 +5,9 @@ second window, live pages run inside slides, and every slide prints to a PDF. Pl
 JavaScript: no build step, no install, nothing fetched from the network. The same folder also runs
 from a claude.ai Artifact link, presenter view included (Present from an Artifact link).
 
-The three slides in `slides.js` show the mechanics: a stat slide whose 48 dots arrive staggered and
-whose 18 light as the number counts up, a list that builds one short item per press beside a live piece,
-and a chart whose baseline draws and whose busiest week lights in place. Each sits on a shared layout.
-They are samples of the mechanics, not a look to follow, and their figures are made up. Replace them with
-the deck's own.
+The three slides in `slides.js` show the mechanics: a stat slide that staggers and counts up, a list
+that builds one item per press beside a live piece, and a chart that draws and then changes in place.
+Each sits on a shared layout. Replace them with the deck's own.
 
 | File | What |
 |---|---|
@@ -152,18 +150,15 @@ together. A slide names its layout with `layout: 'stat'`, and the deck puts `.la
 
 | Layout | Holds |
 |---|---|
-| `title` | A large title and a lead, centered vertically |
-| `stat` | The claim on top; under it one `.stat` (`.num` and its line, `.what`) beside the marks that prove it, then a `.source` |
-| `split` | Two columns: words on the left (`.words`), one object on the right (a chart, a live piece, an image); a `.source` under both |
-| `list` | Title, then one large `.list` |
+| `title` | A large title, a kicker and a lead, centered vertically |
+| `stat` | Kicker and title on top, a row of `.stat` tiles (`.num` and a line under it), an optional `.foot` |
+| `split` | Two columns: words on the left (`.words`), one object on the right (a chart, a live piece, an image) |
+| `list` | Kicker and title, then one large `.list` |
 
-Shared parts any layout can use: `.title`, `.lead`, `.list`, `.source` (where the figures come from,
-or what they are measured against; never a caption), `.dots` (counted marks: one `<i>` per real unit, quiet in `--quiet` until the slide
-lights its subset; `--cols`, `--dot` and `--dot-gap` set the grid) and `.kicker` (a small label over a
-headline, for the slide that needs one, not every slide). Nothing sits on a card by default: when the
-design calls for a surface, the design contract adds it. When a new kind of slide turns up twice, add
-`.layout-<name>` to `deck.css` rather than copying a slide's `css`. A slide's own `css` is for what only
-that slide has, such as a chart's marks.
+Shared parts any layout can use: `.kicker`, `.title`, `.lead`, `.caption`, `.card`, `.list`, and `.source`
+(where the figures come from, or their base; never a caption). When a
+new kind of slide turns up twice, add `.layout-<name>` to `deck.css` rather than copying a slide's
+`css`. A slide's own `css` is for what only that slide has, such as a chart's marks.
 
 ## Add a beat
 
@@ -200,33 +195,34 @@ number and a chart arrive) and use it on every slide, so no slide needs its moti
 | `--draw`, `--ease-draw` | How long a stroke takes to draw on |
 | `--count` | How long a count takes |
 | `--dim` | The strength of earlier build-up items |
-| `--change` | How long a change in place takes (a subset lights, a bar grows, a value swaps) |
+| `--change` | How long a change in place takes |
 | `--slide-move`, `--move`, `--ease-move` | The move between slides: `fade` (through the ground: the old slide's content leaves, then the new slide arrives), `push` (the new slide pushes the old one off to the left) or `none` |
 
 ```html
-<h1 class="title" data-in="rise">...</h1>      <!-- the claim, on arrival -->
-<div class="dots" data-stagger data-in="fade"> <!-- one dot per person, one after another, on arrival -->
-  <i></i><i class="lit"></i>...
-</div>
-<p class="stat" data-beat="2"><b class="num" data-count>18</b><span class="what">came back</span></p>
+<header data-stagger>                         <!-- kicker, then title, on arrival -->
+  <p class="kicker">...</p><h1 class="title">...</h1>
+</header>
+<ul class="stats" data-stagger data-beat="2">  <!-- three tiles, one after another, at beat 2 -->
+  <li class="stat"><b class="num" data-count>1,600</b><p>...</p></li> ...
+</ul>
 <ol class="list" data-build>...</ol>           <!-- one item per press -->
-<svg>                                          <!-- the baseline draws, then each column arrives -->
-  <line data-in="draw" .../><g data-stagger data-in="fade"><g>...</g><g>...</g></g>
+<svg data-stagger>                             <!-- gridlines, then the line draws, then the marker -->
+  <g data-in="none">...</g><path data-in="draw" d="..."/><g class="marker" data-in="fade">...</g>
 </svg>
 ```
 
-**Change in place** (a subset lights, a bar grows, a value swaps): write each state as the resting
+**Change in place** (a bar grows, a value swaps, a highlight moves): write each state as the resting
 style under the slide's `.at-k` class, with a `transition` on the element, using `transform`,
-`translate`, `scale`, `opacity` or a colour:
+`translate`, `scale` or `opacity`:
 
 ```css
-[data-slide="x"].at-2 .dots .lit { background: var(--accent); }   /* the 18 light at beat 2 */
-[data-slide="x"] .bar { transform: scaleX(.32); transition: transform var(--change) var(--ease-settle); }
-[data-slide="x"].at-2 .bar { transform: scaleX(.71); }             /* a bar grows at beat 2 */
+[data-slide="x"] .meter i { transform: scaleX(.32); transition: transform var(--change) var(--ease-settle); }
+[data-slide="x"].at-2 .meter i { transform: scaleX(.71); }      /* the bar grows at beat 2 */
+[data-slide="x"].at-2 .marker { transform: translate(300px, -102px); }   /* the highlight moves */
 ```
 
-For a value that swaps, stack both values in one grid cell and cross them over. The stat and chart
-slides in `slides.js` light their subsets this way.
+For a value that swaps, stack both values in one grid cell and cross them over (the chart slide in
+`slides.js` does all three).
 
 Every block keeps the rules that keep each view honest:
 - **It holds still once it lands.** Entrances are from-only keyframes, so the resting style is the
@@ -237,8 +233,8 @@ Every block keeps the rules that keep each view honest:
 - **A press mid-beat finishes it** (entrances, staggers, counts, draws, changes and the move between
   slides) in a fraction of a second, and the next press moves on.
 - **The move between slides plays going forward only**; back and jumps cut.
-- **Light on the machine:** only `opacity`, transforms and colour move, plus `stroke-dashoffset` for
-  draw and `clip-path` for reveal. Entrances use the `translate` and `scale` properties, so an element's
+- **Light on the machine:** only `opacity` and transforms move, plus `stroke-dashoffset` for draw
+  and `clip-path` for reveal. Entrances use the `translate` and `scale` properties, so an element's
   own `transform` is kept.
 
 Things that bite:

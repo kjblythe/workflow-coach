@@ -1,8 +1,7 @@
 # Craft rubric
 
-Six tests a visual piece is held to at its design and build gates: by the maker in the editing pass
-before each gate, and by the reviewer at it. It sits under `ethos.md` and describes no look: no palette,
-font, style or preferred kind of chart. A test fails only on a real defect, something a viewer would
+Six tests a visual piece is held to; the reviewer applies them at its design and build gates. It sits
+under `ethos.md` and describes no look: no palette, font, style or preferred kind of chart. A test fails only on a real defect, something a viewer would
 misread, miss or be misled by; a different taste is never a failure. A failed test is fixed or put to
 the user: the maker never waives one on its own, and a kept one is logged with the user's answer.
 
