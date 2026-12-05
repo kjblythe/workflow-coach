@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Checks the repo's shape before a release. Run from anywhere: python3 tools/check.py
 
-1. Layout: the marketplace installs only plugin/, and nothing for the README or Pages lives there.
+1. Layout: the marketplace installs only plugin/, nothing for the README or Pages lives there, and
+   every skill's front-matter version matches plugin.json.
 2. Links: every link and image in README.md, CONTRIBUTING.md and any docs/*.md resolves, including anchors and
    the GitHub Pages addresses (each must match a file under docs/).
 3. Samples: no page under docs/ loads anything from outside its own site, and every file a page
@@ -69,6 +70,18 @@ else:
     name = json.loads(manifest.read_text()).get('name')
     if market.is_file() and name not in [p.get('name') for p in json.loads(market.read_text()).get('plugins', [])]:
         problem(f'layout: plugin.json name {name!r} is not listed in marketplace.json')
+    # Every skill states the plugin's version in its front matter; a release bump must reach them all.
+    version = json.loads(manifest.read_text()).get('version')
+    skills = sorted((plugin_dir / 'skills').glob('*/SKILL.md'))
+    if not version:
+        problem('layout: plugin.json states no version')
+    if not skills:
+        problem('layout: no plugin/skills/*/SKILL.md found, so no skill version was checked')
+    for s in skills:
+        front = s.read_text().split('\n---', 1)[0]
+        found = re.findall(r'^[ \t]+version:\s*"?([^"\s]+)"?\s*$', front, re.M)
+        if found != [version]:
+            problem(f'layout: {s.relative_to(ROOT)} states version {found or "none"}, plugin.json says {version!r}')
 for leaked in ['docs', 'README.md', 'CONTRIBUTING.md', 'tools']:
     if (plugin_dir / leaked).exists():
         problem(f'layout: plugin/{leaked} would be installed with the plugin')

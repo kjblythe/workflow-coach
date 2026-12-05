@@ -3,7 +3,7 @@ name: publish
 description: Publishes a finished HTML page (an interactive deck, a dashboard page, a site, a one-pager built as a page) as a private Claude Artifact, a claude.ai page the owner can share by link. Finds the page and exactly the files it needs, checks a copy against the Artifact rules and fixes what it can there (never the originals), keeps anything the folder's watch-out list marks confidential off it, asks before publishing, opens it to confirm it loads, and hands back the link. Publishing again updates the same link. Use when the user runs /publish, asks to publish, put online or get a link for a finished page, or says yes to the guide skill's offer at sign-off. Also `/publish feedback`. Never shares, pins or changes who can see a page. Not for a Word, PDF or Slides file, which stays a file.
 allowed-tools: Read(/${CLAUDE_PLUGIN_ROOT}/**)
 metadata:
-  version: "2.0.0"
+  version: "2.1.0"
   owner: Kyle Blythe
 ---
 

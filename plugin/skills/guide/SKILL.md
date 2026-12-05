@@ -3,7 +3,7 @@ name: guide
 description: Takes one deliverable from first idea to finished build through three stages, Plan, Design and Build, each ending at a gate: a quick fresh review, then the user's approval. Works for research and reports (surveys, analyses, written findings), presentations (an interactive HTML deck or Slides), one-pagers, websites, Motion videos and Dashboards. Asks what you're making and who it's for, plans in a commentable Claude Doc, designs on the Design canvas, then builds it, with one check where numbers matter. Picks up where it left off. Use when the user runs /guide, asks for a deck, report, survey, site, page, video or dashboard to be planned, designed and reviewed with them, or continues one under way. Not for a quick or rough ask ("quick", "rough draft", "just make"): do it directly and mention /guide in one line. Also `/guide feedback`. Hands off to the setup skill when the folder isn't set up yet. Not for reviewing work alone (the check skill) or code changes to an existing app.
 allowed-tools: Read(/${CLAUDE_PLUGIN_ROOT}/**)
 metadata:
-  version: "2.0.0"
+  version: "2.1.0"
   owner: Kyle Blythe
 ---
 

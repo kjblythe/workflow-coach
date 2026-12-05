@@ -3,7 +3,7 @@ name: setup
 description: Gets a folder ready for Claude Code in a few minutes. Reads the files itself, asks about the user and the folder on one card, shows a short proposed setup in chat for one yes, then writes a CLAUDE.md that knows the user and lists what to watch out for in their files, with folders and READMEs for a home of ongoing work. A one-off gets a short CLAUDE.md and goes straight to the guide skill. When a CLAUDE.md exists, it audits the setup and proposes ranked improvements, applying only what is approved. Use when starting a project folder, organizing dropped-in files for Claude Code, writing or improving a CLAUDE.md or project structure, auditing a project's setup, or when the guide skill finds no setup marker. Also `/setup feedback`. Not for account, plugin, connector or writing-voice setup, a code review, or an app's build workflow.
 allowed-tools: Read(/${CLAUDE_PLUGIN_ROOT}/**)
 metadata:
-  version: "2.0.0"
+  version: "2.1.0"
   owner: Kyle Blythe
 ---
 
