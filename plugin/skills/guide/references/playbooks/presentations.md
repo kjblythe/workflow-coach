@@ -77,6 +77,9 @@ The Plan tab carries a slide list, one row per slide:
 - **One idea per beat.** For each beat, write its first frame, its last frame, and the moment between
   that makes the point (ethos principle 2). If the first and last frames mean the same thing, cut the
   beat or find a different visual.
+- **Evidence first.** A slide whose pictures build opens on its headline and quiet ground; each
+  picture's own line arrives with that picture or after it, never on the opening frame over an empty
+  chart (craft.md, test 4).
 - **The minutes add up** to the planned length with room for questions. When they don't, cut a beat or
   a slide; never plan to talk faster.
 - **Every printed slide stands alone:** its headline, every line, and its print beat. Name the print
@@ -93,6 +96,8 @@ The Plan tab carries a slide list, one row per slide:
   least one direction shows them as a counted picture (design.md, Numbers get a counted direction).
 - **Beat by beat for the picked direction.** One board per beat, at its resting frame, so the user can
   comment on each step. One large object per slide; change in place; the accent only on what the slide is about (ethos principle 6).
+  On a summary slide of several small pictures, the accent means one thing and is lit in every
+  picture that carries the point, never in some (craft.md, A summary unit).
 - **Judge motion before building.** A board can't show motion. Draft each animated beat as a short
   Motion study the user comments on at the exact second ("0:04 lands too fast"). The approved film is
   the reference the live beat is built to match. Find the Motion type as `motion-video.md` says (listed, not listed, or the listing failed, said in one line); when it isn't listed or couldn't be checked, build that one slide in the starter
@@ -136,12 +141,20 @@ The Plan tab carries a slide list, one row per slide:
 - The starter's `python3 deck/checks/run.py` catches a broken beat, a missing note, notes that run long
   or well short of the planned minutes, and a font loaded from outside the folder; run it before the
   gate. It also warns, without failing, on a slide with too many words, motion past about 6 s (presses
-  added up) and captions narrating the motion. Each warning is fixed before the gate (cut what it
+  added up), captions narrating the motion, and words ahead of their evidence (order: a panel's line
+on screen before its picture arrives). Never fix a caption warning by moving the line ahead of its
+picture: shorten it to a label of under twelve words, with no full stop, that arrives with the
+picture. Each warning is fixed before the gate (cut what it
   names), or put to the user on a card that says what it costs and recommends the fix; never log one as
   accepted on your own (SKILL.md, Gates and reviews: A craft warning ends one of two ways). A live
   piece or video is measured only through what it reports about itself (the starter's README, A live
   piece); a NOTE that a slide is not measured means its piece or video doesn't report yet: add the
   report, never read the NOTE as a pass.
+- **Every length that shows a number is measured.** Each bar, column or block drawn from a number
+  carries it in `data-value`, inside its chart's `data-scale` element (the starter's README, Drawn to
+  scale); `run.py` then fails any mark drawn longer or shorter than its number, such as a bar a long
+  label squeezed in its row. A NOTE that no mark carries `data-value`, on a slide with bars, means
+  the lengths weren't checked: add them, never read it as a pass.
 - **Film each slide that moves** for the gate review: `python3 deck/checks/run.py --film 3.2` shoots
   slide 3's beat 2 about every half second from the press until it rests, into `deck/checks/film/`. Slides with numbers get the one numbers check (build.md, Checks).
 

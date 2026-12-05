@@ -11,13 +11,17 @@ starter's own run.py; the starter itself is never changed.
 
 It also checks the counts the fixtures were ported from (124 and 134 words: what each study renders) and
 a few cases the warnings must not mistake: a short label arriving with its mark, and a source line
-arriving last, are not captions.
+arriving last, are not captions. A panel's line on screen before its picture arrives must warn (order);
+the same line arriving with its picture must not.
 
 Then decks the slide around them can't see into, as a board pack built from full-bleed pieces is: a
 slide that is one live piece drawing itself on a script timeline (no CSS animation for the deck to
 read), and a slide that is one video. What each reports about itself counts (its motion, the lines
 arriving after its marks move, and its words at the print step); a piece that reports nothing, or a
-video with no data-words or data-print-words, is not measured (a NOTE line, never a PASS). Needs Chrome, Edge
+video with no data-words or data-print-words, is not measured (a NOTE line, never a PASS).
+
+Last, the scale check on the re-run's own panel A (tools/craft_fixtures/rerun-panel-a.js): every bar
+carrying its number passes, and one bar sized by hand fails. Needs Chrome, Edge
 or Chromium, like run.py. Exits 1 on any miss.
 """
 import importlib.util
@@ -40,6 +44,24 @@ LABELS = """window.DECK = { title: 'labels', minutes: 1, notes: 'slide', slides:
   html: `<h1 class="title" data-in="rise">Week 6 was the busiest</h1>
     <div data-stagger data-in="fade"><i style="display:block;width:8px;height:8px"></i><p>18 people at week 6</p>
     <p class="source">Sample figures, one dot per person. Replace them with the deck's own.</p></div>` }] };"""
+
+
+# A panel whose picture arrives at beat 2 under a line already on screen: words ahead of their evidence.
+# The same panel with the line arriving with its picture is evidence first.
+AHEAD = """window.DECK = { title: 'ahead', minutes: 1, notes: 'slide', slides: [{ id: 'a', note: 'x',
+  html: `<h1 class="title" data-in="rise">Four decisions, and what we propose</h1>
+    <section class="panel"><h2>a · Saturday hours</h2>
+      <div class="chart" data-beat="2" data-in="reveal"><i style="display:block;width:96px;height:13px"></i></div>
+      <p class="proposal" LINE>Saturday afternoons back, for one quiet weekday afternoon</p></section>`,
+  beats: [{}, {}] }] };"""
+
+
+# Two pictures in one panel, the second arriving later: the first chart's labels are not a line ahead of it.
+TWO_CHARTS = """window.DECK = { title: 'two charts', minutes: 1, notes: 'slide', slides: [{ id: 't', note: 'x',
+  html: `<h1 class="title">Two charts</h1><section class="panel">
+      <div class="chart" data-beat="2"><i style="display:block;width:96px;height:13px"></i><b>Northgate Eastfield Southmoor Westbury Ashby</b></div>
+      <div class="chart" data-beat="3"><i style="display:block;width:60px;height:13px"></i></div></section>`,
+  beats: [{}, {}, {}] }] };"""
 
 
 # One slide that is one full-bleed live piece. The piece draws itself from a script clock, as the
@@ -118,6 +140,9 @@ def main():
         ("study 4 (approved)", (FIX / "study-4-quiet-summary.js").read_text("utf-8"), {}, set(), 124, set()),
         ("study 1v3 (rejected)", (FIX / "study-1v3-tonights-line.js").read_text("utf-8"), {}, {"motion", "captions", "words"}, 134, set()),
         ("a label and a source line after a mark", LABELS, {}, set(), None, set()),
+        ("a panel's line on screen before its picture arrives", AHEAD.replace("LINE", ""), {}, {"order"}, None, set()),
+        ("two charts in one panel, the second arriving later", TWO_CHARTS, {}, set(), None, set()),
+        ("the same line arriving with its picture", AHEAD.replace("LINE", 'data-beat="2" data-in="fade"'), {}, set(), None, set()),
         ("a full-bleed piece reporting 7.5 s and a sentence each beat", FULL_BLEED,
          {"pieces/board.html": board_piece(HONEST)}, {"motion", "captions"}, 7, set()),
         ("the same piece, its lines reported as short labels", FULL_BLEED,
@@ -163,6 +188,24 @@ def main():
         passed = {l.split(":")[0][5:] for l in lines if l.startswith("PASS ")}
         if passed & unmeasured:
             misses.append(f"{label}: {sorted(passed & unmeasured)} passed though not measured")
+    # drawn to scale: a FAIL line, not a warning. The re-run's own panel A must pass in the starter (its
+    # deck.css keeps a bar from being squeezed), and the same rows with one bar sized by hand must fail.
+    panel = (FIX / "rerun-panel-a.js").read_text("utf-8")
+    for label, js, want in [
+        ("the re-run's panel A, each bar carrying its number", panel, "PASS"),
+        ("the same panel, Tannersby's 21.9 sized by hand as 16", panel.replace(
+            "style=\"width:${Math.round(b.since * PX)}px\"",
+            "style=\"width:${Math.round((b.name === 'Tannersby' ? 16 : b.since) * PX)}px\""), "FAIL"),
+        ("the same panel, Saltry's change given as a loss (a negative number)", panel.replace(
+            'data-value="${b.before}"', 'data-value="${b.name === \'Saltry\' ? -b.before : b.before}"'), "PASS"),
+    ]:
+        lines = [l for l in craft_lines(js) if l.startswith(("PASS scale:", "FAIL scale:", "NOTE scale:"))]
+        print(label + ":")
+        print("\n".join("  " + l for l in lines) or "  (no scale line came back)")
+        if len(lines) != 1 or not lines[0].startswith(want + " scale:"):
+            misses.append(f"{label}: expected one {want} scale line, got {lines or 'none'}")
+        elif want == "PASS" and "8 marks in 1 chart" not in lines[0]:
+            misses.append(f"{label}: expected all 8 bars measured, got {lines[0]}")
     print("every case came out as it must" if not misses else "\n".join("MISSED " + m for m in misses))
     return 1 if misses else 0
 

@@ -254,6 +254,27 @@ Things that bite:
   ends within about 6 s: the marks build, one thing lands, then it rests.
 - No caption narrates a beat. A sentence that arrives after the marks move, to say what they just did,
   is cut: the marks show it. A short label arriving with its own mark is fine, and so is a `.source`.
+- Evidence first. A picture's own line (in the same panel) arrives with the picture or after it, never
+  on screen before it: give the line the picture's `data-beat`. The opening frame is the headline and
+  quiet ground, not a full set of words over empty charts.
+
+## Drawn to scale
+
+A bar, column or block whose length shows a number carries that number in `data-value`, and the marks
+of one chart sit inside one element with `data-scale` (`data-scale="width"` or `"height"` names the
+side that is the length; left empty, it's the side that varies most):
+
+```html
+<div class="chart" data-scale="width" aria-label="Sign-ups per week">
+  <i style="width: 120px" data-value="12"></i>
+  <i style="width: 190px" data-value="19"></i>
+</div>
+```
+
+Draw every mark from zero, on its chart's one scale; a negative number is drawn as long as its size. `deck.css` keeps a `data-value` mark from being
+squeezed by its row (a long label beside a bar in a flex row shrinks it otherwise), and the scale check
+measures each mark at the slide's last beat and fails when a drawn length doesn't match its number. Dots
+or squares that count one unit each need no `data-value`: their count is the number.
 
 ## Add a note
 
@@ -323,8 +344,9 @@ python3 checks/run.py --prove   # plant a fault for each check in a copy, confir
 | timing | The notes, spoken at a quick pace, run past `DECK.minutes`, or at a careful pace fall short of 85% of it |
 | fonts | A font is loaded from outside this folder (a font service, or an `@font-face` or `@import` of an outside address) |
 | print | The print view, printed to a PDF in headless Chrome, doesn't have exactly one page per slide (something outside the slides prints, such as a hidden notice fixed to the window, or a slide runs taller than its page) |
+| scale | A mark with `data-value` is drawn longer or shorter than its number on its chart's scale (by more than 3% or 2 px), or sits outside any `data-scale` (Drawn to scale). Measured on the slide at its last beat, in `craft.js`. A deck with no `data-value` marks gets a NOTE: nothing was held against its number |
 
-Then three craft warnings, measured on the deck itself (`checks/craft.html` plays every beat of every
+Then four craft warnings, measured on the deck itself (`checks/craft.html` plays every beat of every
 slide and reads what moves from the browser's own list of animations). They count meanings, not
 pixels: a slide of 300 dots with one lit subset is one visual. A warning prints WARN and never fails
 the run; cut what it names, or put it to the user on a card, and log their answer if they keep it
@@ -336,6 +358,7 @@ FAIL, so "nothing found" and "not measured" never look the same.
 | words | A slide carries more than 130 words at its print beat, its live pieces' and videos' reported words included |
 | motion | A slide's motion, its presses added up (each from the press to the last thing settling, the move between slides included), runs past about 6 s; or something never stops moving |
 | captions | A sentence (five or more words ending in . ! or ?, or twelve or more however it ends) arrives after the slide's first marks start moving. A short label with its mark, or anything in a `.source`, is not one |
+| order | A picture arrives on a later press (a `data-beat` element holding a mark) while a line of five or more words in its own panel (its parent, below the slide) is already on screen: the words that read the evidence come ahead of it |
 
 A live piece or a video moves inside itself, out of the checks' sight, so it reports itself: a piece
 in its `piece:ready` message (`motion`, `words` and `printWords`, A live piece), a video through its
