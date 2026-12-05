@@ -271,7 +271,7 @@ side that is the length; left empty, it's the side that varies most):
 </div>
 ```
 
-Draw every mark from zero, on its chart's one scale. `deck.css` keeps a `data-value` mark from being
+Draw every mark from zero, on its chart's one scale; a negative number is drawn as long as its size. `deck.css` keeps a `data-value` mark from being
 squeezed by its row (a long label beside a bar in a flex row shrinks it otherwise), and the scale check
 measures each mark at the slide's last beat and fails when a drawn length doesn't match its number. Dots
 or squares that count one unit each need no `data-value`: their count is the number.

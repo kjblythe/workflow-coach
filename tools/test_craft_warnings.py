@@ -56,6 +56,14 @@ AHEAD = """window.DECK = { title: 'ahead', minutes: 1, notes: 'slide', slides: [
   beats: [{}, {}] }] };"""
 
 
+# Two pictures in one panel, the second arriving later: the first chart's labels are not a line ahead of it.
+TWO_CHARTS = """window.DECK = { title: 'two charts', minutes: 1, notes: 'slide', slides: [{ id: 't', note: 'x',
+  html: `<h1 class="title">Two charts</h1><section class="panel">
+      <div class="chart" data-beat="2"><i style="display:block;width:96px;height:13px"></i><b>Northgate Eastfield Southmoor Westbury Ashby</b></div>
+      <div class="chart" data-beat="3"><i style="display:block;width:60px;height:13px"></i></div></section>`,
+  beats: [{}, {}, {}] }] };"""
+
+
 # One slide that is one full-bleed live piece. The piece draws itself from a script clock, as the
 # board pack's pieces do, so only its own report tells the deck how long it moves and what it says.
 FULL_BLEED = """window.DECK = { title: 'full bleed', minutes: 1, notes: 'slide', slides: [{ id: 'board', note: 'x',
@@ -133,6 +141,7 @@ def main():
         ("study 1v3 (rejected)", (FIX / "study-1v3-tonights-line.js").read_text("utf-8"), {}, {"motion", "captions", "words"}, 134, set()),
         ("a label and a source line after a mark", LABELS, {}, set(), None, set()),
         ("a panel's line on screen before its picture arrives", AHEAD.replace("LINE", ""), {}, {"order"}, None, set()),
+        ("two charts in one panel, the second arriving later", TWO_CHARTS, {}, set(), None, set()),
         ("the same line arriving with its picture", AHEAD.replace("LINE", 'data-beat="2" data-in="fade"'), {}, set(), None, set()),
         ("a full-bleed piece reporting 7.5 s and a sentence each beat", FULL_BLEED,
          {"pieces/board.html": board_piece(HONEST)}, {"motion", "captions"}, 7, set()),
@@ -187,6 +196,8 @@ def main():
         ("the same panel, Tannersby's 21.9 sized by hand as 16", panel.replace(
             "style=\"width:${Math.round(b.since * PX)}px\"",
             "style=\"width:${Math.round((b.name === 'Tannersby' ? 16 : b.since) * PX)}px\""), "FAIL"),
+        ("the same panel, Saltry's change given as a loss (a negative number)", panel.replace(
+            'data-value="${b.before}"', 'data-value="${b.name === \'Saltry\' ? -b.before : b.before}"'), "PASS"),
     ]:
         lines = [l for l in craft_lines(js) if l.startswith(("PASS scale:", "FAIL scale:", "NOTE scale:"))]
         print(label + ":")

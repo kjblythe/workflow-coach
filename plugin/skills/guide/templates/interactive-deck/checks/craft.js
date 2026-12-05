@@ -144,17 +144,20 @@
   const isMark = (el) => !el.children.length && !el.matches('br, wbr, script, style') && !words(el.textContent).length && !el.closest('.source');
   function aheadOfEvidence(sec, i, n) {
     const ahead = [];
+    ahead.judged = 0;
     const pics = [...sec.querySelectorAll('[data-beat]')].filter((el) => {
       const k = Number(el.getAttribute('data-beat'));
       return k > 1 && k <= n && (isMark(el) || [...el.querySelectorAll('*')].some(isMark)) &&
         el.parentElement && el.parentElement !== sec;
     });
     const beats = [...new Set(pics.map((el) => Number(el.getAttribute('data-beat'))))].sort((a, b) => a - b);
+    ahead.judged = pics.length;
     beats.forEach((k) => {
       window.deck.go(i + 1, k - 1, 'rest');
       pics.filter((el) => Number(el.getAttribute('data-beat')) === k).forEach((pic) => {
         [...pic.parentElement.children].forEach((line) => {
           if (line === pic || line.contains(pic) || line.matches('h1, .title, .source, [aria-hidden="true"]')) return;
+          if (isMark(line) || [...line.querySelectorAll('*')].some(isMark)) return;   // another picture, not a line
           const walk = document.createTreeWalker(line, NodeFilter.SHOW_TEXT);
           let shown = '';
           for (let t = walk.nextNode(); t; t = walk.nextNode()) {
@@ -185,9 +188,9 @@
       res.marks++;
       const g = el.parentElement && el.parentElement.closest('[data-scale]');
       const raw = el.getAttribute('data-value');
-      const v = Number(String(raw).replace(/[,\s£$€%]/g, ''));
+      const v = Math.abs(Number(String(raw).replace(/[,\s£$€%]/g, '')));   // a loss is drawn as long as a gain
       if (!g || !sec.contains(g)) { res.loose++; return; }
-      if (raw === '' || !Number.isFinite(v) || v < 0) { res.wrong.push(`data-value="${raw}" is not a number of zero or more`); return; }
+      if (raw === '' || !Number.isFinite(v) || v < 0) { res.wrong.push(`data-value="${raw}" is not a number`); return; }
       if (!groups.has(g)) groups.set(g, []);
       groups.get(g).push({ el, v });
     });
@@ -341,7 +344,10 @@
     /* ---- order: evidence first ---- */
     const early = rows.filter((r) => r.ahead.length);
     early.forEach((r) => say(`WARN order: ${name(r.s, r.i)} shows ${r.ahead.length} line${r.ahead.length > 1 ? 's' : ''} before the picture ${r.ahead.length > 1 ? 'they go' : 'it goes'} with: ${r.ahead.slice(0, 3).map((a) => `"${a.text.slice(0, 40)}${a.text.length > 40 ? '…' : ''}" ${a.beat === 1 ? 'on the opening frame' : 'at beat ' + a.beat}, its picture at beat ${a.arrives}`).join('; ')}. Evidence first: bring each line in with its picture or after it, as a short label (under twelve words, no full stop), never ahead of it`));
-    if (!early.length) say('PASS order: no panel shows its words before its picture arrives');
+    const judged = rows.reduce((a, r) => a + r.ahead.judged, 0);
+    if (!early.length) say(judged
+      ? `PASS order: no panel shows its words before its picture arrives (${judged} picture${judged > 1 ? 's' : ''} arriving on a later press)`
+      : 'NOTE order: no picture arrives on a later press, so no panel\'s words could come ahead of one');
 
     /* ---- scale: a FAIL, not a warning: a bar that contradicts its own number misleads the reader ---- */
     rows.filter((r) => r.scale.loose).forEach((r) => say(`FAIL scale: ${name(r.s, r.i)} has ${r.scale.loose} mark${r.scale.loose > 1 ? 's' : ''} with data-value outside any data-scale, so ${r.scale.loose > 1 ? 'they have' : 'it has'} no chart to be measured against; put each chart's marks inside one element with data-scale (README, Drawn to scale)`));

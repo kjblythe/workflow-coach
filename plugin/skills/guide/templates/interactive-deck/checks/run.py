@@ -342,8 +342,9 @@ def prove():
         print("  the hung browser was not stopped within 40 s")
         return 1
     ok, lines = run(DECK)
-    # the starter draws no number by length, so its scale check has nothing to hold: that NOTE is expected
-    if not ok or any(l.startswith(("WARN ", "NOTE ")) and not l.startswith("NOTE scale:") for l in lines):
+    # the starter draws no number by length, and no picture of its arrives on a later press inside a panel:
+    # those two NOTEs are expected
+    if not ok or any(l.startswith(("WARN ", "NOTE ")) and not l.startswith(("NOTE scale:", "NOTE order:")) for l in lines):
         print("The deck must pass its checks, with no warnings and every slide measured, before the checks can be proven:")
         print("\n".join("  " + l for l in lines))
         return 1
