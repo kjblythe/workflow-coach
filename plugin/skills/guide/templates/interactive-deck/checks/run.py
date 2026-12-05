@@ -103,7 +103,7 @@ FAULTS = [
     ("order", "a panel's line on screen before its picture arrives",
      "const s0 = DECK.slides[0]; if (s0.beats.length < 2) s0.beats.push({ note: 'The picture arrives.' });"
      " s0.html += '<div><div data-beat=\"2\"><i style=\"display:block;width:40px;height:8px\"></i></div>"
-     "<p>Saturday afternoons back, for one quiet weekday</p></div>';"),
+     "<p>Two more evening sessions every week, at no cost</p></div>';"),
     # drawn to scale (craft.js): a FAIL, since a mark that contradicts its number misleads
     ("scale", "a bar drawn shorter than the smaller number beside it",
      "DECK.slides[0].html += '<div data-scale aria-label=\"planted\" style=\"width:400px\">"

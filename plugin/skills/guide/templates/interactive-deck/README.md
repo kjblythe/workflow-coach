@@ -265,9 +265,9 @@ of one chart sit inside one element with `data-scale` (`data-scale="width"` or `
 side that is the length; left empty, it's the side that varies most):
 
 ```html
-<div class="chart" data-scale="width" aria-label="Weekend visits per open hour">
-  <i style="width: 96px" data-value="17.2"></i>
-  <i style="width: 123px" data-value="21.9"></i>
+<div class="chart" data-scale="width" aria-label="Sign-ups per week">
+  <i style="width: 120px" data-value="12"></i>
+  <i style="width: 190px" data-value="19"></i>
 </div>
 ```
 
