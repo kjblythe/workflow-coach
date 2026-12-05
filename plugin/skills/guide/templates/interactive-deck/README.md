@@ -255,6 +255,24 @@ Things that bite:
 - No caption narrates a beat. A sentence that arrives after the marks move, to say what they just did,
   is cut: the marks show it. A short label arriving with its own mark is fine, and so is a `.source`.
 
+## Drawn to scale
+
+A bar, column or block whose length shows a number carries that number in `data-value`, and the marks
+of one chart sit inside one element with `data-scale` (`data-scale="width"` or `"height"` names the
+side that is the length; left empty, it's the side that varies most):
+
+```html
+<div class="chart" data-scale="width" aria-label="Weekend visits per open hour">
+  <i style="width: 96px" data-value="17.2"></i>
+  <i style="width: 123px" data-value="21.9"></i>
+</div>
+```
+
+Draw every mark from zero, on its chart's one scale. `deck.css` keeps a `data-value` mark from being
+squeezed by its row (a long label beside a bar in a flex row shrinks it otherwise), and the scale check
+measures each mark at the slide's last beat and fails when a drawn length doesn't match its number. Dots
+or squares that count one unit each need no `data-value`: their count is the number.
+
 ## Add a note
 
 Each beat's `note` is what the presenter sees while that beat is on screen, with the next press's
@@ -323,6 +341,7 @@ python3 checks/run.py --prove   # plant a fault for each check in a copy, confir
 | timing | The notes, spoken at a quick pace, run past `DECK.minutes`, or at a careful pace fall short of 85% of it |
 | fonts | A font is loaded from outside this folder (a font service, or an `@font-face` or `@import` of an outside address) |
 | print | The print view, printed to a PDF in headless Chrome, doesn't have exactly one page per slide (something outside the slides prints, such as a hidden notice fixed to the window, or a slide runs taller than its page) |
+| scale | A mark with `data-value` is drawn longer or shorter than its number on its chart's scale (by more than 3% or 2 px), or sits outside any `data-scale` (Drawn to scale). Measured on the slide at its last beat, in `craft.js`. A deck with no `data-value` marks gets a NOTE: nothing was held against its number |
 
 Then three craft warnings, measured on the deck itself (`checks/craft.html` plays every beat of every
 slide and reads what moves from the browser's own list of animations). They count meanings, not

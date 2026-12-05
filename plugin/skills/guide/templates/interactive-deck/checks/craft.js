@@ -14,6 +14,8 @@
              more words however it ends. A short label arriving with its own mark is not one, and
              nothing inside .source (a source line) ever is. A mark is anything that moves and holds
              no words: a shape, a bar, a block
+   scale     (a FAIL, not a warning) a mark with data-value is drawn longer or shorter than its number
+             on its chart's scale, or sits outside any data-scale (README, Drawn to scale)
    A live piece or a video moves inside itself, out of this page's sight, so it reports itself
    (README, "A live piece"). A piece's piece:ready message carries motion (ms per step, from the press
    until it rests), words (each line that arrives after its marks start moving: { step, at, text }) and
@@ -131,6 +133,59 @@
     return n;
   }
 
+  /* drawn to scale: each mark that shows a number by its length carries data-value, and the marks of
+     one chart sit inside one data-scale element. At the slide's last beat, at rest, each mark's drawn
+     length is held against its number on its own chart's scale (the middle of its marks' lengths per
+     unit), so one bar squeezed by its row or sized by hand stands out. The length is the side named by
+     data-scale ("width" or "height"), or the side that varies most across the chart's marks. */
+  const SCALE_TOL = 0.03, SCALE_PX = 2;   // a mark may be off by 3% or 2 px (rounding), whichever is more
+  const num = (x) => (Math.round(x * 100) / 100).toLocaleString('en-GB');
+  function drawnToScale(sec) {
+    const res = { marks: 0, compared: 0, charts: 0, wrong: [], loose: 0 };
+    const zoom = sec.getBoundingClientRect().width / (sec.offsetWidth || 1) || 1;
+    const groups = new Map();
+    sec.querySelectorAll('[data-value]').forEach((el) => {
+      res.marks++;
+      const g = el.parentElement && el.parentElement.closest('[data-scale]');
+      const raw = el.getAttribute('data-value');
+      const v = Number(String(raw).replace(/[,\s£$€%]/g, ''));
+      if (!g || !sec.contains(g)) { res.loose++; return; }
+      if (raw === '' || !Number.isFinite(v) || v < 0) { res.wrong.push(`data-value="${raw}" is not a number of zero or more`); return; }
+      if (!groups.has(g)) groups.set(g, []);
+      groups.get(g).push({ el, v });
+    });
+    groups.forEach((marks, g) => {
+      const named = g.getAttribute('aria-label') || (g.closest('[aria-label]') || g).getAttribute('aria-label');
+      const chart = named ? `the chart "${named.trim().slice(0, 40)}${named.trim().length > 40 ? '…' : ''}"` : 'a chart';
+      const rects = marks.map((m) => m.el.getBoundingClientRect());
+      let side = g.getAttribute('data-scale');
+      if (side !== 'width' && side !== 'height') {
+        const spread = (k) => Math.max(...rects.map((r) => r[k])) - Math.min(...rects.map((r) => r[k]));
+        side = spread('height') > spread('width') ? 'height' : 'width';
+      }
+      const len = rects.map((r) => r[side] / zoom);
+      const per = marks.map((m, j) => (m.v > 0 ? len[j] / m.v : null)).filter((x) => x !== null).sort((a, b) => a - b);
+      if (marks.length < 2 || !per.length) return;   // one mark alone has nothing to be held against
+      res.charts++;
+      res.compared += marks.length;
+      const k = per.length % 2 ? per[(per.length - 1) / 2] : (per[per.length / 2 - 1] + per[per.length / 2]) / 2;
+      const off = [];
+      marks.forEach((m, j) => {
+        const want = m.v * k;
+        if (Math.abs(len[j] - want) > Math.max(SCALE_PX, SCALE_TOL * want)) {
+          off.push(`${num(m.v)} is drawn ${Math.round(len[j])} px ${side === 'width' ? 'long' : 'tall'}, where the chart's scale puts it at ${Math.round(want)} px`);
+        }
+      });
+      /* a larger number drawn shorter than a smaller one, said plainly */
+      const flipped = [];
+      marks.forEach((a, x) => marks.forEach((b, y) => {
+        if (a.v > b.v && len[x] + SCALE_PX < len[y]) flipped.push(`${num(a.v)} is drawn shorter than ${num(b.v)}`);
+      }));
+      if (off.length) res.wrong.push(`in ${chart}, ${[...flipped.slice(0, 1), ...off.slice(0, 3)].join('; ')}${off.length > 3 ? ` (and ${off.length - 3} more)` : ''}`);
+    });
+    return res;
+  }
+
   function finish() {
     const pre = document.getElementById('result');
     pre.innerHTML = '';
@@ -199,12 +254,14 @@
         anims.forEach((a) => { try { if (isFinite(a.effect.getComputedTiming().endTime)) a.finish(); } catch (e) { /* already gone */ } });
         stage.endMove();           // the move between slides ends on its own timer in the deck; end it now
       }
+      deck.go(i + 1, n, 'rest');
+      const scale = drawnToScale(sec);
       deck.go(i + 1, Math.min(n, Math.max(1, s.printBeat || n)), 'rest');
       /* a video's words on a beat other than its own: judged by the beat the video plays at */
       videoWords.forEach((x) => { if (isSentence(x.text)) captions.push(`beat ${x.step}, "${x.text.trim().replace(/\s+/g, ' ').slice(0, 60)}"`); });
       const inside = innerWords(sec);
       rows.push({ s, i, words: visibleWords(sec) + inside.count, countUnknown: inside.unknown, motion: Math.round(clock), loops, captions,
-        motionUnknown: [...motionUnknown], wordsUnknown: [...wordsUnknown] });
+        motionUnknown: [...motionUnknown], wordsUnknown: [...wordsUnknown], scale });
     });
     deck.go(1, 1, 'rest');
 
@@ -242,6 +299,19 @@
     const read = rows.filter((r) => !r.wordsUnknown.length);
     if (!told.length && read.length) say(`PASS captions: no sentence arrives after a slide's marks start moving${read.length < rows.length ? ` (${read.length} of ${rows.length} slides measured)` : ''}`);
     rows.filter((r) => r.wordsUnknown.length).forEach((r) => say(`NOTE captions: ${name(r.s, r.i)} is not measured: it has ${r.wordsUnknown.join(' and ')}, so its words inside aren't read (README, A live piece)`));
+
+    /* ---- scale: a FAIL, not a warning: a bar that contradicts its own number misleads the reader ---- */
+    rows.filter((r) => r.scale.loose).forEach((r) => say(`FAIL scale: ${name(r.s, r.i)} has ${r.scale.loose} mark${r.scale.loose > 1 ? 's' : ''} with data-value outside any data-scale, so ${r.scale.loose > 1 ? 'they have' : 'it has'} no chart to be measured against; put each chart's marks inside one element with data-scale (README, Drawn to scale)`));
+    rows.filter((r) => r.scale.wrong.length).forEach((r) => say(`FAIL scale: ${name(r.s, r.i)}: ${r.scale.wrong.join('; ')}. Draw every mark on its chart's one scale, from zero, and keep its row from squeezing it`));
+    const marked = rows.reduce((a, r) => a + r.scale.marks, 0);
+    const compared = rows.reduce((a, r) => a + r.scale.compared, 0);
+    if (!rows.some((r) => r.scale.loose || r.scale.wrong.length)) {
+      const charts = rows.reduce((a, r) => a + r.scale.charts, 0);
+      if (compared) say(`PASS scale: ${compared} marks in ${charts} chart${charts > 1 ? 's' : ''} are drawn to their numbers${marked > compared ? ` (${marked - compared} alone on a scale, with nothing to hold them against)` : ''}`);
+      else say(marked
+        ? `NOTE scale: ${marked} mark${marked > 1 ? 's carry' : ' carries'} data-value, but none shares a chart with another, so no drawn length was held against its number (README, Drawn to scale)`
+        : 'NOTE scale: no mark carries data-value, so no drawn length was held against its number; give one to each bar, column or block whose length shows a number (README, Drawn to scale)');
+    }
 
     say('MEASURED: ' + rows.map((r) => `${r.i + 1}=${r.countUnknown.length ? '?' : ''}${r.words}w/${r.motionUnknown.length ? '?' : ''}${r.motion}ms/${r.wordsUnknown.length ? '?' : ''}${r.captions.length}c`).join(' '));
     finish();

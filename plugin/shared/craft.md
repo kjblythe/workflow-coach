@@ -24,7 +24,10 @@ A **unit** is the medium's natural step (a slide, a section, a scene, a panel, a
    themselves, and a number set in type beside words is not a counted picture. Words or a table
    instead is the user's choice, logged as theirs. Not this case: a count word in a headline alone
    ("three things we learned"), and a dashboard's single figure with its base (the dashboards playbook).
-   Test: say in a few words what one mark stands for. A mark you can't name goes.
+   A mark whose length shows a number (a bar, a column, a block) is drawn to it: one scale per chart,
+   from zero, so the larger number is always the longer mark. Test: say in a few words what one mark
+   stands for, and hold each drawn length against its printed number. A mark you can't name goes; a
+   length that contradicts its number is fixed before anything else.
 3. **One lit thing.** Everything sits quiet in one tone, and the accent lights only the part the claim
    is about (the 26 of 39, the 72 proposed of 144), however many marks that takes. When everything
    glows, nothing is lit. Test: name the lit thing and what it means. If two different things are lit,

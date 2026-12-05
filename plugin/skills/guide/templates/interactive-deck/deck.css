@@ -125,6 +125,9 @@ body.idle { cursor: none; }
    with a transition on the element: [data-slide="x"].at-2 .bar { transform: scaleX(.7); }
    deck.js sets --d on an entering element: its stagger place, plus --arrive-delay on arrival. */
 .slide [data-beat]:not(.shown) { visibility: hidden; opacity: 0; }
+/* a mark whose length shows a number (data-value, README "Drawn to scale") keeps the length it was
+   given: a long label beside it in a flex row can't squeeze it shorter than its number */
+.slide [data-value] { flex-shrink: 0; }
 .slide .enter {
   animation-duration: var(--beat-in);
   animation-timing-function: var(--ease-settle);
