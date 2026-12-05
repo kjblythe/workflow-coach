@@ -1,9 +1,10 @@
 # Craft rubric
 
 Six tests a visual piece is held to; the reviewer applies them at its design and build gates. It sits
-under `ethos.md` and describes no look: no palette, font, style or preferred kind of chart. A test fails only on a real defect, something a viewer would
-misread, miss or be misled by; a different taste is never a failure. A failed test is fixed or put to
-the user: the maker never waives one on its own, and a kept one is logged with the user's answer.
+under `ethos.md` and describes no look: no palette, font, style or preferred kind of chart. A test fails
+only on a real defect, something a viewer would misread, miss or be misled by; a different taste is
+never a failure. A failed test is fixed or put to the user: the maker never waives one on its own, and a
+kept one is logged with the user's answer.
 
 A **unit** is the medium's natural step (a slide, a section, a scene, a panel, a page), as in
 `ethos.md`. A **mark** is one drawn thing in a visual: a dot, a bar, a block, a line.
