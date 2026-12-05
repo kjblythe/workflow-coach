@@ -15,7 +15,8 @@ found.
 Then the craft warnings (craft.js, in checks/craft.html, which plays the real deck): words per slide,
 motion per slide with its presses added up, and captions narrating the motion. They print WARN and
 never fail the run; a measuring page that couldn't run prints FAIL craft, so "nothing found" and "not
-measured" never look the same.
+measured" never look the same. One more runs there and does fail: scale, a mark carrying data-value drawn
+longer or shorter than its number on its chart's scale (README, Drawn to scale).
 
     python3 checks/run.py --film 3.2   film slide 3's beat 2 as a strip of frames, about every half
                                        second from the press until it rests, into checks/film/
@@ -98,6 +99,18 @@ FAULTS = [
      "text: 'The light stops at the break.' }] });"),
     ("not measured", "a live piece that reports no motion, words or word count",
      PIECE + "planted({ type: 'piece:ready', steps: 1 });"),
+    # drawn to scale (craft.js): a FAIL, since a mark that contradicts its number misleads
+    ("scale", "a bar drawn shorter than the smaller number beside it",
+     "DECK.slides[0].html += '<div data-scale aria-label=\"planted\" style=\"width:400px\">"
+     "<i data-value=\"17\" style=\"display:block;height:8px;width:170px\"></i>"
+     "<i data-value=\"22\" style=\"display:block;height:8px;width:150px\"></i></div>';"),
+    ("scale", "a bar squeezed by a long label in its row",
+     "DECK.slides[0].html += '<div data-scale style=\"width:300px\">"
+     "<span style=\"display:flex;width:300px\"><i data-value=\"20\" style=\"display:block;height:8px;width:200px;flex-shrink:1 !important\"></i>"
+     "<b style=\"white-space:nowrap\">a label long enough to squeeze the bar</b></span>"
+     "<span style=\"display:flex;width:300px\"><i data-value=\"10\" style=\"display:block;height:8px;width:100px\"></i></span></div>';"),
+    ("scale", "a mark with data-value outside any data-scale",
+     "DECK.slides[0].html += '<i data-value=\"5\" style=\"display:block;height:8px;width:50px\"></i>';"),
     ("craft", "a measuring page with no deck to measure",
      "window.DECK = { title: 'x', slides: [] };"),
 ]
@@ -323,7 +336,8 @@ def prove():
         print("  the hung browser was not stopped within 40 s")
         return 1
     ok, lines = run(DECK)
-    if not ok or any(l.startswith(("WARN ", "NOTE ")) for l in lines):
+    # the starter draws no number by length, so its scale check has nothing to hold: that NOTE is expected
+    if not ok or any(l.startswith(("WARN ", "NOTE ")) and not l.startswith("NOTE scale:") for l in lines):
         print("The deck must pass its checks, with no warnings and every slide measured, before the checks can be proven:")
         print("\n".join("  " + l for l in lines))
         return 1

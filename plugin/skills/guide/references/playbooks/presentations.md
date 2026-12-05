@@ -142,6 +142,11 @@ The Plan tab carries a slide list, one row per slide:
   piece or video is measured only through what it reports about itself (the starter's README, A live
   piece); a NOTE that a slide is not measured means its piece or video doesn't report yet: add the
   report, never read the NOTE as a pass.
+- **Every length that shows a number is measured.** Each bar, column or block drawn from a number
+  carries it in `data-value`, inside its chart's `data-scale` element (the starter's README, Drawn to
+  scale); `run.py` then fails any mark drawn longer or shorter than its number, such as a bar a long
+  label squeezed in its row. A NOTE that no mark carries `data-value`, on a slide with bars, means
+  the lengths weren't checked: add them, never read it as a pass.
 - **Film each slide that moves** for the gate review: `python3 deck/checks/run.py --film 3.2` shoots
   slide 3's beat 2 about every half second from the press until it rests, into `deck/checks/film/`. Slides with numbers get the one numbers check (build.md, Checks).
 
