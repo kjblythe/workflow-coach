@@ -81,9 +81,7 @@ window.DECK = {
           <header data-stagger>
             <p class="kicker">Draw and change in place</p>
             <h1 class="title">A chart draws, then changes in place</h1>
-            <p class="lead">The line draws on arrival. The next press moves the marker, swaps the value and grows the bar.</p>
           </header>
-          <p class="caption" data-beat="3" data-in="reveal">Going back shows each beat at rest. The PDF shows the last.</p>
         </div>
         <figure class="card chart">
           <figcaption class="head">
@@ -122,8 +120,7 @@ window.DECK = {
         [data-slide="draw-and-change"].at-2 .meter i { transform: scaleX(.71); }`,
       beats: [
         { note: `A split slide with a chart. The parts of the chart carry data-stagger: the gridlines show, the line draws on with data-in set to draw, and the marker fades in at the third point.` },
-        { note: `One press changes the chart in place: the marker moves to the sixth point, the value swaps from 32 to 71, and the bar grows. The styles live under this slide's .at-2 class.` },
-        { note: `One more line wipes in. Press the left arrow to see beat 2 at rest, without a replay; the PDF shows this last beat.` },
+        { note: `One press changes the chart in place: the marker moves to the sixth point, the value swaps from 32 to 71, and the bar grows. The styles live under this slide's .at-2 class. Press the left arrow to see beat 1 at rest, without a replay; the PDF shows this last beat.` },
       ],
     },
   ],
