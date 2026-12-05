@@ -72,7 +72,9 @@ included. Images in chat are a preview beside the canvas link, never a substitut
 - **Numbers get a counted direction.** When the units on the boards carry quantities (a numbers slide,
   a chart, a summary of decisions with their costs and counts), at least one direction is a counted
   picture: marks that count the real thing, quiet, with one subset lit (craft.md, tests 2 and 3). Its
-  line in the message says what one mark is in each picture. Words-only directions may sit beside it;
+  line in the message says what one mark is in each picture. On a summary of several decisions or
+  findings, each picture draws its own proposal or change, so the same one meaning is lit in every
+  one. Words-only directions may sit beside it;
   the user picks, and a words-only pick is logged as theirs for those units.
 - **The user's visual language leads.** When the user names a look they want (a comic book, a field
   notebook, a museum sign), that is their reference: the directions are two or three distinct takes on
@@ -161,6 +163,14 @@ for it, logged as theirs) is settled: don't ask again. Where you think no counte
 closest one and a short reason it doesn't, and put that to the user as a choice on a card before the
 gate: the counted picture first, then words or a table, with your reason in the option. Their pick goes
 in the Decision log as theirs; a table is right when they choose it.
+
+**A summary unit gets a row per small visual** (craft.md, A summary unit). First write the one meaning
+the accent carries across them all (what we propose, what changed); then each visual's Lit line names
+its own part of it ("the two stops added", "the £40,000 moved to training"). A visual whose Lit
+line would be "nothing" while others light something shows background, not its claim: redraw it so
+its claim is counted and lit. Where you think no picture can show it, put that to the user on a card
+before the gate: the redrawn visual first, then the accent taken out of every visual, with your reason
+in the option. Never ship the accent on some and not others.
 
 Then cut, before the gate review: anything on a unit that serves none of its four lines (a caption, a
 card, a second chart, a label repeated on every unit, a beat) goes; a motion total over about 6 s loses

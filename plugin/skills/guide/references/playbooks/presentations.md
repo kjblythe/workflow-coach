@@ -96,6 +96,8 @@ The Plan tab carries a slide list, one row per slide:
   least one direction shows them as a counted picture (design.md, Numbers get a counted direction).
 - **Beat by beat for the picked direction.** One board per beat, at its resting frame, so the user can
   comment on each step. One large object per slide; change in place; the accent only on what the slide is about (ethos principle 6).
+  On a summary slide of several small pictures, the accent means one thing and is lit in every
+  picture that carries the point, never in some (craft.md, A summary unit).
 - **Judge motion before building.** A board can't show motion. Draft each animated beat as a short
   Motion study the user comments on at the exact second ("0:04 lands too fast"). The approved film is
   the reference the live beat is built to match. Find the Motion type as `motion-video.md` says (listed, not listed, or the listing failed, said in one line); when it isn't listed or couldn't be checked, build that one slide in the starter

@@ -53,7 +53,8 @@ picture fails test 2, unless the decision log records the user choosing words or
 decision log, ask it under Questions). Hold each drawn length against its printed number, by eye: a
 bar, column or block drawn shorter than a smaller number, or plainly out of proportion with the marks
 beside it, fails test 2. A frame that shows a picture's own line before the picture arrives (words
-over an empty chart, often the opening frame) fails test 4. Judge motion from the strips and the times on them; it is never exempt, and a unit that moves with no strip goes under Not checked. Report
+over an empty chart, often the opening frame) fails test 4. On a summary unit, an accent lit in some
+of the visuals that carry the point and not in others fails test 3. Judge motion from the strips and the times on them; it is never exempt, and a unit that moves with no strip goes under Not checked. Report
 at most five findings, only ones that would break the work or embarrass its owner (a failed craft test
 is one of those); apply the five tests in 'What counts as a finding' yourself. A part of the request dropped or cut short
 with no logged decision is a finding." For a thorough review, copy the stage's checks, the angle line

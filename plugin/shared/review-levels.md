@@ -68,7 +68,8 @@ works through them.
   to read, it goes to Questions. Each drawn length is held against its printed number, by eye: a bar,
   column or block drawn shorter than a smaller number, or plainly out of proportion with the marks
   beside it, fails test 2. An opening frame (or any frame) that shows a picture's own line before
-  the picture arrives, words over an empty chart, fails test 4.
+  the picture arrives, words over an empty chart, fails test 4. On a summary unit, an accent lit in
+  some of the visuals that carry the point and not in others fails test 3.
 - **Side by side with the user's references.**
 - **Standing rules per piece:** nothing the user ruled out comes back.
 - **Designs with no visual layer** (survey instrument, analysis plan, outline): checked against the
