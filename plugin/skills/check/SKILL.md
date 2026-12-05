@@ -3,7 +3,7 @@ name: check
 description: Reviews a plan, a design, a data analysis or a build with a fresh agent that didn't make it. Quick by default (one reviewer for about three minutes, never more than five, reporting no more than five findings that matter); a thorough multi-reviewer pass only when the user asks for one. Reports findings with evidence and what wasn't checked. Use when the user asks to review, check or proof a Claude Doc, a folder, a page, a deck, a report or an analysis, and when the guide skill reaches a gate. A bare `/check` asks what to review. Also `/check feedback`. Finds problems only and never fixes them. Not for code changes proposed for merging (that is /code-review) and not for setting up a folder (that is the setup skill).
 allowed-tools: Read(/${CLAUDE_PLUGIN_ROOT}/**)
 metadata:
-  version: "2.0.0"
+  version: "2.1.0"
   owner: Kyle Blythe
 ---
 
