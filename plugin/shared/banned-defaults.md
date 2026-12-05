@@ -30,7 +30,7 @@ Use this list two ways: avoid each item while making, and flag each one found wh
 | Banned | Do instead |
 |---|---|
 | Emoji as icons | Drawn marks or real icons with labels, or no icon |
-| Clip art: test tubes, flasks, file-type badges, folder icons, eyes, stamps, cartoon cursors | Counted marks or the real artefact itself, their look from the picked direction; nothing there only to depict a noun |
+| Clip art: test tubes, flasks, file-type badges, folder icons, eyes, stamps, cartoon cursors | Marks that stand for something real, or the real artefact itself, their look from the picked direction; nothing there only to depict a noun |
 | A tiny interface window with objects flying around it | One large object that changes in place |
 | Readable fake prose in mockups | Abstract the text so no one tries to read it; real text only where the words are the point |
 | A generic spinner for thinking or loading | A designed waiting state, drawn from the direction, that hints at what is on its way |
@@ -62,7 +62,7 @@ Use this list two ways: avoid each item while making, and flag each one found wh
 
 | Banned | Do instead |
 |---|---|
-| Compressed motion: beats sped up to fit the time | Hold after each act; cut a scene to make room. A quick cascade of one kind of change (the same meaning lighting in turn, even across several small visuals) is one act, held at its end, not compressed motion |
+| Compressed motion: beats sped up to fit the time | Hold after each act; cut a scene to make room |
 | Scroll-tied or scroll-scrubbed motion | Scroll or click picks the state; time plays it |
 | A slow, drifting or bouncing settle | A quick settle into rest, then stay still (see `ethos.md`, principle 8) |
 | A rest frame that differs from the played end | Make the resting state the animation's end; skip and reduced motion show the same frame |

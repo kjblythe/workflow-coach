@@ -46,15 +46,12 @@ Not checked. If you are still running at five minutes, you are stopped. Read the
 checks, re-render, re-run two windows, build tools of your own, measure pixels or read the code to time
 the motion. Judge what a person sees, the way they'll see it. For a design or build, hold each unit
 against the craft rubric you're given, test by test, and ask whether the work reads as designed or as a
-default against the picked direction. Too much counts: something to cut (a caption narrating the
-motion, a card or a glow on everything, a second visual, motion past about 6 s, everything lit) is a
-finding like any other, naming the test it fails and what to cut. A unit with numbers and no counted
-picture fails test 2, unless the decision log records the user choosing words or a table (with no
-decision log, ask it under Questions). Hold each drawn length against its printed number, by eye: a
+default against the picked direction. A test fails only on a real defect a viewer would misread or be
+misled by; something to cut is a finding only where it fails a test, named with what to cut, and a
+taste preference is never one. Hold each drawn length against its printed number, by eye: a
 bar, column or block drawn shorter than a smaller number, or plainly out of proportion with the marks
 beside it, fails test 2. Judge motion from the strips and the times on them; it is never exempt, and a unit that moves with no strip goes under Not checked. Report
-at most five findings, only ones that would break the work or embarrass its owner (a failed craft test
-is one of those); apply the five tests in 'What counts as a finding' yourself. A part of the request dropped or cut short
+at most five findings, only ones that would break the work or embarrass its owner; apply the five tests in 'What counts as a finding' yourself. A part of the request dropped or cut short
 with no logged decision is a finding." For a thorough review, copy the stage's checks, the angle line
 and the report format into the brief **word for word**, rather
 than pointing at them: the reviewer may not have the skill's files. Add no instructions of your own: no

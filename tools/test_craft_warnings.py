@@ -1,30 +1,29 @@
 #!/usr/bin/env python3
-"""Calibrates the deck starter's craft warnings against the two studies they were set from.
+"""Calibrates the deck starter's craft warnings (captions, loops) and its scale check.
 
     python3 tools/test_craft_warnings.py
 
 The warnings (plugin/skills/guide/templates/interactive-deck/checks/craft.js) must stay quiet on study 4,
-the decisions slide the plugin's owner approved, and warn on study 1v3, a rejected round of the same
-slide. Each study is ported into the starter as a fixture in tools/craft_fixtures/ (words and timings
-only; see each file's header). A copy of the starter gets the fixture as its slides.js and runs the
-starter's own run.py; the starter itself is never changed.
+a decisions slide whose labels arrive with their marks, and warn of captions on study 1v3, a round of the
+same slide whose sentences arrive after its marks move. Each study is ported into the starter as a
+fixture in tools/craft_fixtures/ (words and timings only; see each file's header). A copy of the starter
+gets the fixture as its slides.js and runs the starter's own run.py; the starter itself is never changed.
+Neither the words on a slide nor how long its motion runs is checked: those are judgement.
 
-It also checks the counts the fixtures were ported from (124 and 134 words: what each study renders) and
-a few cases the warnings must not mistake: a short label arriving with its mark, and a source line
-arriving last, are not captions.
+It also checks a few cases the captions warning must not mistake: a short label arriving with its mark,
+and a source line arriving last, are not captions; and that something that never stops moving warns.
 
 Then decks the slide around them can't see into, as a board pack built from full-bleed pieces is: a
 slide that is one live piece drawing itself on a script timeline (no CSS animation for the deck to
-read), and a slide that is one video. What each reports about itself counts (its motion, the lines
-arriving after its marks move, and its words at the print step); a piece that reports nothing, or a
-video with no data-words or data-print-words, is not measured (a NOTE line, never a PASS).
+read), and a slide that is one video. What each reports about itself counts (the lines arriving after
+its marks move, and whether it loops); a piece that reports nothing, or a video with no data-words, is
+not measured (a NOTE line, never a PASS).
 
-Last, the scale check on the re-run's own panel A (tools/craft_fixtures/rerun-panel-a.js): every bar
-carrying its number passes, and one bar sized by hand fails. Needs Chrome, Edge
-or Chromium, like run.py. Exits 1 on any miss.
+Last, the scale check on a ported panel of bars (tools/craft_fixtures/rerun-panel-a.js): every bar
+carrying its number passes, and one bar sized by hand fails. Needs Chrome, Edge or Chromium, like
+run.py. Exits 1 on any miss.
 """
 import importlib.util
-import re
 import shutil
 import sys
 import tempfile
@@ -79,14 +78,18 @@ p{position:absolute;left:10%;top:60%;color:#fff;font:32px system-ui}</style>
 </script>""".replace("REPORT", report)
 
 
-# The same piece's honest report: each step moves for 2.5 s, its line arrives 0.9 s in, and at its print
-# step (the last) it shows that step's line, 7 words.
-HONEST = ("{ motion: [2500, 2500, 2500], words: LINES.map((text, k) => ({ step: k + 1, at: 900, text })), printWords: 7 }")
+# The same piece's honest report: each step moves for 2.5 s, and its line arrives 0.9 s in.
+HONEST = ("{ motion: [2500, 2500, 2500], words: LINES.map((text, k) => ({ step: k + 1, at: 900, text })) }")
 
 # One slide that is one 7-second video, played at beat 1.
 VIDEO = """window.DECK = { title: 'video', minutes: 1, notes: 'slide', slides: [{ id: 'film', note: 'x',
-  html: `<video src="media/seven-seconds.webm" muted playsinline data-play-at="1" WORDS PRINT></video>`,
+  html: `<video src="media/seven-seconds.webm" muted playsinline data-play-at="1" WORDS></video>`,
   beats: [{}] }] };"""
+
+# A mark that turns forever.
+SPIN = """window.DECK = { title: 'spin', minutes: 1, notes: 'slide', slides: [{ id: 'spin', note: 'x',
+  css: `@keyframes spin { to { rotate: 1turn; } } [data-slide="spin"] .s { display: block; width: 8px; height: 8px; animation: spin 1s linear infinite; }`,
+  html: `<h1 class="title">One mark, turning</h1><i class="s"></i>` }] };"""
 
 
 def craft_lines(slides_js, files=None):
@@ -107,46 +110,40 @@ def measured(lines):
     return [l for l in lines if l.startswith(("PASS ", "WARN ", "FAIL ", "NOTE "))]
 
 
-def words_on(lines):
-    text = " ".join(lines)
-    m = re.search(r"most: (\d+)", text) or re.search(r"carries (\d+) words at", text)
-    return int(m.group(1)) if m else None
-
-
 def main():
     misses = []
     clip = (FIX / "seven-seconds.webm").read_bytes()
-    # (label, slides.js, files, warnings wanted, words wanted, what must be not measured)
+    # (label, slides.js, files, warnings wanted, what must be not measured)
+    words = "data-words='[{\"at\": 2000, \"text\": \"The light stops at the break.\"}]'"
     cases = [
-        ("study 4 (approved)", (FIX / "study-4-quiet-summary.js").read_text("utf-8"), {}, set(), 124, set()),
-        ("study 1v3 (rejected)", (FIX / "study-1v3-tonights-line.js").read_text("utf-8"), {}, {"motion", "captions", "words"}, 134, set()),
-        ("a label and a source line after a mark", LABELS, {}, set(), None, set()),
-        ("a full-bleed piece reporting 7.5 s and a sentence each beat", FULL_BLEED,
-         {"pieces/board.html": board_piece(HONEST)}, {"motion", "captions"}, 7, set()),
+        ("study 4 (labels with their marks)", (FIX / "study-4-quiet-summary.js").read_text("utf-8"), {}, set(), set()),
+        ("study 1v3 (sentences after the marks move)", (FIX / "study-1v3-tonights-line.js").read_text("utf-8"), {}, {"captions"}, set()),
+        ("a label and a source line after a mark", LABELS, {}, set(), set()),
+        ("a mark that turns forever", SPIN, {}, {"loops"}, set()),
+        ("a full-bleed piece with a sentence each beat", FULL_BLEED,
+         {"pieces/board.html": board_piece(HONEST)}, {"captions"}, set()),
         ("the same piece, its lines reported as short labels", FULL_BLEED,
-         {"pieces/board.html": board_piece("{ motion: [1000, 1000, 1000], words: [{ step: 1, at: 900, text: 'Week 6' }], printWords: 2 }")},
-         set(), 2, set()),
-        ("the same piece, showing 200 words at its print step", FULL_BLEED,
-         {"pieces/board.html": board_piece("{ motion: [1000, 1000, 1000], words: [], printWords: 200 }")}, {"words"}, 200, set()),
+         {"pieces/board.html": board_piece("{ motion: [1000, 1000, 1000], words: [{ step: 1, at: 900, text: 'Week 6' }] }")},
+         set(), set()),
+        ("the same piece, saying it loops", FULL_BLEED,
+         {"pieces/board.html": board_piece("{ loops: true, words: [] }")}, {"loops"}, set()),
+        ("the same piece, saying it doesn't loop, with no motion list", FULL_BLEED,
+         {"pieces/board.html": board_piece("{ loops: false, words: [] }")}, set(), set()),
         ("the same piece, reporting nothing", FULL_BLEED, {"pieces/board.html": board_piece("{}")},
-         set(), None, {"motion", "captions", "words"}),
-        ("the same slide, its piece missing", FULL_BLEED, {}, set(), None, {"motion", "captions", "words"}),
+         set(), {"loops", "captions"}),
+        ("the same slide, its piece missing", FULL_BLEED, {}, set(), {"loops", "captions"}),
         ("the same piece, its report unreadable", FULL_BLEED,
-         {"pieces/board.html": board_piece("{ motion: 'long', words: 'some', printWords: 'many' }")}, set(), None,
-         {"motion", "captions", "words"}),
-        ("a 7 s video with a sentence in its data-words", VIDEO.replace("PRINT", 'data-print-words="0"').replace("WORDS", "data-words='[{\"at\": 2000, \"text\": \"The light stops at the break.\"}]'"),
-         {"media/seven-seconds.webm": clip}, {"motion", "captions"}, None, set()),
-        ("the same video with no data-words", VIDEO.replace("PRINT", 'data-print-words="0"').replace("WORDS", ""),
-         {"media/seven-seconds.webm": clip}, {"motion"}, None, {"captions"}),
-        ("a video whose file is missing", VIDEO.replace("PRINT", 'data-print-words="0"').replace("WORDS", "data-words='[]'"), {}, set(), None, {"motion"}),
-        ("the same video with no data-print-words", VIDEO.replace("PRINT", "").replace("WORDS", "data-words='[]'"),
-         {"media/seven-seconds.webm": clip}, {"motion"}, None, {"words"}),
-        ("a video played by hand, from its controls", VIDEO.replace("PRINT", 'data-print-words="0"').replace('data-play-at="1" WORDS', "controls data-words='[]'"),
-         {"media/seven-seconds.webm": clip}, set(), None, {"motion"}),
-        ("a video whose <source> is missing", VIDEO.replace('src="media/seven-seconds.webm" muted playsinline data-play-at="1" WORDS PRINT',
-         "muted playsinline data-play-at=\"1\" data-words='[]' data-print-words=\"0\"><source src=\"media/gone.webm\""), {}, set(), None, {"motion"}),
+         {"pieces/board.html": board_piece("{ motion: 'long', words: 'some' }")}, set(), {"loops", "captions"}),
+        ("a 7 s video with a sentence in its data-words", VIDEO.replace("WORDS", words),
+         {"media/seven-seconds.webm": clip}, {"captions"}, set()),
+        ("the same video with no data-words", VIDEO.replace("WORDS", ""),
+         {"media/seven-seconds.webm": clip}, set(), {"captions"}),
+        ("the same video, looping", VIDEO.replace("WORDS", "loop data-words='[]'"),
+         {"media/seven-seconds.webm": clip}, {"loops"}, set()),
+        ("a video played by hand, from its controls, looping", VIDEO.replace('data-play-at="1" WORDS', "controls loop data-words='[]'"),
+         {"media/seven-seconds.webm": clip}, {"loops"}, set()),
     ]
-    for label, js, files, want, words, unmeasured in cases:
+    for label, js, files, want, unmeasured in cases:
         lines = craft_lines(js, files)
         shown = measured(lines)
         print(label + ":")
@@ -157,8 +154,6 @@ def main():
         got = {l.split(":")[0][5:] for l in lines if l.startswith("WARN ")}
         if got != want:
             misses.append(f"{label}: expected warnings {sorted(want) or 'none'}, got {sorted(got) or 'none'}")
-        if words is not None and words_on(lines) != words:
-            misses.append(f"{label}: the fixture shows {words_on(lines)} words; the study renders {words}")
         # not measured: a NOTE line for it, and no PASS that covers the slide
         noted = {l.split(":")[0][5:] for l in lines if l.startswith("NOTE ") and "not measured" in l}
         if noted != unmeasured:
@@ -166,15 +161,15 @@ def main():
         passed = {l.split(":")[0][5:] for l in lines if l.startswith("PASS ")}
         if passed & unmeasured:
             misses.append(f"{label}: {sorted(passed & unmeasured)} passed though not measured")
-    # drawn to scale: a FAIL line, not a warning. The re-run's own panel A must pass in the starter (its
-    # deck.css keeps a bar from being squeezed), and the same rows with one bar sized by hand must fail.
+    # drawn to scale: a FAIL line, not a warning. The ported panel must pass in the starter (its deck.css
+    # keeps a bar from being squeezed), and the same rows with one bar sized by hand must fail.
     panel = (FIX / "rerun-panel-a.js").read_text("utf-8")
     for label, js, want in [
-        ("the re-run's panel A, each bar carrying its number", panel, "PASS"),
-        ("the same panel, Tannersby's 21.9 sized by hand as 16", panel.replace(
+        ("the ported panel, each bar carrying its number", panel, "PASS"),
+        ("the same panel, the first row's 21.9 sized by hand as 16", panel.replace(
             "style=\"width:${Math.round(b.since * PX)}px\"",
             "style=\"width:${Math.round((b.name === 'Tannersby' ? 16 : b.since) * PX)}px\""), "FAIL"),
-        ("the same panel, Saltry's change given as a loss (a negative number)", panel.replace(
+        ("the same panel, the second row's earlier value given as a loss (a negative number)", panel.replace(
             'data-value="${b.before}"', 'data-value="${b.name === \'Saltry\' ? -b.before : b.before}"'), "PASS"),
     ]:
         lines = [l for l in craft_lines(js) if l.startswith(("PASS scale:", "FAIL scale:", "NOTE scale:"))]

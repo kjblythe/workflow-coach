@@ -40,22 +40,21 @@
 
   /* motion: every building block reads these, so the look is tuned here, once (README, "Motion")
      --enter and --slide-move are names, read by deck.js; the rest are times, distances and curves.
-     Each settles in 500 ms or less; a slide's motion, its presses added up, ends within about 6 s
-     (the craft warnings in checks/run.py measure it). A long slide loses a step; never speed these up. */
+     A slide that runs long usually has a step to cut: cut it rather than speeding these up. */
   --enter: rise;              /* the entrance of a data-beat element with no data-in: rise | fade | reveal | reveal-up | scale | draw | none */
-  --beat-in: 420ms;           /* an entrance (rise, fade, reveal, scale) */
-  --beat-rise: 12px;          /* how far rise travels */
-  --in-scale: .97;            /* where scale starts */
+  --beat-in: 700ms;           /* an entrance (rise, fade, reveal, scale) */
+  --beat-rise: 18px;          /* how far rise travels */
+  --in-scale: .96;            /* where scale starts */
   --ease-settle: cubic-bezier(.2, .7, .2, 1);
-  --stagger: 70ms;            /* between children of a data-stagger parent (set it on a parent to change one) */
-  --arrive-delay: 120ms;      /* entrances on arrival wait this long into the move between slides */
-  --draw: 600ms;              /* an SVG stroke drawn on */
+  --stagger: 110ms;           /* between children of a data-stagger parent (set it on a parent to change one) */
+  --arrive-delay: 160ms;      /* entrances on arrival wait this long into the move between slides */
+  --draw: 1100ms;             /* an SVG stroke drawn on */
   --ease-draw: cubic-bezier(.45, .05, .25, 1);
-  --count: 800ms;             /* a number counting up */
+  --count: 1200ms;            /* a number counting up */
   --dim: .38;                 /* earlier items of a build-up list */
-  --change: 450ms;            /* a change in place (lights, grows, swaps, moves) */
+  --change: 900ms;            /* a change in place (lights, grows, swaps, moves) */
   --slide-move: fade;         /* the move between slides: fade | push | none */
-  --move: 400ms;
+  --move: 480ms;
   --ease-move: cubic-bezier(.4, 0, .2, 1);
 }
 

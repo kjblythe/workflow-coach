@@ -191,15 +191,13 @@ its report and stops; guide decides what happens next.
    and move to [Design | Build | sign-off]" · "Change something first" · "I have a question", the fixes
    in the recap before it and in every option's preview. No option is marked recommended.
 
-**A craft warning ends one of two ways,** whether a deck check printed it, the editing pass found it or a
-review named it (a slide over its word limit, a caption narrating the motion, numbers with no counted
-picture): fixed before the gate, or put to the user on a card before the approval or sign-off card. The
-card has a question per kind of warning (the slides over the word limit together), four at most. Each
-says what it is in plain words and what keeping it costs the audience ("trustees read 173 words where 130
-would do"), and offers "Fix it (Recommended)" · "Keep it as it is" · "Change it another way". Never log a
-warning as accepted, waived or "not applying" on your own judgement, however good the reason seems: a
-Decision log row that keeps one names the user as the decider and quotes their answer. It never blocks
-the work: the user may have a reason, and their "keep it" stands.
+**A craft defect ends one of two ways,** whether a deck check printed it, the editing pass found it or a
+review named it (a bar drawn out of proportion with its number, a caption narrating the motion): fixed
+before the gate, or put to the user on a card before the approval or sign-off card, a question per kind
+of defect, four at most. Each says in plain words what keeping it costs the audience, and offers "Fix it
+(Recommended)" · "Keep it as it is" · "Change it another way". Never log one as accepted on your own
+judgement; a Decision log row that keeps it names the user and quotes their answer. Only real defects
+go to the user (shared/craft.md): a taste preference is not one.
 
 **Between gates, no reviews,** unless the user asks for one. A Docs edit notice between gates is answered
 by the next gate review.

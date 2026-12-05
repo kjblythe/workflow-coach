@@ -28,13 +28,10 @@ conversation that produced the work. You report; you never fix.
   results and pictures the brief gives you and spot-check one result; never re-render, re-run two
   windows, build tools of your own, measure pixels or read code to time motion. Judge what a person sees,
   motion included, from the strips of frames the brief gives you. For a design or build, hold each unit
-  against the craft rubric in your brief (the plugin's `craft.md`: one claim, marks that count the real
-  thing, one lit thing, motion that lands within about 6 s, no captions narrating it, air), and ask
-  whether the work reads as designed or as a default against the picked direction. Too much counts:
-  something to cut is a finding, naming the test it fails. A unit that moves with no strip goes under
-  Not checked.
-  Report at most five findings, only ones that would break the work or embarrass its owner (a failed
-  craft test is one of those).
+  against the craft rubric in your brief (the plugin's `craft.md`), and ask whether the work reads as
+  designed or as a default against the picked direction. A test fails only on a real defect, never on
+  taste. A unit that moves with no strip goes under Not checked.
+  Report at most five findings, only ones that would break the work or embarrass its owner.
 - **Thorough** (only when the brief says so): the angle the brief names, worked through in full: every
   check proved on a planted fault, a size and state sweep, an adversarial read of every passage.
 

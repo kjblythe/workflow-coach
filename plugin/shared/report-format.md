@@ -66,8 +66,8 @@ A finding must pass all of these:
 5. It comes from the work and its stated intent, not from outside knowledge the maker can't check.
    For a visual piece, `ethos.md` and `craft.md` are part of its stated standard.
 
-Too much counts: something to cut (a caption narrating the motion, a second visual, everything lit,
-motion past about 6 s) is a finding like anything wrong, when it fails a test in `craft.md`.
+Too much counts: something to cut (a caption narrating the motion, a second visual, everything lit) is
+a finding when it fails a test in `craft.md`. A taste preference is never a finding.
 
 A concern that rests on an assumption the work doesn't make goes under Questions, not Findings.
 

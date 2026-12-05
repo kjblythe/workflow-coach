@@ -1,39 +1,33 @@
 /* craft.js: the deck's craft warnings, measured on the deck itself in a real browser (craft.html).
 
    It plays every beat of every slide, the way a press plays it, and reads what moves from the
-   browser's own list of animations; then it shows each slide at its print beat and counts its words.
-   It counts meanings, not pixels: a slide of 300 dots with one lit subset is one visual, not 300
-   things, so nothing here counts marks or colours.
+   browser's own list of animations. It counts meanings, not pixels: a slide of 300 dots with one lit
+   subset is one visual, not 300 things, so nothing here counts marks or colours.
 
-   words     a slide carries more than WORDS words at its print beat (every visible word: headline,
-             labels, numbers, source lines, and the words its live pieces and videos report)
-   motion    a slide's motion, every press added up (each press: from the press to the last thing
-             settling, the move between slides included), runs past MOTION_MS; or something loops
    captions  a sentence arrives after the slide's first marks have started moving: a caption
              narrating the motion. A sentence is five or more words ending in . ! or ?, or twelve or
              more words however it ends. A short label arriving with its own mark is not one, and
              nothing inside .source (a source line) ever is. A mark is anything that moves and holds
              no words: a shape, a bar, a block
+   loops     something on a slide never stops moving: motion lands, then rests
    scale     (a FAIL, not a warning) a mark with data-value is drawn longer or shorter than its number
              on its chart's scale, or sits outside any data-scale (README, Drawn to scale)
    A live piece or a video moves inside itself, out of this page's sight, so it reports itself
    (README, "A live piece"). A piece's piece:ready message carries motion (ms per step, from the press
-   until it rests), words (each line that arrives after its marks start moving: { step, at, text }) and
-   printWords (how many words it shows at its print step); a video's length is read from the file, its
-   data-words attribute lists its words the same way, and data-print-words counts its last frame's.
-   Those count with the slide's own. Whatever a piece or video doesn't report stays not measured: a
-   NOTE line, never a PASS.
+   until it rests; Infinity, or loops: true, when something never stops) and words (each line that
+   arrives after its marks start moving: { step, at, text }); a video loops by its loop attribute, and
+   its data-words attribute lists its words the same way. Those count with the slide's own. Whatever a
+   piece or video doesn't report stays not measured: a NOTE line, never a PASS.
+
+   Nothing here limits a slide's words or how long its motion runs: those are judgement, not defects.
+   The MEASURED line, shown in craft.html, gives each slide's motion time as information only.
 
    craft.html?film=3.2 measures nothing: it plays slide 3's beat 2 for run.py --film to shoot.
 
    These are warnings: they print WARN and never fail the run. A deck can break one on purpose when
-   its owner says so (their answer logged); most of the time a warning means something to cut.
-   run.py --prove plants a fault for each one. The thresholds pass the densest slide the plugin's owner approved (a summary of four
-   small counted visuals: 124 words, 5.6 s of motion, no captions). */
+   its owner says so (their answer logged). run.py --prove plants a fault for each one. */
 (function () {
   'use strict';
-  const WORDS = 130;
-  const MOTION_MS = 6000;
   const out = [];
   const say = (l) => out.push(l);
 
@@ -64,16 +58,20 @@
   const VIDEOS = 'video[data-play-at], video[autoplay], video[controls]';
   /* what a slide's live pieces and videos add to beat b (1-based): { motion, loops, words, unmeasured } */
   function inner(sec, s, b) {
-    const add = { motion: 0, loops: false, words: [], motionUnknown: [], wordsUnknown: [] };
+    const add = { motion: 0, loops: false, words: [], loopsUnknown: [], wordsUnknown: [] };
     sec.querySelectorAll('iframe[data-src]').forEach((f) => {
       const d = reports.get(f.contentWindow);
       const what = 'a live piece (' + f.dataset.src.slice(0, 40) + ')';
-      if (!d) { add.motionUnknown.push(what + ' that never said it was ready'); add.wordsUnknown.push(what + ' that never said it was ready'); return; }
+      if (!d) { add.loopsUnknown.push(what + ' that never said it was ready'); add.wordsUnknown.push(what + ' that never said it was ready'); return; }
       let m = d.motion;
       if (isMs(m) && (d.steps === 1 || d.steps === undefined)) m = [m];
-      if (d.loops === true || (Array.isArray(m) && m.some((x) => x === Infinity))) add.loops = true;
-      else if (Array.isArray(m) && m.every(isMs)) add.motion = Math.max(add.motion, m[b - 1] || 0);
-      else add.motionUnknown.push(what + (m === undefined ? ' that reports no motion length' : ' whose motion report can\'t be read'));
+      const readable = Array.isArray(m) && m.every(isMs);
+      if (d.loops === true || (readable && m.some((x) => x === Infinity))) add.loops = true;
+      else if (readable) add.motion = Math.max(add.motion, m[b - 1] || 0);
+      /* whether it loops is known from loops: true or false, or from a motion report that can be read */
+      if (d.loops !== true && d.loops !== false && !readable) {
+        add.loopsUnknown.push(what + (m === undefined ? ' that reports neither its motion nor whether it loops' : ' whose motion report can\'t be read'));
+      }
       const w = wordList(d.words, false);
       if (w) w.filter((x) => x.step === b).forEach((x) => add.words.push(x));
       else add.wordsUnknown.push(what + (d.words === undefined ? ' that reports no words' : ' whose words report can\'t be read'));
@@ -83,12 +81,8 @@
       const where = v.getAttribute('src') || (v.querySelector('source[src]') || { getAttribute: () => 'no src' }).getAttribute('src');
       const what = 'a video (' + where.slice(0, 40) + ')';
       const byHand = !v.hasAttribute('data-play-at') && !v.autoplay;   // its controls play it, at no beat
-      if (byHand && b === 1) add.motionUnknown.push(what + ' played by hand');
-      else if (!byHand && k === b) {
-        if (v.loop) add.loops = true;
-        else if (isFinite(v.duration) && v.duration >= 0) add.motion = Math.max(add.motion, v.duration * 1000);
-        else add.motionUnknown.push(what + ' whose length couldn\'t be read');
-      }
+      if (v.loop && (byHand ? b === 1 : k === b)) add.loops = true;
+      else if (!byHand && k === b && isFinite(v.duration) && v.duration >= 0) add.motion = Math.max(add.motion, v.duration * 1000);
       if (b !== 1) return;          // a video's words are judged once, with its own beat
       let w = null;
       try { w = wordList(JSON.parse(v.dataset.words), true); } catch (e) { w = null; }
@@ -96,41 +90,6 @@
       else add.wordsUnknown.push(what + (v.dataset.words === undefined ? ' with no data-words' : ' whose data-words can\'t be read'));
     });
     return add;
-  }
-
-  /* the words a slide's live pieces and videos show at its print beat, from their own reports:
-     { count, unknown } (what reported nothing, or something that can't be read) */
-  const isCount = (x) => Number.isInteger(x) && x >= 0;
-  function innerWords(sec) {
-    const out = { count: 0, unknown: [] };
-    sec.querySelectorAll('iframe[data-src]').forEach((f) => {
-      const d = reports.get(f.contentWindow);
-      const what = 'a live piece (' + f.dataset.src.slice(0, 40) + ')';
-      if (!d) out.unknown.push(what + ' that never said it was ready');
-      else if (isCount(d.printWords)) out.count += d.printWords;
-      else out.unknown.push(what + (d.printWords === undefined ? ' that reports no printWords' : ' whose printWords can\'t be read'));
-    });
-    sec.querySelectorAll('video').forEach((v) => {
-      const where = v.getAttribute('src') || (v.querySelector('source[src]') || { getAttribute: () => 'no src' }).getAttribute('src');
-      const what = 'a video (' + where.slice(0, 40) + ')';
-      const n = v.dataset.printWords;
-      if (n !== undefined && /^\s*\d+\s*$/.test(n)) out.count += parseInt(n, 10);
-      else out.unknown.push(what + (n === undefined ? ' with no data-print-words' : ' whose data-print-words can\'t be read'));
-    });
-    return out;
-  }
-
-  /* the visible words of the slide on screen: text whose element is drawn (not hidden, not see-through) */
-  function visibleWords(sec) {
-    const walk = document.createTreeWalker(sec, NodeFilter.SHOW_TEXT);
-    let n = 0;
-    for (let t = walk.nextNode(); t; t = walk.nextNode()) {
-      const el = t.parentElement;
-      if (!el || el.closest('[aria-hidden="true"], script, style')) continue;
-      if (el.checkVisibility && !el.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
-      n += words(t.textContent).length;
-    }
-    return n;
   }
 
   /* drawn to scale: each mark that shows a number by its length carries data-value, and the marks of
@@ -215,7 +174,7 @@
       let firstMark = Infinity;    // when its first mark started moving, on that clock
       const captions = [];
       let loops = false;
-      const motionUnknown = new Set(), wordsUnknown = new Set();
+      const loopsUnknown = new Set(), wordsUnknown = new Set();
       const videoWords = [];       // a video's words wait for its beat's place on the slide's clock
       for (let b = 1; b <= n; b++) {
         deck.go(i + 1, b, 'play');
@@ -247,7 +206,7 @@
         const add = inner(sec, s, b);
         if (add.loops) loops = true;
         beatEnd = Math.max(beatEnd, add.motion);
-        add.motionUnknown.forEach((x) => motionUnknown.add(x));
+        add.loopsUnknown.forEach((x) => loopsUnknown.add(x));
         add.wordsUnknown.forEach((x) => wordsUnknown.add(x));
         add.words.forEach((x) => (x.step === b ? (isSentence(x.text) && captions.push(`beat ${b}, "${x.text.trim().replace(/\s+/g, ' ').slice(0, 60)}"`)) : videoWords.push(x)));
         clock += beatEnd;
@@ -256,42 +215,19 @@
       }
       deck.go(i + 1, n, 'rest');
       const scale = drawnToScale(sec);
-      deck.go(i + 1, Math.min(n, Math.max(1, s.printBeat || n)), 'rest');
       /* a video's words on a beat other than its own: judged by the beat the video plays at */
       videoWords.forEach((x) => { if (isSentence(x.text)) captions.push(`beat ${x.step}, "${x.text.trim().replace(/\s+/g, ' ').slice(0, 60)}"`); });
-      const inside = innerWords(sec);
-      rows.push({ s, i, words: visibleWords(sec) + inside.count, countUnknown: inside.unknown, motion: Math.round(clock), loops, captions,
-        motionUnknown: [...motionUnknown], wordsUnknown: [...wordsUnknown], scale });
+      rows.push({ s, i, motion: Math.round(clock), loops, captions,
+        loopsUnknown: [...loopsUnknown], wordsUnknown: [...wordsUnknown], scale });
     });
     deck.go(1, 1, 'rest');
 
-    /* ---- words ---- */
-    /* a slide whose piece or video doesn't report its words is not measured: it can warn (the words
-       around it already run long) but never pass */
-    const wordy = rows.filter((r) => r.words > WORDS);
-    wordy.forEach((r) => say(`WARN words: ${name(r.s, r.i)} carries ${r.countUnknown.length ? 'at least ' : ''}${r.words} words at its print beat, over ${WORDS}; cut it to its one claim and the labels its marks need`));
-    const counted = rows.filter((r) => !r.countUnknown.length);
-    if (!wordy.length && counted.length) {
-      const top = counted.reduce((a, r) => (r.words > a.words ? r : a));
-      const of = counted.length < rows.length ? `every slide measured (${counted.length} of ${rows.length}) carries` : 'every slide carries';
-      say(`PASS words: ${of} ${WORDS} words or fewer (most: ${top.words}, ${name(top.s, top.i)})`);
-    }
-    rows.filter((r) => r.countUnknown.length).forEach((r) => say(`NOTE words: ${name(r.s, r.i)} is not measured: it has ${r.countUnknown.join(' and ')}, so only the words around it are counted (README, A live piece)`));
-
-    /* ---- motion ---- */
-    /* a slide whose piece or video doesn't report is not measured: it can warn (what is seen already
-       runs long) but never pass */
-    const long = rows.filter((r) => r.motion > MOTION_MS || r.loops);
-    long.forEach((r) => say(r.loops
-      ? `WARN motion: ${name(r.s, r.i)} has something that never stops moving; motion lands, then rests`
-      : `WARN motion: ${name(r.s, r.i)} moves for ${r.motionUnknown.length ? 'at least ' : ''}${(r.motion / 1000).toFixed(1)} s, its presses added up, past about ${MOTION_MS / 1000} s; cut a step, don't speed the rest up`));
-    const timed = rows.filter((r) => !r.motionUnknown.length);
-    if (!long.length && timed.length) {
-      const top = timed.reduce((a, r) => (r.motion > a.motion ? r : a));
-      const of = timed.length < rows.length ? `the motion of every slide measured (${timed.length} of ${rows.length})` : 'every slide\'s motion';
-      say(`PASS motion: ${of} ends within ${MOTION_MS / 1000} s, its presses added up (longest: ${(top.motion / 1000).toFixed(1)} s, ${name(top.s, top.i)})`);
-    }
-    rows.filter((r) => r.motionUnknown.length).forEach((r) => say(`NOTE motion: ${name(r.s, r.i)} is not measured: it has ${r.motionUnknown.join(' and ')}, so only the slide around it is timed (README, A live piece)`));
+    /* ---- loops: a slide whose piece doesn't say whether it loops is not measured: it can warn, never pass ---- */
+    const loopy = rows.filter((r) => r.loops);
+    loopy.forEach((r) => say(`WARN loops: ${name(r.s, r.i)} has something that never stops moving; motion lands, then rests`));
+    const known = rows.filter((r) => !r.loopsUnknown.length);
+    if (!loopy.length && known.length) say(`PASS loops: nothing keeps moving once it lands${known.length < rows.length ? ` (${known.length} of ${rows.length} slides measured)` : ''}`);
+    rows.filter((r) => r.loopsUnknown.length && !r.loops).forEach((r) => say(`NOTE loops: ${name(r.s, r.i)} is not measured: it has ${r.loopsUnknown.join(' and ')} (README, A live piece)`));
 
     /* ---- captions ---- */
     const told = rows.filter((r) => r.captions.length);
@@ -313,7 +249,8 @@
         : 'NOTE scale: no mark carries data-value, so no drawn length was held against its number; give one to each bar, column or block whose length shows a number (README, Drawn to scale)');
     }
 
-    say('MEASURED: ' + rows.map((r) => `${r.i + 1}=${r.countUnknown.length ? '?' : ''}${r.words}w/${r.motionUnknown.length ? '?' : ''}${r.motion}ms/${r.wordsUnknown.length ? '?' : ''}${r.captions.length}c`).join(' '));
+    /* information only, never judged: each slide's motion, its presses added up, and its captions */
+    say('MEASURED: ' + rows.map((r) => `${r.i + 1}=${r.motion}ms${r.loops ? '+loop' : ''}/${r.wordsUnknown.length ? '?' : ''}${r.captions.length}c`).join(' '));
     finish();
   }
 

@@ -10,7 +10,8 @@ dashboard, a survey report, a document. It describes how good work is made, neve
   alike. If you notice yourself reaching for a look you have used before, stop and ask.
 - **The user's references come first.** See "References and directions" below.
 - **`craft.md` is the short test** an edited piece passes: six tests the maker applies before each
-  design and build gate and the reviewer applies at it.
+  design and build gate and the reviewer applies at it, each failing only on a real defect, never on
+  taste.
 
 A **unit** below means the medium's natural step: a slide or beat in a deck, a section or screen on a
 site, a scene in a video, a panel on a dashboard, a page of a report.
@@ -29,16 +30,15 @@ Each principle ends with the check that proves it.
    makes the point; if the first and last frames would mean the same thing, the unit needs a different
    visual or none. For a static one, state its point from a single glance.
 3. **The real thing, never a prop.** Show the idea with the real thing, its look set by the picked
-   direction: counted marks where there is data (a dot is one person; a bar's length is the count), and
-   the real artefact where there isn't (the actual screen, prompt, letter or backlog, recreated whole).
-   Never a pictogram or clip-art prop standing for a noun from the script, never a drawn object, person
-   or scene unless the user supplies the image, and never a metaphor (ripples, a river, a journey) as a
-   stand-in for the data. Check: for each object in the unit, say what it is, a count of something real
-   or the real artefact itself; one that only depicts a noun goes.
+   direction: marks that stand for something real where there is data (a dot is one person; a bar's
+   length is the count), and the real artefact where there isn't (the actual screen, prompt, letter or
+   backlog, recreated whole). Never a pictogram or clip-art prop standing for a noun from the script,
+   never a drawn object, person or scene unless the user supplies the image, and never a metaphor
+   (ripples, a river, a journey) as a stand-in for the data. Check: for each object in the unit, say what
+   real thing it stands for or is; one that only depicts a noun goes.
 4. **One large object.** Each unit has one dominant object the eye lands on, large enough to read from
    the back of the room or at arm's length on a phone. Check: name the object; if you name two, or it is
-   too small to read at the smallest size in scope, recompose. A summary unit is the one exception: a
-   few small counted visuals side by side, one line each (`craft.md`).
+   too small to read at the smallest size in scope, recompose.
 5. **Change in place.** Show change by transforming the object that is already there (it folds, fills,
    splits, re-sorts), not by flying new objects in. Check: everything that appears mid-unit grows out of,
    or replaces, something already on screen.
@@ -47,20 +47,13 @@ Each principle ends with the check that proves it.
    out of the accent, and a unit with nothing to single out has nothing accented. Check: for each
    accented element, say what the accent means there; if you can't, or the answer differs from the rest
    of the piece, remove it.
-7. **Depth is material, not gradient.** Where the picked direction gives the unit's object depth, it
-   is real material: thickness, a rim of light, a shadow it casts, light that acts on it. A gradient or
-   glow on a flat shape is not depth; it reads as clip art. Depth goes on the object the claim is about,
-   never on every card and panel by habit, and the ground around it stays quiet (`craft.md`, tests 3 and
-   6). Check: name what each shadow, glow and gradient belongs to, and cut any that belongs to nothing;
-   at 2x zoom, edges, shadows and gradients show no banding, jaggies, hard halos or glow that reads as a
-   drop shadow.
+7. **Depth and light are part of the craft.** Where the medium has a surface, design its depth and
+   light on purpose, such as layering and soft shadows, in the form the picked direction calls for. A
+   flat look is a choice the direction makes, never a default. Check: at 2x zoom, edges, shadows and
+   gradients show no banding, jaggies, hard halos or glow that reads as a drop shadow.
 8. **Motion that lands.**
    - Hold after each act long enough for the viewer to read what just happened before the next move
-     starts. A quick cascade of one kind of change (the same meaning lighting in turn, as three
-     highlights do, even across several small visuals; a row of dots arriving) is one act, held at its
-     end; distinct kinds of change each get their own hold.
-   - A unit's motion, all its presses added up, ends within about 6 seconds: the marks build, one thing
-     lands, and the unit rests.
+     starts.
    - When a sequence runs long, cut a scene. Never speed everything up to fit.
    - Nothing narrates the motion: no caption arrives after a step to say what just happened. The marks
      show it; words name and claim.
@@ -80,9 +73,8 @@ Each principle ends with the check that proves it.
     "Illustrative" only where a viewer could mistake it for real data. Check: read each line aloud; cut
     any you couldn't defend with the source open.
 11. **The approved design is the floor.** "Matches the approved board or film" is where the build starts,
-    not where it ends. Raise its finish past it: sharper type, cleaner spacing, truer counts, and depth
-    and motion where the direction uses them. Better is often less: cutting what serves no test in
-    `craft.md` raises the work as much as any added detail. Check: put the approved design beside the build at the same size and moment; the build must
+    not where it ends. Raise polish and detail past it, and depth and motion where the direction uses them.
+    Better is not only more: sharper type and cleaner spacing count as much as added detail. Check: put the approved design beside the build at the same size and moment; the build must
     be clearly better, not equal.
 12. **Works at every size and state in scope.** Decide the scope first (which devices, which windows).
     Then look at the smallest and largest size in scope. Big, responsive or animated work adds a live
@@ -122,8 +114,8 @@ doesn't apply to the format; a survey has no motion, for example.
    Your reading, offered first, replaces theirs.
 3. Record dislikes; they settle more than any rationale.
 4. With no references, ask contrast questions about how the subject could be shown, as multiple choice
-   with a middle option, each option something you can make at full finish: layout, type, motion,
-   counted data and real artefacts recreated, never a drawing of a thing, a person or a scene, and never a trope label. Never ask an open design question
+   with a middle option, each option something you can make at full finish: layout, type, motion, data
+   and real artefacts recreated, never a drawing of a thing, a person or a scene, and never a trope label. Never ask an open design question
    twice: the second time, give options.
 
 **Proposing directions.**

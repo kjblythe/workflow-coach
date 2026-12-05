@@ -12,11 +12,11 @@ the deck's print view to a PDF and fails unless it has exactly one page per slid
 such as a hidden notice fixed to the window, adds a blank page). Set CHROME=/path/to/browser if none is
 found.
 
-Then the craft warnings (craft.js, in checks/craft.html, which plays the real deck): words per slide,
-motion per slide with its presses added up, and captions narrating the motion. They print WARN and
-never fail the run; a measuring page that couldn't run prints FAIL craft, so "nothing found" and "not
-measured" never look the same. One more runs there and does fail: scale, a mark carrying data-value drawn
-longer or shorter than its number on its chart's scale (README, Drawn to scale).
+Then the craft warnings (craft.js, in checks/craft.html, which plays the real deck): captions narrating
+the motion, and something that never stops moving. They print WARN and never fail the run; a measuring
+page that couldn't run prints FAIL craft, so "nothing found" and "not measured" never look the same.
+One more runs there and does fail: scale, a mark carrying data-value drawn longer or shorter than its
+number on its chart's scale (README, Drawn to scale).
 
     python3 checks/run.py --film 3.2   film slide 3's beat 2 as a strip of frames, about every half
                                        second from the press until it rests, into checks/film/
@@ -77,12 +77,7 @@ FAULTS = [
     ("print", "a hidden notice fixed to the window, left in print, adding a page",
      "DECK.slides[0].css = (DECK.slides[0].css || '') + ' @media print { .toast { display: block !important; } }';"),
     # the craft warnings (craft.js): caught means a WARN line for that warning
-    ("words", "a slide carrying 200 words",
-     "DECK.slides[0].html += '<p>' + 'word '.repeat(200) + '</p>';"),
-    ("motion", "an entrance that takes 7 s",
-     "DECK.slides[0].html += '<i class=\"planted-slow\" data-in=\"fade\"></i>';"
-     " DECK.slides[0].css = (DECK.slides[0].css || '') + ' .planted-slow.enter { animation-duration: 7000ms !important; }';"),
-    ("motion", "something that never stops moving",
+    ("loops", "something that never stops moving",
      "DECK.slides[0].html += '<i class=\"planted-loop\"></i>';"
      " DECK.slides[0].css = (DECK.slides[0].css || '') + ' @keyframes planted-spin { to { rotate: 1turn; } } .planted-loop { display: block; width: 4px; height: 4px; animation: planted-spin 1s linear infinite; }';"),
     ("captions", "a sentence arriving after a mark, saying what it did",
@@ -90,14 +85,12 @@ FAULTS = [
      "<p>The mark has just arrived, and this line says so.</p></div>';"),
     # a live piece reports what the deck can't see inside it (README, "A live piece"); its own report
     # counts with the slide's, and a piece that reports nothing leaves its slide not measured
-    ("words", "a live piece that shows 200 words at its print step",
-     PIECE + "planted({ type: 'piece:ready', steps: 1, motion: [0], words: [], printWords: 200 });"),
-    ("motion", "a live piece that reports 7 s of motion",
-     PIECE + "planted({ type: 'piece:ready', steps: 1, motion: [7000], words: [], printWords: 0 });"),
+    ("loops", "a live piece that reports something never stops",
+     PIECE + "planted({ type: 'piece:ready', steps: 1, motion: [1200], loops: true, words: [] });"),
     ("captions", "a live piece whose sentence arrives after its marks move",
-     PIECE + "planted({ type: 'piece:ready', steps: 1, motion: [1200], printWords: 6, words: [{ step: 1, at: 900, "
+     PIECE + "planted({ type: 'piece:ready', steps: 1, motion: [1200], words: [{ step: 1, at: 900, "
      "text: 'The light stops at the break.' }] });"),
-    ("not measured", "a live piece that reports no motion, words or word count",
+    ("not measured", "a live piece that reports neither its motion nor its words",
      PIECE + "planted({ type: 'piece:ready', steps: 1 });"),
     # drawn to scale (craft.js): a FAIL, since a mark that contradicts its number misleads
     ("scale", "a bar drawn shorter than the smaller number beside it",
@@ -114,7 +107,7 @@ FAULTS = [
     ("craft", "a measuring page with no deck to measure",
      "window.DECK = { title: 'x', slides: [] };"),
 ]
-WARNINGS = {"words", "motion", "captions"}
+WARNINGS = {"loops", "captions"}
 
 # A font from outside the folder: a font service, an @import of an outside address, or an @font-face
 # whose source is an outside address.
@@ -350,7 +343,7 @@ def prove():
             with open(copy / "slides.js", "a") as fh:
                 fh.write("\n/* planted fault */\n" + js + "\n")
             ok, lines = run(copy)
-            if check == "not measured":   # all three NOTE lines, and no PASS that covers the slide
+            if check == "not measured":   # a NOTE line for each warning, and no PASS that covers the slide
                 caught = (all(any(l.startswith(f"NOTE {w}: slide 1 ") for l in lines) for w in WARNINGS)
                           and not any(l.startswith(tuple(f"PASS {w}:" for w in WARNINGS)) and "measured" not in l
                                       for l in lines))
