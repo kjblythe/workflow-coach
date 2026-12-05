@@ -435,8 +435,12 @@ with tempfile.TemporaryDirectory() as home:
     for name, env, want in cases + [('with neither', {'HOME': str(empty)}, INSTALLED)]:
         if not lookup:
             break
-        got = subprocess.run(['bash', '-c', lookup.group(1) + 'printf %s "$C"'], capture_output=True, text=True,
-                             env={**base, **env, 'USERPROFILE': env['HOME']}).stdout
+        try:
+            got = subprocess.run(['bash', '-c', lookup.group(1) + 'printf %s "$C"'], capture_output=True, text=True,
+                                 env={**base, **env, 'USERPROFILE': env['HOME']}).stdout
+        except OSError as e:
+            problem(f'browser choice: bash could not run browser-safety.md\'s lookup ({e})')
+            break
         counts['browser lookups'] += 1
         if got != want:
             problem(f'browser choice: browser-safety.md, {name}, picks "{got}", not "{want}"')
