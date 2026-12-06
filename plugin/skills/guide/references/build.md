@@ -42,6 +42,8 @@ went; don't spend it again here on process.
 - **Everything else is checked by eye in a render:** the print fits, nothing clips, the motion ends where
   the still page does. Look, fix, move on.
 - A check that flags something wrongly is fixed in the check, never dodged by changing the work.
+- **A failing check is said, never dropped.** One you can't fix goes to the user and into the reviewer's
+  input as a failure, with what it found; never "every check passes" or "not checked" while it stands.
 
 ## Snapshots
 
