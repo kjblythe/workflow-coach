@@ -89,7 +89,6 @@ const fail = (c, m) => { failed.add(c); lines.push(`FAIL ${c}: ${m}`); };
 const children = [];
 const temps = [];                       // every temporary folder this run makes, removed however it ends
 const tempDir = (prefix) => { const d = mkdtempSync(join(tmpdir(), prefix)); temps.push(d); return d; };
-const profile = tempDir('deck-two-');
 /* Stops a process this script started and everything it started, and nothing else: on a Mac or Linux its
    own process group; Windows has none to signal, so taskkill stops the tree under that one process id */
 function stop(p) {
@@ -188,6 +187,37 @@ const chip = (win) => ev(win, "(document.querySelector('.pv .chip') || { textCon
 const at = (s) => `${s.i + 1}.${s.b}`;
 async function settle(ms = 250) { await sleep(ms); }
 
+/* Starts the browser on a fresh profile and returns the address of its DevTools socket. A first start on a
+   cold machine can take well over 10 s (seen on Windows runners), so each try waits up to 30 s, and a browser
+   that exits or never answers is stopped and started once more; two misses are a real failure, with why. */
+async function startBrowser(exe) {
+  const misses = [];
+  for (let tryNo = 1; tryNo <= 2; tryNo++) {
+    const profile = tempDir('deck-two-');
+    const browser = spawn(exe, ['--headless=new', '--no-first-run', '--no-default-browser-check',
+      '--user-data-dir=' + profile, '--remote-debugging-port=0', '--window-size=1280,800',
+      '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding',
+      '--disable-background-timer-throttling', '--block-new-web-contents=false', 'about:blank'],
+    { stdio: 'ignore', detached: !WINDOWS, windowsHide: true });   // its own process group, to stop it whole
+    children.push(browser);
+    let spawnError = null;
+    browser.once('error', (e) => { spawnError = e; });
+    for (let k = 0; k < 300; k++) {
+      let text = '';
+      try { text = readFileSync(join(profile, 'DevToolsActivePort'), 'utf8'); } catch (e) { /* not there yet, or still being written (EBUSY on Windows) */ }
+      const [p, path] = text.trim().split(/\r?\n/);
+      if (/^\d+$/.test(p || '') && /^\/devtools\/browser\/[0-9a-f-]{36}$/.test(path || '')) return { wsUrl: `ws://127.0.0.1:${p}${path}` };   // whole, not half-written
+      if (spawnError || browser.exitCode !== null || browser.signalCode !== null) break;
+      await sleep(100);
+    }
+    misses.push(spawnError ? `could not run it: ${spawnError.message}`
+      : browser.exitCode !== null || browser.signalCode !== null ? `it exited (${browser.exitCode ?? browser.signalCode})`
+        : 'no answer within 30 s');
+    stop(browser);
+  }
+  return { why: misses.map((m, i) => `try ${i + 1}: ${m}`).join('; ') };
+}
+
 async function main() {
   const exe = findBrowser();
   if (!exe) { fail('run', 'no Chrome, Edge or Chromium found; set CHROME=/path/to/browser'); return report(); }
@@ -199,23 +229,8 @@ async function main() {
   });
   await new Promise((r, j) => { server.once('error', j); server.listen(0, '127.0.0.1', r); });
   const port = server.address().port;
-  const browser = spawn(exe, ['--headless=new', '--no-first-run', '--no-default-browser-check',
-    '--user-data-dir=' + profile, '--remote-debugging-port=0', '--window-size=1280,800',
-    '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding',
-    '--disable-background-timer-throttling', '--block-new-web-contents=false', 'about:blank'],
-  { stdio: 'ignore', detached: !WINDOWS, windowsHide: true });   // its own process group, to stop it whole
-  children.push(browser);
-
-  let wsUrl = '';
-  for (let k = 0; k < 100 && !wsUrl; k++) {
-    const f = join(profile, 'DevToolsActivePort');
-    let text = '';
-    try { text = readFileSync(f, 'utf8'); } catch (e) { /* not there yet, or still being written (EBUSY on Windows) */ }
-    const [p, path] = text.trim().split(/\r?\n/);
-    if (/^\d+$/.test(p || '') && /^\/devtools\/browser\/[0-9a-f-]{36}$/.test(path || '')) wsUrl = `ws://127.0.0.1:${p}${path}`;   // whole, not half-written
-    if (!wsUrl) await sleep(100);
-  }
-  if (!wsUrl) { fail('run', 'the browser did not start'); return report(); }
+  const { wsUrl, why } = await startBrowser(exe);
+  if (!wsUrl) { fail('run', `the browser did not start (${why})`); return report(); }
   ws = new WebSocket(wsUrl);
   await new Promise((r, j) => { ws.onopen = r; ws.onerror = j; });
   ws.onmessage = (m) => {
