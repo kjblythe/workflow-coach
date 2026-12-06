@@ -9,8 +9,8 @@ The checks themselves live in checks.js and run against slides.js in a real brow
 the slides exactly as the deck builds them. Two run here instead: fonts reads the files, and fails when
 a font is loaded from outside the deck's folder, since the deck must run with no network; print prints
 the deck's print view to a PDF and fails unless it has exactly one page per slide (a stray element,
-such as a hidden notice fixed to the window, adds a blank page). Set CHROME=/path/to/browser if none is
-found.
+such as a hidden notice fixed to the window, adds a blank page). The browser is CHROME=/path/to/browser
+when set, then Playwright's headless shell, then an installed Chrome, Edge or Chromium.
 
 Then the craft warnings (craft.js, in checks/craft.html, which plays the real deck): captions narrating
 the motion, and something that never stops moving. They print WARN and never fail the run; a measuring
@@ -166,10 +166,27 @@ def print_pages(deck_dir, slides):
 
 
 
+def headless_shell():
+    """Playwright's headless shell, when it's installed: unlike the installed Chrome, it never shows in the Dock."""
+    roots = [os.environ.get("PLAYWRIGHT_BROWSERS_PATH"), os.path.expanduser("~/Library/Caches/ms-playwright"),
+             os.path.expanduser("~/.cache/ms-playwright")]
+    if os.environ.get("LOCALAPPDATA"):
+        roots.append(os.path.join(os.environ["LOCALAPPDATA"], "ms-playwright"))
+    for root in filter(None, roots):
+        found = sorted(p for p in Path(root).glob("chromium_headless_shell-*/*/chrome-headless-shell*")
+                       if p.name in ("chrome-headless-shell", "chrome-headless-shell.exe") and p.is_file())
+        if found:
+            return str(found[-1])
+    return None
+
+
 def browser():
     env = os.environ.get("CHROME")
     if env and Path(env).exists():
         return env
+    shell = headless_shell()
+    if shell:
+        return shell
     for p in BROWSERS:
         if Path(p).exists():
             return p

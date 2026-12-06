@@ -20,7 +20,8 @@ against the Artifact rules. Standard library only; the user's own files are only
         (files, and base64 images, PDFs and downloads in a page) can't be searched: with a --term, it fails until --images-seen says each
         one was looked at; fonts don't count. A data file (or data written into a script: records, a table of rows
         or CSV text) with one row per person fails.
-        The phone check renders the page 375 pixels wide in headless Chrome, Edge or Chromium (CHROME=/path wins);
+        The phone check renders the page 375 pixels wide in headless Chrome, Edge or Chromium (CHROME=/path wins, then
+        Playwright's headless shell);
         --no-phone for a page made only for paper. Exit 1 on any FAIL.
     python3 -I prepare_copy.py link <copy folder> <artifact link>
         Writes the page's own Artifact link into the copy's main page, as <meta name="artifact-link">, for a
@@ -29,7 +30,7 @@ against the Artifact rules. Standard library only; the user's own files are only
         publish, and before every publish after that (make starts the copy afresh); then publish to that link.
     python3 -I prepare_copy.py prove
         Plants each fault in a scratch page and confirms its check fails (and a clean page passes)."""
-import base64, html, io, json, os, re, shutil, subprocess, sys, tempfile, traceback
+import base64, glob, html, io, json, os, re, shutil, subprocess, sys, tempfile, traceback
 
 MARK = '.publish-copy'   # written into every copy folder (JSON: the main page, code-built paths, extra files)
 SKIP_DIRS = {'.git', 'node_modules', '__pycache__', '.publish-copy'}
@@ -60,7 +61,8 @@ HOSTED_CLASSES = ['toast', 'toast-link', 'toast-copy', 'toast-close', 'controls'
 PRINT_RULES = re.compile(r'@media[^{]*\bprint\b[^{]*\{(?:[^{}]|\{[^{}]*\})*\}|@page\b[^{]*\{[^}]*\}', re.I)
 PAPER = re.compile(r'(?<![\w-])(?:min-|max-)?width\s*:\s*'
                    r'(?:(?:1[5-9]\d|[2-4]\d\d)(?:\.\d+)?mm|(?:1[5-9]|[2-4]\d)(?:\.\d+)?cm|(?:[6-9]|1[0-7])(?:\.\d+)?in|79[345]px|816px)', re.I)
-# Where the phone check looks for a browser, as the deck's checks/run.py does; CHROME=/path/to/browser wins.
+# Where the phone check looks for a browser, as the deck's checks/run.py does: CHROME=/path/to/browser, then
+# Playwright's headless shell (headless_shell), then these.
 BROWSERS = ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
             '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',
             '/Applications/Chromium.app/Contents/MacOS/Chromium',
@@ -860,11 +862,28 @@ def link(folder, url):
     return 0
 
 
+def headless_shell():
+    """Playwright's headless shell, when it's installed: unlike the installed Chrome, it never shows in the Dock."""
+    roots = [os.environ.get('PLAYWRIGHT_BROWSERS_PATH'), os.path.expanduser('~/Library/Caches/ms-playwright'),
+             os.path.expanduser('~/.cache/ms-playwright')]
+    if os.environ.get('LOCALAPPDATA'):
+        roots.append(os.path.join(os.environ['LOCALAPPDATA'], 'ms-playwright'))
+    for root in filter(None, roots):
+        found = sorted(p for p in glob.glob(os.path.join(root, 'chromium_headless_shell-*', '*', 'chrome-headless-shell*'))
+                       if os.path.basename(p) in ('chrome-headless-shell', 'chrome-headless-shell.exe') and os.path.isfile(p))
+        if found:
+            return found[-1]
+    return None
+
+
 def browser():
     """The browser the phone check runs, or None when none is found."""
     env = os.environ.get('CHROME')
     if env and os.path.exists(env):
         return env
+    shell = headless_shell()
+    if shell:
+        return shell
     for p in BROWSERS:
         if os.path.exists(p):
             return p

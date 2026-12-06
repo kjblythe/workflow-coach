@@ -6,9 +6,17 @@ list of processes with `grep` on a folder name, the folder name came out empty, 
 process, and `kill -9` quit everything the user had open, Claude included. Copy this file word for word
 into every brief for a helper that renders, records or runs a server.
 
+**Pick a browser with no window.** The installed Google Chrome puts its icon in the user's Dock on every
+start, even headless. Use the `CHROME` setting, then Playwright's headless shell, and the installed
+Chrome only when neither is there:
+```bash
+C=${CHROME:-$(find "$HOME/Library/Caches/ms-playwright" "$HOME/.cache/ms-playwright" -name chrome-headless-shell -type f 2>/dev/null | sort | tail -1)}
+C=${C:-"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"}
+```
+
 **Start it so you know its id, or so it ends itself.**
 - Foreground, with a time limit, so it ends on its own:
-  `perl -e 'alarm 40; exec @ARGV' "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --user-data-dir="$P" ...`
+  `perl -e 'alarm 40; exec @ARGV' "$C" --headless=new --user-data-dir="$P" ...`
 - Or in the background, taking its id straight away: `"<program>" ... & PID=$!`
 
 **Stop it only by that id:** `kill "$PID"`. Nothing else.
