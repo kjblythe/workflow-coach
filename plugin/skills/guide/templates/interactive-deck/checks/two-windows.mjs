@@ -231,19 +231,28 @@ const chip = (win) => ev(win, "(document.querySelector('.pv .chip') || { textCon
 const at = (s) => `${s.i + 1}.${s.b}`;
 async function settle(ms = 250) { await sleep(ms); }
 
-/* Starts the browser on a fresh profile and returns the address of its DevTools socket. A first start on a
-   cold machine can take well over 10 s (seen on Windows runners), so each try waits up to 30 s, and a browser
-   that exits or never answers is stopped and started once more; two misses are a real failure, with why. */
+/* Starts the browser on a fresh profile and returns the address of its DevTools socket, or why it didn't
+   start: every way a start fails (spawn throwing at once, as Windows does for a file that isn't a program,
+   an 'error' event, an early exit, no answer) comes back the same way, so the caller can try the next one.
+   A first start on a cold machine can take well over 10 s (seen on Windows runners), so each try waits up
+   to 30 s, and a browser that exits or never answers is stopped and started once more; two misses are a
+   real failure, with why. */
 async function startBrowser(exe, extra = []) {
   const misses = [];
   for (let tryNo = 1; tryNo <= 2; tryNo++) {
     const profile = tempDir('deck-two-');
     /* --use-mock-keychain: no macOS Keychain prompt for a browser the user never opened, as Playwright starts it */
-    const browser = spawn(exe, ['--headless=new', '--no-first-run', '--no-default-browser-check', '--use-mock-keychain',
-      '--user-data-dir=' + profile, '--remote-debugging-port=0', '--window-size=1280,800',
-      '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding',
-      '--disable-background-timer-throttling', '--block-new-web-contents=false', ...extra, 'about:blank'],
-    { stdio: 'ignore', detached: !WINDOWS, windowsHide: true });   // its own process group, to stop it whole
+    let browser;
+    try {
+      browser = spawn(exe, ['--headless=new', '--no-first-run', '--no-default-browser-check', '--use-mock-keychain',
+        '--user-data-dir=' + profile, '--remote-debugging-port=0', '--window-size=1280,800',
+        '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding',
+        '--disable-background-timer-throttling', '--block-new-web-contents=false', ...extra, 'about:blank'],
+      { stdio: 'ignore', detached: !WINDOWS, windowsHide: true });   // its own process group, to stop it whole
+    } catch (e) {   // thrown at once (EFTYPE on Windows): nothing started, so nothing to stop
+      misses.push(`could not run it: ${e.message}`);
+      continue;
+    }
     children.push(browser);
     let spawnError = null;
     browser.once('error', (e) => { spawnError = e; });
