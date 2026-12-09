@@ -456,30 +456,38 @@ with tempfile.TemporaryDirectory() as home:
                 problem(f'browser choice: {label}, {name}, picks "{got}", not "{want}"')
     # The two-window check, with --which-browser, which prints its choice and starts nothing
     TWO = ROOT / 'plugin/skills/guide/templates/interactive-deck/checks/two-windows.mjs'
-    def stand_in(*parts):
+    def stand_in(*parts, whole=True):
         f = Path(home, *parts)
         f.parent.mkdir(parents=True, exist_ok=True)
         f.write_text('')
+        if whole:   # Playwright writes this into a build's folder once its download finishes
+            Path(home, *parts[:parts.index(next(p for p in parts if p.startswith('chromium-'))) + 1],
+                 'INSTALLATION_COMPLETE').write_text('')
         return str(f)
     stand_in('.cache', 'ms-playwright', 'chromium-999', 'chrome-linux64', 'chrome')
     newest = stand_in('.cache', 'ms-playwright', 'chromium-1000', 'chrome-linux64', 'chrome')
+    stand_in('.cache', 'ms-playwright', 'chromium-1001', 'chrome-linux64', 'chrome', whole=False)   # a download cut short
     mac = stand_in('mac', 'Library', 'Caches', 'ms-playwright', 'chromium-1', 'chrome-mac-arm64',
                    'Google Chrome for Testing.app', 'Contents', 'MacOS', 'Google Chrome for Testing')
     only_shell = stand_in('shell-only', '.cache', 'ms-playwright', 'chromium_headless_shell-1',
-                          'chrome-headless-shell-linux64', 'chrome-headless-shell')
-    two_cases = [("with Playwright's Chromium, two builds, and its headless shell", {'HOME': home}, newest),
+                          'chrome-headless-shell-linux64', 'chrome-headless-shell', whole=False)
+    two_cases = [("with Playwright's Chromium, two whole builds, one cut short, and its headless shell", {'HOME': home}, newest),
                  ('with CHROME set', {'HOME': home, 'CHROME': str(own)}, str(own)),
                  ('with CHROME set to a missing file', {'HOME': home, 'CHROME': str(Path(home, 'gone'))}, newest),
                  ("with Playwright's Chromium laid out as on a Mac", {'HOME': str(Path(home, 'mac'))}, mac),
                  ('with PLAYWRIGHT_BROWSERS_PATH', {'HOME': str(empty), 'PLAYWRIGHT_BROWSERS_PATH': str(Path(home, '.cache', 'ms-playwright'))}, newest)]
+    # Last, the one case that can reach a real browser: the cases before it stop the loop if the switch is ignored
     for name, env, want in two_cases + [('with only a headless shell', {'HOME': str(Path(home, 'shell-only'))}, None)]:
         try:
             got = subprocess.run(['node', str(TWO), '--which-browser'], capture_output=True, text=True, timeout=30,
                                  env={**base, **env, 'USERPROFILE': env['HOME']}).stdout
         except (OSError, subprocess.TimeoutExpired) as e:
-            problem(f'browser choice: node could not run two-windows.mjs --which-browser ({e})')
+            problem(f'browser choice: node (Node 22 or later) could not run two-windows.mjs --which-browser ({e})')
             break
         counts['browser lookups'] += 1
+        if got.startswith('Browser:'):   # the switch was ignored and the check ran (against a stand-in, which can't start)
+            problem(f'browser choice: two-windows.mjs --which-browser ran the check instead of naming the browser ({name})')
+            break
         if want is None:   # an installed browser, or none: never the headless shell, nothing from the stand-in home
             if home in got:
                 problem(f'browser choice: two-windows.mjs, {name}, picks "{got}", which it must never use')

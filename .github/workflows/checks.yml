@@ -108,7 +108,13 @@ jobs:
           node-version: "22"
       # No Playwright here: this job runs the fallback, the installed Chrome
       - name: Presenter and audience windows together, in the installed Chrome on Windows
-        run: node plugin/skills/guide/templates/interactive-deck/checks/two-windows.mjs
+        shell: bash
+        run: |
+          picked="$(node plugin/skills/guide/templates/interactive-deck/checks/two-windows.mjs --which-browser)"
+          case "$picked" in
+            *ms-playwright*) echo "two-windows.mjs picked \"$picked\", not the installed Chrome"; exit 1 ;;
+          esac
+          node plugin/skills/guide/templates/interactive-deck/checks/two-windows.mjs
 
   publish:
     name: Publish copy step
