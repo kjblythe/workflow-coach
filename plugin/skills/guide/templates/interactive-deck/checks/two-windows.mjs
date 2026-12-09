@@ -3,8 +3,8 @@
 
      node checks/two-windows.mjs
 
-   Serves the deck over http on this machine only, opens both windows in headless Chrome (or Edge),
-   drives the presenter with the keys' own functions and checks the audience follows:
+   Serves the deck over http on this machine only, opens both windows in a headless browser, drives
+   the presenter with the keys' own functions and checks the audience follows:
      start      slide 1 waits for the first press in both windows
      forward    every press, every slide, both windows on the same beat
      end        on the last beat the presenter's Next press box shows the end card, never a slide
@@ -44,42 +44,84 @@
                 audience the same way with O; with pop-ups refused nothing opens and the notice keeps
                 the link, until a presenter tab opens
    Last, cleanup: no temporary folder is left, which on Windows means no browser process outlived the stop.
-   Each prints PASS or FAIL with the reason. Needs Node 22 or later. Set CHROME=/path/to/browser if
-   none is found. The server is this script's own. The browser runs with a fresh profile in a
+   Each prints PASS or FAIL with the reason, after a line naming the browser. Needs Node 22 or later.
+   The browser is CHROME=/path/to/browser when set, then Playwright's own Chromium (Chrome for Testing,
+   which shows no Dock icon on a Mac: `npx playwright install chromium` puts it in), then an installed
+   Chrome, Edge or Chromium (the installed Chrome shows in the Dock while it runs).
+   When Playwright's Chromium is there but won't start (missing system libraries, a macOS too old for it),
+   the check says why and tries the installed browser once instead.
+     node checks/two-windows.mjs --which-browser   prints the browsers it would try, in order, one per line,
+                                                   and starts nothing
+   The server is this script's own. The browser runs with a fresh profile in a
    temporary folder and is stopped, with the processes it started, by the process id this script
    holds, never by name. Runs on a Mac, Linux and Windows. */
 import { spawn, spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { homedir, tmpdir } from 'node:os';
 import { delimiter, dirname, join, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import http from 'node:http';
 
 const DECK = join(dirname(fileURLToPath(import.meta.url)), '..');
 const WINDOWS = process.platform === 'win32';
-/* Where to look for a browser: CHROME first, then the usual places, then the PATH. Not Playwright's headless
-   shell, which checks/run.py prefers: it opens no pop-up and loads no deck framed by another site, so key P,
-   preview, hosted and linked would fail in it */
+/* Where to look for a browser: CHROME first, then Playwright's own Chromium, then the usual places, then the
+   PATH. Not Playwright's headless shell, which checks/run.py prefers: it is the old headless mode, which opens
+   no pop-up and loads no deck framed by another site, so key P, preview, hosted and linked would fail in it */
 const BROWSERS = [
-  process.env.CHROME,
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
   '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',
   '/Applications/Chromium.app/Contents/MacOS/Chromium',
   '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser',
   'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
   'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
-].filter(Boolean);
-function onPath(name) {
-  for (const dir of (process.env.PATH || '').split(delimiter).filter(Boolean)) {
-    for (const ext of WINDOWS ? ['.exe', ''] : ['']) {
-      const f = join(dir, name + ext);
-      try { if (statSync(f).isFile()) return f; } catch (e) { /* not here */ }
+];
+const isFile = (f) => { try { return statSync(f).isFile(); } catch (e) { return false; } };
+/* Playwright's own Chromium, the newest whole build first (Playwright writes INSTALLATION_COMPLETE once a
+   download finishes): Chrome for Testing, made for tests, runs in the new headless mode with no Dock icon on a
+   Mac (the installed Chrome shows one, even headless). On a Mac only Chrome for Testing: older Playwright
+   builds were a plain Chromium.app, never seen to stay out of the Dock */
+function playwrightChromium() {
+  const roots = [process.env.PLAYWRIGHT_BROWSERS_PATH, join(homedir(), 'Library', 'Caches', 'ms-playwright'),
+    join(homedir(), '.cache', 'ms-playwright'), process.env.LOCALAPPDATA && join(process.env.LOCALAPPDATA, 'ms-playwright')];
+  const inside = [['Google Chrome for Testing.app', 'Contents', 'MacOS', 'Google Chrome for Testing'], ['chrome'], ['chrome.exe']];
+  const list = (d) => { try { return readdirSync(d); } catch (e) { return []; } };
+  for (const root of roots.filter(Boolean)) {
+    const builds = list(root).filter((d) => /^chromium-\d+$/.test(d)).sort((a, b) => b.slice(9) - a.slice(9));   // chromium-1255 before chromium-999
+    for (const b of builds.filter((b) => isFile(join(root, b, 'INSTALLATION_COMPLETE')))) {
+      for (const d of list(join(root, b)).filter((d) => d.startsWith('chrome-'))) {
+        for (const f of inside) if (isFile(join(root, b, d, ...f))) return join(root, b, d, ...f);
+      }
     }
   }
   return null;
 }
-const findBrowser = () => BROWSERS.find((p) => existsSync(p))
-  || ['google-chrome', 'chromium', 'chrome', 'msedge'].map(onPath).find(Boolean);
+function onPath(name) {
+  for (const dir of (process.env.PATH || '').split(delimiter).filter(Boolean)) {
+    for (const ext of WINDOWS ? ['.exe', ''] : ['']) {
+      const f = join(dir, name + ext);
+      if (isFile(f)) return f;
+    }
+  }
+  return null;
+}
+/* The browsers to try, in order, each with a line saying which it is and why: the CHROME setting alone, as
+   it names the one to use; otherwise Playwright's Chromium, then an installed browser if that won't start */
+function findBrowsers() {
+  const env = process.env.CHROME;
+  if (env && existsSync(env)) return [{ exe: env, why: 'the CHROME setting', playwright: false }];
+  const missing = env ? `CHROME=${env} is not there, so ` : '';
+  const test = playwrightChromium();
+  const installed = BROWSERS.find((p) => existsSync(p)) || ['google-chrome', 'chromium', 'chrome', 'msedge'].map(onPath).find(Boolean);
+  return [test && { exe: test, why: `${missing}Playwright's own Chromium, made for tests: no Dock icon on a Mac`, playwright: true },
+    installed && { exe: installed, playwright: false, why: test ? 'an installed browser, as Playwright\'s Chromium did not start; on a Mac it shows in the Dock while this runs'
+      : `${missing}an installed browser, as no Playwright Chromium was found; on a Mac it shows in the Dock while this runs (npx playwright install chromium adds one made for tests)` },
+  ].filter(Boolean);
+}
+if (process.argv.includes('--which-browser')) {   // for tools/check.py and CI: the order alone, nothing started
+  const order = findBrowsers();
+  process.stdout.write(order.map((b) => b.exe).join('\n'));
+  process.exit(order.length ? 0 : 1);
+}
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const lines = [];
 const failed = new Set();
@@ -102,7 +144,9 @@ function cleanup() {
   /* a browser just stopped on Windows can hold its profile's files for a moment */
   for (const d of temps) { try { rmSync(d, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }); } catch (e) { /* held open: the others still go */ } }
 }
-for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => { cleanup(); process.exit(130); });   // Ctrl-C leaves nothing running and no folder behind
+/* Ctrl-C, a stop, or the terminal closing leaves nothing running and no folder behind: the browser runs in a
+   process group of its own, so it would outlive this script */
+for (const [sig, n] of [['SIGINT', 2], ['SIGTERM', 15], ['SIGHUP', 1]]) process.on(sig, () => { cleanup(); process.exit(128 + n); });
 const limit = setTimeout(() => { fail('run', 'did not finish within 240 s'); report(); }, 240000);
 function report() {
   clearTimeout(limit);
@@ -187,18 +231,28 @@ const chip = (win) => ev(win, "(document.querySelector('.pv .chip') || { textCon
 const at = (s) => `${s.i + 1}.${s.b}`;
 async function settle(ms = 250) { await sleep(ms); }
 
-/* Starts the browser on a fresh profile and returns the address of its DevTools socket. A first start on a
-   cold machine can take well over 10 s (seen on Windows runners), so each try waits up to 30 s, and a browser
-   that exits or never answers is stopped and started once more; two misses are a real failure, with why. */
-async function startBrowser(exe) {
+/* Starts the browser on a fresh profile and returns the address of its DevTools socket, or why it didn't
+   start: every way a start fails (spawn throwing at once, as Windows does for a file that isn't a program,
+   an 'error' event, an early exit, no answer) comes back the same way, so the caller can try the next one.
+   A first start on a cold machine can take well over 10 s (seen on Windows runners), so each try waits up
+   to 30 s, and a browser that exits or never answers is stopped and started once more; two misses are a
+   real failure, with why. */
+async function startBrowser(exe, extra = []) {
   const misses = [];
   for (let tryNo = 1; tryNo <= 2; tryNo++) {
     const profile = tempDir('deck-two-');
-    const browser = spawn(exe, ['--headless=new', '--no-first-run', '--no-default-browser-check',
-      '--user-data-dir=' + profile, '--remote-debugging-port=0', '--window-size=1280,800',
-      '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding',
-      '--disable-background-timer-throttling', '--block-new-web-contents=false', 'about:blank'],
-    { stdio: 'ignore', detached: !WINDOWS, windowsHide: true });   // its own process group, to stop it whole
+    /* --use-mock-keychain: no macOS Keychain prompt for a browser the user never opened, as Playwright starts it */
+    let browser;
+    try {
+      browser = spawn(exe, ['--headless=new', '--no-first-run', '--no-default-browser-check', '--use-mock-keychain',
+        '--user-data-dir=' + profile, '--remote-debugging-port=0', '--window-size=1280,800',
+        '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding',
+        '--disable-background-timer-throttling', '--block-new-web-contents=false', ...extra, 'about:blank'],
+      { stdio: 'ignore', detached: !WINDOWS, windowsHide: true });   // its own process group, to stop it whole
+    } catch (e) {   // thrown at once (EFTYPE on Windows): nothing started, so nothing to stop
+      misses.push(`could not run it: ${e.message}`);
+      continue;
+    }
     children.push(browser);
     let spawnError = null;
     browser.once('error', (e) => { spawnError = e; });
@@ -219,8 +273,8 @@ async function startBrowser(exe) {
 }
 
 async function main() {
-  const exe = findBrowser();
-  if (!exe) { fail('run', 'no Chrome, Edge or Chromium found; set CHROME=/path/to/browser'); return report(); }
+  const order = findBrowsers();
+  if (!order.length) { fail('run', 'no Chrome, Edge or Chromium found; set CHROME=/path/to/browser, or run npx playwright install chromium'); return report(); }
   /* the deck's folder over http on this machine only, served from this script (nothing else to install) */
   const server = http.createServer((req, res) => {
     const { code, type, body } = fromFolder(DECK, `http://127.0.0.1${req.url}`);
@@ -229,8 +283,18 @@ async function main() {
   });
   await new Promise((r, j) => { server.once('error', j); server.listen(0, '127.0.0.1', r); });
   const port = server.address().port;
-  const { wsUrl, why } = await startBrowser(exe);
-  if (!wsUrl) { fail('run', `the browser did not start (${why})`); return report(); }
+  /* Playwright's Chromium has no AppArmor profile on Ubuntu, so its sandbox can't start there; Playwright
+     itself starts it with --no-sandbox, and so does this (it only ever opens this deck). One that won't start
+     at all hands over to the installed browser, once */
+  let wsUrl = null;
+  const misses = [];
+  for (const [k, b] of order.entries()) {
+    const started = await startBrowser(b.exe, b.playwright && process.platform === 'linux' ? ['--no-sandbox'] : []);
+    if (started.wsUrl) { wsUrl = started.wsUrl; lines.push(`Browser: ${b.exe} (${b.why})`); break; }
+    misses.push(`${b.exe}: ${started.why}`);
+    if (order[k + 1]) lines.push(`Browser: ${b.exe} did not start (${started.why}); trying ${order[k + 1].exe} instead`);
+  }
+  if (!wsUrl) { fail('run', `the browser did not start (${misses.join('. ')}). Set CHROME=/path/to/browser to name one that runs`); return report(); }
   ws = new WebSocket(wsUrl);
   await new Promise((r, j) => { ws.onopen = r; ws.onerror = j; });
   ws.onmessage = (m) => {
