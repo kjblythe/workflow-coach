@@ -393,7 +393,8 @@ tab opened first opens the audience with **O**; with pop-ups refused nothing ope
 the link until a presenter tab opens. It needs Node 22 or later. Its first line names the browser it
 used: `CHROME=` when set, then Playwright's own Chromium (Chrome for Testing; `npx playwright install
 chromium` puts it in), which shows no Dock icon on a Mac, then an installed Chrome, Edge or Chromium,
-which does while it runs. Never Playwright's headless shell, which the quick checks prefer: it opens no
+which does while it runs; if Playwright's Chromium won't start, the check says why and tries the
+installed browser once. Never Playwright's headless shell, which the quick checks prefer: it opens no
 pop-up and loads no deck framed by another site, so **P** and the framed and hosted parts would fail.
 
 ```bash

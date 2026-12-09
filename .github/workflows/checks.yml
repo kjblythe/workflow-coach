@@ -88,7 +88,7 @@ jobs:
         run: npx --yes playwright@1.65.1 install chromium --no-shell
       - name: Presenter and audience windows together, in Playwright's Chromium
         run: |
-          picked="$(node plugin/skills/guide/templates/interactive-deck/checks/two-windows.mjs --which-browser)"
+          picked="$(node plugin/skills/guide/templates/interactive-deck/checks/two-windows.mjs --which-browser | head -1)"
           case "$picked" in
             */ms-playwright/chromium-*) ;;
             *) echo "two-windows.mjs picked \"$picked\", not Playwright's Chromium"; exit 1 ;;
@@ -106,15 +106,22 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "22"
-      # No Playwright here: this job runs the fallback, the installed Chrome
-      - name: Presenter and audience windows together, in the installed Chrome on Windows
+      # This job runs the fallback: a Playwright Chromium that can't start (an empty stand-in, marked as a
+      # finished download), so the check must say so and run in the installed Chrome instead
+      - name: Presenter and audience windows together, falling back to the installed Chrome on Windows
         shell: bash
         run: |
-          picked="$(node plugin/skills/guide/templates/interactive-deck/checks/two-windows.mjs --which-browser)"
-          case "$picked" in
-            *ms-playwright*) echo "two-windows.mjs picked \"$picked\", not the installed Chrome"; exit 1 ;;
-          esac
-          node plugin/skills/guide/templates/interactive-deck/checks/two-windows.mjs
+          broken="$RUNNER_TEMP/pw-broken"
+          mkdir -p "$broken/chromium-1/chrome-win64"
+          : > "$broken/chromium-1/chrome-win64/chrome.exe"
+          : > "$broken/chromium-1/INSTALLATION_COMPLETE"
+          export PLAYWRIGHT_BROWSERS_PATH="$broken"
+          order="$(node plugin/skills/guide/templates/interactive-deck/checks/two-windows.mjs --which-browser)"
+          first="$(printf '%s\n' "$order" | sed -n 1p)"; then_="$(printf '%s\n' "$order" | sed -n 2p)"
+          case "$first" in *pw-broken*) ;; *) echo "two-windows.mjs tries \"$first\" first, not the stand-in"; exit 1 ;; esac
+          case "$then_" in ''|*ms-playwright*|*pw-broken*) echo "no installed browser to fall back on: \"$then_\""; exit 1 ;; esac
+          node plugin/skills/guide/templates/interactive-deck/checks/two-windows.mjs | tee "$RUNNER_TEMP/two-windows.txt"
+          grep -q 'did not start .*; trying ' "$RUNNER_TEMP/two-windows.txt" || { echo "the check did not say it fell back"; exit 1; }
 
   publish:
     name: Publish copy step

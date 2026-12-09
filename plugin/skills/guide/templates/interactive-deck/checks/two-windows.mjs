@@ -48,7 +48,10 @@
    The browser is CHROME=/path/to/browser when set, then Playwright's own Chromium (Chrome for Testing,
    which shows no Dock icon on a Mac: `npx playwright install chromium` puts it in), then an installed
    Chrome, Edge or Chromium (the installed Chrome shows in the Dock while it runs).
-     node checks/two-windows.mjs --which-browser   prints the browser it would use, and starts nothing
+   When Playwright's Chromium is there but won't start (missing system libraries, a macOS too old for it),
+   the check says why and tries the installed browser once instead.
+     node checks/two-windows.mjs --which-browser   prints the browsers it would try, in order, one per line,
+                                                   and starts nothing
    The server is this script's own. The browser runs with a fresh profile in a
    temporary folder and is stopped, with the processes it started, by the process id this script
    holds, never by name. Runs on a Mac, Linux and Windows. */
@@ -75,12 +78,12 @@ const BROWSERS = [
 const isFile = (f) => { try { return statSync(f).isFile(); } catch (e) { return false; } };
 /* Playwright's own Chromium, the newest whole build first (Playwright writes INSTALLATION_COMPLETE once a
    download finishes): Chrome for Testing, made for tests, runs in the new headless mode with no Dock icon on a
-   Mac (the installed Chrome shows one, even headless) */
+   Mac (the installed Chrome shows one, even headless). On a Mac only Chrome for Testing: older Playwright
+   builds were a plain Chromium.app, never seen to stay out of the Dock */
 function playwrightChromium() {
   const roots = [process.env.PLAYWRIGHT_BROWSERS_PATH, join(homedir(), 'Library', 'Caches', 'ms-playwright'),
     join(homedir(), '.cache', 'ms-playwright'), process.env.LOCALAPPDATA && join(process.env.LOCALAPPDATA, 'ms-playwright')];
-  const inside = [['Google Chrome for Testing.app', 'Contents', 'MacOS', 'Google Chrome for Testing'],
-    ['Chromium.app', 'Contents', 'MacOS', 'Chromium'], ['chrome'], ['chrome.exe']];
+  const inside = [['Google Chrome for Testing.app', 'Contents', 'MacOS', 'Google Chrome for Testing'], ['chrome'], ['chrome.exe']];
   const list = (d) => { try { return readdirSync(d); } catch (e) { return []; } };
   for (const root of roots.filter(Boolean)) {
     const builds = list(root).filter((d) => /^chromium-\d+$/.test(d)).sort((a, b) => b.slice(9) - a.slice(9));   // chromium-1255 before chromium-999
@@ -101,20 +104,23 @@ function onPath(name) {
   }
   return null;
 }
-/* The browser and a line saying which it is and why, or null when there is none */
-function findBrowser() {
+/* The browsers to try, in order, each with a line saying which it is and why: the CHROME setting alone, as
+   it names the one to use; otherwise Playwright's Chromium, then an installed browser if that won't start */
+function findBrowsers() {
   const env = process.env.CHROME;
-  if (env && existsSync(env)) return { exe: env, why: 'the CHROME setting', playwright: false };
+  if (env && existsSync(env)) return [{ exe: env, why: 'the CHROME setting', playwright: false }];
   const missing = env ? `CHROME=${env} is not there, so ` : '';
   const test = playwrightChromium();
-  if (test) return { exe: test, why: `${missing}Playwright's own Chromium, made for tests: no Dock icon on a Mac`, playwright: true };
-  const exe = BROWSERS.find((p) => existsSync(p)) || ['google-chrome', 'chromium', 'chrome', 'msedge'].map(onPath).find(Boolean);
-  return exe ? { exe, why: `${missing}an installed browser, as no Playwright Chromium was found; on a Mac it shows in the Dock while this runs (npx playwright install chromium adds one made for tests)`, playwright: false } : null;
+  const installed = BROWSERS.find((p) => existsSync(p)) || ['google-chrome', 'chromium', 'chrome', 'msedge'].map(onPath).find(Boolean);
+  return [test && { exe: test, why: `${missing}Playwright's own Chromium, made for tests: no Dock icon on a Mac`, playwright: true },
+    installed && { exe: installed, playwright: false, why: test ? 'an installed browser, as Playwright\'s Chromium did not start; on a Mac it shows in the Dock while this runs'
+      : `${missing}an installed browser, as no Playwright Chromium was found; on a Mac it shows in the Dock while this runs (npx playwright install chromium adds one made for tests)` },
+  ].filter(Boolean);
 }
-if (process.argv.includes('--which-browser')) {   // for tools/check.py: the choice alone, nothing started
-  const chosen = findBrowser();
-  process.stdout.write(chosen ? chosen.exe : '');
-  process.exit(chosen ? 0 : 1);
+if (process.argv.includes('--which-browser')) {   // for tools/check.py and CI: the order alone, nothing started
+  const order = findBrowsers();
+  process.stdout.write(order.map((b) => b.exe).join('\n'));
+  process.exit(order.length ? 0 : 1);
 }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const lines = [];
@@ -138,7 +144,9 @@ function cleanup() {
   /* a browser just stopped on Windows can hold its profile's files for a moment */
   for (const d of temps) { try { rmSync(d, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }); } catch (e) { /* held open: the others still go */ } }
 }
-for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => { cleanup(); process.exit(130); });   // Ctrl-C leaves nothing running and no folder behind
+/* Ctrl-C, a stop, or the terminal closing leaves nothing running and no folder behind: the browser runs in a
+   process group of its own, so it would outlive this script */
+for (const [sig, n] of [['SIGINT', 2], ['SIGTERM', 15], ['SIGHUP', 1]]) process.on(sig, () => { cleanup(); process.exit(128 + n); });
 const limit = setTimeout(() => { fail('run', 'did not finish within 240 s'); report(); }, 240000);
 function report() {
   clearTimeout(limit);
@@ -256,10 +264,8 @@ async function startBrowser(exe, extra = []) {
 }
 
 async function main() {
-  const chosen = findBrowser();
-  if (!chosen) { fail('run', 'no Chrome, Edge or Chromium found; set CHROME=/path/to/browser, or run npx playwright install chromium'); return report(); }
-  const { exe } = chosen;
-  lines.push(`Browser: ${exe} (${chosen.why})`);
+  const order = findBrowsers();
+  if (!order.length) { fail('run', 'no Chrome, Edge or Chromium found; set CHROME=/path/to/browser, or run npx playwright install chromium'); return report(); }
   /* the deck's folder over http on this machine only, served from this script (nothing else to install) */
   const server = http.createServer((req, res) => {
     const { code, type, body } = fromFolder(DECK, `http://127.0.0.1${req.url}`);
@@ -269,9 +275,17 @@ async function main() {
   await new Promise((r, j) => { server.once('error', j); server.listen(0, '127.0.0.1', r); });
   const port = server.address().port;
   /* Playwright's Chromium has no AppArmor profile on Ubuntu, so its sandbox can't start there; Playwright
-     itself starts it with --no-sandbox, and so does this (it only ever opens this deck) */
-  const { wsUrl, why } = await startBrowser(exe, chosen.playwright && process.platform === 'linux' ? ['--no-sandbox'] : []);
-  if (!wsUrl) { fail('run', `the browser did not start (${why})`); return report(); }
+     itself starts it with --no-sandbox, and so does this (it only ever opens this deck). One that won't start
+     at all hands over to the installed browser, once */
+  let wsUrl = null;
+  const misses = [];
+  for (const [k, b] of order.entries()) {
+    const started = await startBrowser(b.exe, b.playwright && process.platform === 'linux' ? ['--no-sandbox'] : []);
+    if (started.wsUrl) { wsUrl = started.wsUrl; lines.push(`Browser: ${b.exe} (${b.why})`); break; }
+    misses.push(`${b.exe}: ${started.why}`);
+    if (order[k + 1]) lines.push(`Browser: ${b.exe} did not start (${started.why}); trying ${order[k + 1].exe} instead`);
+  }
+  if (!wsUrl) { fail('run', `the browser did not start (${misses.join('. ')}). Set CHROME=/path/to/browser to name one that runs`); return report(); }
   ws = new WebSocket(wsUrl);
   await new Promise((r, j) => { ws.onopen = r; ws.onerror = j; });
   ws.onmessage = (m) => {

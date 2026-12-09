@@ -30,9 +30,9 @@
 9. Browser choice: the browser lookup in shared/browser-safety.md, run in bash, and the deck checks'
    and the publish phone check's own lookups pick the CHROME setting first, then Playwright's headless
    shell, and the installed Chrome (which shows in the Dock on every start) only when neither is there.
-   The deck's two-window check picks the CHROME setting, then Playwright's own Chromium (the newest
-   build, never the headless shell, in which its pop-up and framed-deck parts fail), then an installed
-   browser. Run with stand-in home folders holding stand-in browsers, so nothing is started.
+   The deck's two-window check picks the CHROME setting alone, or Playwright's own Chromium (the
+   newest whole build, never the headless shell, in which its pop-up and framed-deck parts fail, and on a
+   Mac only Chrome for Testing) with one installed browser to fall back on. Run with stand-in home folders holding stand-in browsers, so nothing is started.
 
 Prints one line per problem and exits 1 if there are any; says how much it checked either way.
 """
@@ -471,13 +471,19 @@ with tempfile.TemporaryDirectory() as home:
                    'Google Chrome for Testing.app', 'Contents', 'MacOS', 'Google Chrome for Testing')
     only_shell = stand_in('shell-only', '.cache', 'ms-playwright', 'chromium_headless_shell-1',
                           'chrome-headless-shell-linux64', 'chrome-headless-shell', whole=False)
-    two_cases = [("with Playwright's Chromium, two whole builds, one cut short, and its headless shell", {'HOME': home}, newest),
-                 ('with CHROME set', {'HOME': home, 'CHROME': str(own)}, str(own)),
+    old_mac = stand_in('mac-old', 'Library', 'Caches', 'ms-playwright', 'chromium-1', 'chrome-mac',
+                       'Chromium.app', 'Contents', 'MacOS', 'Chromium')
+    # CHROME first: it alone is tried, so if --which-browser is ever ignored, this case's run fails at once on
+    # the stand-in and the loop stops before any case whose fallback is a real installed browser
+    two_cases = [('with CHROME set', {'HOME': home, 'CHROME': str(own)}, str(own)),
+                 ("with Playwright's Chromium, two whole builds, one cut short, and its headless shell", {'HOME': home}, newest),
                  ('with CHROME set to a missing file', {'HOME': home, 'CHROME': str(Path(home, 'gone'))}, newest),
                  ("with Playwright's Chromium laid out as on a Mac", {'HOME': str(Path(home, 'mac'))}, mac),
                  ('with PLAYWRIGHT_BROWSERS_PATH', {'HOME': str(empty), 'PLAYWRIGHT_BROWSERS_PATH': str(Path(home, '.cache', 'ms-playwright'))}, newest)]
     # Last, the one case that can reach a real browser: the cases before it stop the loop if the switch is ignored
-    for name, env, want in two_cases + [('with only a headless shell', {'HOME': str(Path(home, 'shell-only'))}, None)]:
+    for name, env, want in two_cases + [('with only a headless shell', {'HOME': str(Path(home, 'shell-only'))}, None),
+                                        ("with Playwright's old Chromium.app on a Mac, never seen out of the Dock",
+                                         {'HOME': str(Path(home, 'mac-old'))}, None)]:
         try:
             got = subprocess.run(['node', str(TWO), '--which-browser'], capture_output=True, text=True, timeout=30,
                                  env={**base, **env, 'USERPROFILE': env['HOME']}).stdout
@@ -485,14 +491,19 @@ with tempfile.TemporaryDirectory() as home:
             problem(f'browser choice: node (Node 22 or later) could not run two-windows.mjs --which-browser ({e})')
             break
         counts['browser lookups'] += 1
-        if got.startswith('Browser:'):   # the switch was ignored and the check ran (against a stand-in, which can't start)
+        if 'RESULT:' in got:   # the switch was ignored and the check ran (against a stand-in, which can't start)
             problem(f'browser choice: two-windows.mjs --which-browser ran the check instead of naming the browser ({name})')
             break
+        first, *then = got.split('\n')   # the browser it tries first, then its one fallback
         if want is None:   # an installed browser, or none: never the headless shell, nothing from the stand-in home
             if home in got:
-                problem(f'browser choice: two-windows.mjs, {name}, picks "{got}", which it must never use')
-        elif got != want:
-            problem(f'browser choice: two-windows.mjs, {name}, picks "{got}", not "{want}"')
+                problem(f'browser choice: two-windows.mjs, {name}, picks "{first}", which it must never use')
+        elif first != want:
+            problem(f'browser choice: two-windows.mjs, {name}, picks "{first}", not "{want}"')
+        elif 'CHROME' in env and Path(env['CHROME']).exists() and then:
+            problem(f'browser choice: two-windows.mjs, {name}, falls back to "{then[0]}"; CHROME names the only browser to try')
+        elif any(home in t for t in then) or len(then) > 1:
+            problem(f'browser choice: two-windows.mjs, {name}, falls back to {then}: one installed browser at most')
 
 print(f"Checked {counts['links']} links in {len(public_md)} pages, "
       f"{counts['loads']} loads in {counts['pages files']} sample files, "
