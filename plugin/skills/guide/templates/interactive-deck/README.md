@@ -390,7 +390,11 @@ Last, a copy of the deck with its own link written in, on a stand-in for claude.
 answers itself (nothing leaves the machine): **Presenter view** is a real link to that link with
 `#presenter`; **P** and a click on it each open the presenter view in a new tab, in step; a presenter
 tab opened first opens the audience with **O**; with pop-ups refused nothing opens and the notice keeps
-the link until a presenter tab opens. It needs Node 22 or later:
+the link until a presenter tab opens. It needs Node 22 or later. Its first line names the browser it
+used: `CHROME=` when set, then Playwright's own Chromium (Chrome for Testing; `npx playwright install
+chromium` puts it in), which shows no Dock icon on a Mac, then an installed Chrome, Edge or Chromium,
+which does while it runs. Never Playwright's headless shell, which the quick checks prefer: it opens no
+pop-up and loads no deck framed by another site, so **P** and the framed and hosted parts would fail.
 
 ```bash
 node checks/two-windows.mjs

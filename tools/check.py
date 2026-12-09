@@ -30,7 +30,9 @@
 9. Browser choice: the browser lookup in shared/browser-safety.md, run in bash, and the deck checks'
    and the publish phone check's own lookups pick the CHROME setting first, then Playwright's headless
    shell, and the installed Chrome (which shows in the Dock on every start) only when neither is there.
-   Run with a stand-in home folder holding a stand-in headless shell, so nothing is started.
+   The deck's two-window check picks the CHROME setting, then Playwright's own Chromium (the newest
+   build, never the headless shell, in which its pop-up and framed-deck parts fail), then an installed
+   browser. Run with stand-in home folders holding stand-in browsers, so nothing is started.
 
 Prints one line per problem and exits 1 if there are any; says how much it checked either way.
 """
@@ -452,6 +454,37 @@ with tempfile.TemporaryDirectory() as home:
             counts['browser lookups'] += 1
             if got != want:
                 problem(f'browser choice: {label}, {name}, picks "{got}", not "{want}"')
+    # The two-window check, with --which-browser, which prints its choice and starts nothing
+    TWO = ROOT / 'plugin/skills/guide/templates/interactive-deck/checks/two-windows.mjs'
+    def stand_in(*parts):
+        f = Path(home, *parts)
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text('')
+        return str(f)
+    stand_in('.cache', 'ms-playwright', 'chromium-999', 'chrome-linux64', 'chrome')
+    newest = stand_in('.cache', 'ms-playwright', 'chromium-1000', 'chrome-linux64', 'chrome')
+    mac = stand_in('mac', 'Library', 'Caches', 'ms-playwright', 'chromium-1', 'chrome-mac-arm64',
+                   'Google Chrome for Testing.app', 'Contents', 'MacOS', 'Google Chrome for Testing')
+    only_shell = stand_in('shell-only', '.cache', 'ms-playwright', 'chromium_headless_shell-1',
+                          'chrome-headless-shell-linux64', 'chrome-headless-shell')
+    two_cases = [("with Playwright's Chromium, two builds, and its headless shell", {'HOME': home}, newest),
+                 ('with CHROME set', {'HOME': home, 'CHROME': str(own)}, str(own)),
+                 ('with CHROME set to a missing file', {'HOME': home, 'CHROME': str(Path(home, 'gone'))}, newest),
+                 ("with Playwright's Chromium laid out as on a Mac", {'HOME': str(Path(home, 'mac'))}, mac),
+                 ('with PLAYWRIGHT_BROWSERS_PATH', {'HOME': str(empty), 'PLAYWRIGHT_BROWSERS_PATH': str(Path(home, '.cache', 'ms-playwright'))}, newest)]
+    for name, env, want in two_cases + [('with only a headless shell', {'HOME': str(Path(home, 'shell-only'))}, None)]:
+        try:
+            got = subprocess.run(['node', str(TWO), '--which-browser'], capture_output=True, text=True, timeout=30,
+                                 env={**base, **env, 'USERPROFILE': env['HOME']}).stdout
+        except (OSError, subprocess.TimeoutExpired) as e:
+            problem(f'browser choice: node could not run two-windows.mjs --which-browser ({e})')
+            break
+        counts['browser lookups'] += 1
+        if want is None:   # an installed browser, or none: never the headless shell, nothing from the stand-in home
+            if home in got:
+                problem(f'browser choice: two-windows.mjs, {name}, picks "{got}", which it must never use')
+        elif got != want:
+            problem(f'browser choice: two-windows.mjs, {name}, picks "{got}", not "{want}"')
 
 print(f"Checked {counts['links']} links in {len(public_md)} pages, "
       f"{counts['loads']} loads in {counts['pages files']} sample files, "

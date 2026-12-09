@@ -3,8 +3,8 @@
 
      node checks/two-windows.mjs
 
-   Serves the deck over http on this machine only, opens both windows in headless Chrome (or Edge),
-   drives the presenter with the keys' own functions and checks the audience follows:
+   Serves the deck over http on this machine only, opens both windows in a headless browser, drives
+   the presenter with the keys' own functions and checks the audience follows:
      start      slide 1 waits for the first press in both windows
      forward    every press, every slide, both windows on the same beat
      end        on the last beat the presenter's Next press box shows the end card, never a slide
@@ -44,42 +44,77 @@
                 audience the same way with O; with pop-ups refused nothing opens and the notice keeps
                 the link, until a presenter tab opens
    Last, cleanup: no temporary folder is left, which on Windows means no browser process outlived the stop.
-   Each prints PASS or FAIL with the reason. Needs Node 22 or later. Set CHROME=/path/to/browser if
-   none is found. The server is this script's own. The browser runs with a fresh profile in a
+   Each prints PASS or FAIL with the reason, after a line naming the browser. Needs Node 22 or later.
+   The browser is CHROME=/path/to/browser when set, then Playwright's own Chromium (Chrome for Testing,
+   which shows no Dock icon on a Mac: `npx playwright install chromium` puts it in), then an installed
+   Chrome, Edge or Chromium (the installed Chrome shows in the Dock while it runs).
+     node checks/two-windows.mjs --which-browser   prints the browser it would use, and starts nothing
+   The server is this script's own. The browser runs with a fresh profile in a
    temporary folder and is stopped, with the processes it started, by the process id this script
    holds, never by name. Runs on a Mac, Linux and Windows. */
 import { spawn, spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { homedir, tmpdir } from 'node:os';
 import { delimiter, dirname, join, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import http from 'node:http';
 
 const DECK = join(dirname(fileURLToPath(import.meta.url)), '..');
 const WINDOWS = process.platform === 'win32';
-/* Where to look for a browser: CHROME first, then the usual places, then the PATH. Not Playwright's headless
-   shell, which checks/run.py prefers: it opens no pop-up and loads no deck framed by another site, so key P,
-   preview, hosted and linked would fail in it */
+/* Where to look for a browser: CHROME first, then Playwright's own Chromium, then the usual places, then the
+   PATH. Not Playwright's headless shell, which checks/run.py prefers: it is the old headless mode, which opens
+   no pop-up and loads no deck framed by another site, so key P, preview, hosted and linked would fail in it */
 const BROWSERS = [
-  process.env.CHROME,
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
   '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',
   '/Applications/Chromium.app/Contents/MacOS/Chromium',
   '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser',
   'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
   'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
-].filter(Boolean);
-function onPath(name) {
-  for (const dir of (process.env.PATH || '').split(delimiter).filter(Boolean)) {
-    for (const ext of WINDOWS ? ['.exe', ''] : ['']) {
-      const f = join(dir, name + ext);
-      try { if (statSync(f).isFile()) return f; } catch (e) { /* not here */ }
+];
+const isFile = (f) => { try { return statSync(f).isFile(); } catch (e) { return false; } };
+/* Playwright's own Chromium, the newest build first: Chrome for Testing, made for tests, runs in the new
+   headless mode with no Dock icon on a Mac (the installed Chrome shows one, even headless) */
+function playwrightChromium() {
+  const roots = [process.env.PLAYWRIGHT_BROWSERS_PATH, join(homedir(), 'Library', 'Caches', 'ms-playwright'),
+    join(homedir(), '.cache', 'ms-playwright'), process.env.LOCALAPPDATA && join(process.env.LOCALAPPDATA, 'ms-playwright')];
+  const inside = [['Google Chrome for Testing.app', 'Contents', 'MacOS', 'Google Chrome for Testing'],
+    ['Chromium.app', 'Contents', 'MacOS', 'Chromium'], ['chrome'], ['chrome.exe']];
+  const list = (d) => { try { return readdirSync(d); } catch (e) { return []; } };
+  for (const root of roots.filter(Boolean)) {
+    const builds = list(root).filter((d) => /^chromium-\d+$/.test(d)).sort((a, b) => b.slice(9) - a.slice(9));   // chromium-1255 before chromium-999
+    for (const b of builds) {
+      for (const d of list(join(root, b)).filter((d) => d.startsWith('chrome-'))) {
+        for (const f of inside) if (isFile(join(root, b, d, ...f))) return join(root, b, d, ...f);
+      }
     }
   }
   return null;
 }
-const findBrowser = () => BROWSERS.find((p) => existsSync(p))
-  || ['google-chrome', 'chromium', 'chrome', 'msedge'].map(onPath).find(Boolean);
+function onPath(name) {
+  for (const dir of (process.env.PATH || '').split(delimiter).filter(Boolean)) {
+    for (const ext of WINDOWS ? ['.exe', ''] : ['']) {
+      const f = join(dir, name + ext);
+      if (isFile(f)) return f;
+    }
+  }
+  return null;
+}
+/* The browser and a line saying which it is and why, or null when there is none */
+function findBrowser() {
+  const env = process.env.CHROME;
+  if (env && existsSync(env)) return { exe: env, why: 'the CHROME setting' };
+  const missing = env ? `CHROME=${env} is not there, so ` : '';
+  const test = playwrightChromium();
+  if (test) return { exe: test, why: `${missing}Playwright's own Chromium, made for tests: no Dock icon on a Mac` };
+  const exe = BROWSERS.find((p) => existsSync(p)) || ['google-chrome', 'chromium', 'chrome', 'msedge'].map(onPath).find(Boolean);
+  return exe ? { exe, why: `${missing}an installed browser, as no Playwright Chromium was found; on a Mac it shows in the Dock while this runs (npx playwright install chromium adds one made for tests)` } : null;
+}
+if (process.argv.includes('--which-browser')) {   // for tools/check.py: the choice alone, nothing started
+  const chosen = findBrowser();
+  process.stdout.write(chosen ? chosen.exe : '');
+  process.exit(chosen ? 0 : 1);
+}
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const lines = [];
 const failed = new Set();
@@ -194,7 +229,8 @@ async function startBrowser(exe) {
   const misses = [];
   for (let tryNo = 1; tryNo <= 2; tryNo++) {
     const profile = tempDir('deck-two-');
-    const browser = spawn(exe, ['--headless=new', '--no-first-run', '--no-default-browser-check',
+    /* --use-mock-keychain: no macOS Keychain prompt for a browser the user never opened, as Playwright starts it */
+    const browser = spawn(exe, ['--headless=new', '--no-first-run', '--no-default-browser-check', '--use-mock-keychain',
       '--user-data-dir=' + profile, '--remote-debugging-port=0', '--window-size=1280,800',
       '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding',
       '--disable-background-timer-throttling', '--block-new-web-contents=false', 'about:blank'],
@@ -219,8 +255,10 @@ async function startBrowser(exe) {
 }
 
 async function main() {
-  const exe = findBrowser();
-  if (!exe) { fail('run', 'no Chrome, Edge or Chromium found; set CHROME=/path/to/browser'); return report(); }
+  const chosen = findBrowser();
+  if (!chosen) { fail('run', 'no Chrome, Edge or Chromium found; set CHROME=/path/to/browser, or run npx playwright install chromium'); return report(); }
+  const { exe } = chosen;
+  lines.push(`Browser: ${exe} (${chosen.why})`);
   /* the deck's folder over http on this machine only, served from this script (nothing else to install) */
   const server = http.createServer((req, res) => {
     const { code, type, body } = fromFolder(DECK, `http://127.0.0.1${req.url}`);
