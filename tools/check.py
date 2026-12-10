@@ -29,8 +29,10 @@
    when the folder isn't a git checkout.
 9. Browser choice: the browser lookup in shared/browser-safety.md, run in bash and zsh, and the deck checks'
    and the publish phone check's own lookups pick the CHROME setting first, then Playwright's headless
-   shell (the newest whole build by its number, so -1000 before -999, and never one whose download was
-   cut short), and the installed Chrome (which shows in the Dock on every start) only when neither is there.
+   shell (the newest whole build by its number, so -1000 before -999, never one whose download was cut
+   short; from PLAYWRIGHT_BROWSERS_PATH when it holds one, otherwise across the Mac's and Linux's usual
+   folders), and the installed Chrome (which shows in the Dock on every start) only when neither is there.
+   The deck README's PDF export opens with the same lookup, word for word.
    The deck's two-window check picks the CHROME setting alone, or Playwright's own Chromium (the
    newest whole build, never the headless shell, in which its pop-up and framed-deck parts fail, and on a
    Mac only Chrome for Testing) with one installed browser to fall back on. Run with stand-in home folders holding stand-in browsers, so nothing is started.
@@ -421,6 +423,11 @@ SAFETY = ROOT / 'plugin' / 'shared' / 'browser-safety.md'
 lookup = re.search(r'```bash\n(.*?)```', SAFETY.read_text(), re.S)
 if not lookup:
     problem('browser choice: shared/browser-safety.md has no bash block that picks the browser')
+# The deck README's PDF export carries the same lookup, word for word, before the line that starts the browser
+DECK_README = ROOT / 'plugin/skills/guide/templates/interactive-deck/README.md'
+export = re.search(r'```bash\n((?:(?!```).)*?)^"\$C" ', DECK_README.read_text(), re.S | re.M)   # within one block
+if lookup and (not export or export.group(1) != lookup.group(1)):
+    problem('browser choice: the deck README\'s PDF export must open with browser-safety.md\'s lookup, word for word')
 SCRIPTS = {'checks/run.py': ROOT / 'plugin/skills/guide/templates/interactive-deck/checks/run.py',
            'prepare_copy.py': ROOT / 'plugin/skills/publish/scripts/prepare_copy.py'}
 INSTALLED = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
@@ -434,30 +441,42 @@ with tempfile.TemporaryDirectory() as home:
             build = next(i for i, p in enumerate(parts) if re.fullmatch(r'chromium(_headless_shell)?-\d+', p))
             Path(home, *parts[:build + 1], 'INSTALLATION_COMPLETE').write_text('')
         return str(f)
-    def shell_build(n, *where, whole=True):
-        return stand_in(*where, '.cache', 'ms-playwright', f'chromium_headless_shell-{n}', 'chrome-headless-shell-linux64',
+    LINUX, MAC = ('.cache', 'ms-playwright'), ('Library', 'Caches', 'ms-playwright')
+    def shell_build(n, where, folder=LINUX, whole=True):
+        arch = 'mac-arm64' if folder == MAC else 'linux64'
+        return stand_in(where, *folder, f'chromium_headless_shell-{n}', f'chrome-headless-shell-{arch}',
                         'chrome-headless-shell', whole=whole)
-    # As text, -999 sorts after -1000 and -1255: a text sort picks the oldest build here
-    shell_build(999)
-    shell = shell_build(1000)
-    shell_build(1001, whole=False)   # a download cut short: newest by number, but never picked
-    renamed = stand_in('.cache', 'ms-playwright', 'chromium_headless_shell-1002.old', 'chrome-headless-shell-linux64',
+    # As text, -999 sorts after -1000 and -1255: a text sort picks the oldest build in each of these
+    shell_build(999, 'linux')
+    linux = shell_build(1000, 'linux')
+    shell_build(1001, 'linux', whole=False)   # a download cut short: newest by number, but never picked
+    renamed = stand_in('linux', *LINUX, 'chromium_headless_shell-1002.old', 'chrome-headless-shell-linux64',
                        'chrome-headless-shell', whole=False)   # a whole build, renamed by hand: not one to pick
     Path(renamed).parent.parent.joinpath('INSTALLATION_COMPLETE').write_text('')
-    shell_build(999, 'wide')
-    wide = shell_build(1255, 'wide')
-    shell_build(1255, 'cut-short', whole=False)
+    shell_build(999, 'mac-shell', MAC)
+    mac_shell = shell_build(1255, 'mac-shell', MAC)
+    shell_build(1256, 'mac-shell', MAC, whole=False)
+    shell_build(999, 'both', MAC)   # the Mac folder comes first: newest across both folders, not the first found
+    both = shell_build(1255, 'both')
+    chosen = shell_build(1000, 'chosen')   # for PLAYWRIGHT_BROWSERS_PATH: older than both's -1255, and still picked
+    shell_build(1255, 'cut-short', MAC, whole=False)
     own = Path(home, 'own-browser')
     own.write_text('')
     base = {k: v for k, v in os.environ.items() if k not in ('CHROME', 'PLAYWRIGHT_BROWSERS_PATH', 'LOCALAPPDATA')}
     empty = Path(home, 'empty')
     empty.mkdir()
-    cases = [("with headless shells -999, -1000, a cut-short -1001 and a renamed -1002.old", {'HOME': home}, shell),
-             ("with headless shells -999 and -1255", {'HOME': str(Path(home, 'wide'))}, wide),
-             ('with CHROME set', {'HOME': home, 'CHROME': str(own)}, str(own))]
+    at = lambda *p: str(Path(home, *p))
+    cases = [('with headless shells -999, -1000, a cut-short -1001 and a renamed -1002.old', {'HOME': at('linux')}, linux),
+             ("with headless shells -999, -1255 and a cut-short -1256 in the Mac's folder", {'HOME': at('mac-shell')}, mac_shell),
+             ("with -999 in the Mac's folder and -1255 in .cache", {'HOME': at('both')}, both),
+             ('with PLAYWRIGHT_BROWSERS_PATH holding an older build', {'HOME': at('both'),
+              'PLAYWRIGHT_BROWSERS_PATH': at('chosen', *LINUX)}, chosen),
+             ('with PLAYWRIGHT_BROWSERS_PATH holding none', {'HOME': at('both'), 'PLAYWRIGHT_BROWSERS_PATH': str(empty)}, both),
+             ('with CHROME set', {'HOME': at('both'), 'CHROME': str(own),
+                                  'PLAYWRIGHT_BROWSERS_PATH': at('chosen', *LINUX)}, str(own))]
     # Nothing usable in the stand-in home: each falls through to an installed browser, or to none
     fall = [('with neither', {'HOME': str(empty)}),
-            ('with only a cut-short headless shell', {'HOME': str(Path(home, 'cut-short'))})]
+            ('with only a cut-short headless shell', {'HOME': at('cut-short')})]
     # In bash, and in zsh where it's there (the Mac's own shell, where a helper's commands run; zsh stops on a
     # pattern that matches nothing, where bash goes on)
     shells = ['bash'] + (['zsh'] if shutil.which('zsh') else [])
@@ -475,10 +494,8 @@ with tempfile.TemporaryDirectory() as home:
         counts['browser lookups'] += 1
         if got != want:
             problem(f'browser choice: browser-safety.md in {sh}, {name}, picks "{got}", not "{want}"')
-    py_cases = cases + [('with PLAYWRIGHT_BROWSERS_PATH', {'HOME': str(empty),
-                         'PLAYWRIGHT_BROWSERS_PATH': str(Path(home, 'wide', '.cache', 'ms-playwright'))}, wide)]
     for label, script in SCRIPTS.items():
-        for name, env, want in py_cases + [(n, e, None) for n, e in fall]:
+        for name, env, want in cases + [(n, e, None) for n, e in fall]:
             run = subprocess.run([sys.executable, '-c', 'import importlib.util as u, sys; s = u.spec_from_file_location("m", sys.argv[1]); '
                                   'm = u.module_from_spec(s); s.loader.exec_module(m); print("PICKED", m.browser(), end="")', str(script)],
                                  capture_output=True, text=True, env={**base, **env, 'USERPROFILE': env['HOME']})
@@ -492,6 +509,7 @@ with tempfile.TemporaryDirectory() as home:
                 problem(f'browser choice: {label}, {name}, picks "{got}", not "{want}" ({run.stderr.strip()[-200:]})')
     # The two-window check, with --which-browser, which prints its choice and starts nothing
     TWO = ROOT / 'plugin/skills/guide/templates/interactive-deck/checks/two-windows.mjs'
+    shell_build(1300, '')   # a whole headless shell, newer than any Chromium: never the two-window check's pick
     stand_in('.cache', 'ms-playwright', 'chromium-999', 'chrome-linux64', 'chrome')
     newest = stand_in('.cache', 'ms-playwright', 'chromium-1000', 'chrome-linux64', 'chrome')
     stand_in('.cache', 'ms-playwright', 'chromium-1001', 'chrome-linux64', 'chrome', whole=False)   # a download cut short
