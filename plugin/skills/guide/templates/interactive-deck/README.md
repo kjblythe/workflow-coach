@@ -307,11 +307,16 @@ From the deck's folder (an Artifact link can't print), press **E**, then print t
 on background graphics. Each slide prints on its own 1600 × 900 page at its `printBeat` (the last beat
 unless the slide says otherwise), with every live piece on its print step.
 
-Without a window: the `CHROME` setting, then Playwright's headless shell, then the installed Chrome
-(which shows in the Dock while it runs):
+Without a window: the `CHROME` setting, then Playwright's headless shell (its newest whole build), then
+the installed Chrome (which shows in the Dock while it runs). The first six lines are the lookup in the
+plugin's `shared/browser-safety.md`, word for word:
 
 ```bash
-C=${CHROME:-$(find "$HOME/Library/Caches/ms-playwright" "$HOME/.cache/ms-playwright" -name chrome-headless-shell -type f 2>/dev/null | sort | tail -1)}
+newest_shell() { find "$@" -mindepth 3 -maxdepth 3 -path '*/chromium_headless_shell-*/*/chrome-headless-shell' -type f 2>/dev/null |
+  while IFS= read -r f; do b=${f%/*/*}; case ${b##*-} in (''|*[!0-9]*) continue;; esac
+    [ -f "$b/INSTALLATION_COMPLETE" ] && echo "${b##*-} $f"; done | sort -n | tail -1 | cut -d' ' -f2-; }
+C=${CHROME:-${PLAYWRIGHT_BROWSERS_PATH:+$(newest_shell "$PLAYWRIGHT_BROWSERS_PATH")}}
+C=${C:-$(newest_shell "$HOME/Library/Caches/ms-playwright" "$HOME/.cache/ms-playwright")}
 C=${C:-"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"}
 "$C" --headless=new \
   --user-data-dir="$(mktemp -d)" --no-pdf-header-footer --virtual-time-budget=5000 \

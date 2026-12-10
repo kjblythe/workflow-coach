@@ -863,17 +863,25 @@ def link(folder, url):
 
 
 def headless_shell():
-    """Playwright's headless shell, when it's installed: unlike the installed Chrome, it never shows in the Dock."""
-    roots = [os.environ.get('PLAYWRIGHT_BROWSERS_PATH'), os.path.expanduser('~/Library/Caches/ms-playwright'),
-             os.path.expanduser('~/.cache/ms-playwright')]
+    """Playwright's headless shell, when it's installed: unlike the installed Chrome, it never shows in the Dock.
+    The newest whole build by its number (chromium_headless_shell-1000 before -999; Playwright writes
+    INSTALLATION_COMPLETE into a build's folder once its download finishes, so a cut-short one is skipped),
+    from PLAYWRIGHT_BROWSERS_PATH when that is set and holds one, otherwise from all of Playwright's usual folders."""
+    def newest(roots):
+        builds = [(int(m.group(1)), b) for root in roots for b in glob.glob(os.path.join(root, 'chromium_headless_shell-*'))
+                  for m in [re.fullmatch(r'chromium_headless_shell-(\d+)', os.path.basename(b))]
+                  if m and os.path.isfile(os.path.join(b, 'INSTALLATION_COMPLETE'))]
+        for _, build in sorted(builds, reverse=True):
+            found = sorted(p for p in glob.glob(os.path.join(build, '*', 'chrome-headless-shell*'))
+                           if os.path.basename(p) in ('chrome-headless-shell', 'chrome-headless-shell.exe') and os.path.isfile(p))
+            if found:
+                return found[0]
+        return None
+    usual = [os.path.expanduser('~/Library/Caches/ms-playwright'), os.path.expanduser('~/.cache/ms-playwright')]
     if os.environ.get('LOCALAPPDATA'):
-        roots.append(os.path.join(os.environ['LOCALAPPDATA'], 'ms-playwright'))
-    for root in filter(None, roots):
-        found = sorted(p for p in glob.glob(os.path.join(root, 'chromium_headless_shell-*', '*', 'chrome-headless-shell*'))
-                       if os.path.basename(p) in ('chrome-headless-shell', 'chrome-headless-shell.exe') and os.path.isfile(p))
-        if found:
-            return found[-1]
-    return None
+        usual.append(os.path.join(os.environ['LOCALAPPDATA'], 'ms-playwright'))
+    chosen = os.environ.get('PLAYWRIGHT_BROWSERS_PATH')
+    return (newest([chosen]) if chosen else None) or newest(usual)
 
 
 def browser():

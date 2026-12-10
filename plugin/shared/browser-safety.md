@@ -8,9 +8,16 @@ into every brief for a helper that renders, records or runs a server.
 
 **Pick a browser with no window.** The installed Google Chrome puts its icon in the user's Dock on every
 start, even headless. Use the `CHROME` setting, then Playwright's headless shell, and the installed
-Chrome only when neither is there:
+Chrome only when neither is there. Of the headless shell, take the newest whole build by its number
+(`-1000` before `-999`; Playwright writes `INSTALLATION_COMPLETE` once a download finishes), from
+`PLAYWRIGHT_BROWSERS_PATH` when that is set and holds one, otherwise from all of Playwright's usual
+folders. It runs in bash and in zsh, the Mac's own shell:
 ```bash
-C=${CHROME:-$(find "$HOME/Library/Caches/ms-playwright" "$HOME/.cache/ms-playwright" -name chrome-headless-shell -type f 2>/dev/null | sort | tail -1)}
+newest_shell() { find "$@" -mindepth 3 -maxdepth 3 -path '*/chromium_headless_shell-*/*/chrome-headless-shell' -type f 2>/dev/null |
+  while IFS= read -r f; do b=${f%/*/*}; case ${b##*-} in (''|*[!0-9]*) continue;; esac
+    [ -f "$b/INSTALLATION_COMPLETE" ] && echo "${b##*-} $f"; done | sort -n | tail -1 | cut -d' ' -f2-; }
+C=${CHROME:-${PLAYWRIGHT_BROWSERS_PATH:+$(newest_shell "$PLAYWRIGHT_BROWSERS_PATH")}}
+C=${C:-$(newest_shell "$HOME/Library/Caches/ms-playwright" "$HOME/.cache/ms-playwright")}
 C=${C:-"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"}
 ```
 
