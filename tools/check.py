@@ -495,8 +495,14 @@ with tempfile.TemporaryDirectory() as home:
         counts['browser lookups'] += 1
         if got != want:
             problem(f'browser choice: browser-safety.md in {sh}, {name}, picks "{got}", not "{want}"')
+    # Windows' %LOCALAPPDATA% folder, which the Python lookups read (the shell command is for a Mac or Linux)
+    shell_build(999, 'win-shell')
+    win_shell = stand_in('win-shell', 'AppData', 'Local', 'ms-playwright', 'chromium_headless_shell-1255',
+                         'chrome-headless-shell-win64', 'chrome-headless-shell.exe')
+    py_cases = cases + [("with -999 in .cache and -1255 in %LOCALAPPDATA%", {'HOME': at('win-shell'),
+                         'LOCALAPPDATA': at('win-shell', 'AppData', 'Local')}, win_shell)]
     for label, script in SCRIPTS.items():
-        for name, env, want in cases + [(n, e, None) for n, e in fall]:
+        for name, env, want in py_cases + [(n, e, None) for n, e in fall]:
             run = subprocess.run([sys.executable, '-c', 'import importlib.util as u, sys; s = u.spec_from_file_location("m", sys.argv[1]); '
                                   'm = u.module_from_spec(s); s.loader.exec_module(m); print("PICKED", m.browser(), end="")', str(script)],
                                  capture_output=True, text=True, env={**base, **env, 'USERPROFILE': env['HOME']})
@@ -525,6 +531,13 @@ with tempfile.TemporaryDirectory() as home:
              'Google Chrome for Testing.app', 'Contents', 'MacOS', 'Google Chrome for Testing')
     across = stand_in('across', '.cache', 'ms-playwright', 'chromium-1255', 'chrome-linux64', 'chrome')
     chosen_chromium = stand_in('chosen-chromium', 'chromium-1000', 'chrome-linux64', 'chrome')   # older than across's -1255
+    stand_in('win', '.cache', 'ms-playwright', 'chromium-999', 'chrome-linux64', 'chrome')
+    win = stand_in('win', 'AppData', 'Local', 'ms-playwright', 'chromium-1255', 'chrome-win', 'chrome.exe')
+    # The newest whole build holds only the old Chromium.app, never used: the next one down holds Chrome for Testing
+    stand_in('skip-newest', 'Library', 'Caches', 'ms-playwright', 'chromium-1300', 'chrome-mac', 'Chromium.app',
+             'Contents', 'MacOS', 'Chromium')
+    next_down = stand_in('skip-newest', 'Library', 'Caches', 'ms-playwright', 'chromium-1200', 'chrome-mac-arm64',
+                         'Google Chrome for Testing.app', 'Contents', 'MacOS', 'Google Chrome for Testing')
     # CHROME first: it alone is tried, so if --which-browser is ever ignored, this case's run fails at once on
     # the stand-in and the loop stops before any case whose fallback is a real installed browser
     two_cases = [('with CHROME set', {'HOME': home, 'CHROME': str(own)}, str(own)),
@@ -536,7 +549,10 @@ with tempfile.TemporaryDirectory() as home:
                  ('with PLAYWRIGHT_BROWSERS_PATH holding an older build', {'HOME': str(Path(home, 'across')),
                   'PLAYWRIGHT_BROWSERS_PATH': str(Path(home, 'chosen-chromium'))}, chosen_chromium),
                  ('with PLAYWRIGHT_BROWSERS_PATH holding none', {'HOME': str(Path(home, 'across')),
-                  'PLAYWRIGHT_BROWSERS_PATH': str(empty)}, across)]
+                  'PLAYWRIGHT_BROWSERS_PATH': str(empty)}, across),
+                 ("with -999 in .cache and -1255 in %LOCALAPPDATA%", {'HOME': str(Path(home, 'win')),
+                  'LOCALAPPDATA': str(Path(home, 'win', 'AppData', 'Local'))}, win),
+                 ('with the newest whole build holding only Chromium.app', {'HOME': str(Path(home, 'skip-newest'))}, next_down)]
     # Last, the one case that can reach a real browser: the cases before it stop the loop if the switch is ignored
     for name, env, want in two_cases + [('with only a headless shell', {'HOME': str(Path(home, 'shell-only'))}, None),
                                         ("with Playwright's old Chromium.app on a Mac, never seen out of the Dock",
