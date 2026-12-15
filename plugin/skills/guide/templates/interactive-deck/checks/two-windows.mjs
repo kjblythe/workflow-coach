@@ -76,24 +76,31 @@ const BROWSERS = [
   'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
 ];
 const isFile = (f) => { try { return statSync(f).isFile(); } catch (e) { return false; } };
-/* Playwright's own Chromium, the newest whole build first (Playwright writes INSTALLATION_COMPLETE once a
-   download finishes): Chrome for Testing, made for tests, runs in the new headless mode with no Dock icon on a
-   Mac (the installed Chrome shows one, even headless). On a Mac only Chrome for Testing: older Playwright
-   builds were a plain Chromium.app, never seen to stay out of the Dock */
+/* Playwright's own Chromium, the newest whole build by its number (Playwright writes INSTALLATION_COMPLETE once
+   a download finishes), from PLAYWRIGHT_BROWSERS_PATH when that is set and holds one (Playwright itself then
+   uses only that folder), otherwise from across all of Playwright's usual folders: Chrome for Testing, made for
+   tests, runs in the new headless mode with no Dock icon on a Mac (the installed Chrome shows one, even
+   headless). On a Mac only Chrome for Testing: older Playwright builds were a plain Chromium.app, never seen to
+   stay out of the Dock */
 function playwrightChromium() {
-  const roots = [process.env.PLAYWRIGHT_BROWSERS_PATH, join(homedir(), 'Library', 'Caches', 'ms-playwright'),
-    join(homedir(), '.cache', 'ms-playwright'), process.env.LOCALAPPDATA && join(process.env.LOCALAPPDATA, 'ms-playwright')];
+  const usual = [join(homedir(), 'Library', 'Caches', 'ms-playwright'), join(homedir(), '.cache', 'ms-playwright'),
+    process.env.LOCALAPPDATA && join(process.env.LOCALAPPDATA, 'ms-playwright')];
   const inside = [['Google Chrome for Testing.app', 'Contents', 'MacOS', 'Google Chrome for Testing'], ['chrome'], ['chrome.exe']];
   const list = (d) => { try { return readdirSync(d); } catch (e) { return []; } };
-  for (const root of roots.filter(Boolean)) {
-    const builds = list(root).filter((d) => /^chromium-\d+$/.test(d)).sort((a, b) => b.slice(9) - a.slice(9));   // chromium-1255 before chromium-999
-    for (const b of builds.filter((b) => isFile(join(root, b, 'INSTALLATION_COMPLETE')))) {
-      for (const d of list(join(root, b)).filter((d) => d.startsWith('chrome-'))) {
-        for (const f of inside) if (isFile(join(root, b, d, ...f))) return join(root, b, d, ...f);
+  const newest = (roots) => {
+    const builds = roots.filter(Boolean)
+      .flatMap((root) => list(root).filter((d) => /^chromium-\d+$/.test(d)).map((d) => [Number(d.slice(9)), join(root, d)]))
+      .filter(([, b]) => isFile(join(b, 'INSTALLATION_COMPLETE')))
+      .sort((x, y) => y[0] - x[0]);   // chromium-1255 before chromium-999, whichever folder each is in
+    for (const [, b] of builds) {
+      for (const d of list(b).filter((d) => d.startsWith('chrome-'))) {
+        for (const f of inside) if (isFile(join(b, d, ...f))) return join(b, d, ...f);
       }
     }
-  }
-  return null;
+    return null;
+  };
+  const chosen = process.env.PLAYWRIGHT_BROWSERS_PATH;
+  return (chosen && newest([chosen])) || newest(usual);
 }
 function onPath(name) {
   for (const dir of (process.env.PATH || '').split(delimiter).filter(Boolean)) {
