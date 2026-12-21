@@ -12,7 +12,8 @@ the export holds totals and summaries only, never one row per person. It refuses
      blank-key test, or reads a record's value, an excerpt, a record_id or a flag's detail;
   2. an export has a column named like a person's identifier (respondent, participant, email...);
   3. any text cell carries a respondent id (keys of respondent-keyed sources with a letter in them,
-     such as r014, are checked; keys of row-keyed sources, such as a week or a region, are labels),
+     such as r014, are checked; keys of row-keyed sources, such as a week or a region, are labels;
+     ingest flags a source whose ids are plain numbers, which this can't check),
      or names a row number ("row 14"): a flag's row-level evidence stays in the database;
   4. an export has a percentage column with no base column beside it, or an average (mean, avg) with no n
      column beside it; or its SQL averages with AVG, which counts a blank cast to a number as 0 and keeps
@@ -31,12 +32,16 @@ import datetime as dt
 import hashlib
 import io
 import json
+import os
 import re
 import shutil
 import sqlite3
 import sys
 import tempfile
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import manifest  # noqa: E402  (same folder: the read-only open that survives '#' in a folder name)
 
 ROOT = Path(__file__).resolve().parent.parent
 DB = ROOT / "research.db"
@@ -322,7 +327,7 @@ def build(db_path, exports=None):
     exports = EXPORTS if exports is None else exports
     if not Path(db_path).exists():
         raise Refusal([(f"{Path(db_path).name} doesn't exist", "python3 pipeline/ingest.py --init")])
-    con = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
+    con = manifest.connect_ro(db_path)
     try:
         problems = integrity_problems(con)
         # Only respondent keys are personal; a row key (a week, a region) is an ordinary label.
@@ -413,9 +418,12 @@ def self_test():
         print(f"  {'ok  ' if ok else 'FAIL'}  {label}")
 
     tmp = Path(tempfile.mkdtemp(prefix="export-self-test-"))
+    # A project folder named the way people name them: '#', a space and (where the system allows it) '?'.
+    odd = "Survey #2 Q3?" if os.name != "nt" else "Survey #2 Q3"
     try:
-        db = tmp / "research.db"
-        out = tmp / "exports"
+        (tmp / odd).mkdir()
+        db = tmp / odd / "research.db"
+        out = tmp / odd / "exports"
         con = sqlite3.connect(db)
         con.executescript(schema)
         t = "2026-01-05T10:00:00+00:00"
@@ -458,9 +466,12 @@ def self_test():
         # A clean database writes, and --check passes.
         try:
             write(db, out)
-            expect("clean data writes an export", True)
+            expect("clean data writes an export, in a folder named with '#'", True)
         except Refusal as r:
             expect(f"clean data writes an export (refused: {r})", False)
+        except sqlite3.Error as e:  # the database path cut off at '#': a crash, not a refusal
+            expect(f"clean data writes an export, in a folder named with '#' (crashed: {e})", False)
+        expect("and leaves nothing outside the project folder", os.listdir(tmp) == [odd])
         expect("--check passes right after --write", check(db, out) == [])
         counts = (out / "code_counts.csv").read_text()
         expect("themes are counted by respondent (2 of 3, not mentions)", "saves time,survey,2,2,3,66.7" in counts)
