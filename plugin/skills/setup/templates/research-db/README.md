@@ -282,12 +282,14 @@ The key is stored in `records.record_key`.
 **Load new files:** `python3 pipeline/ingest.py` shows what would load; `--write` loads it, backs up the
 database first, raises a `DQ-n` flag for each blank or repeated key, short row, missing column and (for a
 respondent-keyed source) row that looks like a test entry, and refreshes `MANIFEST.json`. Only the id
-marks a test entry (`test01`, `qa_dummy`); that row is left out of respondent counts (the
+marks a test entry (`test01`, `qa_dummy`, `qaTest01`; an email id only when the part before the @ is
+test or dummy, as in `test2@x.com`, never `maria.testa@...`); that row is left out of respondent counts (the
 `respondent_records` view), and if it turns out to be real, put it back with
 `python3 pipeline/flag.py resolve DQ-n --resolution "..." --include` (see the flag commands below). An
-answer or an A/B arm that says "test" belongs to a real person: a column whose cells are only that word
-gets one `test-value` flag for review, and everyone stays counted. If one of those rows is a test entry
-after all, leave it out with `flag.py add --kind test-row --key <id> --exclude`. A respondent source whose
+answer or an A/B arm that says "test" belongs to a real person: a column with cells that read like a test
+entry ("test", "Test User", "TEST - please ignore", `test@example.com`) gets one `test-value` flag for
+review, naming the ids in its detail, and everyone stays counted. If one of those rows is a test entry
+after all, leave it out with the `flag.py add ... --exclude` command the flag gives. A respondent source whose
 ids are plain numbers gets a `plain-ids` flag (rule 10). Running it again with nothing new changes nothing.
 
 A file that isn't saved as UTF-8 is refused, never guessed at: Excel's plain "CSV" on Windows (and
@@ -295,6 +297,8 @@ A file that isn't saved as UTF-8 is refused, never guessed at: Excel's plain "CS
 Take the file out of the inbox (it was never loaded), save it again as "CSV UTF-8 (Comma delimited)",
 put that copy in its place and load again. A CSV with a quote mark that opens a cell and never closes is
 refused the same way, naming the line: read loosely, every row after it would vanish into that one cell.
+So is a file with NUL bytes, and one whose columns are separated by semicolons or tabs (Excel writes
+semicolons where decimals take a comma; export from the survey tool or Google Sheets instead).
 
 **A repeated key** (someone who sent the form twice, often with a different second answer, such as an
 apology): it counts once, from one row. The views `counted_records` and `respondent_records` keep the

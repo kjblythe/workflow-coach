@@ -52,9 +52,10 @@ How it reads raw files:
 
 What makes it refuse (exit 1, nothing written):
   * research.db is missing (run --init), or schema.sql is missing.
-  * a csv or text file isn't saved as UTF-8 (Excel's plain "CSV" on Windows, or Unicode text), or the csv
-    reader can't parse it, such as a quote mark that opens a cell and never closes (every row after it would
-    vanish into that cell). Neither is guessed at: the fix is a good copy in its place.
+  * a csv or text file isn't saved as UTF-8 (Excel's plain "CSV" on Windows, or Unicode text), holds NUL
+    bytes, or the csv reader can't parse it, such as a quote mark that opens a cell and never closes (every
+    row after it would vanish into that cell). Nothing is guessed at: the fix is a good copy in its place.
+  * a CSV separates its columns with semicolons or tabs (it would load as one column).
   * --decision names a decision that isn't in the decisions table (the refusal names it).
   * a file it already loaded has changed or vanished. Raw files are never edited: add a new file instead.
   * a CSV has no data rows, a duplicate header (after the column map), or lacks one of its key columns.
@@ -74,11 +75,13 @@ What makes it refuse (exit 1, nothing written):
 
 What it flags (a DQ-n row in data_quality, loaded anyway): a repeated or blank key, a row with the wrong
 number of cells, a column earlier files had that this one lacks, and, for a respondent-keyed source:
-  * a test entry, marked by its id (test01, qa_dummy): left out of respondent counts until
-    flag.py resolve DQ-n --include. Only the id leaves someone out.
-  * a column whose cells are only the word test or dummy (an A/B arm, an answer): one flag per file and
-    column, for review; those people stay counted. A real test entry is left out by hand
-    (flag.py add --kind test-row --key ID --exclude).
+  * a test entry, marked by its id (test01, qa_dummy, qaTest01; an email id only when the part before @
+    is test or dummy, as in test2@x.com): left out of respondent counts until flag.py resolve DQ-n
+    --include. Only the id leaves someone out.
+  * a column with cells that read like a test entry (an A/B arm "test", "Test User", "TEST - please
+    ignore", test@example.com): one flag per file and column, for review, its detail naming the ids;
+    those people stay counted. A real test entry is left out by hand (flag.py add --kind test-row
+    --key ID --exclude).
   * ids that are plain numbers (1001, no letter): once per source, since the export's leak check can't tell
     them from counts, so someone must read an export's text for ids before it is shared.
 A flag's description names no row and no respondent id; which rows is kept in its detail, never exported.
@@ -119,10 +122,14 @@ KEY_KINDS = ("respondent", "row")
 # How the problems ingest flags name a key, by key kind.
 KEY_LABEL = {"respondent": "respondent id", "row": "key"}
 # A test entry is marked by its id: a key with test or dummy in it, not inside a longer word (test01,
-# qa_test; not greatest@x.com). Only the id leaves a row out: an answer or an A/B arm that says "test" is
-# a real person's, so a cell that is only that word (test, Test 2, dummy) is flagged for review instead.
-TEST_KEY = re.compile(r"(?<![A-Za-z])(?i:test|dummy)|(?<=[a-z])(?:Test|TEST|Dummy|DUMMY)")  # also qaTest01
-TEST_WORD = re.compile(r"(?:test|testing|dummy)(?:[\s_-]*\d+)?[.!]?", re.I)
+# qa_test, qaTest01; not greatest). An email id is one only when the part before @ is test or dummy, with
+# digits or a +tag at most (test2@x.com, test+qa@x.com; not maria.testa@, attest@ or a@testo.de).
+TEST_KEY = re.compile(r"(?<![A-Za-z])(?i:test|dummy)|(?<=[a-z])(?:Test|TEST|Dummy|DUMMY)")
+TEST_EMAIL_ID = re.compile(r"(?:test|dummy)\d*(?:\+[^@]*)?@", re.I)
+# Only the id leaves a row out: an answer or an A/B arm that says "test" is a real person's. A cell that
+# reads like a test entry (Test User, TEST - please ignore, test@example.com, qa+test@company.com) is
+# flagged for review instead, once per file and column, with everyone still counted.
+TEST_VALUE = re.compile(r"(?:test(?:ing)?|dummy)\b.{0,20}|[^@\s]*(?:test|dummy)[^@\s]*@\S+", re.I | re.S)
 # A respondent id the export's leak check can spot has a letter in it and is two or more characters
 # long (r014); a number (1014) can't be told apart from a count, so ids like that are flagged at load.
 CHECKABLE_ID = re.compile(r"(?=.*[A-Za-z]).{2,}", re.S)
@@ -182,11 +189,24 @@ def flag(kind, description, detail=None, key=None, excludes=0, severity="medium"
 
 # ---------------------------------------------------------------- reading raw files
 
+def is_test_key(key):
+    """Whether a respondent id marks a test entry (left out of respondent counts)."""
+    return bool(TEST_EMAIL_ID.match(key)) if "@" in key else bool(TEST_KEY.search(key))
+
+
 def decode(path, what):
     """The file's text, read as UTF-8 (a byte-order mark is dropped). Anything else is refused, never
     guessed: Excel's plain "CSV" on Windows saves Windows-1252, on a Mac often Mac Roman, and a guess between
     them turns letters into other letters without a sign. The fix is a UTF-8 copy, added as a new file."""
     data = path.read_bytes()
+    if b"\x00" in data and not data.startswith((b"\xff\xfe", b"\xfe\xff")):
+        # NUL bytes: UTF-16 with no byte-order mark, or not a text file. Python before 3.11 can't read them
+        # as CSV and later versions load them as text, so they are refused the same way on every version.
+        raise Refusal(f"{rel(path)} holds NUL bytes, so it isn't UTF-8 text (it may be saved as UTF-16 with no "
+                      "byte-order mark, or not be a text file at all)",
+                      f"take {rel(path)} out of {rel(path.parent)}/ (it was never loaded); save it again as "
+                      + ('"CSV UTF-8 (Comma delimited) (.csv)"' if what == "csv" else "UTF-8 text")
+                      + f", put that copy in {rel(path.parent)}/, and load again")
     try:
         return data.decode("utf-8-sig")
     except UnicodeDecodeError as e:
@@ -242,6 +262,14 @@ def read_csv(path, key_columns, key_kind, colmap=None, known=None):
     except StopIteration:
         raise Refusal(f"{rel(path)} is empty", f"take {rel(path)} out of {folder}/ (it was never loaded) or replace it with a file that has data")
     header = [h.strip() for h in header]
+    if len(header) == 1 and (";" in header[0] or "\t" in header[0]):
+        sep = "semicolons (;)" if ";" in header[0] else "tabs"
+        raise Refusal(
+            f"{rel(path)} separates its columns with {sep}, not commas, so it would load as one column",
+            f"take {rel(path)} out of {folder}/ (it was never loaded) and save it again with commas between columns. "
+            "Excel uses semicolons when the computer writes decimals with a comma, so saving again there gives the "
+            "same file: export it from the survey tool as CSV, or open it in Google Sheets and download it as .csv "
+            "(Numbers: Export To > CSV). Put that copy in its place and load again")
     if known:
         new = [h for h in header if h not in colmap and h not in known]
         if new:
@@ -272,7 +300,7 @@ def read_csv(path, key_columns, key_kind, colmap=None, known=None):
     label = KEY_LABEL[key_kind]
     rows = []
     seen = {}
-    says_test = {}  # column: [row numbers] whose cell is only the word test or dummy
+    says_test = {}  # column: [ids] of rows whose cell reads like a test entry
     for n, raw_row in enumerate(reader, start=1):
         if not any(cell.strip() for cell in raw_row):
             continue  # a blank line is not a row
@@ -291,24 +319,26 @@ def read_csv(path, key_columns, key_kind, colmap=None, known=None):
         else:
             seen[key] = n
         if key and key_kind == "respondent":
-            if TEST_KEY.search(key):
+            if is_test_key(key):
                 problems.append(flag("test-row", f"{rel(path)}: a row looks like a test entry; left out of respondent counts",
                                      f"row {n}: its id says test or dummy", key, excludes=1, severity="low"))
             for i, h in enumerate(mapped):
-                if i not in idx and TEST_WORD.fullmatch(raw_row[i].strip()):
-                    says_test.setdefault(h, []).append(n)
+                if i not in idx and TEST_VALUE.fullmatch(raw_row[i].strip()):
+                    says_test.setdefault(h, []).append(key)
         keep = set() if key_kind == "row" else set(idx)
         fields = {h: raw_row[i] for i, h in enumerate(mapped) if i not in keep}
         rows.append((n, key, fields))
     if not rows:
         raise Refusal(f"{rel(path)} has a header but no data rows", f"take {rel(path)} out of {folder}/ or replace it with a file that has data")
-    for h, ns in says_test.items():  # an answer or an A/B arm, until someone says it marks a test entry
-        shown = ", ".join(str(x) for x in ns[:20]) + (f" and {len(ns) - 20} more" if len(ns) > 20 else "")
+    for h, ids in says_test.items():  # an answer or an A/B arm, until someone says it marks a test entry
+        # The detail names ids, not row numbers: a data row number is one off from Excel's (the header is
+        # Excel's row 1), so "row 4" would point at a different, real person.
+        shown = ", ".join(ids[:20]) + (f" and {len(ids) - 20} more" if len(ids) > 20 else "")
         problems.append(flag(
-            "test-value", f"{rel(path)}: column '{h}' says test or dummy in {len(ns)} row(s); they are counted, since "
-            "only the id marks a test entry. To leave one out: python3 pipeline/flag.py add --source <source> "
+            "test-value", f"{rel(path)}: column '{h}' reads like a test entry in {len(ids)} row(s); they are counted, "
+            "since only the id marks a test entry. To leave one out: python3 pipeline/flag.py add --source <source> "
             "--severity low --kind test-row --description \"A test entry\" --key <its id> --exclude",
-            f"rows {shown}", severity="low"))
+            f"ids {shown}", severity="low"))
     return rows, problems, set(mapped)
 
 
@@ -350,7 +380,7 @@ def read_text(path, key_kind="respondent", marker=None, folder=None):
                                  f"entry {n} repeats the person id of entry {seen[key]}", key))
         else:
             seen[key] = n
-        if key and TEST_KEY.search(key):
+        if key and is_test_key(key):
             problems.append(flag("test-row", f"{rel(path)}: an entry looks like a test entry; left out of respondent counts",
                                  f"entry {n}: its id says test or dummy", key, excludes=1, severity="low"))
         rows.append((n, key, {"text": "".join(lines[i:end])}))
@@ -538,6 +568,8 @@ def parse(new, con, sup=None):
                                                 maps.get(sid, {}), known[sid])
             except Refusal as r:
                 raise Refusal(r.problem, r.fix.replace("<source>", sid))
+            for p in problems:  # a flag's fix names the source, which read_csv doesn't know
+                p["description"] = p["description"].replace("<source>", sid)
         else:
             folder = dict(manifest.source_folders(con, ROOT)).get(sid)
             rows, problems, cols = read_text(path, key_kind, src[7] if len(src) > 7 else None, folder)
@@ -1143,8 +1175,9 @@ def self_test():
         expect("its fix is to set the copy aside and fetch the real pull, not to supersede",
                "--set-aside raw/weekly/2026-W21.csv" in out and "--supersede" not in out and "fetch" in out)
         (res / "raw/weekly/2026-W21.csv").unlink()
-        w15 = (res / "raw/weekly/2026-W15.csv").read_text()
-        (res / "raw/weekly/2026-W22.csv").write_bytes(w15.replace("\n", "\r\n").encode())
+        w15 = (res / "raw/weekly/2026-W15.csv").read_bytes()   # its line endings flipped, whatever the system wrote
+        (res / "raw/weekly/2026-W22.csv").write_bytes(
+            w15.replace(b"\r\n", b"\n") if b"\r\n" in w15 else w15.replace(b"\n", b"\r\n"))
         code, out = run("pipeline/ingest.py", "--write")
         expect("the same rows in different bytes (other line endings) are refused as a copy too",
                code == 1 and "the same rows in a different file" in out and "2026-W15.csv" in out)
@@ -1247,18 +1280,43 @@ def self_test():
             "--key-columns", "rid")
         (res / "raw/ab/wave1.csv").write_text(
             "rid,arm,comment\nr101,test,Test drive was great\nr102,control,Fine\nr103,Test,Testing the new flow\n"
-            "greatest.fan@example.com,control,ok\ntest02,control,\nqaTest03,control,\n")
+            "greatest.fan@example.com,control,ok\nlatest42,control,ok\ntest02,control,\nqaTest03,control,\n")
         code, out = run("pipeline/ingest.py", "--write")
         code2, people = run("pipeline/ingest.py", "--people", "ab")
-        expect("an A/B arm or a comment that says test leaves nobody out; only the test id does (4 people)",
-               code == 0 and code2 == 0 and "people in 'ab': 4 " in people and "2 left out" in people)
-        expect("an id with 'test' inside a longer word (greatest.fan@...) isn't a test entry; a camelCase one is",
+        expect("an A/B arm or a comment that says test leaves nobody out; only the test id does (5 people)",
+               code == 0 and code2 == 0 and "people in 'ab': 5 " in people and "2 left out" in people)
+        expect("an id with 'test' inside a longer word (latest42, greatest.fan@...) isn't a test entry; qaTest03 is",
                q("SELECT record_key FROM data_quality WHERE source_id = 'ab' AND kind = 'test-row' ORDER BY record_key")
                == [("qaTest03",), ("test02",)])
-        expect("a column whose cells are only the word test is flagged once for review, counted, naming no one",
-               q("SELECT excludes, detail FROM data_quality WHERE source_id = 'ab' AND kind = 'test-value'")
-               == [(0, "rows 1, 3")] and "column 'arm' says test" in out and "comment" not in
-               " ".join(d for (d,) in q("SELECT description FROM data_quality WHERE kind = 'test-value'")))
+        tv = q("SELECT excludes, detail, description FROM data_quality WHERE source_id = 'ab' AND kind = 'test-value'"
+               " ORDER BY description")
+        expect("each column that reads like a test entry is flagged once for review, counted, ids in the detail only",
+               [(e, d) for e, d, _x in tv] == [(0, "ids r101, r103"), (0, "ids r101, r103")]
+               and "column 'arm' reads like a test entry" in out and "column 'comment'" in out
+               and not any("r101" in x or re.search(r"\brows?\s+\d", x) for _e, _d, x in tv))
+        expect("the flag's fix names the source", all("--source ab " in x for _e, _d, x in tv))
+        # Cells the id rule can never catch (numbered ids): a review flag for each, nobody left out.
+        run("pipeline/ingest.py", "--add-source", "qx", "--title", "Numbered export", "--kind", "survey",
+            "--format", "csv", "--key-columns", "ResponseId")
+        (res / "raw/qx/export.csv").write_text(
+            "ResponseId,Name,Email,Note\n5001,Test User,test@example.com,\n5002,Ana,qa+test@company.com,"
+            "TEST - please ignore\n5003,Bo,bo@example.com,Great\n5004,Cy,cy@example.com,Fine\n")
+        code, out = run("pipeline/ingest.py", "--write")
+        code2, people = run("pipeline/ingest.py", "--people", "qx")
+        expect("Test User, test@example.com, qa+test@... and 'TEST - please ignore' each raise a review flag",
+               code == 0 and q("SELECT detail FROM data_quality WHERE source_id = 'qx' AND kind = 'test-value'"
+                               " ORDER BY description") == [("ids 5001, 5002",), ("ids 5001",), ("ids 5002",)])
+        expect("and nobody is left out for them (4 people)", "people in 'qx': 4 " in people)
+        # Email ids: a test entry only when the part before @ is test or dummy.
+        run("pipeline/ingest.py", "--add-source", "em", "--title", "Email-keyed", "--kind", "survey",
+            "--format", "csv", "--key-columns", "email")
+        (res / "raw/em/list.csv").write_text(
+            "email,q1\nmaria.testa@gmail.com,5\njohn.tester@outlook.com,4\nl.dummy-smith@x.com,3\nattest@x.com,2\n"
+            "a@testo.de,1\ntest+qa@x.com,5\ntest2@x.com,4\n")
+        run("pipeline/ingest.py", "--write")
+        expect("email ids: maria.testa@, john.tester@, l.dummy-smith@, attest@, a@testo.de count; test+qa@ and test2@ don't",
+               q("SELECT record_key FROM data_quality WHERE source_id = 'em' AND kind = 'test-row' ORDER BY record_key")
+               == [("test+qa@x.com",), ("test2@x.com",)])
 
         # A CSV that isn't UTF-8 (Excel's plain CSV on Windows): refused plainly, never a traceback.
         run("pipeline/ingest.py", "--add-source", "win", "--title", "Windows export", "--kind", "survey",
@@ -1293,12 +1351,28 @@ def self_test():
                code == 1 and "never closes" in out and "near line" in out and "Traceback" not in out
                and q("SELECT COUNT(*) FROM records WHERE record_key IN ('r205', 'r206', 'r207')") == [(0,)])
         (res / "raw/win/export-4.csv").unlink()
-        (res / "raw/win/export-5.csv").write_text('rid,city\nr208,"He said ""hi""\nthen left"\nr209,""\n')
+        (res / "raw/win/export-5.csv").write_bytes(b'rid,city\nr208,"He said ""hi""\nthen left"\nr209,""\n')
         code, _ = run("pipeline/ingest.py", "--write")
         expect("well-formed quoting (escaped quotes, a line break inside a cell) still loads every row",
                code == 0 and q("SELECT value FROM records WHERE record_key = 'r208'") == [('He said "hi"\nthen left',)]
                and q("SELECT COUNT(*) FROM records WHERE record_key = 'r209'") == [(1,)])
-        limit = csv.field_size_limit(10)   # in this process only: make the reader fail on purpose
+        (res / "raw/win/export-6.csv").write_text("rid;city\nr210;Lyon\n")
+        code, out = run("pipeline/ingest.py", "--write")
+        expect("a semicolon-separated file is refused naming the separator, not as a missing key column",
+               code == 1 and "semicolons" in out and "Google Sheets" in out and "map it" not in out)
+        (res / "raw/win/export-6.csv").unlink()
+        (res / "raw/win/export-7.csv").write_text("rid\tcity\nr211\tNice\n")
+        code, out = run("pipeline/ingest.py", "--write")
+        expect("a tab-separated file is refused the same way", code == 1 and "with tabs" in out)
+        (res / "raw/win/export-7.csv").unlink()
+        (res / "raw/win/export-8.csv").write_bytes(b"rid,city\nr212,Ly\x00on\n")
+        code, out = run("pipeline/ingest.py", "--write")
+        expect("a file with NUL bytes is refused the same way on every Python version",
+               code == 1 and "NUL bytes" in out and "Traceback" not in out)
+        (res / "raw/win/export-8.csv").unlink()
+        global ROOT
+        limit, root = csv.field_size_limit(10), ROOT   # in this process only: make the reader fail on purpose
+        ROOT = res   # paths are named relative to the scratch project (it may sit on another drive)
         try:
             read_csv(res / "raw/win/export-3.csv", ["rid"], "respondent")
             expect("a file the csv reader can't parse is refused plainly", False)
@@ -1308,6 +1382,7 @@ def self_test():
             expect(f"a file the csv reader can't parse is refused plainly (crashed: {type(e).__name__})", False)
         finally:
             csv.field_size_limit(limit)
+            ROOT = root
         (res / "raw/notes/week-4").mkdir()
         (res / "raw/notes/week-4/notes.md").write_bytes("## r09\nPr\u00e9f\u00e8re le matin.\n".encode("cp1252"))
         code, out = run("pipeline/ingest.py", "--write")
@@ -1327,9 +1402,10 @@ def self_test():
         (res / "raw/nums/pull-2.csv").write_text("ResponseId,q1\n1003,5\n")
         run("pipeline/ingest.py", "--write")
         expect("once per source, not once per pull",
-               q("SELECT COUNT(*) FROM data_quality WHERE kind = 'plain-ids'") == [(1,)])
+               q("SELECT COUNT(*) FROM data_quality WHERE kind = 'plain-ids' AND source_id = 'nums'") == [(1,)])
         expect("ids with a letter in them raise no such flag",
-               q("SELECT DISTINCT source_id FROM data_quality WHERE kind = 'plain-ids'") == [("nums",)])
+               q("SELECT DISTINCT source_id FROM data_quality WHERE kind = 'plain-ids' ORDER BY source_id")
+               == [("nums",), ("qx",)])
 
         # A decision that doesn't exist is named as the cause, never as a database error.
         for args in (("--map-column", "weekly", "visits", "visits", "--decision", "D-99"),
