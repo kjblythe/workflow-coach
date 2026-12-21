@@ -44,7 +44,8 @@ def norm_link(u):
 
 
 class _HtmlCitations(html.parser.HTMLParser):
-    """An .html draft's links (<a href>) and visible text, without scripts, styles or other tags' attributes."""
+    """An .html draft's links (<a> and <area> href, xlink:href) and visible text, without scripts, styles or
+    other tags' attributes."""
 
     def __init__(self):
         super().__init__(convert_charrefs=True)
@@ -53,8 +54,8 @@ class _HtmlCitations(html.parser.HTMLParser):
     def handle_starttag(self, tag, attrs):
         if tag in ("script", "style"):
             self._hidden += 1
-        elif tag == "a":
-            self.links += [v for k, v in attrs if k == "href" and v]
+        elif tag in ("a", "area"):
+            self.links += [v for k, v in attrs if k in ("href", "xlink:href") and v]
 
     def handle_endtag(self, tag):
         if tag in ("script", "style") and self._hidden:
@@ -72,6 +73,8 @@ def linked_urls(f, text):
     page = _HtmlCitations()
     page.feed(text)
     page.close()
+    if page._hidden:  # a <script> or <style> never closed: read the whole page rather than miss a link
+        return LINK.findall(text)
     return [u for h in page.links for u in LINK.findall(h)] + LINK.findall(" ".join(page.text))
 
 
@@ -243,6 +246,14 @@ def self_test():
         code, out = run()
         expect("an .html draft fails on an address in its visible text that isn't in the list",
                code == 1 and "example.net/blog" in out)
+        page.write_text(page_clean.replace("</svg>", '<a xlink:href="https://example.net/chart"><text>x</text></a></svg>'))
+        code, out = run()
+        expect("an .html draft fails on an SVG link (xlink:href) that isn't in the list",
+               code == 1 and "example.net/chart" in out)
+        page.write_text(page_clean.replace("</p>", "</p><script>let a = 1;<p><a href=\"https://example.net/hid\">x</a>"))
+        code, out = run()
+        expect("an .html draft with a <script> never closed is read whole, so a link after it still fails",
+               code == 1 and "example.net/hid" in out)
         page.unlink()
     finally:
         shutil.rmtree(tmp, ignore_errors=True)

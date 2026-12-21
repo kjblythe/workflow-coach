@@ -107,8 +107,9 @@ the build: how each kind of element arrives, how fast, and how one unit moves to
 "The look" and the build applies it everywhere by default.
 
 Any animated beat the vocabulary doesn't already show (a chart that draws itself, a scene, a
-transition of its own) is drafted before anything is built. A step-in or the move between units is
-the vocabulary's own, shown in its one study (for a deck, presentations.md, The motion vocabulary).
+transition of its own) is drafted before anything is built. Once a vocabulary study is approved, a
+step-in or the move between units is the vocabulary's own, shown in that one study (for a deck,
+presentations.md, The motion vocabulary).
 Each draft is a short Motion study when the Motion type is available (motion-video.md says how to find it;
 an HTML animation when it isn't listed or the listing failed, saying which in one line). The user comments at the exact second ("0:04 lands too fast"); the message that sends the study ends on
 the comment line (planning-funnel.md, stage 5). Each hold lands; the final

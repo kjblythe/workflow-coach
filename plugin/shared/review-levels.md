@@ -29,7 +29,8 @@ own.
 - Before any review, say in one plain line what's happening: "A fresh reviewer is taking a quick look at
   the plan. Say skip to skip it." No level names or reviewer labels in the chat; labels like "helper
   agent, effort not pinned" belong in a saved report.
-- The user can cancel any review. At a gate, leave out "Say skip to skip it"; if the user asks to skip
+- The user can cancel any review. At a gate, the guide skill's one line, without "Say skip to skip it",
+  is the only announcement; if the user asks to skip
   it, say in one line that it takes about three minutes, five at most; if they still ask, skip it and say in one line
   what was skipped.
 

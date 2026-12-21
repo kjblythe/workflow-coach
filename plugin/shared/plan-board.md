@@ -58,11 +58,9 @@ Open the canvas beside the chat (the Artifact tool's `open`) in the same message
 > - You can ask me anything or change direction at any point; nothing gets written until you say so.
 >
 > **TO COMMENT: CLICK A STICKY OR BOARD, CLICK THE COMMENT BUBBLE, UNTICK "@CLAUDE", THEN POST.**
->
-> **Next card:** where you are with the board
 
-That message is a recap (voice.md, Recap, then the card): it ends the turn on the `**Next card:**` line,
-and the card follows by itself, one `AskUserQuestion` question, "Where are you with the board?" (header
+That message is a recap (voice.md, Recap, then the card). Its last line, on its own and with no quote
+marker, is `**Next card:** where you are with the board`, which ends the turn; the card follows by itself, one `AskUserQuestion` question, "Where are you with the board?" (header
 "Board"), with "I'm done with this round" ("Claude reads the board now") · "I have a question".
 
 ## Reading a round
