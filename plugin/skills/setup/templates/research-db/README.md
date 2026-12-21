@@ -293,7 +293,8 @@ ids are plain numbers gets a `plain-ids` flag (rule 10). Running it again with n
 A file that isn't saved as UTF-8 is refused, never guessed at: Excel's plain "CSV" on Windows (and
 "Unicode text") save other encodings, where a guess turns letters into other letters without a sign.
 Take the file out of the inbox (it was never loaded), save it again as "CSV UTF-8 (Comma delimited)",
-put that copy in its place and load again.
+put that copy in its place and load again. A CSV with a quote mark that opens a cell and never closes is
+refused the same way, naming the line: read loosely, every row after it would vanish into that one cell.
 
 **A repeated key** (someone who sent the form twice, often with a different second answer, such as an
 apology): it counts once, from one row. The views `counted_records` and `respondent_records` keep the

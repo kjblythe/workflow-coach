@@ -53,7 +53,8 @@ How it reads raw files:
 What makes it refuse (exit 1, nothing written):
   * research.db is missing (run --init), or schema.sql is missing.
   * a csv or text file isn't saved as UTF-8 (Excel's plain "CSV" on Windows, or Unicode text), or the csv
-    reader can't parse it. Its encoding is never guessed: the fix is a UTF-8 copy in its place.
+    reader can't parse it, such as a quote mark that opens a cell and never closes (every row after it would
+    vanish into that cell). Neither is guessed at: the fix is a good copy in its place.
   * --decision names a decision that isn't in the decisions table (the refusal names it).
   * a file it already loaded has changed or vanished. Raw files are never edited: add a new file instead.
   * a CSV has no data rows, a duplicate header (after the column map), or lacks one of its key columns.
@@ -223,12 +224,18 @@ def read_csv(path, key_columns, key_kind, colmap=None, known=None):
     colmap, known = colmap or {}, known or set()
     text = decode(path, "csv")
     folder = rel(path.parent)
+    # strict: a quote mark that opens a cell and never closes would otherwise read every row after it into
+    # that one cell, and those people would vanish without a flag. Refused, never guessed at.
+    parser = csv.reader(io.StringIO(text, newline=""), strict=True)
     try:
-        table = list(csv.reader(io.StringIO(text, newline="")))
+        table = list(parser)
     except csv.Error as e:
-        raise Refusal(f"{rel(path)} can't be read as CSV ({e})",
-                      f"take {rel(path)} out of {folder}/ (it was never loaded); export it again as CSV UTF-8 and "
-                      "add that as a new file")
+        why = ("a quote mark opens a cell and never closes, so every row after it would be read into that one cell"
+               if "end of data" in str(e) else str(e))
+        raise Refusal(f"{rel(path)} can't be read as CSV (near line {parser.line_num}: {why})",
+                      f"take {rel(path)} out of {folder}/ (it was never loaded). If it was edited by hand, look at "
+                      "that line in the original; otherwise export it again from where it came from, as CSV UTF-8, "
+                      "and add that as a new file")
     reader = iter(table)
     try:
         header = next(reader)
@@ -1280,6 +1287,17 @@ def self_test():
         code, out = run("pipeline/ingest.py", "--write")
         expect("a 200,000-character answer loads (over the csv module's usual limit): never a refusal no re-export fixes",
                code == 0 and q("SELECT length(value) FROM records WHERE record_key = 'r204'") == [(200000,)])
+        (res / "raw/win/export-4.csv").write_text('rid,city\nr205,"Lyon\nr206,Nice\nr207,Metz\n')
+        code, out = run("pipeline/ingest.py", "--write")
+        expect("a quote that never closes is refused, saying where, not loaded as one person who swallowed the rest",
+               code == 1 and "never closes" in out and "near line" in out and "Traceback" not in out
+               and q("SELECT COUNT(*) FROM records WHERE record_key IN ('r205', 'r206', 'r207')") == [(0,)])
+        (res / "raw/win/export-4.csv").unlink()
+        (res / "raw/win/export-5.csv").write_text('rid,city\nr208,"He said ""hi""\nthen left"\nr209,""\n')
+        code, _ = run("pipeline/ingest.py", "--write")
+        expect("well-formed quoting (escaped quotes, a line break inside a cell) still loads every row",
+               code == 0 and q("SELECT value FROM records WHERE record_key = 'r208'") == [('He said "hi"\nthen left',)]
+               and q("SELECT COUNT(*) FROM records WHERE record_key = 'r209'") == [(1,)])
         limit = csv.field_size_limit(10)   # in this process only: make the reader fail on purpose
         try:
             read_csv(res / "raw/win/export-3.csv", ["rid"], "respondent")
