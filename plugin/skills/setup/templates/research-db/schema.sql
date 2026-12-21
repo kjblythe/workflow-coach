@@ -286,7 +286,7 @@ CREATE TABLE IF NOT EXISTS data_quality (
     flag_id      TEXT PRIMARY KEY CHECK (flag_id GLOB 'DQ-[0-9]*'),
     source_id    TEXT REFERENCES sources(source_id),
     record_id    INTEGER REFERENCES records(record_id),
-    kind         TEXT NOT NULL DEFAULT 'other',  -- repeated-key, blank-key, test-row, ragged-row, missing-column, other
+    kind         TEXT NOT NULL DEFAULT 'other',  -- repeated-key, blank-key, test-row, test-value, plain-ids, ragged-row, missing-column, other
     severity     TEXT NOT NULL DEFAULT 'medium' CHECK (severity IN ('high', 'medium', 'low')),
     description  TEXT NOT NULL,
     detail       TEXT,                     -- row-level evidence; never exported
