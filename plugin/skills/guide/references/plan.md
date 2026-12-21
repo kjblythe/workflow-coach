@@ -85,7 +85,8 @@ Once the shape is settled:
    with it, seeded with the calls agreed in the talk-through. That's the whole Doc. On the canvas path,
    the Plan tab follows the board's groups and order, its "Your choices" links the board, and the
    Decision log starts with the calls settled on it (plan-board.md, Writing it up).
-3. Put the Doc's link on the README's `Plan:` line (or `CLAUDE.md`'s for a one-off), set `Stage: Plan`.
+3. Put the Doc's link on the README's `Plan:` line (or `CLAUDE.md`'s for a one-off; in the chat after a
+   declined setup, SKILL.md, step 1), set `Stage: Plan`.
 4. No snapshot yet: the plan lives in the Doc. The first snapshot comes with the first file of the work.
 5. Open the Doc beside the chat, post the least-sure calls as comments (section 3), then send the
    what-happens-next message (planning-funnel.md, stage 5), ending on the app's next-step box.

@@ -16,8 +16,9 @@ It fails (exit 1) when:
   * a draft cites an id that isn't in the list;
   * a cited source has no date opened (YYYY-MM-DD): it was found, not read;
   * a draft links to an address (http or https) that isn't in the list's Link column. In an .html draft
-    only its links (<a href>) and its visible text count: the page's own machinery (an SVG's xmlns, a
-    font <link>, a <script src>) is not a citation;
+    its links, what it shows (an img or iframe src), quotes' cite, its visible text and its inline scripts
+    count: the page's own machinery (an SVG's xmlns, a font <link>, a <script src>, a style) is not a
+    citation;
   * the list itself is broken: a row with the wrong number of cells, an id that isn't S-n, an id listed
     twice, or a row with nothing under What it supports.
 With no draft citing anything yet, it prints "nothing to check yet:" and passes, so the ladder shows it.
@@ -43,42 +44,54 @@ def norm_link(u):
     return u.rstrip(".,;:").rstrip("/").lower()
 
 
+SHOWN = {"img", "iframe", "video", "audio", "source", "embed"}  # tags that show material from their src
+QUOTED = {"blockquote", "q", "del", "ins"}                         # tags whose cite names a source
+HIDDEN_PARTS = re.compile(r"<!--.*?(-->|$)|<(script|style)\b.*?(</\2\s*>|$)", re.S | re.I)
+
+
 class _HtmlCitations(html.parser.HTMLParser):
-    """An .html draft's links (<a> and <area> href, xlink:href) and visible text, without scripts, styles or
-    other tags' attributes."""
+    """An .html draft's cited addresses: links (<a> and <area> href, xlink:href), what it shows (img, iframe,
+    video, audio, source and embed src), quotes' cite, its visible text and its inline scripts, which can
+    build links. A style, a font <link>, a <script src> and other tags' attributes are the page's machinery."""
 
     def __init__(self):
         super().__init__(convert_charrefs=True)
-        self.links, self.text, self._hidden, self.anchors = [], [], 0, 0
+        self.links, self.text, self.scripts, self._open, self.anchors = [], [], [], [], 0
 
     def handle_starttag(self, tag, attrs):
         if tag in ("script", "style"):
-            self._hidden += 1
-        else:
-            if tag == "a":
-                self.anchors += 1
-            self.links += [v for k, v in attrs if v and (k in ("href", "xlink:href") and tag in ("a", "area")
-                                                       or k == "cite" and tag in ("blockquote", "q", "del", "ins"))]
+            self._open.append(tag)
+            return
+        if tag == "a":
+            self.anchors += 1
+        self.links += [v for k, v in attrs if v and (
+            k in ("href", "xlink:href") and tag in ("a", "area")
+            or k == "src" and tag in SHOWN
+            or k == "cite" and tag in QUOTED)]
 
     def handle_endtag(self, tag):
-        if tag in ("script", "style") and self._hidden:
-            self._hidden -= 1
+        if self._open and tag == self._open[-1]:
+            self._open.pop()
 
     def handle_data(self, data):
-        if not self._hidden:
+        if not self._open:
             self.text.append(data)
+        elif self._open[-1] == "script":
+            self.scripts.append(data)
 
 
 def linked_urls(f, text):
-    """Every http(s) address the draft cites: in HTML, its <a href> links and visible text only."""
+    """Every http(s) address the draft cites (in HTML, as _HtmlCitations says)."""
     if f.suffix.lower() not in (".html", ".htm"):
         return LINK.findall(text)
     page = _HtmlCitations()
     page.feed(text)
     page.close()
-    if page._hidden or page.anchors < len(re.findall(r"<a[\s>]", text, re.I)):
-        return LINK.findall(text)  # a tag never closed or a link it couldn't read: read the whole page instead
-    return [u for h in page.links for u in LINK.findall(h)] + LINK.findall(" ".join(page.text))
+    # A script or style never closed, or an <a> the parser couldn't read (counted outside comments, scripts
+    # and styles): read the whole page rather than miss a link.
+    if page._open or page.anchors < len(re.findall(r"<a[\s>]", HIDDEN_PARTS.sub(" ", text), re.I)):
+        return LINK.findall(text)
+    return [u for h in page.links for u in LINK.findall(h)] + LINK.findall(" ".join(page.text + page.scripts))
 
 
 def read_sources(path):
@@ -235,7 +248,8 @@ def self_test():
         page_clean = (
             '<!doctype html><html><head><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter">'
             '<script src="https://cdn.example.com/app.js"></script>'
-            '<script>fetch("https://api.example.com/data")</script><style>@import url("https://fonts.example.com/x");</style>'
+            '<script>document.title = "<a draft>";</script><!-- <a href="https://old.example/x"> -->'
+            '<style>@import url("https://fonts.example.com/x");</style>'
             '</head><body><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"></svg>'
             '<p>Costs rose [S-1] (<a href="https://example.org/report">the report</a>).</p></body></html>\n')
         page.write_text(page_clean)
@@ -249,6 +263,14 @@ def self_test():
         code, out = run()
         expect("an .html draft fails on an address in its visible text that isn't in the list",
                code == 1 and "example.net/blog" in out)
+        page.write_text(page_clean.replace("</body>", '<script>a.href = "https://example.net/scripted";</script></body>'))
+        code, out = run()
+        expect("an .html draft fails on an address a script puts on the page that isn't in the list",
+               code == 1 and "example.net/scripted" in out)
+        page.write_text(page_clean.replace("</p>", '<img src="https://example.net/pic.png"><iframe src="https://example.net/v"></iframe></p>'))
+        code, out = run()
+        expect("an .html draft fails on an image or frame shown from an address that isn't in the list",
+               code == 1 and "example.net/pic.png" in out and "example.net/v" in out)
         page.write_text(page_clean.replace("</svg>", '<a xlink:href="https://example.net/chart"><text>x</text></a></svg>'))
         code, out = run()
         expect("an .html draft fails on an SVG link (xlink:href) that isn't in the list",

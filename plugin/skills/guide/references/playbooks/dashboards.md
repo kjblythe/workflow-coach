@@ -24,7 +24,8 @@ When the project has the research pipeline the setup skill writes (`pipeline/exp
 to its list, then `--write`, then `--check`. Its refusals stay on: no row-level data or identifier
 columns, no percentage without its base, no average without its n, quotes word for word, every filter
 must change a count. Without a pipeline, recommend running the setup skill first: those refusals keep
-person-level data off the page. **If the user would rather not,** the dashboard gets its own export
+person-level data off the page. **If the user would rather not, or declined setup this session** (then
+don't recommend it again), the dashboard gets its own export
 script in its folder, reading the data files and writing totals-only files, with a `--write` and a
 `--check` that carry the same refusals and fail on an export older than its data files or different
 from what the script gives now. Build it at step 1 below and prove its `--check` with a planted fault.

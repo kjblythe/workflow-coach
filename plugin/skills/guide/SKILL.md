@@ -82,11 +82,13 @@ Mark the first done when step 3's questions are answered, and each later one as 
   one-pager) is not a one-off by itself. Otherwise setup
   asks, and switches to light on a one-off answer itself. When setup hands back, carry on
   from step 2 with the opening message still in hand. Whether the work is a one-off comes from setup;
-  never ask it again; run the rest of step 1 first. **When the user declined setup this session**
-  (setup hands back without the marker), never hand off again this session: carry on as a one-off in a
-  single folder, writing nothing to `CLAUDE.md`. What a one-off keeps there (the `Plan:`, `Stage:`,
-  `Canvas:` and checks lines, the answers from steps 2 and 3, how they like to plan) stays in the chat,
-  and the hand-over says once that a later session won't find this work by itself: give it the plan's link.
+  never ask it again; run the rest of step 1 first. **When setup hands back without the marker** (the
+  user declined it, or asked only to hear proposals), never hand off again this session, and write
+  nothing to `CLAUDE.md`. A deliverable-folder rule already in it still holds (start.md, The
+  deliverable's folder); otherwise carry on as a one-off in a single folder. What a one-off keeps in
+  `CLAUDE.md` (the `Plan:`, `Stage:`, `Canvas:` and checks lines, the answers from steps 2 and 3, how
+  they like to plan) stays in the chat, and the hand-over says once that a later session won't find
+  this work by itself: give it the plan's link.
   Without the setup skill installed, say in one line what it does and carry on, treating
   the work as a one-off in a single folder.
 - **Work under way.** Look for deliverables already started: a README in a deliverable folder (or,
