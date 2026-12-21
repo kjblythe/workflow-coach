@@ -94,8 +94,8 @@ Look before you speak; change nothing. One shell call for the listing and git, R
 - **Installed skills:** whether `workflow-coach:guide` and `workflow-coach:check` are in this session's list of
   available skills (that list is the answer; don't search the disk).
 - **Code and git:** `GIT_OPTIONAL_LOCKS=0 git status` and the branch, if it is a repository. On a Mac,
-  run `xcode-select -p` first; if it fails, look for a `.git` folder instead (running `git` would open
-  Apple's installer). Every git
+  run `xcode-select -p` first; if it fails, never run `git` or `python3` this session (either opens
+  Apple's installer): look for a `.git` folder instead, and count with `awk` in step 2. Every git
   read carries `GIT_OPTIONAL_LOCKS=0`, so it never touches the index. App signals (`package.json`,
   `pyproject.toml`, `src/`, tests, CI files) mean proposals only.
 - **Where this session works:** a working directory inside `.claude/worktrees/` is a separate copy of
@@ -215,8 +215,8 @@ approved the work. The guide skill checks for it. If it is already there, leave 
   something is picked, with "Yes (Recommended)" first ([references/audit.md](references/audit.md),
   section 5).
 - **If the user declines** (the marker, or "Not now" on the card that approves the setup, or by saying
-  at any point that they don't want one): don't write it, and say in one line that the guide skill will
-  offer setup again in a later session. When the guide skill handed off, hand back to it at once: it
+  at any point that they don't want one): don't write it, and say in one line that setup will be
+  offered again in a later session. When the guide skill handed off, hand back to it at once: it
   carries on with the work as a one-off for this session.
 - **Proposals only, or every proposal declined:** write nothing, the marker included, and don't ask.
   When the guide skill handed off, hand back to it as for a decline.

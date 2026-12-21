@@ -69,6 +69,10 @@ Mark the first done when step 3's questions are answered, and each later one as 
 
 ### 1. Check what's there (silent)
 
+- **Developer tools, on a Mac,** first: `xcode-select -p`, once. If it fails, never run `python3` or
+  `git` this session, and say so in every helper's brief: either opens Apple's installer. Look for a
+  `.git` folder instead, count with `awk`, take no snapshots (build.md), and name each check that needs
+  Python as not run, in one line when it would run and under Not checked at the gate.
 - **Setup first.** Read `CLAUDE.md` itself with the Read tool before deciding: the line below is an
   HTML comment, and the copy Claude Code loads at the start of a session leaves comments out, so it
   never shows there. If the folder has no `CLAUDE.md`, or its `CLAUDE.md` lacks the line
@@ -78,9 +82,11 @@ Mark the first done when step 3's questions are answered, and each later one as 
   one-pager) is not a one-off by itself. Otherwise setup
   asks, and switches to light on a one-off answer itself. When setup hands back, carry on
   from step 2 with the opening message still in hand. Whether the work is a one-off comes from setup;
-  never ask it again. **When setup hands back without the marker** (the user declined), never hand
-  off again this session: carry on from step 2 as a one-off in a single folder, writing nothing to
-  `CLAUDE.md`; the `Plan:`, `Stage:` and checks lines a one-off keeps there go in the chat instead.
+  never ask it again; run the rest of step 1 first. **When the user declined setup this session**
+  (setup hands back without the marker), never hand off again this session: carry on as a one-off in a
+  single folder, writing nothing to `CLAUDE.md`. What a one-off keeps there (the `Plan:`, `Stage:`,
+  `Canvas:` and checks lines, the answers from steps 2 and 3, how they like to plan) stays in the chat,
+  and the hand-over says once that a later session won't find this work by itself: give it the plan's link.
   Without the setup skill installed, say in one line what it does and carry on, treating
   the work as a one-off in a single folder.
 - **Work under way.** Look for deliverables already started: a README in a deliverable folder (or,
@@ -91,10 +97,6 @@ Mark the first done when step 3's questions are answered, and each later one as 
   stage's reference file (plan.md, design.md or build.md) before doing any of its work, and carry on
   from there. Several: ask which, one card, each option naming the deliverable and its stage. None, or
   the opening names something new: step 2.
-- **Developer tools, on a Mac.** `xcode-select -p`, once, before any `git` command. If it fails, never
-  run `python3` or `git` this session: either opens Apple's installer. Look for a `.git` folder instead,
-  count with `awk`, take no snapshots (build.md), and name each check that needs Python as not run, in
-  one line when it would run and under Not checked at the gate.
 - **Git.** Whether the folder is in a git repository, and whether this session runs in a worktree the app
   made. This decides how snapshots work (step 4, and [references/build.md](references/build.md),
   Snapshots). Never change the permission mode or the user's settings.

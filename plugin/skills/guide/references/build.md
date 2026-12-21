@@ -57,7 +57,7 @@ hand-over.
 | In a git repository, "The way I already work" | No commits of guide's own. Say once, in one line: "Your own history is the record here; I won't make commits." |
 | In a worktree the app made | Snapshots are commits on its branch; bringing it back follows the app's flow |
 
-**No developer tools on the Mac** (SKILL.md, step 1, checked `xcode-select -p`): take no snapshots
+**No developer tools on the Mac** (SKILL.md, step 1, checks `xcode-select -p` first): take no snapshots
 (running `git` would open Apple's installer) and say once, in one line, that undo isn't available in
 this folder.
 

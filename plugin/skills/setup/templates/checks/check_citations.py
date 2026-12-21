@@ -8,7 +8,7 @@
 Run from the project folder, as checks/check.sh runs it. sources.md (or --sources PATH) is the list: one
 table row per source, | Id | Source | Link or file | Date opened | What it supports |, ids S-1, S-2, ...
 
-A draft is a .md, .txt or .html file that cites a source by id in square brackets ([S-3], [S-3, S-7]),
+A draft is a .md, .txt, .html or .htm file that cites a source by id in square brackets ([S-3], [S-3, S-7]),
 or any file named on the command line. raw/ (material as it arrived), checks/, research/, .claude/ and
 .git/ are never read as drafts, nor are sources.md, CLAUDE.md and README files.
 
@@ -35,7 +35,7 @@ CITE = re.compile(r"\[(S-\d+(?:\s*[,;]\s*S-\d+)*)\]")
 LINK = re.compile(r"https?://[^\s)\]>\"'|]+")
 SKIP_DIRS = {"raw", "checks", "research", ".claude", ".git", "node_modules"}
 SKIP_FILES = {"sources.md", "claude.md"}
-DRAFT_SUFFIXES = {".md", ".txt", ".html"}
+DRAFT_SUFFIXES = {".md", ".txt", ".html", ".htm"}
 DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
@@ -49,13 +49,16 @@ class _HtmlCitations(html.parser.HTMLParser):
 
     def __init__(self):
         super().__init__(convert_charrefs=True)
-        self.links, self.text, self._hidden = [], [], 0
+        self.links, self.text, self._hidden, self.anchors = [], [], 0, 0
 
     def handle_starttag(self, tag, attrs):
         if tag in ("script", "style"):
             self._hidden += 1
-        elif tag in ("a", "area"):
-            self.links += [v for k, v in attrs if k in ("href", "xlink:href") and v]
+        else:
+            if tag == "a":
+                self.anchors += 1
+            self.links += [v for k, v in attrs if v and (k in ("href", "xlink:href") and tag in ("a", "area")
+                                                       or k == "cite" and tag in ("blockquote", "q", "del", "ins"))]
 
     def handle_endtag(self, tag):
         if tag in ("script", "style") and self._hidden:
@@ -73,8 +76,8 @@ def linked_urls(f, text):
     page = _HtmlCitations()
     page.feed(text)
     page.close()
-    if page._hidden:  # a <script> or <style> never closed: read the whole page rather than miss a link
-        return LINK.findall(text)
+    if page._hidden or page.anchors < len(re.findall(r"<a[\s>]", text, re.I)):
+        return LINK.findall(text)  # a tag never closed or a link it couldn't read: read the whole page instead
     return [u for h in page.links for u in LINK.findall(h)] + LINK.findall(" ".join(page.text))
 
 
@@ -254,6 +257,14 @@ def self_test():
         code, out = run()
         expect("an .html draft with a <script> never closed is read whole, so a link after it still fails",
                code == 1 and "example.net/hid" in out)
+        page.write_text(page_clean.replace("</p>", '<a href="https://example.net/broken>more text</p>'))
+        code, out = run()
+        expect("an .html draft with a link whose quote never closes is read whole, so the link still fails",
+               code == 1 and "example.net/broken" in out)
+        page.write_text(page_clean.replace("</p>", '<blockquote cite="https://example.net/quoted">Words</blockquote></p>'))
+        code, out = run()
+        expect("an .html draft fails on a quote's cite address that isn't in the list",
+               code == 1 and "example.net/quoted" in out)
         page.unlink()
     finally:
         shutil.rmtree(tmp, ignore_errors=True)

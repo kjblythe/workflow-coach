@@ -37,14 +37,16 @@ This file calls them the setup, guide and check skills.
    [shared/review-levels.md](../../shared/review-levels.md) and
    [shared/report-format.md](../../shared/report-format.md). They govern every review. Read each once
    per conversation: one already read here (voice.md, when the guide skill calls you; all three, at a
-   later gate) is not read again.
+   later gate) is not read again, unless the conversation has been summarized since.
 2. Read `CLAUDE.md` and, when the target sits in a folder with a README, that README: how the user likes
    to be spoken to, the work's rules, its checks, its plan and decision log. Check never asks about tone
    (where voice.md says to ask once, this file wins): with no note on it, it uses plain words.
 3. Two facts you'll need, checked, not guessed. **The user is new to Claude Code** when the opening
    message or a note in `CLAUDE.md` says so ("new to Claude Code", "not a developer", "explain terms");
    otherwise treat them as not new. **The guide skill is installed** when `workflow-coach:guide` is in this session's list
-   of available skills.
+   of available skills. **On a Mac, developer tools are there** when `xcode-select -p` succeeds; when it
+   fails, never run `python3` or `git` (either opens Apple's installer; targets.md's `git status` too),
+   and say so in the reviewer's brief.
 
 ## The steps
 
@@ -91,9 +93,9 @@ lists it under Not checked.
 ### 4. Run the checks, then the reviewer
 
 1. **The work's own check scripts first,** every time (listed in its README, or under Checks in
-   `CLAUDE.md` for a one-off). Their output goes into the brief. On a Mac where `xcode-select -p`
-   fails, never run `python3` (it opens Apple's installer): a check that needs it goes in the brief as
-   not run, so it lands under Not checked.
+   `CLAUDE.md` for a one-off). Their output goes into the brief. Without developer tools on a Mac
+   (Before your first reply, 3), a check that needs `python3` goes in the brief as not run, so it lands
+   under Not checked.
 2. **Then the reviewer,** the first of these that can run:
    - the project's reviewer agent (`.claude/agents/reviewer.md`, when the project has one), with the brief;
    - when that file exists but the session can't call it as an agent, a fresh helper whose brief opens
@@ -121,7 +123,7 @@ shell command `sleep 300`, also in the background. Whichever finishes first deci
 the timer by its id and go on. The timer, with the reviewer still running: stop the reviewer by its id.
 A stopped helper returns nothing, so the review has not happened; report exactly that in one line
 ("The reviewer didn't finish within five minutes, so I stopped it. Nothing came back, so the plan
-hasn't been reviewed."), never a partial report. Run alone, that line is the recap, ending on
+hasn't been reviewed."), never a partial report, and nothing is saved. Run alone, that line, in bold, leads the recap, ending on
 `**Next card:** whether to run the review again`; the card is "Run the review again?" with "Run it again
 (Recommended)" · "Not now". Called by the guide skill, return the line and stop. Where a helper can't
 run in the background or be stopped, run it and wait: the limit then rests on its brief alone.

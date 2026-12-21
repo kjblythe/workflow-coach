@@ -52,8 +52,9 @@ only that folder's own checks and end with one line pointing to the project READ
 must have been proved: plant the fault it should catch, see it fail, remove the fault, see it pass. A
 check with nothing to check yet says so on its line ("nothing to check yet: no tables"); it never passes
 in silence. Keep the sentence on checks/known.txt above, and its row under Layout rules, only when that
-file exists. The same for checks/check.sh, which a new setup never creates: keep the All checks row, and
-every line below that names checks/check.sh, only when that file exists. -->
+file exists. The same for checks/check.sh, which exists only when a check was built (a sources list or a
+database setup picked, or an audit's approved check): keep the All checks row, and every line below that
+names checks/check.sh, only when that file exists or this setup is about to write it. -->
 
 ## Claims to check
 
