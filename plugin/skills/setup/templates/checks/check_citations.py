@@ -15,12 +15,15 @@ or any file named on the command line. raw/ (material as it arrived), checks/, r
 It fails (exit 1) when:
   * a draft cites an id that isn't in the list;
   * a cited source has no date opened (YYYY-MM-DD): it was found, not read;
-  * a draft links to an address (http or https) that isn't in the list's Link column;
+  * a draft links to an address (http or https) that isn't in the list's Link column. In an .html draft
+    only its links (<a href>) and its visible text count: the page's own machinery (an SVG's xmlns, a
+    font <link>, a <script src>) is not a citation;
   * the list itself is broken: a row with the wrong number of cells, an id that isn't S-n, an id listed
     twice, or a row with nothing under What it supports.
 With no draft citing anything yet, it prints "nothing to check yet:" and passes, so the ladder shows it.
 """
 import argparse
+import html.parser
 import re
 import shutil
 import subprocess
@@ -38,6 +41,38 @@ DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 def norm_link(u):
     return u.rstrip(".,;:").rstrip("/").lower()
+
+
+class _HtmlCitations(html.parser.HTMLParser):
+    """An .html draft's links (<a href>) and visible text, without scripts, styles or other tags' attributes."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.links, self.text, self._hidden = [], [], 0
+
+    def handle_starttag(self, tag, attrs):
+        if tag in ("script", "style"):
+            self._hidden += 1
+        elif tag == "a":
+            self.links += [v for k, v in attrs if k == "href" and v]
+
+    def handle_endtag(self, tag):
+        if tag in ("script", "style") and self._hidden:
+            self._hidden -= 1
+
+    def handle_data(self, data):
+        if not self._hidden:
+            self.text.append(data)
+
+
+def linked_urls(f, text):
+    """Every http(s) address the draft cites: in HTML, its <a href> links and visible text only."""
+    if f.suffix.lower() not in (".html", ".htm"):
+        return LINK.findall(text)
+    page = _HtmlCitations()
+    page.feed(text)
+    page.close()
+    return [u for h in page.links for u in LINK.findall(h)] + LINK.findall(" ".join(page.text))
 
 
 def read_sources(path):
@@ -109,7 +144,7 @@ def check(root, sources_path, given=()):
             elif not DATE.match(listed[sid]["opened"]):
                 problems.append(f"{where}: cites {sid}, which has no date opened in {sources_path.name} "
                                 "(found, not read)")
-        for url in sorted({norm_link(u) for u in LINK.findall(text)}):
+        for url in sorted({norm_link(u) for u in linked_urls(f, text)}):
             if url not in links:
                 problems.append(f"{where}: links to {url}, which isn't in {sources_path.name}")
     if drafts == 0 and not sources_path.exists():
@@ -189,6 +224,26 @@ def self_test():
         expect("a file that cites nothing (the user's own notes) isn't read as a draft", code == 0)
         code, out = run("notes.md")
         expect("a file named on the command line is checked even with no citation", code == 1 and "example.com/later" in out)
+        notes.unlink()
+        page = tmp / "brief" / "page.html"
+        page_clean = (
+            '<!doctype html><html><head><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter">'
+            '<script src="https://cdn.example.com/app.js"></script>'
+            '<script>fetch("https://api.example.com/data")</script><style>@import url("https://fonts.example.com/x");</style>'
+            '</head><body><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"></svg>'
+            '<p>Costs rose [S-1] (<a href="https://example.org/report">the report</a>).</p></body></html>\n')
+        page.write_text(page_clean)
+        code, out = run()
+        expect("an .html draft passes with an SVG's xmlns, a font link and scripts that aren't citations",
+               code == 0 and "passed: 2 draft" in out)
+        page.write_text(page_clean.replace("https://example.org/report", "https://example.net/unread"))
+        code, out = run()
+        expect("an .html draft fails on an <a href> link that isn't in the list", code == 1 and "example.net/unread" in out)
+        page.write_text(page_clean.replace("</p>", " More at https://example.net/blog.</p>"))
+        code, out = run()
+        expect("an .html draft fails on an address in its visible text that isn't in the list",
+               code == 1 and "example.net/blog" in out)
+        page.unlink()
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     failed = [label for label, ok in results if not ok]

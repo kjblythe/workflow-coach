@@ -93,7 +93,9 @@ Look before you speak; change nothing. One shell call for the listing and git, R
   experience with Claude Code: IT may have put them there.
 - **Installed skills:** whether `workflow-coach:guide` and `workflow-coach:check` are in this session's list of
   available skills (that list is the answer; don't search the disk).
-- **Code and git:** `GIT_OPTIONAL_LOCKS=0 git status` and the branch, if it is a repository. Every git
+- **Code and git:** `GIT_OPTIONAL_LOCKS=0 git status` and the branch, if it is a repository. On a Mac,
+  run `xcode-select -p` first; if it fails, look for a `.git` folder instead (running `git` would open
+  Apple's installer). Every git
   read carries `GIT_OPTIONAL_LOCKS=0`, so it never touches the index. App signals (`package.json`,
   `pyproject.toml`, `src/`, tests, CI files) mean proposals only.
 - **Where this session works:** a working directory inside `.claude/worktrees/` is a separate copy of
@@ -153,9 +155,11 @@ for folders. Everything else is stated in the proposal, where "Change something 
   worktree, that the changes land on a separate copy until brought back.
 
 It ends with `**Next card:** whether to set up your folder like this`. The card: "Set up your folder like
-this?" (header "Setup") with "Yes, set it up" · "Change something first" · "I have a question", the same
+this?" (header "Setup") with "Yes, set it up" · "Change something first" · "I have a question" · "Not
+now" ("Claude writes nothing and carries on without a setup"), the same
 bullets in every option's `preview`, no option marked recommended. "Change something first" takes the
-change and shows the setup again with the same card. Write nothing before a yes, even for a user who said
+change and shows the setup again with the same card. "Not now" ends setup (Every mode ends with the
+marker, If the user declines). Write nothing before a yes, even for a user who said
 "just set it up". Until then, describe the work as planned ("I'd list the repeated week in
 `CLAUDE.md`"), in your thinking too. The yes on this card is setup's check: setup starts no review of its
 own. A proposals-only run shows the setup with the line "Nothing in the folder was changed, and nothing
@@ -210,8 +214,12 @@ approved the work. The guide skill checks for it. If it is already there, leave 
 - In an audit of a `CLAUDE.md` without it, it is its own question, outside the five proposals, asked once
   something is picked, with "Yes (Recommended)" first ([references/audit.md](references/audit.md),
   section 5).
-- **If the user declines,** don't write it, and say the guide skill will offer setup again.
+- **If the user declines** (the marker, or "Not now" on the card that approves the setup, or by saying
+  at any point that they don't want one): don't write it, and say in one line that the guide skill will
+  offer setup again in a later session. When the guide skill handed off, hand back to it at once: it
+  carries on with the work as a one-off for this session.
 - **Proposals only, or every proposal declined:** write nothing, the marker included, and don't ask.
+  When the guide skill handed off, hand back to it as for a decline.
 
 ## Rules that hold throughout
 

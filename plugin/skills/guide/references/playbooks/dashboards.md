@@ -24,7 +24,10 @@ When the project has the research pipeline the setup skill writes (`pipeline/exp
 to its list, then `--write`, then `--check`. Its refusals stay on: no row-level data or identifier
 columns, no percentage without its base, no average without its n, quotes word for word, every filter
 must change a count. Without a pipeline, recommend running the setup skill first: those refusals keep
-person-level data off the page.
+person-level data off the page. **If the user would rather not,** the dashboard gets its own export
+script in its folder, reading the data files and writing totals-only files, with a `--write` and a
+`--check` that carry the same refusals and fail on an export older than its data files or different
+from what the script gives now. Build it at step 1 below and prove its `--check` with a planted fault.
 
 ## The format questions
 
@@ -85,7 +88,8 @@ outcome in one line:
 - **The listing failed,** or there is no Artifact tool in this session: say Claude couldn't check for
   the type here, which is not the same as the account lacking it, and build the same fallback page.
 
-1. **Make the exports current:** the export's `--write`, then `--check`. Never build over one that fails.
+1. **Make the exports current:** the export's `--write`, then `--check` (the pipeline's, or the
+   dashboard's own export script, Where the numbers come from). Never build over one that fails.
 2. **Create the dashboard** with the `type_url`, a `title` in the user's words, and
    `auto_open: "after_first_write"`. Record its link in the deliverable's README.
 3. **Attach each export file,** one per call, and keep each returned link exactly as given; describe

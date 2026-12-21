@@ -32,7 +32,8 @@
    shell (the newest whole build by its number, so -1000 before -999, never one whose download was cut
    short; from PLAYWRIGHT_BROWSERS_PATH when it holds one, otherwise across the Mac's and Linux's usual
    folders), and the installed Chrome (which shows in the Dock on every start) only when neither is there.
-   The deck README's PDF export opens with the same lookup, word for word.
+   The deck README's PDF export opens with the same lookup, word for word, then starts the browser in a
+   scratch profile under a time limit and deletes the profile after.
    The deck's two-window check picks the CHROME setting alone, or Playwright's own Chromium (the
    newest whole build, from PLAYWRIGHT_BROWSERS_PATH when it holds one, otherwise across the usual folders;
    never the headless shell, in which its pop-up and framed-deck parts fail, and on a Mac only Chrome for
@@ -424,11 +425,16 @@ SAFETY = ROOT / 'plugin' / 'shared' / 'browser-safety.md'
 lookup = re.search(r'```bash\n(.*?)```', SAFETY.read_text(), re.S)
 if not lookup:
     problem('browser choice: shared/browser-safety.md has no bash block that picks the browser')
-# The deck README's PDF export carries the same lookup, word for word, before the line that starts the browser
+# The deck README's PDF export opens with the same lookup, word for word, and the next line starts the browser
+# in a scratch profile, under a time limit, and the profile is deleted after
 DECK_README = ROOT / 'plugin/skills/guide/templates/interactive-deck/README.md'
-export = re.search(r'```bash\n((?:(?!```).)*?)^"\$C" ', DECK_README.read_text(), re.S | re.M)   # within one block
-if lookup and (not export or export.group(1) != lookup.group(1)):
+export = [b for b in re.findall(r'```bash\n(.*?)```', DECK_README.read_text(), re.S) if '"$C" ' in b]
+START = re.compile(r"""P=\$\(mktemp -d\) && perl -e 'alarm \d+; exec @ARGV' "\$C" (.|\n)*--user-data-dir="\$P"(.|\n)*\nrm -rf "\$\{P:\?\}"\n$""")
+if lookup and (len(export) != 1 or not export[0].startswith(lookup.group(1))):
     problem('browser choice: the deck README\'s PDF export must open with browser-safety.md\'s lookup, word for word')
+elif lookup and not START.match(export[0][len(lookup.group(1)):]):
+    problem('browser choice: right after the lookup, the deck README\'s PDF export must start the browser in a '
+            'scratch profile (P=$(mktemp -d)) under a perl alarm, and end with rm -rf "${P:?}"')
 SCRIPTS = {'checks/run.py': ROOT / 'plugin/skills/guide/templates/interactive-deck/checks/run.py',
            'prepare_copy.py': ROOT / 'plugin/skills/publish/scripts/prepare_copy.py'}
 INSTALLED = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'

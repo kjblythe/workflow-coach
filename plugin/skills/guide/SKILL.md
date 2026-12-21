@@ -78,7 +78,10 @@ Mark the first done when step 3's questions are answered, and each later one as 
   one-pager) is not a one-off by itself. Otherwise setup
   asks, and switches to light on a one-off answer itself. When setup hands back, carry on
   from step 2 with the opening message still in hand. Whether the work is a one-off comes from setup;
-  never ask it again. Without the setup skill installed, say in one line what it does and carry on, treating
+  never ask it again. **When setup hands back without the marker** (the user declined), never hand
+  off again this session: carry on from step 2 as a one-off in a single folder, writing nothing to
+  `CLAUDE.md`; the `Plan:`, `Stage:` and checks lines a one-off keeps there go in the chat instead.
+  Without the setup skill installed, say in one line what it does and carry on, treating
   the work as a one-off in a single folder.
 - **Work under way.** Look for deliverables already started: a README in a deliverable folder (or,
   for a one-off, `CLAUDE.md`) with a `Plan:` line linking a Claude Doc and a `Stage:` line, or with a
@@ -88,6 +91,10 @@ Mark the first done when step 3's questions are answered, and each later one as 
   stage's reference file (plan.md, design.md or build.md) before doing any of its work, and carry on
   from there. Several: ask which, one card, each option naming the deliverable and its stage. None, or
   the opening names something new: step 2.
+- **Developer tools, on a Mac.** `xcode-select -p`, once, before any `git` command. If it fails, never
+  run `python3` or `git` this session: either opens Apple's installer. Look for a `.git` folder instead,
+  count with `awk`, take no snapshots (build.md), and name each check that needs Python as not run, in
+  one line when it would run and under Not checked at the gate.
 - **Git.** Whether the folder is in a git repository, and whether this session runs in a worktree the app
   made. This decides how snapshots work (step 4, and [references/build.md](references/build.md),
   Snapshots). Never change the permission mode or the user's settings.
@@ -172,7 +179,8 @@ Guide calls the check skill through the Skill tool (`workflow-coach:check`) with
 its report and stops; guide decides what happens next.
 
 **At each gate (about three minutes, five at most):**
-1. One plain line: "A fresh reviewer is taking a quick look at the plan before you approve it." Then
+1. One plain line, the review's only announcement: "A fresh reviewer is taking a quick look at the plan
+   before you approve it." Then
    `/workflow-coach:check gate <target>`: one reviewer, one read against the plan and the quality bar, given the
    pictures, motion strips and check results you made and the craft rubric
    (shared/craft.md), at most five findings that would break the deliverable or
@@ -182,7 +190,9 @@ its report and stops; guide decides what happens next.
 2. Tell the user what it found in plain words, a line per finding (what's wrong, what you'll do), and fix
    each one. A finding you think is wrong: say why in one line and let the user decide. Every question the
    reviewer leaves for the user is relayed in their terms, never answered for them. No review of the
-   fixes.
+   fixes. **A review stopped at five minutes returned nothing:** that line leads a recap ending
+   `**Next card:** whether to run the review again`, and the card offers "Run it again (Recommended)" ·
+   "Go on without it", which is a skip, said in one line.
 3. A fact the plan still needs (does a figure count people or visits?) is asked before the approval card,
    never on it. When the user has already approved in their own words ("I approve it", or "Looks
    good" on a box shown after the review's fixes) and nothing they saw has changed since (no decision, no
@@ -271,7 +281,7 @@ the conversation and is paid for on every later turn.
 | [shared/voice.md](../../shared/voice.md), [planning-funnel.md](../../shared/planning-funnel.md) | Always |
 | [shared/ethos.md](../../shared/ethos.md) | From step 3 on, with the playbook |
 | [shared/banned-defaults.md](../../shared/banned-defaults.md), [craft.md](../../shared/craft.md) | Design and build |
-| [shared/review-levels.md](../../shared/review-levels.md), [report-format.md](../../shared/report-format.md) | Reviews and gates |
+| [shared/review-levels.md](../../shared/review-levels.md), [report-format.md](../../shared/report-format.md) | Never by guide itself: the check skill reads them at the first gate |
 
 ## Names for feedback mode
 

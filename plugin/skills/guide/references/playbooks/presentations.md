@@ -124,7 +124,7 @@ The Plan tab carries a slide list, one row per slide:
 - **Helpers only for a deck with many slides,** in parallel batches, each writing to
   `deck/drafts/<id>.js` (and `deck/pieces/<id>/`) for you to move into `slides.js`, so two never edit it
   at once. A short brief per build.md, with the starter's `README.md` and the slide's boards or film.
-- **Look at the frames by eye:** headless Chrome under a time limit (`perl -e 'alarm 30; exec @ARGV'`
+- **Look at the frames by eye:** headless Chrome under a time limit (`perl -e 'alarm 40; exec @ARGV'`
   on macOS, which has no `timeout`), a scratch `--user-data-dir`, `--screenshot`, and the address
   `index.html#3.2` picking the slide and beat at rest. Clean up exactly as
   [shared/browser-safety.md](../../../../shared/browser-safety.md) says: stop only by the id you hold, never by

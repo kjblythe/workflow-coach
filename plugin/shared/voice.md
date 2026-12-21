@@ -117,8 +117,9 @@ first, and waits for their okay.
 - A gate or hook reports in one plain line inside the turn the user is reading: what ran and what it
   found. Example: "Deck checks: 2 slides over the time budget; fixing now."
 - Announce every review in one line first (`review-levels.md`). A quick review with no findings reports
-  in one line ("Quick review of <target>: nothing that needs fixing."); with findings, only those, each
-  in the finding form of `report-format.md`. A thorough review reports in the full shape there.
+  in one line ("Quick review of <target>: nothing that needs fixing.") and its Not checked line; with
+  findings, only those, each in the finding form of `report-format.md`. A thorough review reports in
+  the full shape there.
 - Never post a wall of text after the turn ends.
 - A hook that blocks Claude from finishing its turn (a blocking Stop hook) forces another turn and a
   wall of text, so no hook the setup or guide skill writes ever blocks the finish. The plugin's own

@@ -58,9 +58,12 @@ Open the canvas beside the chat (the Artifact tool's `open`) in the same message
 > - You can ask me anything or change direction at any point; nothing gets written until you say so.
 >
 > **TO COMMENT: CLICK A STICKY OR BOARD, CLICK THE COMMENT BUBBLE, UNTICK "@CLAUDE", THEN POST.**
+>
+> **Next card:** where you are with the board
 
-Then one `AskUserQuestion` question, "Where are you with the board?" (header "Board"), with "I'm done
-with this round" ("Claude reads the board now") · "I have a question".
+That message is a recap (voice.md, Recap, then the card): it ends the turn on the `**Next card:**` line,
+and the card follows by itself, one `AskUserQuestion` question, "Where are you with the board?" (header
+"Board"), with "I'm done with this round" ("Claude reads the board now") · "I have a question".
 
 ## Reading a round
 
@@ -75,7 +78,8 @@ with this round" ("Claude reads the board now") · "I have a question".
 - **Reply in chat** under "**So far:**", two or three short bullets on how the shape changed this round,
   in the user's words where they wrote any. The bullets and the board must agree. Then, in the same
   message, the rest of Sending it for the new round: what to do this round (matching the panel), the
-  canvas comment line and the card. Every round says what's expected; never only the "So far:".
+  canvas comment line and the `**Next card:**` line, with the card after it as Sending it says. Every
+  round says what's expected; never only the "So far:".
 - **Change only your own notes.** Add new stickies (a new question, an item an answer implies) and
   rewrite the "Your turn" panel. Never move, recolor, rewrite or delete a note that isn't exactly as
   you last wrote it: once the user has moved or written on one of yours, it is theirs. In a later session,

@@ -12,7 +12,7 @@
 # Install: copy to .claude/hooks/quiet-check.sh, chmod +x, set WATCH and FAST below, and merge this into
 # .claude/settings.json (beside any hooks already there):
 #   {"hooks": {"PostToolUse": [{"matcher": "^(Edit|Write|MultiEdit)$", "hooks": [
-#     {"type": "command", "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/quiet-check.sh",
+#     {"type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/quiet-check.sh",
 #      "timeout": 30}]}]}}
 # Switch off: remove that entry from .claude/settings.json.
 #
