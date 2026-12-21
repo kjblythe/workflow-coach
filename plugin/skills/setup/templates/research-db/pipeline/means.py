@@ -29,6 +29,7 @@ It refuses (raises Refusal, nothing written) when:
 Never compute an average with SQL AVG over records: CAST('' AS REAL) is 0, so blanks count as zeros.
 """
 import datetime as dt
+import math
 import shutil
 import sqlite3
 import sys
@@ -49,11 +50,14 @@ def blank(v):
 
 def number(v, what):
     try:
-        return float(str(v).strip())
+        x = float(str(v).strip())
     except ValueError:
+        x = None
+    if x is None or not math.isfinite(x):  # float() also reads "nan" and "inf", which no answer is
         raise Refusal(f"{what} {str(v).strip()!r} is neither blank nor a number",
                       "decide what it means (a blank, or an answer), record the decision, and map it in the "
                       "analysis before averaging")
+    return x
 
 
 def record_mean(con, mean_id, label, base_id, *, values=None, weighted=None, scale=(None, None), source_id=None,
@@ -130,6 +134,8 @@ def self_test():
             expect(label, False)
         except Refusal:
             expect(label, True)
+        except Exception as e:  # a crash is not a refusal: the user would see a traceback, not a fix
+            expect(f"{label} (crashed instead: {type(e).__name__}: {e})", False)
 
     tmp = Path(tempfile.mkdtemp(prefix="means-self-test-"))
     try:
@@ -149,6 +155,12 @@ def self_test():
                 con, "q4b", "Ease", "asked", values=["6", "0", "4", "5", "7"], scale=(1, 7), **kw)
         refused("refuses a value that is neither blank nor a number",
                 con, "q4c", "Ease", "asked", values=["6", "N/A", "4", "5", "7"], scale=(1, 7), **kw)
+        refused("refuses 'nan', which float() reads as a number, plainly (not a database error)",
+                con, "q4n", "Ease", "asked", values=["6", "nan", "4", "5", "7"], scale=(1, 7), **kw)
+        refused("refuses 'inf' when no scale is given",
+                con, "q4i", "Ease", "asked", values=["6", "inf", "4", "5", "7"], **kw)
+        refused("weighted: refuses an average of 'NaN'",
+                con, "stars4", "Stars", "rated", weighted=[("NaN", "12")], scale=(1, 5), **kw)
         refused("refuses values that don't cover the base (two groups would mix)",
                 con, "q4d", "Ease", "asked", values=["6", "4", "5"], scale=(1, 7), **kw)
         refused("refuses a mean of nothing (every value blank)",

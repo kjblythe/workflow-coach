@@ -39,6 +39,9 @@ SECTIONS = [
      [("source_id", "Source"), ("title", "Title"), ("files", "Files"), ("rows", "Rows"),
       ("respondents", "Respondents"), ("respondents_excluded", "Left out"), ("open_flags", "Open flags"),
       ("last_pull_at", "Last pull")], None),
+    ("rows_per_pull.csv", "Rows per pull",
+     [("pull", "Pull"), ("source_id", "Source"), ("pulled_at", "Pulled"), ("files", "Files"), ("rows", "Rows"),
+      ("respondents", "Respondents")], None),
     ("changes_since_last_pull.csv", "Since the last pull",
      [("source_id", "Source"), ("rows_before", "Rows before"), ("rows_added", "Rows added"),
       ("rows_now", "Rows now"), ("flags_raised", "Flags raised")], None),
@@ -65,7 +68,7 @@ SECTIONS = [
 TOTALS = ("totals.csv", [("sources", "Sources"), ("pulls", "Pulls"), ("files", "Files"), ("rows", "Rows"),
                          ("open_flags", "Open flags"), ("closed_flags", "Closed flags"), ("results", "Results"),
                          ("decisions", "Decisions"), ("last_pull_at", "Last pull")])
-NUMERIC = {"files", "rows", "respondents", "respondents_excluded", "open_flags", "rows_before", "rows_added",
+NUMERIC = {"pull", "files", "rows", "respondents", "respondents_excluded", "open_flags", "rows_before", "rows_added",
            "rows_now", "flags_raised", "pct", "numerator", "base", "rows_after", "removed", "flags",
            "flags_leaving_someone_out", "sources", "pulls", "closed_flags", "results", "decisions", "mean", "n",
            "blanks_excluded", "units"}
@@ -210,6 +213,9 @@ def self_test():
         ex.mkdir()
         (ex / "totals.csv").write_text("sources,pulls,files,rows,open_flags,closed_flags,results,decisions,last_pull_at\n"
                                        "2,3,4,120,1,2,1,2,2026-04-20T09:00:00+00:00\n")
+        (ex / "rows_per_pull.csv").write_text("pull,source_id,pulled_at,files,rows,respondents\n"
+                                              "1,survey,2026-04-06T09:00:00+00:00,1,80,79\n"
+                                              "2,survey,2026-04-13T09:00:00+00:00,1,40,40\n")
         (ex / "results.csv").write_text("result_id,label,numerator,base,pct,base_id,base_definition\n"
                                         "q1-top,Rated ease 6 or 7,7,9,77.8,rated,Everyone who rated q1\n")
         (ex / "data_quality.csv").write_text("flag_id,source_id,kind,severity,status,description\n"
@@ -223,6 +229,9 @@ def self_test():
         expect("every figure names its export file and column",
                'data-source="totals.csv" data-field="open_flags">1<' in page
                and 'data-source="results.csv" data-field="base">9<' in page)
+        expect("rows per pull, which data-health.md promises, has its section, each pull's rows traced to its column",
+               '<h2 id="rows_per_pull">Rows per pull</h2>' in page
+               and 'data-source="rows_per_pull.csv" data-field="rows">40<' in page)
         expect("a percentage appears with its count and base", 'data-field="pct">77.8%<' in page
                and 'data-field="numerator">7<' in page)
         expect("open flags only, and an empty export is left out with a note",

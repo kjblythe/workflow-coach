@@ -68,9 +68,10 @@ pieces and the rule each one enforces:
 
 **Load-time checks to write**, each as one rule in the check script, each proved with a planted fault.
 Ingest already flags an exact repeated key (counting it once, from its earliest row, and the export refuses
-until a decision says which row counts) and a row whose id or value says test or dummy (leaving it out of
-respondent counts), and refuses a pull whose rows copy an earlier pull; write the rest of this list for
-the data at hand:
+until a decision says which row counts), a row whose id says test or dummy (leaving it out of respondent
+counts; a column whose cells only say test, such as an A/B arm, is flagged for review and stays counted)
+and a respondent source whose ids are plain numbers, and refuses a pull whose rows copy an earlier pull or
+aren't saved as UTF-8; write the rest of this list for the data at hand:
 - duplicate identifiers, and near-duplicate submissions minutes apart;
 - test or dummy rows (by identifier pattern, text such as "test", or impossible values);
 - zeros or blanks that mean "not asked" or "unknown" on a scale that has no zero, or on a gated question;

@@ -252,6 +252,9 @@ def cmd_resolve(a):
         why = plain_text_problem(con, a.resolution)
         if why:
             raise ingest.Refusal(f"the resolution {why}; it is exported to the dashboard", "reword it in plain words")
+        no_decision = ingest.missing_decision(con, a.decision)
+        if no_decision:
+            raise no_decision
         b = ingest.backup(con)
         try:
             with con:
@@ -368,6 +371,9 @@ def self_test():
                code == 0 and out.startswith(f"known: {dq} "))
         code, out = run("pipeline/flag.py", "resolve", dq, "--resolution", "Earliest counts")
         expect("resolving a repeated key without a decision is refused", code == 1 and "decision" in out)
+        code, out = run("pipeline/flag.py", "resolve", dq, "--resolution", "Earliest counts", "--decision", "D-1")
+        expect("resolving with a decision not yet recorded names the decision, not a FOREIGN KEY error",
+               code == 1 and "decision D-1 isn't in the decisions table" in out and "FOREIGN" not in out)
         with con:
             con.execute("INSERT INTO decisions (decision_id, decided_at, decided_by, decision) VALUES"
                         " ('D-1', 'x', 'test', 'The second submission counts')")

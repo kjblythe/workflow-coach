@@ -60,6 +60,12 @@ def paths(root=None):
     return root, root / "research.db", root / "raw", root / "MANIFEST.json"
 
 
+def connect_ro(db):
+    """Open the database read-only. The path goes in as a file: URI, escaped, so a folder named with '#', '?'
+    or a space ("Survey #2 Q3") opens the right file instead of a cut-off path beside it."""
+    return sqlite3.connect(Path(db).resolve().as_uri() + "?mode=ro", uri=True)
+
+
 def sha256(path):
     h = hashlib.sha256()
     with open(path, "rb") as f:
@@ -199,7 +205,7 @@ def build(root=None):
     root, db, _raw, _m = paths(root)
     if not db.exists():
         return None
-    con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+    con = connect_ro(db)
     try:
         counts = table_counts(con)
         files = raw_files(con, root)
@@ -261,7 +267,7 @@ def check(root=None):
     except ValueError:
         return report([("MANIFEST.json isn't valid JSON", "python3 pipeline/manifest.py --write")])
 
-    con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+    con = connect_ro(db)
     try:
         now_raw = raw_files(con, root)
         loaded = list(con.execute("SELECT path, sha256 FROM raw_files ORDER BY path"))
@@ -345,8 +351,10 @@ def self_test():
         print(f"  {'ok  ' if ok else 'FAIL'}  {label}")
 
     tmp = Path(tempfile.mkdtemp(prefix="manifest-self-test-"))
+    # A project folder named the way people name them: '#', a space and (where the system allows it) '?'.
+    odd = "Survey #2 Q3?" if os.name != "nt" else "Survey #2 Q3"
     try:
-        proj = tmp / "project"
+        proj = tmp / odd
         res = proj / "research"
         (res / "pipeline").mkdir(parents=True)
         shutil.copy2(here.parent / "schema.sql", res / "schema.sql")
@@ -437,6 +445,8 @@ def self_test():
         (pulls / "pull_2026-04-20.csv").write_text("week,region,sessions\nW16,north,36\n")
         code, _ = run("pipeline/ingest.py", "--write")
         expect("a normal ingest of a new pull leaves --check passing", code == 0 and checks() == 0)
+        expect("in a project folder named with '#', every step left nothing outside it (no stray empty file)",
+               sorted(os.listdir(tmp)) == sorted([odd, "elsewhere"]))
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     failed = [label for label, ok in results if not ok]

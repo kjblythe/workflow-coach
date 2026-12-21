@@ -52,6 +52,9 @@ How it reads raw files:
 
 What makes it refuse (exit 1, nothing written):
   * research.db is missing (run --init), or schema.sql is missing.
+  * a csv or text file isn't saved as UTF-8 (Excel's plain "CSV" on Windows, or Unicode text), or the csv
+    reader can't parse it. Its encoding is never guessed: the fix is a UTF-8 copy in its place.
+  * --decision names a decision that isn't in the decisions table (the refusal names it).
   * a file it already loaded has changed or vanished. Raw files are never edited: add a new file instead.
   * a CSV has no data rows, a duplicate header (after the column map), or lacks one of its key columns.
   * a CSV has a column that earlier files of its source didn't have and the column map doesn't name:
@@ -69,8 +72,14 @@ What makes it refuse (exit 1, nothing written):
   * a text file with a person marker has no entry the marker finds: it would load no one.
 
 What it flags (a DQ-n row in data_quality, loaded anyway): a repeated or blank key, a row with the wrong
-number of cells, a column earlier files had that this one lacks, and, for a respondent-keyed source, a
-row that looks like a test entry (left out of respondent counts until flag.py resolve DQ-n --include).
+number of cells, a column earlier files had that this one lacks, and, for a respondent-keyed source:
+  * a test entry, marked by its id (test01, qa_dummy): left out of respondent counts until
+    flag.py resolve DQ-n --include. Only the id leaves someone out.
+  * a column whose cells are only the word test or dummy (an A/B arm, an answer): one flag per file and
+    column, for review; those people stay counted. A real test entry is left out by hand
+    (flag.py add --kind test-row --key ID --exclude).
+  * ids that are plain numbers (1001, no letter): once per source, since the export's leak check can't tell
+    them from counts, so someone must read an export's text for ids before it is shared.
 A flag's description names no row and no respondent id; which rows is kept in its detail, never exported.
 A repeated key counts once (view counted_records keeps the earliest row), and export.py refuses until a
 decision says which row counts: flag.py resolve DQ-n --decision D-n [--keep-row N].
@@ -108,9 +117,14 @@ FORMATS = ("csv", "text", "files")
 KEY_KINDS = ("respondent", "row")
 # How the problems ingest flags name a key, by key kind.
 KEY_LABEL = {"respondent": "respondent id", "row": "key"}
-# A row that looks like a test entry: a key with test or dummy in it, or a cell that is only that word.
-TEST_KEY = re.compile(r"test|dummy", re.I)
-TEST_VALUE = re.compile(r"(?:test|dummy)\b.{0,20}", re.I)
+# A test entry is marked by its id: a key with test or dummy in it, not inside a longer word (test01,
+# qa_test; not greatest@x.com). Only the id leaves a row out: an answer or an A/B arm that says "test" is
+# a real person's, so a cell that is only that word (test, Test 2, dummy) is flagged for review instead.
+TEST_KEY = re.compile(r"(?<![a-z])(?:test|dummy)", re.I)
+TEST_WORD = re.compile(r"(?:test|testing|dummy)(?:[\s_-]*\d+)?[.!]?", re.I)
+# A respondent id the export's leak check can spot has a letter in it and is two or more characters
+# long (r014); a number (1014) can't be told apart from a count, so ids like that are flagged at load.
+CHECKABLE_ID = re.compile(r"(?=.*[A-Za-z]).{2,}", re.S)
 
 
 class Refusal(Exception):
@@ -162,6 +176,36 @@ def flag(kind, description, detail=None, key=None, excludes=0, severity="medium"
 
 # ---------------------------------------------------------------- reading raw files
 
+def decode(path, what):
+    """The file's text, read as UTF-8 (a byte-order mark is dropped). Anything else is refused, never
+    guessed: Excel's plain "CSV" on Windows saves Windows-1252, on a Mac often Mac Roman, and a guess between
+    them turns letters into other letters without a sign. The fix is a UTF-8 copy, added as a new file."""
+    data = path.read_bytes()
+    try:
+        return data.decode("utf-8-sig")
+    except UnicodeDecodeError as e:
+        folder = rel(path.parent)
+        how = ("it was saved as Unicode text (UTF-16)" if data[:2] in (b"\xff\xfe", b"\xfe\xff")
+               else f"byte {e.start + 1} isn't UTF-8; Excel's plain \"CSV\" format saves files this way")
+        resave = ('in Excel, File > Save As > "CSV UTF-8 (Comma delimited) (.csv)"' if what == "csv"
+                  else "open it in a text editor and save it with the encoding UTF-8")
+        raise Refusal(
+            f"{rel(path)} isn't saved as UTF-8 text ({how}), so its letters can't be read reliably",
+            f"take {rel(path)} out of {folder}/ (it was never loaded); {resave}, put that copy in {folder}/, "
+            "and load again")
+
+
+def missing_decision(con, decision):
+    """A refusal naming the decision when --decision D-n isn't in the decisions table, else None."""
+    if decision and not con.execute("SELECT 1 FROM decisions WHERE decision_id = ?", (decision,)).fetchone():
+        return Refusal(
+            f"decision {decision} isn't in the decisions table; record it before anything cites it",
+            "sqlite3 research.db \"INSERT INTO decisions (decision_id, decided_at, decided_by, decision) VALUES "
+            f"('{decision}', '<date>', 'proposed by Claude, approved by <initials>', '<what was decided>')\", "
+            "then run this again")
+    return None
+
+
 def read_csv(path, key_columns, key_kind, colmap=None, known=None):
     """Return (rows, problems, columns). rows is a list of (row_number, record_key, {field: value}).
 
@@ -171,9 +215,15 @@ def read_csv(path, key_columns, key_kind, colmap=None, known=None):
     by ' | ', and its columns stay in the fields so analyses can group by them.
     """
     colmap, known = colmap or {}, known or set()
-    text = path.read_bytes().decode("utf-8-sig")
-    reader = csv.reader(io.StringIO(text, newline=""))
+    text = decode(path, "csv")
     folder = rel(path.parent)
+    try:
+        table = list(csv.reader(io.StringIO(text, newline="")))
+    except csv.Error as e:
+        raise Refusal(f"{rel(path)} can't be read as CSV ({e})",
+                      f"take {rel(path)} out of {folder}/ (it was never loaded); export it again as CSV UTF-8 and "
+                      "add that as a new file")
+    reader = iter(table)
     try:
         header = next(reader)
     except StopIteration:
@@ -209,6 +259,7 @@ def read_csv(path, key_columns, key_kind, colmap=None, known=None):
     label = KEY_LABEL[key_kind]
     rows = []
     seen = {}
+    says_test = {}  # column: [row numbers] whose cell is only the word test or dummy
     for n, raw_row in enumerate(reader, start=1):
         if not any(cell.strip() for cell in raw_row):
             continue  # a blank line is not a row
@@ -226,15 +277,24 @@ def read_csv(path, key_columns, key_kind, colmap=None, known=None):
                                  f"row {n} repeats the {label} of row {seen[key]}", key))
         else:
             seen[key] = n
-        if key and key_kind == "respondent" and (
-                TEST_KEY.search(key) or any(TEST_VALUE.fullmatch(c.strip()) for c in raw_row)):
-            problems.append(flag("test-row", f"{rel(path)}: a row looks like a test entry; left out of respondent counts",
-                                 f"row {n}: its id or a value says test or dummy", key, excludes=1, severity="low"))
+        if key and key_kind == "respondent":
+            if TEST_KEY.search(key):
+                problems.append(flag("test-row", f"{rel(path)}: a row looks like a test entry; left out of respondent counts",
+                                     f"row {n}: its id says test or dummy", key, excludes=1, severity="low"))
+            for i, h in enumerate(mapped):
+                if i not in idx and TEST_WORD.fullmatch(raw_row[i].strip()):
+                    says_test.setdefault(h, []).append(n)
         keep = set() if key_kind == "row" else set(idx)
         fields = {h: raw_row[i] for i, h in enumerate(mapped) if i not in keep}
         rows.append((n, key, fields))
     if not rows:
         raise Refusal(f"{rel(path)} has a header but no data rows", f"take {rel(path)} out of {folder}/ or replace it with a file that has data")
+    for h, ns in says_test.items():  # an answer or an A/B arm, until someone says it marks a test entry
+        shown = ", ".join(str(x) for x in ns[:20]) + (f" and {len(ns) - 20} more" if len(ns) > 20 else "")
+        problems.append(flag(
+            "test-value", f"{rel(path)}: column '{h}' says test or dummy in {len(ns)} row(s); they are counted, since "
+            "only the id marks a test entry. If one is a test entry, leave it out with flag.py add --exclude",
+            f"rows {shown}", severity="low"))
     return rows, problems, set(mapped)
 
 
@@ -247,7 +307,7 @@ def read_text(path, key_kind="respondent", marker=None, folder=None):
     runs from a line the marker matches to the next; its key is the id, so people are counted by id, never
     as files. Text before the first entry (a heading, a note on the week) is nobody's and isn't loaded.
     """
-    value = path.read_bytes().decode("utf-8-sig")
+    value = decode(path, "text")
     if not value.strip():
         raise Refusal(f"{rel(path)} is empty", f"take {rel(path)} out or replace it with the full transcript")
     if not marker:
@@ -446,6 +506,7 @@ def parse(new, con, sup=None):
     sup = superseded(con) if sup is None else sup
     repeats = repeat_ok(con)
     known, keys_by_source, pulls = {}, {}, {}
+    unchecked_done = set()  # sources flagged for plain-number ids in this pull (once per source)
     for sid, src, path in new:
         fmt, key_columns, key_kind = src[3], src[4], src[5]
         digest = sha256(path)
@@ -502,6 +563,17 @@ def parse(new, con, sup=None):
                     f"wave): --repeat-keys-ok {sid} --decision D-n. Then load again")
             for k in keys:
                 keys_by_source[sid].setdefault(k, rel(path))
+        if key_kind == "respondent" and sid not in unchecked_done:
+            keys = sorted({k for _n, k, _f in rows if k})
+            plain = [k for k in keys if not CHECKABLE_ID.fullmatch(k)]
+            if plain and not con.execute("SELECT 1 FROM data_quality WHERE source_id = ? AND kind = 'plain-ids'",
+                                         (sid,)).fetchone():
+                unchecked_done.add(sid)
+                problems = problems + [flag(
+                    "plain-ids", f"{rel(path)}: {len(plain)} of {len(keys)} respondent id(s) are plain numbers (no "
+                    "letter in them), so the export's check can't tell them from counts and won't catch one in shared "
+                    "text. Before sharing an export, read its text for ids; ask for ids like r014 in later pulls",
+                    severity="medium")]
         parsed.append((sid, path, digest, path.stat().st_size, rows, problems))
     return parsed
 
@@ -715,6 +787,12 @@ def cmd_map_column(a):
             raise Refusal(f"source '{sid}' isn't registered", "python3 pipeline/ingest.py --add-source ...")
         if src[0] != "csv":
             raise Refusal(f"source '{sid}' isn't a csv source; only csv columns are mapped", "nothing to map")
+        no_decision = missing_decision(con, a.decision)
+        if no_decision:
+            raise no_decision
+        if con.execute("SELECT 1 FROM column_map WHERE source_id = ? AND raw_name = ?", (sid, old)).fetchone():
+            raise Refusal(f"'{old}' in '{sid}' is already mapped",
+                          "a column is mapped once; a decision that changes it needs a new decision and a rebuild")
         b = backup(con)
         try:
             with con:
@@ -786,6 +864,9 @@ def cmd_supersede(a):
             raise Refusal(f"{old} and {new} aren't files of the same source", "supersede a file only with another file of its source")
         if new in superseded(con):
             raise Refusal(f"{new} is itself {not_counted(new, superseded(con))}", "name the file that counts now")
+        no_decision = missing_decision(con, a.decision)
+        if no_decision:
+            raise no_decision
         b = backup(con)
         try:
             with con:
@@ -815,6 +896,9 @@ def cmd_set_aside(a):
         if path in {n for n, _d in sup.values()}:
             raise Refusal(f"{path} supersedes another file, so it counts in its place",
                           "if it is a copy after all, record a new decision and rebuild from raw/ with ingest")
+        no_decision = missing_decision(con, a.decision)
+        if no_decision:
+            raise no_decision
         b = backup(con)
         try:
             with con:
@@ -866,6 +950,9 @@ def cmd_source_setting(table, sid, decision, said):
     try:
         if not con.execute("SELECT 1 FROM sources WHERE source_id = ?", (sid,)).fetchone():
             raise Refusal(f"source '{sid}' isn't registered", "python3 pipeline/ingest.py --add-source ...")
+        no_decision = missing_decision(con, decision)
+        if no_decision:
+            raise no_decision
         b = backup(con)
         try:
             with con:
@@ -891,8 +978,10 @@ def self_test():
         print(f"  {'ok  ' if ok else 'FAIL'}  {label}")
 
     tmp = Path(tempfile.mkdtemp(prefix="ingest-self-test-"))
+    # A project folder named the way people name them: '#', a space and (where the system allows it) '?'.
+    odd = "Survey #2 Q3?" if os.name != "nt" else "Survey #2 Q3"
     try:
-        res = tmp / "research"
+        res = tmp / odd / "research"
         (res / "pipeline").mkdir(parents=True)
         shutil.copy2(here.parent / "schema.sql", res / "schema.sql")
         for f in here.glob("*.py"):
@@ -1137,6 +1226,90 @@ def self_test():
                and q("SELECT COUNT(*) FROM code_counts WHERE source_id = 'briefs'") == [(0,)])
         code, _ = run("pipeline/manifest.py", "--check")
         expect("the manifest check passes after the loads", code == 0)
+
+        # Only the id marks a test entry: an A/B arm or an answer that says "test" is a real person's.
+        run("pipeline/ingest.py", "--add-source", "ab", "--title", "A/B survey", "--kind", "survey", "--format", "csv",
+            "--key-columns", "rid")
+        (res / "raw/ab/wave1.csv").write_text(
+            "rid,arm,comment\nr101,test,Test drive was great\nr102,control,Fine\nr103,Test,Testing the new flow\n"
+            "greatest.fan@example.com,control,ok\ntest02,control,\n")
+        code, out = run("pipeline/ingest.py", "--write")
+        code2, people = run("pipeline/ingest.py", "--people", "ab")
+        expect("an A/B arm or a comment that says test leaves nobody out; only the test id does (4 people)",
+               code == 0 and code2 == 0 and "people in 'ab': 4 " in people and "1 left out" in people)
+        expect("an id with 'test' inside a longer word (greatest.fan@...) isn't a test entry",
+               q("SELECT record_key FROM data_quality WHERE source_id = 'ab' AND kind = 'test-row'") == [("test02",)])
+        expect("a column whose cells are only the word test is flagged once for review, counted, naming no one",
+               q("SELECT excludes, detail FROM data_quality WHERE source_id = 'ab' AND kind = 'test-value'")
+               == [(0, "rows 1, 3")] and "column 'arm' says test" in out and "comment" not in
+               " ".join(d for (d,) in q("SELECT description FROM data_quality WHERE kind = 'test-value'")))
+
+        # A CSV that isn't UTF-8 (Excel's plain CSV on Windows): refused plainly, never a traceback.
+        run("pipeline/ingest.py", "--add-source", "win", "--title", "Windows export", "--kind", "survey",
+            "--format", "csv", "--key-columns", "rid")
+        (res / "raw/win/export.csv").write_bytes("rid,city\r\nr201,Montr\u00e9al\r\nr202,K\u00f6ln\r\n".encode("cp1252"))
+        code, out = run("pipeline/ingest.py", "--write")
+        expect("a cp1252 CSV is refused plainly, naming the file and the fix, with no traceback",
+               code == 1 and "raw/win/export.csv isn't saved as UTF-8" in out and "CSV UTF-8" in out
+               and "Traceback" not in out)
+        expect("the refusal loads nothing", q("SELECT COUNT(*) FROM raw_files WHERE source_id = 'win'") == [(0,)])
+        code, out = run("pipeline/manifest.py", "--check")
+        expect("the manifest check names the unloaded file, sending the user to ingest (whose refusal has the fix)",
+               code == 1 and "raw/win/export.csv arrived but isn't loaded" in out)
+        (res / "raw/win/export.csv").unlink()
+        (res / "raw/win/export-utf8.csv").write_bytes("rid,city\r\nr201,Montr\u00e9al\r\nr202,K\u00f6ln\r\n".encode("utf-8-sig"))
+        code, _ = run("pipeline/ingest.py", "--write")
+        code2, _ = run("pipeline/manifest.py", "--check")
+        expect("following the fix (a UTF-8 copy in its place) loads it, accents intact, and the check passes: no loop",
+               code == 0 and code2 == 0 and q("SELECT value FROM records WHERE record_key = 'r201'") == [("Montr\u00e9al",)])
+        (res / "raw/win/export-2.csv").write_bytes("rid,city\nr203,Lyon\n".encode("utf-16"))
+        code, out = run("pipeline/ingest.py", "--write")
+        expect("a UTF-16 file (Excel's Unicode text) is refused plainly too",
+               code == 1 and "UTF-16" in out and "Traceback" not in out)
+        (res / "raw/win/export-2.csv").unlink()
+        (res / "raw/win/export-3.csv").write_text("rid,city\nr204," + "x" * 200000 + "\n")
+        code, out = run("pipeline/ingest.py", "--write")
+        expect("a file the csv reader can't parse is refused plainly", code == 1 and "can't be read as CSV" in out
+               and "Traceback" not in out)
+        (res / "raw/win/export-3.csv").unlink()
+        (res / "raw/notes/week-4").mkdir()
+        (res / "raw/notes/week-4/notes.md").write_bytes("## r09\nPr\u00e9f\u00e8re le matin.\n".encode("cp1252"))
+        code, out = run("pipeline/ingest.py", "--write")
+        expect("a text file that isn't UTF-8 is refused plainly", code == 1 and "isn't saved as UTF-8" in out
+               and "Traceback" not in out)
+        (res / "raw/notes/week-4/notes.md").unlink()
+        (res / "raw/notes/week-4").rmdir()
+
+        # Plain-number ids: the export's check can't tell them from counts, so the source is flagged once.
+        run("pipeline/ingest.py", "--add-source", "nums", "--title", "Numbered survey", "--kind", "survey",
+            "--format", "csv", "--key-columns", "ResponseId")
+        (res / "raw/nums/pull-1.csv").write_text("ResponseId,q1\n1001,5\n1002,4\n")
+        code, out = run("pipeline/ingest.py", "--write")
+        expect("a respondent source whose ids are plain numbers is flagged at load, naming no id",
+               code == 0 and "plain numbers" in out and "1001" not in
+               " ".join(d for (d,) in q("SELECT description FROM data_quality WHERE kind = 'plain-ids'")))
+        (res / "raw/nums/pull-2.csv").write_text("ResponseId,q1\n1003,5\n")
+        run("pipeline/ingest.py", "--write")
+        expect("once per source, not once per pull",
+               q("SELECT COUNT(*) FROM data_quality WHERE kind = 'plain-ids'") == [(1,)])
+        expect("ids with a letter in them raise no such flag",
+               q("SELECT DISTINCT source_id FROM data_quality WHERE kind = 'plain-ids'") == [("nums",)])
+
+        # A decision that doesn't exist is named as the cause, never as a database error.
+        for args in (("--map-column", "weekly", "visits", "visits", "--decision", "D-99"),
+                     ("--supersede", "raw/nums/pull-1.csv", "raw/nums/pull-2.csv", "--decision", "D-99"),
+                     ("--set-aside", "raw/nums/pull-2.csv", "--decision", "D-99"),
+                     ("--repeat-keys-ok", "nums", "--decision", "D-99"),
+                     ("--cumulative", "nums", "--decision", "D-99")):
+            code, out = run("pipeline/ingest.py", *args)
+            expect(f"{args[0]} citing a missing decision names it (D-99), not a FOREIGN KEY error",
+                   code == 1 and "decision D-99 isn't in the decisions table" in out and "FOREIGN" not in out)
+        code, out = run("pipeline/ingest.py", "--map-column", "weekly", "session_count", "visits", "--decision", "D-1")
+        expect("a column mapped twice is refused, saying so", code == 1 and "already mapped" in out)
+        code, _ = run("pipeline/manifest.py", "--check")
+        expect("the manifest check passes after these loads too", code == 0)
+        expect("nothing is left outside the project folder (no stray file beside a folder named with '#')",
+               sorted(os.listdir(tmp)) == [odd] and sorted(os.listdir(tmp / odd)) == ["research"])
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     failed = [label for label, ok in results if not ok]

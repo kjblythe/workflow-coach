@@ -140,7 +140,9 @@ This README, then the `decisions` and `definitions` tables.
 9. **Decisions are numbered and kept.** `D-n` in `decisions`, with the date and who decided. A later
    decision supersedes an earlier one; neither is edited.
 10. **Give respondents ids with a letter in them** (r001, not 1; respondent-keyed sources). The export's leak check can only spot ids
-    it can tell apart from ordinary numbers.
+    it can tell apart from ordinary numbers. Many survey tools number people instead; ingest then raises a
+    `plain-ids` flag once for that source, and until the ids change, someone reads an export's text for ids
+    before it is shared.
 
 ### The things most likely to cause a wrong answer
 
@@ -279,17 +281,27 @@ The key is stored in `records.record_key`.
 
 **Load new files:** `python3 pipeline/ingest.py` shows what would load; `--write` loads it, backs up the
 database first, raises a `DQ-n` flag for each blank or repeated key, short row, missing column and (for a
-respondent-keyed source) row that looks like a test entry, and refreshes `MANIFEST.json`. A test row is
-left out of respondent counts (the `respondent_records` view); if it turns out to be real, put it back
-with `python3 pipeline/flag.py resolve DQ-n --resolution "..." --include` (see the flag commands below).
-Running it again with nothing new changes nothing.
+respondent-keyed source) row that looks like a test entry, and refreshes `MANIFEST.json`. Only the id
+marks a test entry (`test01`, `qa_dummy`); that row is left out of respondent counts (the
+`respondent_records` view), and if it turns out to be real, put it back with
+`python3 pipeline/flag.py resolve DQ-n --resolution "..." --include` (see the flag commands below). An
+answer or an A/B arm that says "test" belongs to a real person: a column whose cells are only that word
+gets one `test-value` flag for review, and everyone stays counted. If one of those rows is a test entry
+after all, leave it out with `flag.py add --kind test-row --key <id> --exclude`. A respondent source whose
+ids are plain numbers gets a `plain-ids` flag (rule 10). Running it again with nothing new changes nothing.
+
+A file that isn't saved as UTF-8 is refused, never guessed at: Excel's plain "CSV" on Windows (and
+"Unicode text") save other encodings, where a guess turns letters into other letters without a sign.
+Take the file out of the inbox (it was never loaded), save it again as "CSV UTF-8 (Comma delimited)",
+put that copy in its place and load again.
 
 **A repeated key** (someone who sent the form twice, often with a different second answer, such as an
 apology): it counts once, from one row. The views `counted_records` and `respondent_records` keep the
 earliest row of each key in a file, and the export refuses until a decision says which row counts. Record
 the decision, then close the flag; `--keep-row N` counts row N of the file instead
-(`flag.py list --detail` shows the rows). Each decision must exist first, or resolve refuses ("FOREIGN
-KEY constraint failed"):
+(`flag.py list --detail` shows the rows). Each decision must exist first, or resolve refuses, naming the
+missing decision (so do `--map-column`, `--supersede`, `--set-aside`, `--repeat-keys-ok` and
+`--cumulative`):
 ```bash
 sqlite3 research.db "INSERT INTO decisions (decision_id, decided_at, decided_by, decision)
   VALUES ('D-6', '2026-10-11', 'proposed by Claude, approved by <initials>', 'The first submission counts')"
@@ -439,7 +451,7 @@ def check(con, source_id="survey", script="pipeline/analyze_q1.py"):
     return 0
 
 if "--check" in sys.argv:
-    sys.exit(check(sqlite3.connect(f"file:{HERE.parent / 'research.db'}?mode=ro", uri=True)))
+    sys.exit(check(manifest.connect_ro(HERE.parent / "research.db")))   # read-only; safe with '#' in a folder name
 ```
 
 **Code qualitative data:** add codes to `codes` (name and a one-sentence definition), then one row in
