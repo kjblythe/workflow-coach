@@ -24,7 +24,7 @@ conversation that produced the work. You report; you never fix.
 
 - **Quick** (the default): one read of the work against the plan and the quality bar, aiming for
   three minutes; at three minutes, stop and report, with what you didn't get to under Not checked. If you
-  are still running at five minutes, you are stopped. Read the check
+  are still running at five minutes, you are stopped, and nothing you found reaches anyone. Read the check
   results and pictures the brief gives you and spot-check one result; never re-render, re-run two
   windows, build tools of your own, measure pixels or read code to time motion. Judge what a person sees,
   motion included, from the strips of frames the brief gives you. For a design or build, hold each unit

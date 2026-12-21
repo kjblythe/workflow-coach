@@ -18,7 +18,7 @@
 Look, in this order, and offer up to three of the most recent:
 
 1. **This session's own work:** Docs it created or edited, files it wrote, a build it ran.
-2. **The folder:** with git, `git status --short` and the last few commits; without git, files changed in
+2. **The folder:** with git (and, on a Mac, developer tools: SKILL.md, Before your first reply), `git status --short` and the last few commits; without git, files changed in
    the last day, newest first (`find . -type f -mtime -1 -not -path '*/.git/*' -not -path '*/reviews/*'`).
    Skip `raw/` and other inbox folders: incoming material is checked by the work's checks, not reviewed.
    When files share the same time, offer the deliverable the README names first, then its other

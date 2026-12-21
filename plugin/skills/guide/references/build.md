@@ -57,9 +57,9 @@ hand-over.
 | In a git repository, "The way I already work" | No commits of guide's own. Say once, in one line: "Your own history is the record here; I won't make commits." |
 | In a worktree the app made | Snapshots are commits on its branch; bringing it back follows the app's flow |
 
-**No developer tools on the Mac.** Before the first snapshot, check `xcode-select -p`. If it fails, take no
-snapshots (running `git` would open Apple's installer) and say once, in one line, that undo isn't
-available in this folder.
+**No developer tools on the Mac** (SKILL.md, step 1, checks `xcode-select -p` first): take no snapshots
+(running `git` would open Apple's installer) and say once, in one line, that undo isn't available in
+this folder.
 
 **Before any push** (merging a branch back, or anything else that publishes this history), list the files in
 the commits that push would add: for a history guide started, all of it (`git log --name-only --format=`);

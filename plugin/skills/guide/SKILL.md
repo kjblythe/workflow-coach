@@ -69,6 +69,10 @@ Mark the first done when step 3's questions are answered, and each later one as 
 
 ### 1. Check what's there (silent)
 
+- **Developer tools, on a Mac,** first: `xcode-select -p`, once. If it fails, never run `python3` or
+  `git` this session, and say so in every helper's brief: either opens Apple's installer. Look for a
+  `.git` folder instead, count with `awk`, take no snapshots (build.md), and name each check that needs
+  Python as not run, in one line when it would run and under Not checked at the gate.
 - **Setup first.** Read `CLAUDE.md` itself with the Read tool before deciding: the line below is an
   HTML comment, and the copy Claude Code loads at the start of a session leaves comments out, so it
   never shows there. If the folder has no `CLAUDE.md`, or its `CLAUDE.md` lacks the line
@@ -78,7 +82,14 @@ Mark the first done when step 3's questions are answered, and each later one as 
   one-pager) is not a one-off by itself. Otherwise setup
   asks, and switches to light on a one-off answer itself. When setup hands back, carry on
   from step 2 with the opening message still in hand. Whether the work is a one-off comes from setup;
-  never ask it again. Without the setup skill installed, say in one line what it does and carry on, treating
+  never ask it again; run the rest of step 1 first. **When setup hands back without the marker** (the
+  user declined it, or asked only to hear proposals), never hand off again this session, and write
+  nothing to `CLAUDE.md`. A deliverable-folder rule already in it still holds (start.md, The
+  deliverable's folder); otherwise carry on as a one-off in a single folder. What a one-off keeps in
+  `CLAUDE.md` (the `Plan:`, `Stage:`, `Canvas:` and checks lines, the answers from steps 2 and 3, how
+  they like to plan) stays in the chat, and the hand-over says once that a later session won't find
+  this work by itself: give it the plan's link.
+  Without the setup skill installed, say in one line what it does and carry on, treating
   the work as a one-off in a single folder.
 - **Work under way.** Look for deliverables already started: a README in a deliverable folder (or,
   for a one-off, `CLAUDE.md`) with a `Plan:` line linking a Claude Doc and a `Stage:` line, or with a
@@ -172,7 +183,8 @@ Guide calls the check skill through the Skill tool (`workflow-coach:check`) with
 its report and stops; guide decides what happens next.
 
 **At each gate (about three minutes, five at most):**
-1. One plain line: "A fresh reviewer is taking a quick look at the plan before you approve it." Then
+1. One plain line, the review's only announcement: "A fresh reviewer is taking a quick look at the plan
+   before you approve it." Then
    `/workflow-coach:check gate <target>`: one reviewer, one read against the plan and the quality bar, given the
    pictures, motion strips and check results you made and the craft rubric
    (shared/craft.md), at most five findings that would break the deliverable or
@@ -182,7 +194,9 @@ its report and stops; guide decides what happens next.
 2. Tell the user what it found in plain words, a line per finding (what's wrong, what you'll do), and fix
    each one. A finding you think is wrong: say why in one line and let the user decide. Every question the
    reviewer leaves for the user is relayed in their terms, never answered for them. No review of the
-   fixes.
+   fixes. **A review stopped at five minutes returned nothing:** that line leads a recap ending
+   `**Next card:** whether to run the review again`, and the card offers "Run it again (Recommended)" ·
+   "Go on without it", which is a skip, said in one line.
 3. A fact the plan still needs (does a figure count people or visits?) is asked before the approval card,
    never on it. When the user has already approved in their own words ("I approve it", or "Looks
    good" on a box shown after the review's fixes) and nothing they saw has changed since (no decision, no
@@ -271,7 +285,7 @@ the conversation and is paid for on every later turn.
 | [shared/voice.md](../../shared/voice.md), [planning-funnel.md](../../shared/planning-funnel.md) | Always |
 | [shared/ethos.md](../../shared/ethos.md) | From step 3 on, with the playbook |
 | [shared/banned-defaults.md](../../shared/banned-defaults.md), [craft.md](../../shared/craft.md) | Design and build |
-| [shared/review-levels.md](../../shared/review-levels.md), [report-format.md](../../shared/report-format.md) | Reviews and gates |
+| [shared/review-levels.md](../../shared/review-levels.md), [report-format.md](../../shared/report-format.md) | Never by guide itself: the check skill reads them at the first gate |
 
 ## Names for feedback mode
 

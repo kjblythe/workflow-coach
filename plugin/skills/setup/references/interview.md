@@ -75,7 +75,8 @@ else settles it, and in an audit only as part of a `CLAUDE.md` proposal:
 - Technical and brief; I'm a developer
 
 **Q4. Will new data keep arriving, and should it go into one database?** (header: "New data") One
-question, asked only when the folder has data files and the area of work points to more coming:
+question, asked only when the folder has data files and the area of work points to more coming, and
+never on a Mac without developer tools (SKILL.md, step 1):
 - Yes, weekly or monthly: load each into one database, so every number is worked out the same way
 - Yes, but no database for now: it can be added when a piece of work needs it
 - Once a year or now and then (an annual survey, say)

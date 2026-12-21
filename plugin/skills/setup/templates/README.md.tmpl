@@ -52,7 +52,9 @@ only that folder's own checks and end with one line pointing to the project READ
 must have been proved: plant the fault it should catch, see it fail, remove the fault, see it pass. A
 check with nothing to check yet says so on its line ("nothing to check yet: no tables"); it never passes
 in silence. Keep the sentence on checks/known.txt above, and its row under Layout rules, only when that
-file exists. -->
+file exists. The same for checks/check.sh, which exists only when a check was built (a sources list or a
+database setup picked, or an audit's approved check): keep the All checks row, and every line below that
+names checks/check.sh, only when that file exists or this setup is about to write it. -->
 
 ## Claims to check
 
@@ -115,12 +117,16 @@ recurs. -->
 
 ### Switching checks off
 
+<!-- template: Without checks/check.sh, drop its line and say how to switch off each check listed under
+"What the checks mean". -->
 - A check in `checks/check.sh`: delete or comment out its `register` line, then remove its row from
   "What the checks mean". To skip one for a single run: `SKIP="Name" checks/check.sh`.
 - {{how_to_switch_off_any_other_gate}}
 
 ### Before you share or commit
 
+<!-- template: Without checks/check.sh, step 1 runs each check listed under "What the checks mean"; with
+none, drop step 1. -->
 1. Run `checks/check.sh` and fix anything it refuses.
 2. Reread every passage you changed, in its full context, not only the lines you touched.
 3. For a milestone, have the reviewer agent run a full review, and reply to its findings with counts:

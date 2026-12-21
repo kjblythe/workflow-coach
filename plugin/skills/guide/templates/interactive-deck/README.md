@@ -309,7 +309,8 @@ unless the slide says otherwise), with every live piece on its print step.
 
 Without a window: the `CHROME` setting, then Playwright's headless shell (its newest whole build), then
 the installed Chrome (which shows in the Dock while it runs). The first six lines are the lookup in the
-plugin's `shared/browser-safety.md`, word for word:
+plugin's `shared/browser-safety.md`, word for word; then the browser runs in a scratch profile, stops
+itself after 40 seconds, and the profile is deleted:
 
 ```bash
 newest_shell() { find "$@" -mindepth 3 -maxdepth 3 -path '*/chromium_headless_shell-*/*/chrome-headless-shell' -type f 2>/dev/null |
@@ -318,9 +319,10 @@ newest_shell() { find "$@" -mindepth 3 -maxdepth 3 -path '*/chromium_headless_sh
 C=${CHROME:-${PLAYWRIGHT_BROWSERS_PATH:+$(newest_shell "$PLAYWRIGHT_BROWSERS_PATH")}}
 C=${C:-$(newest_shell "$HOME/Library/Caches/ms-playwright" "$HOME/.cache/ms-playwright")}
 C=${C:-"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"}
-"$C" --headless=new \
-  --user-data-dir="$(mktemp -d)" --no-pdf-header-footer --virtual-time-budget=5000 \
+P=$(mktemp -d) && perl -e 'alarm 40; exec @ARGV' "$C" --headless=new \
+  --user-data-dir="$P" --no-pdf-header-footer --virtual-time-budget=5000 \
   --print-to-pdf=deck.pdf "file://$PWD/index.html?print=1"
+rm -rf "${P:?}"
 ```
 
 A heavy piece that animates in may need real time rather than a time budget: drive the browser over

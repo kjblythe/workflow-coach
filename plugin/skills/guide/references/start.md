@@ -103,7 +103,8 @@ made (plan.md, On a canvas), with `Plan: not written yet`:
   when the check skill saves a report there. A folder that will be published or shipped as is (`site/`,
   `dist/`) never holds the README's working notes, reviews or briefs.
 - **A one-off in a single folder** gets no new folder and no README: `CLAUDE.md` gets the `Plan:` and
-  `Stage:` lines under its one-off section, and its `## Checks` heading lists the gates.
+  `Stage:` lines under its one-off section, and its `## Checks` heading lists the gates. After a
+  declined setup, those lines go in the chat instead (SKILL.md, step 1).
 
 ## Git, asked once
 

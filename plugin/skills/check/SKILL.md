@@ -35,14 +35,18 @@ This file calls them the setup, guide and check skills.
 
 1. Read [shared/voice.md](../../shared/voice.md),
    [shared/review-levels.md](../../shared/review-levels.md) and
-   [shared/report-format.md](../../shared/report-format.md). They govern every review.
+   [shared/report-format.md](../../shared/report-format.md). They govern every review. Read each once
+   per conversation: one already read here (voice.md, when the guide skill calls you; all three, at a
+   later gate) is not read again, unless the conversation has been summarized since.
 2. Read `CLAUDE.md` and, when the target sits in a folder with a README, that README: how the user likes
    to be spoken to, the work's rules, its checks, its plan and decision log. Check never asks about tone
    (where voice.md says to ask once, this file wins): with no note on it, it uses plain words.
 3. Two facts you'll need, checked, not guessed. **The user is new to Claude Code** when the opening
    message or a note in `CLAUDE.md` says so ("new to Claude Code", "not a developer", "explain terms");
    otherwise treat them as not new. **The guide skill is installed** when `workflow-coach:guide` is in this session's list
-   of available skills.
+   of available skills. **On a Mac, developer tools are there** when `xcode-select -p` succeeds; when it
+   fails, never run `python3` or `git` (either opens Apple's installer; targets.md's `git status` too),
+   and say so in the reviewer's brief.
 
 ## The steps
 
@@ -61,14 +65,14 @@ If it can't be resolved, say what you looked for in one line and ask with option
 with up to three options drawn from what changed most recently (targets.md, Finding recent changes),
 most recent first and marked "(Recommended)"; with only one likely target, offer it beside "Something
 else" so the card is still a real choice. Each option's description names the thing in plain words
-and the level you would run on it ("A page read of the whole Plan tab: three sections changed today").
+and the level you would run on it ("A quick review of the whole Plan tab: three sections changed today").
 The card has to make sense on its own (voice.md, Questions).
 
 ### 2. Pick the level, and announce it
 
 The review is quick unless the user asked for a thorough one. Announce it in one plain line once the
 target is resolved (never name a target you haven't found): "A fresh reviewer is taking a quick look at
-the plan. Say skip to skip it." At a gate, leave out "Say skip to skip it."
+the plan. Say skip to skip it." At a gate, the guide skill has announced it: say nothing.
 
 **Skips.** A user who says skip cancels that review; say so in one line. A review the user asks for
 directly is never declined. At the guide skill's gate, if the user asks to skip it, say in one line that it takes
@@ -89,7 +93,9 @@ lists it under Not checked.
 ### 4. Run the checks, then the reviewer
 
 1. **The work's own check scripts first,** every time (listed in its README, or under Checks in
-   `CLAUDE.md` for a one-off). Their output goes into the brief.
+   `CLAUDE.md` for a one-off). Their output goes into the brief. Without developer tools on a Mac
+   (Before your first reply, 3), a check that needs `python3` goes in the brief as not run, so it lands
+   under Not checked.
 2. **Then the reviewer,** the first of these that can run:
    - the project's reviewer agent (`.claude/agents/reviewer.md`, when the project has one), with the brief;
    - when that file exists but the session can't call it as an agent, a fresh helper whose brief opens
@@ -109,9 +115,18 @@ lists it under Not checked.
    report-format.md's tests and severity definitions and never adds a finding (brief.md, The verifier). A quick review has no verifier: its reviewer applies the five tests itself.
 
 Wait for every helper's report before you report; a review that ends before its reviewers report has
-not happened. At a guide gate it may run in the background while the user looks. A quick reviewer aims
-for three minutes (brief.md); one still running five minutes after it started is stopped, and the review reports what it returned, saying it was
-cut off at five minutes; a quick review never holds up the user longer than that.
+not happened. At a guide gate it may run in the background while the user looks.
+
+**The five-minute limit.** A quick reviewer aims for three minutes (brief.md) and never holds up the
+user longer than five. Start it in the background and, in the same message, a five-minute timer: the
+shell command `sleep 300`, also in the background. Whichever finishes first decides. The report: stop
+the timer by its id and go on. The timer, with the reviewer still running: stop the reviewer by its id.
+A stopped helper returns nothing, so the review has not happened; report exactly that in one line
+("The reviewer didn't finish within five minutes, so I stopped it. Nothing came back, so the plan
+hasn't been reviewed."), never a partial report, and nothing is saved. Run alone, that line, in bold, leads the recap, ending on
+`**Next card:** whether to run the review again`; the card is "Run the review again?" with "Run it again
+(Recommended)" · "Not now". Called by the guide skill, return the line and stop. Where a helper can't
+run in the background or be stopped, run it and wait: the limit then rests on its brief alone.
 
 **You never edit the findings.** You may have made the work, so you are not the judge of its review: only
 the verifier changes them, and its changes are listed in the saved file. If you can show a finding rests
@@ -135,8 +150,9 @@ on a wrong fact, add one line after the report with the evidence, and let the us
   happen with these findings?" (the review only finds them; fixing is separate work). Options: "Fix them now
   (Recommended)", described as "Ordinary work in this session; run /check again afterwards to check
   the fixes"; "Work through them with /guide", only when the guide skill is installed; "Not now". On "Not
-  now", one line saying where the report is saved. With no findings, the report's own last line (Keep,
-  or Questions when there are some) ends the turn, with no card and nothing after it.
+  now", one line saying where the report is saved. With no findings, the report's own last line ends
+  the turn (a quick review's Not checked line; a thorough one's Keep, or Questions when there are
+  some), with no card and nothing after it.
 - **Called by the guide skill:** return the report and stop. Guide decides what happens next.
 
 ## What check never does

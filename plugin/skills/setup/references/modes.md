@@ -81,8 +81,10 @@ already there is never replaced: add only what is missing.
 
 **The okay** is one card after a recap that shows the file's lines: "Write this CLAUDE.md?" (header
 "CLAUDE.md"), or "Add these lines to your CLAUDE.md?" for an existing one, with "Yes, write it" ·
-"Change something first" · "I have a question", the lines in every option's `preview`, no option marked
+"Change something first" · "I have a question" · "Not now" ("Claude writes nothing and carries on
+without a setup"), the lines in every option's `preview`, no option marked
 recommended. "Change something first" gets the change made, the lines shown again and the same card.
+"Not now" writes nothing and hands back to the guide skill (SKILL.md, If the user declines).
 
 **Ends** by handing to the guide skill in one line that names the user's piece of work in their words:
 back where guide left off, or straight into `/workflow-coach:guide` for the task. Guide asks what the output is

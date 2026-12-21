@@ -27,7 +27,6 @@ Read first:
 - The craft rubric: [craft.md, copied in] (design and build)
 
 Missing: [anything above the folder doesn't have; list it under Not checked]
-Your label: [the reviewer label from SKILL.md, step 4]; end your Not checked line with it.
 CLAUDE.md's notes on how Claude speaks to the user (tone, explaining terms) are about the conversation,
 not standards for this work: never report the work against them.
 
@@ -40,7 +39,7 @@ Report only; change nothing. You did not make this work.
 for word, the check results and the pictures Claude made, report-format.md's quick shape; for a design
 or build also the motion strips and craft.md copied in word for word; and: "One read,
 aiming for three minutes: at three minutes, stop and report what you have, with what you didn't get to under
-Not checked. If you are still running at five minutes, you are stopped. Read the check results and pictures you're given and spot-check one result; don't redo the
+Not checked. If you are still running at five minutes, you are stopped, and nothing you found reaches anyone. Read the check results and pictures you're given and spot-check one result; don't redo the
 checks, re-render, re-run two windows, build tools of your own, measure pixels or read the code to time
 the motion. Judge what a person sees, the way they'll see it. For a design or build, hold each unit
 against the craft rubric you're given, test by test, and ask whether the work reads as designed or as a
@@ -87,7 +86,7 @@ finding.
   run it (the command or the file to open), and renders and measures for itself rather than taking the
   maker's word for either. Headless Chrome won't draw a window narrower than about 500 px, so phone sizes are rendered by
   loading the page in an iframe of the exact width on a wider page; macOS has no `timeout`, so wrap each
-  Chrome call as `perl -e 'alarm 30; exec @ARGV' ...` with a fresh `--user-data-dir`. Copy
+  Chrome call as `perl -e 'alarm 40; exec @ARGV' ...` with a fresh `--user-data-dir`. Copy
   [shared/browser-safety.md](../../../shared/browser-safety.md) into every brief whose reviewer renders anything
   (design and build), word for word: a reviewer that stops processes by a pattern can close every app
   on the user's computer.

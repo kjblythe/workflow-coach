@@ -13,7 +13,7 @@ out"). Only when nothing records it, open the stage with one card, "How would yo
 - "Talk it through" ("A few quick questions here; Claude sketches the plan as you go")
 - "Shape it on a canvas" ("Claude lays out a mind map of sticky notes; you move, add and cross things out")
 
-Mark neither, and on the answer add the line to `CLAUDE.md` under Me, saying so in one line. Handed back with nothing
+Mark neither, and on the answer add the line to `CLAUDE.md` under Me, saying so in one line (after a declined setup, nothing goes in `CLAUDE.md`: SKILL.md, step 1). Handed back with nothing
 recorded ("your call"), take "Talk it through", the shorter way, and say so in one line. Skip the card
 when the opening already says which ("let's map it out", "just ask me"), and say what you took.
 
@@ -52,8 +52,8 @@ Follow [shared/plan-board.md](../../../shared/plan-board.md). What guide adds:
   3). Create the deliverable's folder and README at the same time, with the `Canvas:` line and
   `Stage: Plan` (start.md), so a later session can pick the board up; a one-off puts the `Canvas:` line in
   `CLAUDE.md`. Record the answers from steps 2 and 3 (what it is, who it's for, when, the format's
-  answers, the depth) in the README's For Claude part (a one-off's in `CLAUDE.md`), since there is no plan
-  Doc to hold them yet.
+  answers, the depth) in the README's For Claude part (a one-off's in `CLAUDE.md`, or in the chat after a
+  declined setup), since there is no plan Doc to hold them yet.
 - **The branches,** around the goal from steps 2 and 3: who it's for; what's in it (one sticky per
   section, slide, question group, page or scene, in order); what it draws on (sources by name); anything
   already fixed (a date, a length, a template, a place it must run). "Done means" starts as a question
@@ -85,7 +85,8 @@ Once the shape is settled:
    with it, seeded with the calls agreed in the talk-through. That's the whole Doc. On the canvas path,
    the Plan tab follows the board's groups and order, its "Your choices" links the board, and the
    Decision log starts with the calls settled on it (plan-board.md, Writing it up).
-3. Put the Doc's link on the README's `Plan:` line (or `CLAUDE.md`'s for a one-off), set `Stage: Plan`.
+3. Put the Doc's link on the README's `Plan:` line (or `CLAUDE.md`'s for a one-off; in the chat after a
+   declined setup, SKILL.md, step 1), set `Stage: Plan`.
 4. No snapshot yet: the plan lives in the Doc. The first snapshot comes with the first file of the work.
 5. Open the Doc beside the chat, post the least-sure calls as comments (section 3), then send the
    what-happens-next message (planning-funnel.md, stage 5), ending on the app's next-step box.

@@ -6,7 +6,7 @@ merging (the built-in `/code-review` does that).
 
 | Level | Who and how long | When |
 |---|---|---|
-| **Quick** (the default) | One fresh reviewer, one read of the work against the plan and the quality bar, aiming for three minutes and stopped at five, with what it didn't get to under Not checked. It reads the pictures and check results Claude already made, spot-checks one result, and never re-renders, re-runs two windows, builds its own tools, measures pixels or reads code to time motion: it judges what a person sees, motion included, from the strips of frames Claude made. At most five findings, only ones that would break the work or embarrass its owner. No verifier | Every gate; any review the user asks for without saying "thorough" |
+| **Quick** (the default) | One fresh reviewer, one read of the work against the plan and the quality bar, aiming for three minutes, then reporting with what it didn't get to under Not checked. One still running at five minutes is stopped and returns nothing, and the user hears that the review didn't happen (the check skill, The five-minute limit). It reads the pictures and check results Claude already made, spot-checks one result, and never re-renders, re-runs two windows, builds its own tools, measures pixels or reads code to time motion: it judges what a person sees, motion included, from the strips of frames Claude made. At most five findings, only ones that would break the work or embarrass its owner. No verifier | Every gate; any review the user asks for without saying "thorough" |
 | **Thorough** (rare) | Up to three fresh reviewers, each from one angle, then a verifier that tests every finding. 15 to 20 minutes | Only when the user chooses it: at the final gate of genuinely massive work (a many-chapter report with its own site, say), offered as a question with Quick recommended, or when they ask for "a thorough review" |
 
 A one-pager, a short deck or a leadership summary gets the quick review. Process scales with the work;
@@ -29,7 +29,8 @@ own.
 - Before any review, say in one plain line what's happening: "A fresh reviewer is taking a quick look at
   the plan. Say skip to skip it." No level names or reviewer labels in the chat; labels like "helper
   agent, effort not pinned" belong in a saved report.
-- The user can cancel any review. At a gate, leave out "Say skip to skip it"; if the user asks to skip
+- The user can cancel any review. At a gate, the guide skill's one line, without "Say skip to skip it",
+  is the only announcement; if the user asks to skip
   it, say in one line that it takes about three minutes, five at most; if they still ask, skip it and say in one line
   what was skipped.
 

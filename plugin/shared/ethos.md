@@ -86,8 +86,8 @@ floor.
 
 ## Finish checks
 
-A deliverable's Quality bar (a tab in its plan doc) names which of these it must pass. Skip only what
-doesn't apply to the format; a survey has no motion, for example.
+A deliverable's quality bar (the lines under Done means in its plan Doc) names which of these it must
+pass. Skip only what doesn't apply to the format; a survey has no motion, for example.
 
 1. It beats the approved design in a side-by-side comparison at the same size and moment.
 2. The quick gate review finds nothing that needs fixing.
