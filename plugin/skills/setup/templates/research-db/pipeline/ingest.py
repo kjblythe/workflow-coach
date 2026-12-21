@@ -291,7 +291,7 @@ def read_csv(path, key_columns, key_kind, colmap=None, known=None):
         else:
             seen[key] = n
         if key and key_kind == "respondent":
-            if TEST_KEY.search(key):
+            if TEST_KEY.search(key) or any(c.strip().lower().startswith("test") for c in raw_row):  # PLANTED FAULT
                 problems.append(flag("test-row", f"{rel(path)}: a row looks like a test entry; left out of respondent counts",
                                      f"row {n}: its id says test or dummy", key, excludes=1, severity="low"))
             for i, h in enumerate(mapped):
