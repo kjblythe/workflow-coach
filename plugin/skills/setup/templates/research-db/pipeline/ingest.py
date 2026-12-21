@@ -120,11 +120,16 @@ KEY_LABEL = {"respondent": "respondent id", "row": "key"}
 # A test entry is marked by its id: a key with test or dummy in it, not inside a longer word (test01,
 # qa_test; not greatest@x.com). Only the id leaves a row out: an answer or an A/B arm that says "test" is
 # a real person's, so a cell that is only that word (test, Test 2, dummy) is flagged for review instead.
-TEST_KEY = re.compile(r"(?<![a-z])(?:test|dummy)", re.I)
+TEST_KEY = re.compile(r"(?<![A-Za-z])(?i:test|dummy)|(?<=[a-z])(?:Test|TEST|Dummy|DUMMY)")  # also qaTest01
 TEST_WORD = re.compile(r"(?:test|testing|dummy)(?:[\s_-]*\d+)?[.!]?", re.I)
 # A respondent id the export's leak check can spot has a letter in it and is two or more characters
 # long (r014); a number (1014) can't be told apart from a count, so ids like that are flagged at load.
 CHECKABLE_ID = re.compile(r"(?=.*[A-Za-z]).{2,}", re.S)
+# A long open-text answer is data, not a fault: lift the csv module's 128 KB cell limit (2**31-1 fits a C
+# long on every platform), so the refusal for an unreadable CSV never sends someone to re-export forever.
+csv.field_size_limit(2 ** 31 - 1)
+# Flags about a whole file or column, printed before per-row ones so a long list never hides them.
+FILE_LEVEL_KINDS = ("plain-ids", "test-value", "missing-column")
 
 
 class Refusal(Exception):
@@ -185,8 +190,9 @@ def decode(path, what):
         return data.decode("utf-8-sig")
     except UnicodeDecodeError as e:
         folder = rel(path.parent)
+        at = e.start + 1 + (3 if data.startswith(b"\xef\xbb\xbf") else 0)  # utf-8-sig counts after the mark
         how = ("it was saved as Unicode text (UTF-16)" if data[:2] in (b"\xff\xfe", b"\xfe\xff")
-               else f"byte {e.start + 1} isn't UTF-8; Excel's plain \"CSV\" format saves files this way")
+               else f"byte {at} isn't UTF-8; Excel's plain \"CSV\" format saves files this way")
         resave = ('in Excel, File > Save As > "CSV UTF-8 (Comma delimited) (.csv)"' if what == "csv"
                   else "open it in a text editor and save it with the encoding UTF-8")
         raise Refusal(
@@ -293,7 +299,8 @@ def read_csv(path, key_columns, key_kind, colmap=None, known=None):
         shown = ", ".join(str(x) for x in ns[:20]) + (f" and {len(ns) - 20} more" if len(ns) > 20 else "")
         problems.append(flag(
             "test-value", f"{rel(path)}: column '{h}' says test or dummy in {len(ns)} row(s); they are counted, since "
-            "only the id marks a test entry. If one is a test entry, leave it out with flag.py add --exclude",
+            "only the id marks a test entry. To leave one out: python3 pipeline/flag.py add --source <source> "
+            "--severity low --kind test-row --description \"A test entry\" --key <its id> --exclude",
             f"rows {shown}", severity="low"))
     return rows, problems, set(mapped)
 
@@ -570,8 +577,8 @@ def parse(new, con, sup=None):
                                          (sid,)).fetchone():
                 unchecked_done.add(sid)
                 problems = problems + [flag(
-                    "plain-ids", f"{rel(path)}: {len(plain)} of {len(keys)} respondent id(s) are plain numbers (no "
-                    "letter in them), so the export's check can't tell them from counts and won't catch one in shared "
+                    "plain-ids", f"{rel(path)}: {len(plain)} of {len(keys)} respondent id(s) are plain numbers or a "
+                    "single character, so the export's check can't tell them from counts and won't catch one in shared "
                     "text. Before sharing an export, read its text for ids; ask for ids like r014 in later pulls",
                     severity="medium")]
         parsed.append((sid, path, digest, path.stat().st_size, rows, problems))
@@ -653,6 +660,7 @@ def summarize(parsed, done=False, sup=None, retire=()):
         what = f"{len(rows)} row(s)" if rows else (
             f"{not_counted(rel(path), sup)}; kept, not loaded" if rel(path) in sup else "kept, not loaded")
         lines.append(f"  {rel(path)}: {what} into '{sid}'{note}")
+        problems = sorted(problems, key=lambda p: p["kind"] not in FILE_LEVEL_KINDS)  # stable: else in order
         for p in problems[:5]:
             lines.append(f"      - {p['description']}")
         if len(problems) > 5:
@@ -1232,13 +1240,14 @@ def self_test():
             "--key-columns", "rid")
         (res / "raw/ab/wave1.csv").write_text(
             "rid,arm,comment\nr101,test,Test drive was great\nr102,control,Fine\nr103,Test,Testing the new flow\n"
-            "greatest.fan@example.com,control,ok\ntest02,control,\n")
+            "greatest.fan@example.com,control,ok\ntest02,control,\nqaTest03,control,\n")
         code, out = run("pipeline/ingest.py", "--write")
         code2, people = run("pipeline/ingest.py", "--people", "ab")
         expect("an A/B arm or a comment that says test leaves nobody out; only the test id does (4 people)",
-               code == 0 and code2 == 0 and "people in 'ab': 4 " in people and "1 left out" in people)
-        expect("an id with 'test' inside a longer word (greatest.fan@...) isn't a test entry",
-               q("SELECT record_key FROM data_quality WHERE source_id = 'ab' AND kind = 'test-row'") == [("test02",)])
+               code == 0 and code2 == 0 and "people in 'ab': 4 " in people and "2 left out" in people)
+        expect("an id with 'test' inside a longer word (greatest.fan@...) isn't a test entry; a camelCase one is",
+               q("SELECT record_key FROM data_quality WHERE source_id = 'ab' AND kind = 'test-row' ORDER BY record_key")
+               == [("qaTest03",), ("test02",)])
         expect("a column whose cells are only the word test is flagged once for review, counted, naming no one",
                q("SELECT excludes, detail FROM data_quality WHERE source_id = 'ab' AND kind = 'test-value'")
                == [(0, "rows 1, 3")] and "column 'arm' says test" in out and "comment" not in
@@ -1269,9 +1278,18 @@ def self_test():
         (res / "raw/win/export-2.csv").unlink()
         (res / "raw/win/export-3.csv").write_text("rid,city\nr204," + "x" * 200000 + "\n")
         code, out = run("pipeline/ingest.py", "--write")
-        expect("a file the csv reader can't parse is refused plainly", code == 1 and "can't be read as CSV" in out
-               and "Traceback" not in out)
-        (res / "raw/win/export-3.csv").unlink()
+        expect("a 200,000-character answer loads (over the csv module's usual limit): never a refusal no re-export fixes",
+               code == 0 and q("SELECT length(value) FROM records WHERE record_key = 'r204'") == [(200000,)])
+        limit = csv.field_size_limit(10)   # in this process only: make the reader fail on purpose
+        try:
+            read_csv(res / "raw/win/export-3.csv", ["rid"], "respondent")
+            expect("a file the csv reader can't parse is refused plainly", False)
+        except Refusal as r:
+            expect("a file the csv reader can't parse is refused plainly", "can't be read as CSV" in r.problem)
+        except Exception as e:
+            expect(f"a file the csv reader can't parse is refused plainly (crashed: {type(e).__name__})", False)
+        finally:
+            csv.field_size_limit(limit)
         (res / "raw/notes/week-4").mkdir()
         (res / "raw/notes/week-4/notes.md").write_bytes("## r09\nPr\u00e9f\u00e8re le matin.\n".encode("cp1252"))
         code, out = run("pipeline/ingest.py", "--write")

@@ -62,8 +62,9 @@ def paths(root=None):
 
 def connect_ro(db):
     """Open the database read-only. The path goes in as a file: URI, escaped, so a folder named with '#', '?'
-    or a space ("Survey #2 Q3") opens the right file instead of a cut-off path beside it."""
-    return sqlite3.connect(Path(db).resolve().as_uri() + "?mode=ro", uri=True)
+    or a space ("Survey #2 Q3") opens the right file instead of a cut-off path beside it. abspath, not
+    resolve: on Windows resolve turns a mapped drive (Z:) into a \\\\server path, a URI SQLite won't open."""
+    return sqlite3.connect(Path(os.path.abspath(str(db))).as_uri() + "?mode=ro", uri=True)
 
 
 def sha256(path):
