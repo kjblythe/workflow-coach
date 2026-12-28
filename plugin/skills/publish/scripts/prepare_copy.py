@@ -1647,6 +1647,28 @@ def prints_any_text(work):
     return '' if good else f'(exit {ran.returncode}: {ascii(ran.stderr.decode("utf-8", "replace")[-200:])})'
 
 
+def reads_every_word(work):
+    """What the command line drops or lets past without a word: a second file or term after one flag, a flag
+    with nothing after it, a flag misspelled; '' when nothing is."""
+    folder = os.path.join(work, 'words')
+    os.makedirs(folder)
+    for name, body in [('page.html', CLEAN.replace('<img src="logo.svg" alt="">', '')), ('a.json', '{}'), ('b.json', '{}')]:   # which the page doesn't name
+        open(os.path.join(folder, name), 'w').write(body)
+    def run(*words):
+        ran = subprocess.run([sys.executable, '-I', os.path.abspath(__file__), *words], cwd=folder, capture_output=True)
+        return ran.returncode, (ran.stdout + ran.stderr).decode('utf-8', 'replace')
+    make_it = ('make', 'page.html', 'copy')
+    for wrong in (['--also'], ['--also', '--paths-read'], ['--alsoo', 'a.json'], ['--also=a.json'], ['a.json']):
+        code, said = run(*make_it, *wrong)
+        if code != 1 or 'nothing was done' not in said or os.path.exists(os.path.join(folder, 'copy')):
+            return f'(make {" ".join(wrong)} was let past)'
+    code, said = run(*make_it, '--also', 'a.json', 'b.json', '--paths-read')
+    if code or not {'a.json', 'b.json'} <= set(os.listdir(os.path.join(folder, 'copy'))):
+        return f'(the second file after --also was dropped: exit {code}, {said})'
+    code, said = run('check', 'copy', '--no-phone', '--term', 'zzz', '412')
+    return '' if code == 1 and '"412"' in said else '(the second text after --term was dropped)'
+
+
 def prove():
     work = tempfile.mkdtemp(prefix='publish-prove-')
     ok, here, skipped = True, os.getcwd(), 0
@@ -1720,7 +1742,8 @@ def prove():
             ok &= good
             print('PASS' if good else 'BROKEN', name, '' if good else '\n' + text)
         for name, said in [('SKILL.md finds a working Python on Windows, or goes by hand', windows_python()),
-                           ('a page\'s own characters, printed where the code page lacks them', prints_any_text(work))]:
+                           ('a page\'s own characters, printed where the code page lacks them', prints_any_text(work)),
+                           ('every file after one --also and text after one --term is read, and anything else is refused', reads_every_word(work))]:
             ok &= not said
             print('BROKEN' if said else 'PASS', name, said)
     finally:
@@ -1772,15 +1795,34 @@ def judge(want, what, made, code, linked, text, fails, copied, out, work):
     return good
 
 
+def options(words, lists, switches):
+    """The flags after a command's own words: each flag in lists with every word up to the next flag, and the
+    switches given. Stops at anything else, so no file or confidential term is ever dropped without a word."""
+    got, flag = {f: [] for f in lists}, None
+    for w, after in zip(words, words[1:] + ['--']):
+        if w in lists:
+            flag = w
+            if after.startswith('--'):
+                sys.exit(f'{w} needs something after it; nothing was done')
+        elif w in switches:
+            got[w], flag = True, None
+        elif flag and not w.startswith('--'):
+            got[flag].append(w)
+        else:
+            sys.exit(f'{w} is not something this command takes ({", ".join(lists + switches)}); nothing was done')
+    return got
+
+
 if __name__ == '__main__':
     for stream in (sys.stdout, sys.stderr):   # Windows may use a code page that lacks a page's own characters
         stream.reconfigure(encoding='utf-8', errors='replace')
     a = sys.argv[1:]
-    vals = lambda flag: [a[i + 1] for i, x in enumerate(a) if x == flag and i + 1 < len(a)]
     if a[:1] == ['make'] and len(a) >= 3:
-        sys.exit(make(a[1], a[2], vals('--also'), '--paths-read' in a, '--fit-width' in a))
+        o = options(a[3:], ('--also',), ('--paths-read', '--fit-width'))
+        sys.exit(make(a[1], a[2], o['--also'], '--paths-read' in o, '--fit-width' in o))
     if a[:1] == ['check'] and len(a) >= 2:
-        sys.exit(check(a[1], vals('--term'), phone='--no-phone' not in a, images_seen='--images-seen' in a))
+        o = options(a[2:], ('--term',), ('--no-phone', '--images-seen'))
+        sys.exit(check(a[1], o['--term'], phone='--no-phone' not in o, images_seen='--images-seen' in o))
     if a[:1] == ['link'] and len(a) == 3:
         sys.exit(link(a[1], a[2]))
     if a == ['prove']:
