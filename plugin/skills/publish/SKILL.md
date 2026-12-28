@@ -50,10 +50,15 @@ setup, guide and check skills.
 2. **Make the copy.** On a Mac, check `xcode-select -p` before the first command; if it fails, don't
    run `python3` (it would open Apple's installer) and do steps 2 and 3 by reading the files yourself.
    Otherwise: `python3 -I "<this skill's folder>/scripts/prepare_copy.py" make "<page>" "<copy folder>"`.
+   On Windows, `python3` may be missing, or a stand-in that only points to the Microsoft Store: run
+   `py -3 --version`, then `python --version`, and use the first that answers "Python 3" and a number in
+   place of `python3`, here and in every step below (`py -3 -I …`). When neither does, don't install
+   anything: do steps 2 and 3 by reading the files yourself, as on that Mac.
    It copies the page and exactly the files it loads (no READMEs, check scripts, comments or caches)
    and drops the page's own document skeleton, which the Artifact page adds; classes on the page's
    `html` and `body` tags go back on through a first-line script. Where code builds a file path from pieces, read
-   that code and run `make` again with `--also <file>` for each file it can load, and `--paths-read`.
+   that code and run `make` again with `--also <file>` (its path from the page's folder) for each file it
+   can load, and `--paths-read`; one from outside that folder fails, as any other file from outside does.
    Its FAIL lines block the publish as the check's do, and `check` repeats any about comments it
    couldn't take out. `make` starts the copy afresh each time, so make every fix by hand in the copy
    after the last `make`. The copy folder is a folder in the session's scratchpad when it has one,
@@ -69,13 +74,13 @@ setup, guide and check skills.
 
 | Rule | Fix in the copy |
 |---|---|
-| The page carries no skeleton of its own; a second linked page keeps its own | Done by `make`, which puts the `html` tag's classes back with a first-line script; move any other `html` or `body` attribute onto a wrapper; add a skeleton to a second page |
+| The page carries no skeleton of its own; a second linked page keeps its own | Done by `make`, which puts the `html` tag's classes back with a first-line script; move any other `html` or `body` attribute onto a wrapper, or set it back on that tag in a script where a style or script looks for it there. Two go back only as the script the FAIL line writes out: code in an `on…` attribute (`onload="init()"`), which may never run on a wrapper, and `data-theme` on the `html` tag, which claude.ai uses for the viewer's own choice, so never overwrite it. Add a skeleton to a second page |
 | Outside scripts only from cdnjs, jsDelivr, unpkg, the Tailwind or jQuery CDNs, at an exact version; outside stylesheets only from Google Fonts | Point it at the same library on cdnjs at an exact version, or use a local copy the project already has. Never download one without asking |
 | Dark colors follow the viewer's in-app choice as well as the computer's | Repeat the dark values under `:root[data-theme="dark"]`, and guard the system rule with `:root:not([data-theme="light"])` |
 | The page sets its own background | Add one to `body` |
 | No sideways scroll at phone width (375 pixels) | Put each wide table or chart in its own box that scrolls (`overflow-x: auto`); let a grid item that pushes out shrink (`min-width: 0`); a page laid out for paper: `make` again with `--fit-width` |
 | Under 16 MB for the page, 15 MB a file | Smaller images; otherwise say what's too big and stop |
-| Browser storage inside try/catch | Wrap it |
+| Browser storage inside try/catch | Look at each use, and wrap it in the braces of a `try` that has a `catch`. One guarded another way (a test first, a wrapper function) is safe already; a `try` around it too does no harm |
 | Nothing the watch-out list keeps confidential, and no data file with a row per person | Below |
 
    Fix each FAIL in the copy and check again until it passes. Each NOTE goes in the recap in a line:
@@ -108,7 +113,9 @@ setup, guide and check skills.
    can't read its link, so write it in. Right after the first publish, run the same script with
    `link "<copy folder>" "<the link>"`, then publish again to that `url` with the same files. It is
    the same yes, and the link stays the same. When publishing again, run `link` after `make` and
-   before the one publish, since `make` starts the copy afresh.
+   before the one publish, since `make` starts the copy afresh. With no usable Python, write it by hand
+   as the first line of the copy's page, in place of any there and with nothing from a `?` or `#` on:
+   `<meta name="artifact-link" content="https://claude.ai/artifact/<id>">`.
    **A `claude.ai/code/artifact/` link** is refused by `link`, which takes only the
    `claude.ai/artifact/<id>` form, the one tested as a page's own. Then the link can't be written
    in: don't publish again, since the page as published is complete. Its presenter view still works,

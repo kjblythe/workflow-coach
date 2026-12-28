@@ -9,8 +9,9 @@ against the Artifact rules. Standard library only; the user's own files are only
         classes go back on through a first-line script. Prints the file list.
         Rebuilt from the originals each time: an earlier copy in that folder is replaced.
         When code builds a file path from pieces, it fails until run again with --also <file> for each file
-        that code can load, and --paths-read. Comments are ignored, and dropped from the copy's pages, SVG and
-        XML files, styles and scripts, inline ones and style= and on*= values too; a <!-- or /* that is text (in
+        that code can load, and --paths-read. An --also path is looked for beside the page, then from the current
+        folder. One from outside the page's folder fails, as any other file from outside it does, and is not
+        copied. Comments are ignored, and dropped from the copy's pages, SVG and XML files, styles and scripts, inline ones and style= and on*= values too; a <!-- or /* that is text (in
         a title, a textarea, an attribute's value) stays. What may hold comments that can't be taken out safely
         fails. --fit-width scales a page laid out for paper down to the screen's width on a narrow screen.
     python3 -I prepare_copy.py check <copy folder> [--term TEXT ...] [--images-seen] [--no-phone]
@@ -31,6 +32,7 @@ against the Artifact rules. Standard library only; the user's own files are only
     python3 -I prepare_copy.py prove
         Plants each fault in a scratch page and confirms its check fails (and a clean page passes)."""
 import base64, glob, html, io, json, os, re, shutil, subprocess, sys, tempfile, traceback
+from pathlib import Path
 
 MARK = '.publish-copy'   # written into every copy folder (JSON: the main page, code-built paths, extra files)
 SKIP_DIRS = {'.git', 'node_modules', '__pycache__', '.publish-copy'}
@@ -143,15 +145,20 @@ REGEX_AFTER_WORDS = {'return', 'typeof', 'instanceof', 'in', 'of', 'new', 'delet
                      'else', 'yield', 'await', 'default'}
 
 
-def strip_js_comments(src):
+def strip_js_comments(src, code_only=False):
     """The script without its // and /* */ comments, reading strings, template literals and regular
     expressions as JavaScript does, so a // inside one stays. Raises ValueError, with the line, wherever it
-    can't be sure (an unclosed string, a / that could start a pattern or divide, markup in a script)."""
+    can't be sure (an unclosed string, a / that could start a pattern or divide, markup in a script).
+    With code_only, what's inside strings, patterns and template text goes too, so every word and brace left
+    is code. A string that is just a storage's name stays, since window[…] may be given it, unless it is
+    only asked about ("localStorage" in window)."""
     out, i, n = [], 0, len(src)
     last = ''          # the last thing read: '' at the start, a punctuator, 'word' (a keyword before a pattern) or 'value'
     braces = []        # one count per ${ } open inside a template literal
     parens, prev_word = [], ''   # whether each open ( follows if, while, for or with; the last word read
     line = lambda k: src.count('\n', 0, k) + 1
+    keep = lambda text, end: (text if not code_only else
+                              f' {text[1:-1]} ' if STORAGE.fullmatch(text[1:-1]) and not re.match(r'\s*in\b', src[end:end + 50]) else '""')
 
     def regex_end(k):  # where a pattern starting at k ends (after its flags), or None if it can't be one
         j, cls = k + 1, False
@@ -191,7 +198,7 @@ def strip_js_comments(src):
             j = src.find('*/', i + 2)
             if j < 0:
                 raise ValueError(f'line {line(i)}: a /* comment is never closed')
-            if src.startswith('/*!', i):   # a library's licence banner stays: its licence asks for it
+            if src.startswith('/*!', i) and not code_only:   # a library's licence banner stays: its licence asks for it
                 out.append(src[i:j + 2])
             else:
                 out.append('\n' if '\n' in src[i:j] else ' ')
@@ -205,12 +212,16 @@ def strip_js_comments(src):
                 j += 2 if src[j] == '\\' else 1
             if j >= n:
                 raise ValueError(f'line {line(i)}: a string is never closed')
-            out.append(src[i:j + 1]); i = j + 1; last = 'value'
+            out.append(keep(src[i:j + 1], j + 1)); i = j + 1; last = 'value'
         elif c == '`' or (c == '}' and braces and braces[-1] == 0):
             if c == '}':
                 braces.pop()
             j, closed = template(i + 1)
-            out.append(src[i:j]); i = j
+            if code_only and not (c == '`' and closed):   # the braces of its ${ } are code, its text isn't
+                out.append(('}' if c == '}' else '') + ('""' if closed else '""{'))
+            else:
+                out.append(keep(src[i:j], j))
+            i = j
             if closed:
                 last = 'value'
             else:
@@ -220,7 +231,7 @@ def strip_js_comments(src):
             if last == '}' and end is not None or last not in ('value', ')', ']', '}'):
                 if end is None:
                     raise ValueError(f'line {line(i)}: a regular expression is never closed on its line')
-                out.append(src[i:end]); i = end; last = 'value'
+                out.append('""' if code_only else src[i:end]); i = end; last = 'value'
             else:
                 out.append(c); i += 1; last = '/'
         elif c.isspace():
@@ -253,6 +264,31 @@ def strip_js_comments(src):
     if braces:
         raise ValueError(f'line {line(n)}: a template literal is never closed')
     return ''.join(out)
+
+
+STORAGE = re.compile(r'(?<![\w$])(?:localStorage|sessionStorage)(?![\w$])')
+TRY_OR_BRACE = re.compile(r'(?<![\w$.])(try)\s*\{|[{}]|' + STORAGE.pattern)
+
+
+def storage_unguarded(src):
+    """Whether a script reads or writes browser storage anywhere but inside the braces of a try that has a
+    catch. It goes by where the code is written: a callback that a try sets up for later counts as inside it."""
+    try:
+        code = strip_js_comments(src, code_only=True)
+    except ValueError:   # JSX, TypeScript: its braces as written; ones that don't pair up leave storage unguarded
+        code = src
+    blocks = [[False, False]]   # the script itself, then each open { : whether a try opened it, storage seen in it
+    for m in TRY_OR_BRACE.finditer(code):
+        if m.group(0) == '}':
+            if len(blocks) > 1:
+                is_try, used = blocks.pop()
+                if used and not (is_try and re.match(r'\s*catch\b', code[m.end():m.end() + 200])):
+                    blocks[-1][1] = True
+        elif m.group(0).endswith('{'):
+            blocks.append([bool(m.group(1)), False])
+        else:
+            blocks[-1][1] = True
+    return any(used for _, used in blocks)
 
 
 JS_TYPES = ('', 'text/javascript', 'application/javascript', 'module', 'text/ecmascript', 'application/ecmascript')
@@ -692,13 +728,33 @@ def built_paths(text):
     return sorted(found.items())
 
 
+def inside(path, base):
+    """Where an existing file sits in the folder base, or None when it isn't in it. Compares folders, not
+    their names, so a path through a link (a Mac's /tmp) or in other capitals still counts."""
+    parts, folder = [os.path.basename(path)], os.path.dirname(path)
+    while not os.path.samefile(folder, base):
+        if folder == os.path.dirname(folder):
+            return None
+        parts.insert(0, os.path.basename(folder)); folder = os.path.dirname(folder)
+    return os.path.join(*parts)
+
+
 def needed_files(page, also=()):
     """The page plus every local file it (or a file it loads) points at, relative to the page's folder.
-    Returns (files, outside, missing, built): outside are references that leave the page's folder; built are
-    the places code builds a path."""
+    Returns (files, outside, missing, built): outside are references, and also files, that leave the page's
+    folder; built are the places code builds a path."""
     base = os.path.dirname(os.path.abspath(page))
-    todo = [os.path.abspath(page)] + [os.path.abspath(a) for a in also]
-    seen, outside, missing, built = [], set(), set(), []
+    todo, seen, outside, missing, built = [os.path.abspath(page)], [], set(), set(), []
+    for a in also:   # beside the page first, then from the folder the command runs in
+        tried = list(dict.fromkeys(os.path.normpath(os.path.join(d, a)) for d in (base, os.getcwd())))
+        f = next((t for t in tried if os.path.isfile(t)), None)
+        rel = inside(f, base) if f else None
+        if rel:
+            todo.append(os.path.join(base, rel))
+        elif f:
+            outside.add(f)
+        else:
+            missing.add(f'{a} (tried {" and ".join(tried)})')
     while todo:
         f = todo.pop(0)
         if f in seen:
@@ -740,8 +796,9 @@ RAW_SPANS = re.compile(r'<(script|style|textarea|title|template)\b.*?</\1\s*>', 
 
 def drop_skeleton(text):
     """The page without its skeleton. Returns (page, the html and body tags' attributes that are lost with it,
-    the html tag's classes and the body tag's classes, which a first-line script adds back)."""
-    lost, classes, body_classes = [], [], []
+    those that have to come back by a script as (what it was, the script), the html tag's classes and the body
+    tag's classes, which a first-line script adds back)."""
+    lost, scripts, classes, body_classes = [], [], [], []
     raw = [m.span() for m in RAW_SPANS.finditer(text)]   # a <html> in a script's string is text
     for m in re.finditer(r'<(?:html|body)(?![\w-])', text, re.I):   # a custom element such as <body-text> stays
         if any(a <= m.start() < b for a, b in raw):
@@ -752,6 +809,12 @@ def drop_skeleton(text):
                 continue
             if name == 'class':
                 (classes if tag[1] == 'html' else body_classes).extend((val or '').split())
+            elif re.fullmatch(r'on[a-z]+', name):
+                if (val or '').strip():   # an empty one does nothing
+                    scripts.append((f'code ({name}) that on a wrapper may never run', as_script(tag[1], name, html.unescape(val))))
+            elif tag[1] == 'html' and name == 'data-theme' and val:
+                scripts.append((f'a theme (data-theme="{val}"), which is also how a viewer\'s own choice inside Claude arrives, so it is only '
+                                f'ever set where there is none', THEME_DEFAULT % json.dumps(html.unescape(val)).replace('<', '\\u003c')))
             else:
                 lost.append(name if val is None else f'{name}="{val}"')
     parts, i = [], 0
@@ -760,7 +823,32 @@ def drop_skeleton(text):
         for pat in SKELETON:
             outside = re.sub(pat, '', outside, flags=re.I)
         parts += [outside, text[a:b]]; i = b
-    return ''.join(parts).strip() + '\n', ' '.join(lost), classes, body_classes
+    return ''.join(parts).strip() + '\n', ' '.join(lost), scripts, classes, body_classes
+
+
+THEME_DEFAULT = ('<script>if (!document.documentElement.hasAttribute("data-theme")) '
+                 'document.documentElement.setAttribute("data-theme", %s);</script>')
+# The events a body tag's on* attributes hand to the window; every other one belongs to the tag itself.
+WINDOW_EVENTS = {'on' + e for e in ('blur error focus load resize scroll afterprint beforeprint beforeunload hashchange languagechange '
+                                    'message messageerror offline online pagehide pagereveal pageshow pageswap popstate '
+                                    'rejectionhandled storage unhandledrejection unload').split()}
+RETURN_COUNTS = {'onbeforeunload', 'onerror', 'onunhandledrejection'}   # of those, where what the code returns does something
+
+
+def as_script(tag, name, code):
+    """An on* attribute's code as a script that runs it as the attribute did: on the window for the events a
+    body tag hands to it, and otherwise on the tag itself, where this and return false mean what they did."""
+    takes = 'event, source, lineno, colno, error' if name == 'onerror' else 'event'
+    run = f'function ({takes}) {{ ' + code.strip().replace('</', '<\\/') + ('\n' if '//' in code else ' ') + '}'   # a last // ends at its line
+    if tag == 'html':
+        run = f'document.documentElement.{name} = {run};'
+    elif name not in WINDOW_EVENTS:   # once the body is there, wherever in the copy the script is put
+        run = f'addEventListener("DOMContentLoaded", function () {{ document.body.{name} = {run}; }});'
+    elif name in RETURN_COUNTS:
+        run = f'window.{name} = {run};'
+    else:   # a listener, beside any window.onload the page sets
+        run = f'addEventListener("{name[2:]}", {run});'
+    return f'<script>{run}</script>'
 
 
 # Scales the whole page down to the screen's width where the screen is narrower than the page (a page laid out
@@ -811,7 +899,7 @@ def make(page, out, also=(), paths_read=False, fit_width=False):
             if body != before:   # a file with nothing to take out stays byte for byte as it was
                 write_raw(dst, body)
     main = os.path.join(out, files[0])
-    text, attrs, classes, body_classes = drop_skeleton(raw_text(main))
+    text, attrs, scripts, classes, body_classes = drop_skeleton(raw_text(main))
     write_raw(main, first_line_script(classes, fit_width, body_classes) + text)
     json.dump({'main': files[0], 'built_paths': [f'{f} line {l}: {s}' for f, l, s in built],
                'paths_read': paths_read, 'fit_width': fit_width}, open(os.path.join(out, MARK), 'w'), indent=1)
@@ -830,7 +918,10 @@ def make(page, out, also=(), paths_read=False, fit_width=False):
     if fit_width:
         print('A first-line script scales the page down to the screen\'s width where the screen is narrower than the page')
     if attrs:
-        print(f'FAIL its html or body tag had attributes ({attrs}), now gone with the skeleton: move them onto a wrapper in the copy')
+        print(f'FAIL its html or body tag had attributes ({attrs}), now gone with the skeleton: move them onto a wrapper in the copy, '
+              f'or set them back on that tag in a script where a style or script looks for them there')
+    for was, script in scripts:
+        print(f'FAIL its html or body tag, now gone with the skeleton, had {was}: put this script in the copy instead: {script}')
     if built and not paths_read:
         for f, l, s in built:
             print(f'FAIL code builds a file path, so the files it loads can\'t be found by reading: {f} line {l}: {s}')
@@ -838,7 +929,7 @@ def make(page, out, also=(), paths_read=False, fit_width=False):
     for where, why in kept:
         print(f'FAIL {where} may hold comments that couldn\'t be taken out safely ({why}), so the copy keeps that part as '
               f'written: take any comments out of the copy by hand before publishing')
-    return 1 if (outside or missing or attrs or (built and not paths_read) or kept) else 0
+    return 1 if (outside or missing or attrs or scripts or (built and not paths_read) or kept) else 0
 
 
 def link(folder, url):
@@ -923,8 +1014,8 @@ def phone_width(folder, page):
     try:
         # Foreground with a time limit: on timeout Python stops only the Chrome it started (browser-safety.md).
         dom = subprocess.run([exe, '--headless=new', f'--user-data-dir={prof}', '--window-size=800,900',
-                              '--virtual-time-budget=6000', '--dump-dom', 'file://' + wrapper],
-                             capture_output=True, text=True, timeout=60).stdout
+                              '--virtual-time-budget=6000', '--dump-dom', Path(wrapper).as_uri()],   # a # or ? in a folder's name, escaped
+                             capture_output=True, encoding='utf-8', errors='replace', timeout=60).stdout
     except subprocess.TimeoutExpired:
         dom = ''
     finally:
@@ -1200,10 +1291,12 @@ def check(folder, terms, phone=True, images_seen=False):
         notes.append('it reads the part of the address after "?", which never reaches an Artifact page; only the # part does')
     if re.search(r'\bprint\s*\(\s*\)', js):
         notes.append('it has a print step, and printing is blocked on an Artifact page; PDF stays a local export')
-    for m in re.finditer(r'\b(?:localStorage|sessionStorage)\b', js):
-        if 'try' not in js[max(0, m.start() - 400):m.start()]:
-            fails.append('it uses browser storage outside a try/catch; the page breaks where storage is blocked')
-            break
+    unguarded = [f for f, t in texts.items()   # each script on its own, so one's braces never cover the next
+                 if any(map(storage_unguarded, [t] if f.endswith(JS_EXT) else [b for _, b in scripts_in(t)] if f in pages else []))]
+    if unguarded:
+        fails.append(f'browser storage is used outside the braces of a try/catch, in {", ".join(unguarded)}: look at each use. Where storage is '
+                     f'blocked, one with no guard stops the script it is in. Wrap it in a try with a catch; one guarded another way (a test '
+                     f'first, a wrapper function) is safe already, and a try/catch around it as well does no harm')
     # 8. No sideways scroll at phone width.
     if phone:
         r = phone_width(folder, main)
@@ -1293,6 +1386,23 @@ HOSTED_DECK_CSS = OLD_DECK_CSS + (' .toast-link { display: block } .toast-copy {
                                   ' .controls { position: fixed } .controls a { color: #fff } .hint { position: fixed }')
 DECK_PAGE = '<link rel="stylesheet" href="deck.css"><script src="deck.js"></script>'
 PAPER_PAGE = '<style>@page { size: A4 } .sheet{width:210mm;min-height:297mm}</style><div class="sheet">A report</div>'
+BUILT = '<script>fetch(DIR + \'summary.json\')</script>'
+THEMED = '<style>:root[data-theme="light"] .wide{width:900px}</style><p class="wide">x</p>'
+WIDENS = '<script>function widen() { document.body.insertAdjacentHTML("beforeend", "<table style=\'width:900px\'><tr><td>x</td></tr></table>"); }</script>'
+STORAGE_OPEN = [('after the word country', "const country = 'NZ'; localStorage.setItem('c', country)"),
+                ('after a try that has closed', 'try { go() } catch (e) {} localStorage.setItem("c", 1)'),
+                ('in the catch itself', 'try { go() } catch (e) { sessionStorage.clear() }'),
+                ('in a try with no catch', 'try { localStorage.setItem("c", 1) } finally { go() }'),
+                ('after a try { in a string, a pattern and a template', 'const a = "try {", b = /try {/, c = `try { ${a} try {`; localStorage.setItem("c", 1)'),
+                ('named in brackets', 'window["localStorage"].setItem("c", 1)'),
+                ('named by a choice inside the brackets', 'window[keep ? "localStorage" : "sessionStorage"].setItem("c", 1)'),
+                ('named in a variable first', 'const kind = "localStorage"; window[kind].setItem("c", 1)'),
+                ('inside a template literal', 'const t = `a ${localStorage.getItem("c")} b`')]
+STORAGE_SAFE = [('far from where it opens', 'try { ' + 'go("}"); ' * 80 + 'localStorage.setItem("c", 1) } catch (e) {}'),
+                ('deeper in its braces', 'function f() { try { if (a) { const t = `}${localStorage.getItem("c")}}`; } } catch { return null } }'),
+                ('in a try with no catch inside one that has it', 'try { try { localStorage.clear() } finally { go() } } catch (e) {}'),
+                ('after asking whether there is any', 'if ("localStorage" in window) { try { localStorage.clear() } catch (e) {} }'),
+                ('and only its name in a string', 'try{sessionStorage.clear()}catch(e){} const t = "Saved in localStorage";')]
 # (what is planted, the page change, how the copy is made and checked, what must happen). Most must FAIL with
 # the words given; a few are about which files the copy holds.
 CASES = [
@@ -1326,14 +1436,54 @@ CASES = [
     ('a page background on body inside @layer, written without spaces',
      lambda s: s.replace('body{background:var(--bg);margin:0}', '@layer base{html.page,body{background:var(--bg)}}'), {}, ('pass', None)),
     ('storage outside try', lambda s: s.replace('try { localStorage.getItem("x") } catch (e) {}', 'localStorage.getItem("x")'), {}, ('fail', 'storage')),
+    *[(f'storage outside try, {what}', lambda s, j=j: s + '<script>' + j + '</script>', {}, ('fail', 'storage'))
+      for what, j in STORAGE_OPEN],
+    *[(f'storage inside try, {what}', lambda s, j=j: s + '<script>' + j + '</script>', {}, ('pass', None)) for what, j in STORAGE_SAFE],
+    ('storage outside try, in a script of JSX', lambda s: s + '<script type="text/babel">const country = <p>NZ</p>; localStorage.setItem("c", 1)</script>',
+     {}, ('fail', 'storage')),
+    ('storage outside try in one script, after another script that opens a try in its text',
+     lambda s: s + '<script>const a = "try {";</script><script>localStorage.setItem("c", 1)</script>', {}, ('fail', 'storage')),
+    ('an --also file from outside the page\'s folder', lambda s: s + BUILT, {'also': ['outside/x.json'], 'paths_read': True, 'folder': 'made/copy'},
+     ('makefail', 'loads a file from outside its folder')),
+    ('an --also file that isn\'t there', lambda s: s + BUILT, {'also': ['src/gone.json'], 'paths_read': True},
+     ('makefail', 'isn\'t there: src/gone.json (tried ')),
+    ('an --also file named from the page\'s folder, beside one of that name where the command runs', lambda s: s + BUILT,
+     {'also': ['summary.json'], 'paths_read': True}, ('pass', 'summary.json')),
+    ('an --also file in the page\'s folder, by its full path', lambda s: s + BUILT, {'also': ['WORK/src/summary.json'], 'paths_read': True},
+     ('pass', 'summary.json')),
+    ('an --also file in the page\'s folder', lambda s: s + BUILT, {'also': ['outside/../src/summary.json'], 'paths_read': True}, ('pass', 'summary.json')),
+    ('code on the body tag that runs at load', lambda s: s, {'html': '<html><body onload="init(&quot;a&quot;)">'},
+     ('makefail', 'put this script in the copy instead: <script>addEventListener("load", function (event) { init("a") });</script>')),
+    ('code on the body tag for leaving the page, which returns a value', lambda s: s, {'html': '<html><body onbeforeunload="return 1" onscroll="">'},
+     ('makefail', 'copy instead: <script>window.onbeforeunload = function (event) { return 1 };</script>')),
+    ('return false in a body tag\'s oncopy, put back as make says: it blocks the copy',
+     lambda s: s + WIDENS + '<script>addEventListener("load", () => { if (!document.body.dispatchEvent(new Event("copy", { cancelable: true }))) widen(); });</script>',
+     {'html': '<html><body oncopy="return false">', 'as_told': True, 'phone': True}, ('fail', 'scrolls sideways')),
+    ('this in a body tag\'s onclick, put back as make says: it is the body',
+     lambda s: s + '<style>.open{width:900px}</style><script>addEventListener("load", () => document.body.click());</script>',
+     {'html': '<html><body onclick="this.classList.add(\'open\')">', 'as_told': True, 'phone': True}, ('fail', 'scrolls sideways')),
+    ('a theme on the html tag, put back as make says, where the viewer chose the other', lambda s: s + THEMED + '<script>document.documentElement.setAttribute("data-theme", "dark")</script>',
+     {'html': '<html data-theme="light">', 'as_told': True, 'phone': True}, ('checks', 'only ever set where there is none')),
+    ('a theme on the html tag, put back as make says, where the viewer chose none', lambda s: s + THEMED,
+     {'html': '<html data-theme="light">', 'as_told': True, 'phone': True}, ('fail', 'scrolls sideways')),
+    ('code on the body tag, put back as make says: it runs', lambda s: s + WIDENS, {'html': '<html><body onload="widen()">', 'as_told': True, 'phone': True},
+     ('fail', 'scrolls sideways')),
+    ('a wide table, the copy in a folder with a # and spaces in its name', lambda s: s + '<table style="width:900px"><tr><td>\u201cx\u201d</td></tr></table>',
+     {'phone': True, 'folder': 'Q3 #2 review/copy'}, ('fail', 'scrolls sideways')),
+    ('a clean page, the copy in a folder with a # and spaces in its name', lambda s: s, {'phone': True, 'folder': 'Q3 #2 review/copy'}, ('pass', None)),
+    *([] if os.name == 'nt' else [   # Windows allows no ? in a name, and asks for rights to make a link
+        ('a wide table, the copy in a folder with a ? and a % in its name', lambda s: s + '<table style="width:900px"><tr><td>x</td></tr></table>',
+         {'phone': True, 'folder': 'ready? 50%23/copy'}, ('fail', 'scrolls sideways')),
+        ('an --also file in the page\'s folder, named through a link to it', lambda s: s + BUILT,
+         {'also': ['linked/summary.json'], 'paths_read': True}, ('pass', 'summary.json'))]),
     ('a confidential figure', lambda s: s, {'terms': ['412']}, ('fail', 'confidential')),
     ('a confidential figure written another way', lambda s: s + '<p>Members: 4&nbsp;213</p>', {'terms': ['4,213 members']}, ('fail', 'confidential')),
     ('an image the confidential search can\'t read', lambda s: s + '<img src="chart.png" alt="">', {'terms': ['zzz']}, ('fail', 'can\'t be searched')),
     ('a row-per-person data file', lambda s: s + '<script>fetch("people.csv")</script>', {}, ('fail', 'row per person')),
     ('a path built in code', lambda s: s + '<script>fetch(DIR + \'summary.json\')</script>', {}, ('fail', 'builds a file path')),
-    ('a wide table at phone width', lambda s: s + '<table style="width:900px"><tr><td>x</td></tr></table>', {'phone': True}, ('fail', 'phone width')),
+    ('a wide table at phone width', lambda s: s + '<table style="width:900px"><tr><td>x</td></tr></table>', {'phone': True}, ('fail', 'scrolls sideways')),
     ('a wide table, the copy named by a relative path', lambda s: s + '<table style="width:900px"><tr><td>x</td></tr></table>',
-     {'phone': True, 'relative': True}, ('fail', 'phone width')),
+     {'phone': True, 'relative': True}, ('fail', 'scrolls sideways')),
     ('a file named only in a comment', lambda s: s + '<!-- old: "people.csv" --><script>// was fetch("people.csv")\n</script>', {}, ('without', 'people.csv')),
     ('a file named inside escaped quotes', lambda s: s + '<script>const S = "<img src=\\"media/a.svg\\">";</script>', {}, ('with', 'media/a.svg')),
     ('a second image in a srcset', lambda s: s.replace('<img src="logo.svg"', '<img src="logo.svg" srcset="logo.svg 1x, logo@2x.png 2x"'), {}, ('with', 'logo@2x.png')),
@@ -1460,12 +1610,76 @@ def parses(js, work):
     return subprocess.run([node, '--check', path], capture_output=True).returncode == 0
 
 
+def files_in(folder, leave_out=None):
+    return {os.path.join(d, f) for d, _, fs in os.walk(folder) for f in fs
+            if not (leave_out and (d + os.sep).startswith(leave_out + os.sep))}
+
+
+def windows_python():
+    """What's wrong with SKILL.md's way of finding Python on Windows, where python3 may be missing or a
+    stand-in for the Microsoft Store; '' when nothing is. On Windows it also runs the commands SKILL.md names."""
+    skill = read(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'SKILL.md'))
+    step = re.search(r'^2\. \*\*Make the copy\.\*\*.*?(?=^3\. )', skill, re.S | re.M)
+    route = re.search(r'On Windows.*', step.group(0) if step else '', re.S)
+    tries = re.findall(r'`([^`]+) --version`', route.group(0)) if route else []
+    if tries != ['py -3', 'python']:
+        return f'(step 2 should try py -3, then python; it tries {", ".join(tries) or "nothing"})'
+    if not re.search(r'by reading the\s+files\s+yourself', route.group(0)):
+        return '(step 2 gives no way on when neither works)'
+    if os.name == 'nt':
+        for t in tries:
+            exe = shutil.which(t.split()[0])
+            if exe and re.match(r'Python 3\.', subprocess.run([exe, *t.split()[1:], '--version'], capture_output=True, text=True).stdout):
+                return ''
+        return '(neither command it names runs Python 3 here)'
+    return ''
+
+
+def prints_any_text(work):
+    """What goes wrong when make prints an arrow and output is in a Windows code page without one; '' when nothing does."""
+    folder = os.path.join(work, 'arrow')
+    os.makedirs(folder)
+    open(os.path.join(folder, 'page.html'), 'w', encoding='utf-8').write('<body onload="go(\'\u2192\')"><img src="a\u2192b.png">')
+    ran = subprocess.run([sys.executable, os.path.abspath(__file__), 'make', 'page.html', 'copy'], cwd=folder, capture_output=True,
+                         env={**os.environ, 'PYTHONIOENCODING': 'cp1252', 'PYTHONUTF8': '0'})
+    said = ran.stdout.decode('utf-8', 'replace')
+    good = ran.returncode == 1 and 'a\u2192b.png' in said and "go('\u2192')" in said and not ran.stderr
+    return '' if good else f'(exit {ran.returncode}: {ascii(ran.stderr.decode("utf-8", "replace")[-200:])})'
+
+
+def reads_every_word(work):
+    """What the command line drops or lets past without a word: a second file or term after one flag, a flag
+    with nothing after it, a flag misspelled; '' when nothing is."""
+    folder = os.path.join(work, 'words')
+    os.makedirs(folder)
+    for name, body in [('page.html', CLEAN.replace('<img src="logo.svg" alt="">', '')), ('a.json', '{}'), ('b.json', '{}')]:   # which the page doesn't name
+        open(os.path.join(folder, name), 'w').write(body)
+    def run(*words):
+        ran = subprocess.run([sys.executable, '-I', os.path.abspath(__file__), *words], cwd=folder, capture_output=True)
+        return ran.returncode, (ran.stdout + ran.stderr).decode('utf-8', 'replace')
+    make_it = ('make', 'page.html', 'copy')
+    for wrong in (['--also'], ['--also', '--paths-read'], ['--alsoo', 'a.json'], ['--also=a.json'], ['a.json']):
+        code, said = run(*make_it, *wrong)
+        if code != 1 or 'nothing was done' not in said or os.path.exists(os.path.join(folder, 'copy')):
+            return f'(make {" ".join(wrong)} was let past)'
+    code, said = run(*make_it, '--also', 'a.json', 'b.json', '--paths-read')
+    if code or not {'a.json', 'b.json'} <= set(os.listdir(os.path.join(folder, 'copy'))):
+        return f'(the second file after --also was dropped: exit {code}, {said})'
+    code, said = run('check', 'copy', '--no-phone', '--term', 'zzz', '412')
+    return '' if code == 1 and '"412"' in said else '(the second text after --term was dropped)'
+
+
 def prove():
     work = tempfile.mkdtemp(prefix='publish-prove-')
-    ok, here = True, os.getcwd()
+    ok, here, skipped = True, os.getcwd(), 0
     try:
         src = os.path.join(work, 'src')
         os.makedirs(os.path.join(src, 'media'))
+        os.makedirs(os.path.join(work, 'outside'))
+        open(os.path.join(work, 'outside', 'x.json'), 'w').write('{"visits": 412}')
+        open(os.path.join(work, 'summary.json'), 'w').write('{"visits": 1}')
+        if os.name != 'nt':
+            os.symlink(src, os.path.join(work, 'linked'))
         for name, body in [('logo.svg', '<svg xmlns="http://www.w3.org/2000/svg"/>'), ('media/a.svg', '<svg xmlns="http://www.w3.org/2000/svg"/>'),
                            ('README.md', 'not published'), ('people.csv', 'email,visits\na@b.c,3\n'), ('about.html', ABOUT),
                            ('summary.json', '{"visits": 412}'), ('app.js', APP_JS), ('people.js', PEOPLE_JS),
@@ -1483,44 +1697,60 @@ def prove():
             open(os.path.join(src, name), 'wb').write(b'\x89PNG\r\n\x1a\n')
         for name, plant, how, (want, what) in CASES:
             if how.get('phone') and not browser():
-                print('SKIP', name, '(no Chrome)'); continue
+                print('SKIP', name, '(no Chrome)'); skipped += 1; continue
             top = how.get('html', '<html>') + ('' if '<body' in how.get('html', '') else '<head></head><body>')
-            open(os.path.join(src, 'page.html'), 'w').write('<!doctype html>' + top + plant(CLEAN) + '</body></html>')
+            open(os.path.join(src, 'page.html'), 'w', encoding='utf-8').write('<!doctype html>' + top + plant(CLEAN) + '</body></html>')
             open(os.path.join(src, 'data.js'), 'w').write(how.get('data_js', ''))
             open(os.path.join(src, 'deck.js'), 'w').write(how.get('deck_js', ''))
             open(os.path.join(src, 'deck.css'), 'w').write(how.get('deck_css', ''))
             open(os.path.join(src, 'chrome.css'), 'w').write(how.get('chrome_css', ''))
-            out = os.path.join(work, 'copy')
+            out = os.path.join(work, *how.get('folder', 'copy').split('/'))
+            shutil.rmtree(out, ignore_errors=True)   # what a case that crashed left half made
+            before = files_in(work, out)
             real = sys.stdout
             sys.stdout = io.StringIO()
             made, code, linked, crashed = 1, 1, [], False
             try:
-                made = make(os.path.join(src, 'page.html'), out, fit_width=how.get('fit_width', False))
+                os.chdir(work)
+                made = make(os.path.join(src, 'page.html'), out, [a.replace('WORK', work) for a in how.get('also', [])],
+                            how.get('paths_read', False), how.get('fit_width', False))
+                if how.get('as_told'):   # paste in the script make's FAIL line gives
+                    told = re.findall(r'^FAIL .*?(<script>.*</script>)$', sys.stdout.getvalue(), re.M)
+                    open(os.path.join(out, 'page.html'), 'a').write('\n'.join(told))
                 if how.get('replant'):   # make drops the skeleton; plant it back in the copy
                     open(os.path.join(out, 'page.html'), 'w').write('<!doctype html><html><head></head><body>' + CLEAN + '</body></html>')
                 if how.get('append'):
                     open(os.path.join(out, 'page.html'), 'a').write(how['append'])
                 linked = [link(out, how[k]) for k in ('link', 'relink') if k in how]
-                os.chdir(work)
                 code = check('copy' if how.get('relative') else out, how.get('terms', []), phone=how.get('phone', False))
-            except Exception:   # a case that crashes is broken, and the rest still run
+            except (Exception, SystemExit):   # a case that crashes or gives up is broken, and the rest still run
                 crashed = True
                 print(traceback.format_exc())
             finally:
                 text = sys.stdout.getvalue()
                 sys.stdout = real
                 os.chdir(here)
-            copied = {os.path.relpath(os.path.join(d, f), out) for d, _, fs in os.walk(out) for f in fs}
+            copied = {os.path.relpath(f, out).replace(os.sep, '/') for f in files_in(out)}
+            stray = files_in(work, out) - before   # make writes nowhere but the copy folder
+            if stray:
+                text += f'written outside the copy folder: {", ".join(sorted(stray))}\n'
             fails = [l for l in text.splitlines() if l.startswith('FAIL')]
             try:
-                good = not crashed and judge(want, what, made, code, linked, text, fails, copied, out, work)
+                good = not crashed and not stray and judge(want, what, made, code, linked, text, fails, copied, out, work)
             except (OSError, IndexError):   # the copy lacks what the case reads
                 good = False
             ok &= good
             print('PASS' if good else 'BROKEN', name, '' if good else '\n' + text)
+        for name, said in [('SKILL.md finds a working Python on Windows, or goes by hand', windows_python()),
+                           ('a page\'s own characters, printed where the code page lacks them', prints_any_text(work)),
+                           ('every file after one --also and text after one --term is read, and anything else is refused', reads_every_word(work))]:
+            ok &= not said
+            print('BROKEN' if said else 'PASS', name, said)
     finally:
         shutil.rmtree(work, ignore_errors=True)
-    print('Every check caught its planted fault.' if ok else 'A check missed its planted fault: fix the check.')
+    if skipped:
+        print(f'{skipped} phone-width case(s) not run: no Chrome, Edge or Chromium was found.')
+    print(('Every check that ran caught its planted fault.' if skipped else 'Every check caught its planted fault.') if ok else 'A check missed its planted fault: fix the check.')
     return 0 if ok else 1
 
 
@@ -1556,6 +1786,8 @@ def judge(want, what, made, code, linked, text, fails, copied, out, work):
         good = made == 0 and all(open(os.path.join(out, f), 'rb').read() == b for f, b in what.items())
     elif want == 'makefail':
         good = made == 1 and any(what in l for l in fails)
+    elif want == 'checks':   # make says this, and the copy checks clean once that is done
+        good = made == 1 and any(what in l for l in fails) and code == 0
     elif want == 'refused':
         good = linked == [1] and '<meta name="artifact-link"' not in read(os.path.join(out, 'page.html'))
     else:
@@ -1563,13 +1795,34 @@ def judge(want, what, made, code, linked, text, fails, copied, out, work):
     return good
 
 
+def options(words, lists, switches):
+    """The flags after a command's own words: each flag in lists with every word up to the next flag, and the
+    switches given. Stops at anything else, so no file or confidential term is ever dropped without a word."""
+    got, flag = {f: [] for f in lists}, None
+    for w, after in zip(words, words[1:] + ['--']):
+        if w in lists:
+            flag = w
+            if after.startswith('--'):
+                sys.exit(f'{w} needs something after it; nothing was done')
+        elif w in switches:
+            got[w], flag = True, None
+        elif flag and not w.startswith('--'):
+            got[flag].append(w)
+        else:
+            sys.exit(f'{w} is not something this command takes ({", ".join(lists + switches)}); nothing was done')
+    return got
+
+
 if __name__ == '__main__':
+    for stream in (sys.stdout, sys.stderr):   # Windows may use a code page that lacks a page's own characters
+        stream.reconfigure(encoding='utf-8', errors='replace')
     a = sys.argv[1:]
-    vals = lambda flag: [a[i + 1] for i, x in enumerate(a) if x == flag and i + 1 < len(a)]
     if a[:1] == ['make'] and len(a) >= 3:
-        sys.exit(make(a[1], a[2], vals('--also'), '--paths-read' in a, '--fit-width' in a))
+        o = options(a[3:], ('--also',), ('--paths-read', '--fit-width'))
+        sys.exit(make(a[1], a[2], o['--also'], '--paths-read' in o, '--fit-width' in o))
     if a[:1] == ['check'] and len(a) >= 2:
-        sys.exit(check(a[1], vals('--term'), phone='--no-phone' not in a, images_seen='--images-seen' in a))
+        o = options(a[2:], ('--term',), ('--no-phone', '--images-seen'))
+        sys.exit(check(a[1], o['--term'], phone='--no-phone' not in o, images_seen='--images-seen' in o))
     if a[:1] == ['link'] and len(a) == 3:
         sys.exit(link(a[1], a[2]))
     if a == ['prove']:
