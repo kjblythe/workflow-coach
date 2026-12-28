@@ -78,9 +78,19 @@
       if (d.type === 'deck:step') setStep(d.step, d.mode);
       /* d.type === 'deck:visible': pause any loop while d.visible is false */
     });
-    /* keys pressed while focus is inside the piece go back to the deck */
+    /* keys pressed while focus is inside the piece go back to the deck, except the piece's own: one it
+       has handled (preventDefault), anything typed in a field, and Space on a button. A clicker's
+       PageDown and PageUp always go. The modifiers go too, so Cmd-F or Ctrl-H never reads as F or H;
+       Cmd-P and Ctrl-P are the deck's, which prints every slide and piece. */
+    const FIELD = 'input:not([type="button"], [type="submit"], [type="reset"], [type="checkbox"], [type="file"], [type="color"], [type="image"]), textarea, select';
     addEventListener('keydown', (e) => {
-      window.parent.postMessage({ type: 'piece:key', key: e.key, shiftKey: e.shiftKey }, '*');
+      const t = e.composedPath()[0], el = t && t.matches ? t : document.body;
+      if (e.defaultPrevented || (e.key === ' ' && el.matches('button, summary, input'))) return;
+      const print = (e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'p';
+      const clicker = e.key === 'PageDown' || e.key === 'PageUp';
+      if ((el.isContentEditable || el.matches(FIELD)) && !clicker && !print) return;
+      if (print) e.preventDefault();
+      window.parent.postMessage({ type: 'piece:key', key: e.key, shiftKey: e.shiftKey, metaKey: e.metaKey, ctrlKey: e.ctrlKey, altKey: e.altKey }, '*');
     });
   } else {
     /* opened on its own: the arrows step it, for building and checking the piece alone */

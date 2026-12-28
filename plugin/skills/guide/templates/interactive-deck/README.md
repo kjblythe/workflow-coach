@@ -29,8 +29,8 @@ only a deck served from elsewhere and shown inside another page, as an Artifact 
 
 | Key | Does |
 |---|---|
-| → Space PageDown, or a click | Next beat, then next slide. On slide 1 the first press plays its first beat. A press while a beat is still moving finishes it (fast, never a jump), in every window; the next press always moves on |
-| ← PageUp, or Shift-click | Back a beat, shown at rest (no replay) |
+| → Space PageDown, a click, or a tap or swipe left on a touch screen | Next beat, then next slide. On slide 1 the first press plays its first beat. A press while a beat is still moving finishes it (fast, never a jump), in every window; the next press always moves on |
+| ← PageUp, Shift-click, or a swipe right on a touch screen | Back a beat, shown at rest (no replay) |
 | Home End | First or last slide |
 | F | Fullscreen |
 | P | Presenter view, in a second window (from an Artifact link, in a new tab: Present from an Artifact link) |
@@ -39,11 +39,15 @@ only a deck served from elsewhere and shown inside another page, as an Artifact 
 | M | Presenter mirror: live (beats play there too) or still (each beat at rest) |
 | H | High contrast, in every window |
 | E | Print view: every slide at its print beat, ready for a PDF (from the deck's folder only) |
+| Cmd-P or Ctrl-P | The print view, and its print dialog once every live piece is drawn |
 | ? | The key list |
 
 The address remembers the place: `index.html#3` is slide 3, `#3.2` is its beat 2, both at rest.
 `#presenter` opens the presenter view (`#presenter-3.2` on slide 3, beat 2) and `#print` the print view.
 The older `?view=presenter` and `?print=1` still work from the folder.
+
+A screen reader is told each slide as it arrives ("Slide 3 of 9: " and its heading, or its `id` when it has
+none), and finds the slide on screen by that name, so give every slide an `h1` or `h2`.
 
 ## Present with two windows
 
@@ -59,8 +63,10 @@ The older `?view=presenter` and `?print=1` still work from the folder.
    more than a second and a half; **Audience not drawing** when it has the right slide but isn't
    drawing it (see below); **Audience window gone** when it was closed.
 4. Either window can be reloaded mid-talk: it asks the other where the talk is and arrives there at
-   rest. A window opened late never moves the others. The clock survives a reload; **Reset clock**
-   asks for a second click. **Exit presenter** goes back to the audience view.
+   rest. A window opened late never moves the others. The clock survives a reload, and starts at zero
+   each time the presenter view is opened, so a rehearsal never carries into the talk. When the talk
+   follows a rehearsal in the same presenter window, press **Reset clock** first (it asks for a second
+   click). **Exit presenter** goes back to the audience view and ends the clock.
 
 **On a Mac, with the audience window on another screen or shared on a call,** open the deck with
 `bash present.sh` (or `bash present.sh edge`) instead. macOS counts a window on another Space, or one
@@ -165,7 +171,8 @@ new kind of slide turns up twice, add `.layout-<name>` to `deck.css` rather than
 Add an entry to `beats`, then make that press do one thing, with the motion blocks below:
 something arrives, a list grows, a number counts, the object changes in place. A video plays with
 `<video src="media/clip.mp4" muted playsinline data-play-at="2"></video>`; at rest, and in print, it
-shows its last frame. The checks can't read the words drawn into its pictures: list each line that
+shows its last frame. It stops when its slide is left, and the presenter's copy is always silent, so a clip
+with sound (no `muted`) is heard once, from the audience window. The checks can't read the words drawn into its pictures: list each line that
 appears after its motion starts, with when, as `data-words='[{"at": 2000, "text": "18 people at week 6"}]'`
 (milliseconds from the press; `'[]'` when there are none). Without it, the slide's captions are reported
 as not measured.
@@ -182,7 +189,7 @@ number and a chart arrive) and use it on every slide, so no slide needs its moti
 | `data-in="rise"` | Its entrance. `rise` (a short move up and a fade), `fade`, `reveal` (a wipe from the left), `reveal-up` (a wipe from the bottom), `scale` (from 96%), `draw` (SVG strokes drawn on), `none` (appears, no motion) |
 | `data-stagger` | On a parent: its children enter one after another, in the order written, `--stagger` apart, on the parent's beat. Its `data-in` sets the children's entrance; set `--stagger` on the parent to change one interval |
 | `data-build` | On a list: the first item at beat 1 (or `data-build="2"`: from beat 2), then one item per beat. Earlier items step back to `--dim`; print shows them all at full strength |
-| `data-count` | A number counts up to the text written in the element, on that element's beat, and lands on that exact text: `1,600`, `100%`, `$12,345.50`, `-12.5%`, `40 ms`. `data-count="90"` counts from 90 (it can count down). Plain text only |
+| `data-count` | A number counts up to the text written in the element, on that element's beat, and lands on that exact text: `1,600`, `100%`, `$12,345.50`, `-12.5%`, `40 ms`. `data-count="90"` counts from 90 (it can count down). Plain text only, holding one number written `1,234.5`: commas between thousands, a point before decimals. Any other form (`2,5%`, `1 600`, `1.600`, `Q3 2026: 40%`) fails the beats check and arrives whole, with no count; put `data-count` on the number alone when the line holds others |
 | `.at-k` | Change in place: a class on the slide for every beat up to the current one (pattern below) |
 
 | Token | Sets |
@@ -289,7 +296,7 @@ frame on the slide, and the deck's presses step it, so the slide's words and the
 | `{ type: 'piece:ready', steps, motion, loops, words }` | piece to deck | Loaded; how many steps it has; and, for the craft warnings, how long each step moves (`motion: [ms, ms, ...]`, from the press until it rests), whether something never stops (`loops: true`, or `false`; a `motion` list is enough when nothing loops), and each line of words that arrives after its marks start moving (`words: [{ step, at, text }]`, `at` in ms from the press; `[]` when none). Leave out `words`, or both `motion` and `loops`, and that slide is reported as not measured |
 | `{ type: 'deck:step', step, mode }` | deck to piece | Show step `step` (the slide's beat). `mode` is `'play'` or `'rest'` |
 | `{ type: 'deck:visible', visible }` | deck to piece | Pause any loop while `visible` is false |
-| `{ type: 'piece:key', key, shiftKey }` | piece to deck | A key pressed inside the piece, so the arrows keep working |
+| `{ type: 'piece:key', key, shiftKey, metaKey, ctrlKey, altKey }` | piece to deck | A key pressed inside the piece, so the arrows keep working. The block keeps back the piece's own keys: anything typed in a field (a clicker's PageDown and PageUp still go), Space on a button, and any key the piece handled itself (`preventDefault`) |
 
 Things that bite:
 - **Print sends the piece its print step at rest.** The piece must draw that step without animating,
@@ -299,12 +306,16 @@ Things that bite:
   or `python -m http.server 8000` where `py` isn't installed), then open `http://localhost:8000/`.
 - **Pieces load for the slide on screen and its neighbors only**, hidden, never `display: none`, so
   they arrive ready.
+- **A tap or a swipe inside a piece stays in the piece.** A piece that fills its slide sends the deck a
+  key for each instead: `piece:key` with `key: 'ArrowRight'` for a tap and `'ArrowLeft'` for a swipe right.
 - **Opened on its own,** a piece steps with its own arrows, for building and checking it alone.
 
 ## Export a PDF
 
-From the deck's folder (an Artifact link can't print), press **E**, then print that page (Cmd+P or Ctrl+P), choose Save as PDF, set margins to none and turn
-on background graphics. Each slide prints on its own 1600 × 900 page at its `printBeat` (the last beat
+From the deck's folder (an Artifact link can't print), press **Cmd-P** or **Ctrl-P** (or **E**, then
+print that page), choose Save as PDF, set margins to none and turn on background graphics. The browser's own
+Print menu, used on the audience view, prints the live pieces it hasn't loaded yet as blank frames; the deck
+says so afterwards. Each slide prints on its own 1600 × 900 page at its `printBeat` (the last beat
 unless the slide says otherwise), with every live piece on its print step.
 
 Without a window: the `CHROME` setting, then Playwright's headless shell (its newest whole build), then
@@ -339,12 +350,13 @@ python3 checks/run.py --prove   # plant a fault for each check in a copy, confir
 
 | Check | Fails when |
 |---|---|
-| beats | Two slides share an id, a slide has no beats, or anything on a slide (a `data-beat`, a `data-build` list's last item, an `.at-k` in its `css`, a video's `data-play-at`, `printBeat`, a piece's steps) asks for a beat the slide doesn't have; a `data-in` names no entrance, a `draw` has no shape, a `data-count` holds no number; or a piece doesn't load |
+| beats | Two slides share an id, a slide has no beats, or anything on a slide (a `data-beat`, a `data-build` list's last item, an `.at-k` in its `css`, a video's `data-play-at`, `printBeat`, a piece's steps) asks for a beat the slide doesn't have; a `data-in` names no entrance, a `draw` has no shape, a `data-count` holds no number, more than one, or one that isn't written `1,234.5`; or a piece doesn't load |
 | notes | A beat (or slide) has no note |
 | timing | The notes, spoken at a quick pace, run past `DECK.minutes`, or at a careful pace fall short of 85% of it |
-| fonts | A font is loaded from outside this folder (a font service, or an `@font-face` or `@import` of an outside address) |
-| print | The print view, printed to a PDF in headless Chrome, doesn't have exactly one page per slide (something outside the slides prints, such as a hidden notice fixed to the window, or a slide runs taller than its page) |
+| offline | Anything is fetched from outside this folder: a font, script, style, image, clip, frame or data. It reads the files for outside addresses that load something (a link to click is fine), and the browser's own record of what the deck and its live pieces asked for while every beat played, so an address a script builds is caught too; what only a click inside a piece would fetch is caught only when its address is written out. Outside requests are refused while it runs, so nothing leaves the machine. This machine's own address (`localhost`) is let through |
+| print | The print view, printed to a PDF in headless Chrome, doesn't have exactly one page per slide (something outside the slides prints, such as a hidden notice fixed to the window) |
 | scale | A mark with `data-value` is drawn longer or shorter than its number on its chart's scale (by more than 3% or 2 px), or sits outside any `data-scale` (Drawn to scale). Measured on the slide at its last beat, in `craft.js`. A deck with no `data-value` marks gets a NOTE: nothing was held against its number |
+| overflow | Words on a slide run past its edge on any beat, where the slide cuts them off. Only words are held: a picture or shape may cross the edge. Words meant to run off carry `data-bleed`. Words inside a live piece aren't read. Measured in `craft.js` |
 
 Then two craft warnings, measured on the deck itself (`checks/craft.html` plays every beat of every
 slide and reads what moves from the browser's own list of animations). A warning prints WARN and never fails
@@ -371,8 +383,8 @@ come from the browser's virtual clock, so they are close, not exact.
 
 They run in headless Chrome or Edge against the real `slides.js` (`CHROME=` names the browser; without
 it they use Playwright's headless shell when it's installed, so no browser shows in the Dock), or open
-`checks/check.html` in a browser to read them there. Run them after every change to `slides.js` and before every rehearsal. The fonts check reads the folder's files and the print check
-prints the deck, both in `run.py`; the rest run in `checks.js`, and the warnings in `craft.js`. A new
+`checks/check.html` in a browser to read them there. Run them after every change to `slides.js` and before every rehearsal. The offline check and the print check
+are in `run.py`; the scale and overflow checks and the warnings are in `craft.js`; the rest run in `checks.js`. A new
 check goes in `checks.js`, with a planted fault for it in `run.py`'s `FAULTS`, so `--prove` shows it
 catches what it should; `--prove` needs the starter to pass with no warnings and every slide measured first.
 
@@ -382,7 +394,12 @@ press that finishes a beat, the end card in the presenter's Next press box on th
 press by press or by a jump), quick presses with motion turned off, a window opened mid-talk, a reload,
 the presenter's notes showing the current note's first line on every move, a window that stops
 drawing (waiting up to 4.5 s for the chip to say so), one that closes, **F** starting full screen with
-no notice, and **P** opening the presenter view. Then it frames the deck the way an editor's or an
+no notice, and **P** opening the presenter view. Then, on a copy of the deck with three slides planted at its end,
+what goes wrong in the room: a presenter view opened after a rehearsal starts at 0:00 and keeps its time
+through a reload; typing in a live piece's field, Cmd-F and Ctrl-H there leave the deck alone; a slide's
+video stops when it's left and plays its sound once; a number the count can't read arrives whole; a swipe
+goes back on a touch screen; the browser's accessibility tree names the slide; and Cmd-P or Ctrl-P opens
+the print dialog with every piece drawn. Then it frames the deck the way an editor's or an
 app's preview pane shows a local file, from this machine's server and from `file:`, and checks it
 isn't treated as hosted: no hosted controls or first-click line, printing offered, **E** opening the
 print view. Then it runs the deck hosted, the way an Artifact shows it (on a site of its own, inside
@@ -405,7 +422,8 @@ installed browser once. Never Playwright's headless shell, which the quick check
 pop-up and loads no deck framed by another site, so **P** and the framed and hosted parts would fail.
 
 ```bash
-node checks/two-windows.mjs
+node checks/two-windows.mjs                # everything, in turn: about two and a half minutes
+node checks/two-windows.mjs --only room    # one part: talk, room, preview, hosted or linked
 ```
 
 The checks don't see motion or timing on real hardware. Rehearse the deck the way it will be
@@ -415,5 +433,5 @@ presented: both windows open, stepping with the keys, on the machine and screen 
 
 Keep everything inside this folder so the deck runs anywhere without a network. A font the design
 contract names is copied into `fonts/` with an `@font-face` rule in `deck.css`, never loaded from a font
-service (the fonts check fails on one); images and clips go in
-`media/`.
+service; images and clips go in `media/`, and a script a piece needs goes beside it in `pieces/`. The
+offline check fails on anything fetched from outside.

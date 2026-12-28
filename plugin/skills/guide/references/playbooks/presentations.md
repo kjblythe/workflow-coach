@@ -130,8 +130,8 @@ The Plan tab carries a slide list, one row per slide:
   [shared/browser-safety.md](../../../../shared/browser-safety.md) says: stop only by the id you hold, never by
   name, pattern or a `grep` list, or every app on the user's computer closes.
 - The starter's `python3 deck/checks/run.py` catches a broken beat, a missing note, notes that run long
-  or well short of the planned minutes, and a font loaded from outside the folder; run it before the
-  gate. It also warns, without failing, on a caption narrating the motion and on motion that never rests:
+  or well short of the planned minutes, anything fetched from outside the folder, words cut off at a
+  slide's edge, and a counting number written so it would count wrongly; run it before the gate. It also warns, without failing, on a caption narrating the motion and on motion that never rests:
   each is fixed before the gate or put to the user (SKILL.md, Gates and reviews: A craft defect ends
   one of two ways). A live
   piece or video is measured only through what it reports about itself (the starter's README, A live
@@ -153,8 +153,9 @@ clicker, is their step at the gate.
 
 - **Played in two windows, as presented:** the starter's `node deck/checks/two-windows.mjs` runs the
   presenter view and the audience window together and checks they stay in step, forward and back, through
-  a finished beat, a late window, a reload, a window that stops drawing and one that closes, and again
-  hosted the way an Artifact shows the deck. Then look at
+  a finished beat, a late window, a reload, a window that stops drawing and one that closes, then what
+  goes wrong in the room (the clock after a rehearsal, keys typed in a live piece, sound, touch, screen
+  readers, printing), and again hosted the way an Artifact shows the deck. Then look at
   the frames yourself: the notes fit and every beat ends on its rest frame. A heavy slide that stutters with both open: try the still mirror, then cut layers.
 - **The PDF opened** where recipients will read it (Preview, Edge, Acrobat): every page stands alone and
   nothing prints mid-motion.
