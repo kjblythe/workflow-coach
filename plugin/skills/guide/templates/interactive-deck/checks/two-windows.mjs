@@ -651,8 +651,11 @@ async function room(beats) {
   const url = `http://127.0.0.1:${server.address().port}/index.html`;
   const PIECE = beats.length + 1, SOUND = PIECE + 1, COUNT = PIECE + 2;     // the planted slides, by number
   const tabs = [];
+  /* motion on, whatever this machine is set to: with it off (as on GitHub's Windows machines) the deck rightly
+     shows every video and count at rest, and there would be nothing here to watch */
+  const moving = (w) => cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] }, w.sessionId);
   const open = async (u, before) => {
-    if (!before) { const w = await openWindow(u); tabs.push(w); await ready(w); return w; }
+    if (!before) { const w = await openWindow(u); tabs.push(w); await moving(w); await ready(w); return w; }
     const w = await openWindow('about:blank');                              // before: a script run ahead of the page's own
     tabs.push(w);
     await cdp('Page.enable', {}, w.sessionId);
