@@ -804,8 +804,9 @@ def drop_skeleton(text):
                 continue
             if name == 'class':
                 (classes if tag[1] == 'html' else body_classes).extend((val or '').split())
-            elif re.fullmatch(r'on[a-z]+', name) and val:
-                handlers.append((name, html.unescape(val)))
+            elif re.fullmatch(r'on[a-z]+', name):
+                if (val or '').strip():   # an empty one does nothing
+                    handlers.append((name, html.unescape(val)))
             else:
                 lost.append(name if val is None else f'{name}="{val}"')
     parts, i = [], 0
@@ -819,8 +820,11 @@ def drop_skeleton(text):
 
 def as_listener(name, code):
     """An on* attribute's code as a script that runs it when the attribute would have. A body tag's onload is
-    the window's, so on any other element it never runs."""
-    return ('<script>addEventListener("' + name[2:] + '", function (event) { ' + code.strip().replace('</', '<\\/') + ' });</script>')
+    the window's, so on any other element it never runs. Code that returns something (return false blocks a
+    menu) is set as the window's own handler: a listener's return value is ignored."""
+    body = 'function (event) { ' + code.strip().replace('</', '<\\/') + ('\n' if '//' in code else ' ') + '}'   # a last // ends at its line
+    own = name == 'onerror' or re.search(r'\breturn\b', code)
+    return '<script>' + (f'window.{name} = {body};' if own else f'addEventListener("{name[2:]}", {body});') + '</script>'
 
 
 # Scales the whole page down to the screen's width where the screen is narrower than the page (a page laid out
@@ -1416,6 +1420,8 @@ CASES = [
     ('an --also file in the page\'s folder', lambda s: s + BUILT, {'also': ['outside/../src/summary.json'], 'paths_read': True}, ('pass', 'summary.json')),
     ('code on the body tag that runs at load', lambda s: s, {'html': '<html><body onload="init(&quot;a&quot;)">'},
      ('makefail', 'put this script in the copy instead: <script>addEventListener("load", function (event) { init("a") });</script>')),
+    ('code on the body tag that returns a value', lambda s: s, {'html': '<html><body oncontextmenu="return false" onscroll="">'},
+     ('makefail', 'copy instead: <script>window.oncontextmenu = function (event) { return false };</script>')),
     ('code on the body tag, put back as make says: it runs', lambda s: s + WIDENS, {'html': '<html><body onload="widen()">', 'as_told': True, 'phone': True},
      ('fail', 'scrolls sideways')),
     ('a wide table, the copy in a folder with a # and spaces in its name', lambda s: s + '<table style="width:900px"><tr><td>\u201cx\u201d</td></tr></table>',
@@ -1620,6 +1626,7 @@ def prove():
             open(os.path.join(src, 'deck.css'), 'w').write(how.get('deck_css', ''))
             open(os.path.join(src, 'chrome.css'), 'w').write(how.get('chrome_css', ''))
             out = os.path.join(work, *how.get('folder', 'copy').split('/'))
+            shutil.rmtree(out, ignore_errors=True)   # what a case that crashed left half made
             before = files_in(work, out)
             real = sys.stdout
             sys.stdout = io.StringIO()
@@ -1637,7 +1644,7 @@ def prove():
                 linked = [link(out, how[k]) for k in ('link', 'relink') if k in how]
                 os.chdir(work)
                 code = check('copy' if how.get('relative') else out, how.get('terms', []), phone=how.get('phone', False))
-            except Exception:   # a case that crashes is broken, and the rest still run
+            except (Exception, SystemExit):   # a case that crashes or gives up is broken, and the rest still run
                 crashed = True
                 print(traceback.format_exc())
             finally:
