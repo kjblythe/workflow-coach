@@ -22,7 +22,7 @@
   --letterbox: #d9d9d6;       /* around the slide when the window's shape differs */
 
   /* type (placeholders: the design contract names the faces and says why). A named face is copied
-     into fonts/ with an @font-face rule here, never loaded from a font service: the fonts check fails */
+     into fonts/ with an @font-face rule here, never loaded from a font service: the offline check fails */
   --font-text: system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --size-title: 76px;
@@ -68,7 +68,7 @@
 
 /* ---------- the page ---------- */
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; }
+html, body { margin: 0; height: 100%; overscroll-behavior-x: none; }   /* a swipe moves the deck, never the browser's history */
 body {
   background: var(--letterbox);
   color: var(--ink);
@@ -119,7 +119,7 @@ body.idle { cursor: none; }
      data-in="rise|fade|reveal|reveal-up|scale|draw|none"   the entrance
      data-stagger      on a parent: its children enter one after another (--stagger apart)
      data-build        on a list: one item per beat; earlier items step back to --dim
-     data-count        a number counts up to its own text on its beat (deck.js)
+     data-count        a number, written 1,234.5, counts up to its own text on its beat (deck.js)
    For a change in place, style the slide's .at-k class (set for every beat up to the current one),
    with a transition on the element: [data-slide="x"].at-2 .bar { transform: scaleX(.7); }
    deck.js sets --d on an entering element: its stagger place, plus --arrive-delay on arrival. */

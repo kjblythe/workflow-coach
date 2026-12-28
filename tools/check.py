@@ -38,6 +38,9 @@
    newest whole build, from PLAYWRIGHT_BROWSERS_PATH when it holds one, otherwise across the usual folders;
    never the headless shell, in which its pop-up and framed-deck parts fail, and on a Mac only Chrome for
    Testing) with one installed browser to fall back on. Run with stand-in home folders holding stand-in browsers, so nothing is started.
+10. Present script: the deck's present.sh finds a browser installed in /Applications or in the user's own
+   ~/Applications (the first wins when it is in both), opens that very copy, and says so and opens nothing
+   when it is in neither. Run in bash with stand-in folders and stand-in Mac commands, so nothing is started.
 
 Prints one line per problem and exits 1 if there are any; says how much it checked either way.
 """
@@ -57,7 +60,7 @@ REPO = 'https://github.com/kjblythe/workflow-coach/'
 SAMPLES = ROOT / 'docs' / 'samples'
 problems = []
 counts = {'links': 0, 'pages files': 0, 'loads': 0, 'plugin files': 0, 'source files': 0, 'type lookups': 0,
-          'type mentions': 0, 'browser lookups': 0}
+          'type mentions': 0, 'browser lookups': 0, 'present cases': 0}
 
 
 def problem(msg):
@@ -584,13 +587,52 @@ with tempfile.TemporaryDirectory() as home:
         elif any(home in t for t in then) or len(then) > 1:
             problem(f'browser choice: two-windows.mjs, {name}, falls back to {then}: one installed browser at most')
 
+# 10. Present script -----------------------------------------------------------------------------
+PRESENT = ROOT / 'plugin/skills/guide/templates/interactive-deck/present.sh'
+with tempfile.TemporaryDirectory() as tmp:
+    everyone, stubs = Path(tmp, 'Everyone Applications'), Path(tmp, 'stubs')
+    stubs.mkdir()
+    # Stand-ins for the Mac commands the script calls: no browser is running, and open only notes what it was given
+    for cmd, does in {'uname': 'echo Darwin', 'pgrep': 'exit 1', 'osascript': 'exit 1',
+                      'open': 'printf "%s\\n" "$@" > "$OPENED"'}.items():
+        Path(stubs, cmd).write_text(f'#!/bin/sh\n{does}\n')
+        Path(stubs, cmd).chmod(0o755)
+    text = PRESENT.read_text()
+    if text.count('in /Applications "$HOME/Applications"; do') != 1:
+        problem('present script: present.sh no longer looks in /Applications, then "$HOME/Applications"')
+    copy = Path(tmp, 'present.sh')
+    copy.write_text(text.replace('in /Applications "$HOME', f'in "{everyone}" "$HOME'))
+    for name, there, arg, want in [
+            ("in the user's own Applications", ['own/Google Chrome'], 'chrome', 'own/Google Chrome'),
+            ("Edge in the user's own Applications, Chrome for everyone", ['own/Microsoft Edge', 'all/Google Chrome'], 'edge', 'own/Microsoft Edge'),
+            ('in both', ['own/Google Chrome', 'all/Google Chrome'], 'chrome', 'all/Google Chrome'),
+            ('in neither', ['own/Microsoft Edge'], 'chrome', None)]:
+        user, opened = Path(tmp, 'a user'), Path(tmp, 'opened.txt')
+        where = {'own': user / 'Applications', 'all': everyone}
+        for d in (user, everyone):
+            shutil.rmtree(d, ignore_errors=True)
+            d.mkdir()
+        opened.unlink(missing_ok=True)
+        app = lambda p: where[p.split('/')[0]] / (p.split('/')[1] + '.app')
+        for p in there:
+            app(p).mkdir(parents=True)
+        run = subprocess.run(['bash', str(copy), arg], capture_output=True, text=True, timeout=30, stdin=subprocess.DEVNULL,
+                             env={**os.environ, 'HOME': str(user), 'OPENED': str(opened), 'PATH': f'{stubs}{os.pathsep}{os.environ["PATH"]}'})
+        counts['present cases'] += 1
+        got = opened.read_text().splitlines() if opened.exists() else []
+        if want and (run.returncode or str(app(want)) not in got or '--disable-backgrounding-occluded-windows' not in got):
+            problem(f'present script: with the browser {name}, open was given {got} (exit {run.returncode}: {(run.stdout + run.stderr).strip()[-160:]})')
+        elif not want and (not run.returncode or got or 'is not in' not in run.stdout):
+            problem(f'present script: with the browser {name}, it exited {run.returncode}, opened {got} and said "{run.stdout.strip()[-160:]}"')
+
 print(f"Checked {counts['links']} links in {len(public_md)} pages, "
       f"{counts['loads']} loads in {counts['pages files']} sample files, "
       f"{counts['plugin files']} plugin files for fixed Artifact links, "
       f"{counts['source files']} source files, {counts['type lookups']} type lookups, "
-      f"{counts['type mentions']} lines that fall back from a type, {counts['browser lookups']} browser lookups.")
+      f"{counts['type mentions']} lines that fall back from a type, {counts['browser lookups']} browser lookups, "
+      f"{counts['present cases']} present.sh cases.")
 if counts['links'] == 0 or counts['loads'] == 0 or counts['plugin files'] == 0 or counts['source files'] == 0 \
-        or counts['type lookups'] == 0 or counts['browser lookups'] == 0:
+        or counts['type lookups'] == 0 or counts['browser lookups'] == 0 or counts['present cases'] == 0:
     problem('check: nothing was checked, so nothing passed')
 for p in problems:
     print('  ' + p)

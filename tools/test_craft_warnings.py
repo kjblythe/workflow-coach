@@ -148,7 +148,8 @@ def main():
         shown = measured(lines)
         print(label + ":")
         print("\n".join("  " + l for l in shown) or "  (nothing came back)")
-        if any(l.startswith("FAIL ") for l in lines) or not shown:
+        # the ported studies keep a slide's words and timings, not its layout, so where their words land says nothing
+        if any(l.startswith("FAIL ") and not l.startswith("FAIL overflow:") for l in lines) or not shown:
             misses.append(f"{label}: the warnings did not run")
             continue
         got = {l.split(":")[0][5:] for l in lines if l.startswith("WARN ")}

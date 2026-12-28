@@ -26,8 +26,12 @@ if [ "$(uname)" != "Darwin" ]; then
   printf 'This launcher is for macOS. Elsewhere, start the browser with --disable-backgrounding-occluded-windows.\n'
   exit 1
 fi
-if [ ! -d "/Applications/$BROWSER.app" ]; then
-  printf '%s is not in /Applications. Try: bash present.sh %s\n' "$BROWSER" "$([ "$BROWSER" = "Google Chrome" ] && echo edge || echo chrome)"
+APP=""                  # installed for everyone, or for this user alone
+for dir in /Applications "$HOME/Applications"; do
+  if [ -d "$dir/$BROWSER.app" ]; then APP="$dir/$BROWSER.app"; break; fi
+done
+if [ -z "$APP" ]; then
+  printf '%s is not in /Applications or %s/Applications. Try: bash present.sh %s\n' "$BROWSER" "$HOME" "$([ "$BROWSER" = "Google Chrome" ] && echo edge || echo chrome)"
   exit 1
 fi
 
@@ -46,7 +50,7 @@ if pgrep -xq "$BROWSER"; then
   fi
 fi
 
-open -na "$BROWSER" --args --disable-backgrounding-occluded-windows "$TARGET"
+open -na "$APP" --args --disable-backgrounding-occluded-windows "$TARGET"
 case "$TARGET" in
   https://claude.ai/*) STEP1='Click the slide once, then press P: the presenter view opens in a new tab.
      Drag the audience tab out into a window of its own.' ;;
