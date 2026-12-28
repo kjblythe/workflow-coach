@@ -168,6 +168,9 @@ jobs:
     name: Publish copy step
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash # named, so a failing prove fails the step through the pipe to tee
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -176,4 +179,31 @@ jobs:
         with:
           python-version: "3.12"
       - name: Each prove case comes out as it must
-        run: python -I plugin/skills/publish/scripts/prepare_copy.py prove
+        run: python -I plugin/skills/publish/scripts/prepare_copy.py prove | tee "$RUNNER_TEMP/prove.txt"
+      - name: No case was skipped for want of a browser
+        run: "! grep '^SKIP' \"$RUNNER_TEMP/prove.txt\""
+
+  # The same on the other two platforms, in a job of its own: "Publish copy step" above is a required check by
+  # that name. On Windows it also runs the commands SKILL.md gives for finding Python.
+  publish-platforms:
+    name: Publish copy step (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash # Git Bash on Windows
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Each prove case comes out as it must
+        run: python -I plugin/skills/publish/scripts/prepare_copy.py prove | tee "$RUNNER_TEMP/prove.txt"
+      - name: No case was skipped for want of a browser
+        run: "! grep '^SKIP' \"$RUNNER_TEMP/prove.txt\""
