@@ -79,6 +79,10 @@ FAULTS = [
      "DECK.slides[0].html += '<b data-count>Q3 2026: 40%</b>';"),
     ("beats", "a count written with a point between thousands, which reads two ways",
      "DECK.slides[0].html += '<b data-count>1.600</b>';"),
+    ("beats", "a count on a decimal with no figure before the point, which would pass .9 on its way to .25",
+     "DECK.slides[0].html += '<b data-count>.25</b>';"),
+    ("beats", "a count on a fraction, which would show 1½ on its way to 2½",
+     "DECK.slides[0].html += '<b data-count>2½</b>';"),
     ("notes", "a beat with no note",
      "DECK.notes = 'beat'; DECK.slides[0].beats[0] = { note: '' };"),
     ("timing", "a planned length far shorter than the notes",
@@ -131,7 +135,7 @@ FAULTS = [
     ("overflow", "a long line that runs off the side of the slide",
      "DECK.slides[0].html += '<p style=\"font-size:60px;white-space:nowrap\">' + 'a line that never wraps '.repeat(8) + '</p>';"),
     ("overflow", "words cut off on the first beat only, and gone by the last",
-     "DECK.slides[0].beats.push({ note: 'x' }); DECK.slides[0].html += '<p class=\"planted-early\" style=\"position:absolute;top:890px\">Cut off early</p>';"
+     "DECK.slides[0].beats.push({ note: 'x' }); DECK.slides[0].html += '<p class=\"planted-early\" style=\"position:absolute;bottom:-30px\">Cut off early</p>';"
      " DECK.slides[0].css = (DECK.slides[0].css || '') + ' .at-2 .planted-early { visibility: hidden; }';"),
     ("craft", "a measuring page with no deck to measure",
      "window.DECK = { title: 'x', slides: [] };"),
@@ -190,7 +194,7 @@ def asked_for(log):
         asked = [e["params"] for e in data["events"] if e.get("type") == start and "url" in e.get("params", {})]
     except (OSError, ValueError, KeyError, TypeError, AttributeError):
         return None
-    urls = [str(p["url"]) for p in asked if p.get("initiator") != "not an origin"]
+    urls = [str(p["url"]) for p in asked if p.get("initiator") and not re.match(r"not an origin|chrome", str(p["initiator"]))]
     if CANARY not in urls:
         return None
     return [u for u in dict.fromkeys(urls) if u != CANARY and re.match(OUTSIDE, u, re.I)]
@@ -465,7 +469,7 @@ def prove():
         try:
             copy = tmp / "deck"
             shutil.copytree(DECK, copy, ignore=shutil.ignore_patterns(".git", "exports", "*.pdf"))
-            with open(copy / "slides.js", "a") as fh:
+            with open(copy / "slides.js", "a", encoding="utf-8") as fh:
                 fh.write("\n/* planted fault */\n" + js + "\n")
             ok, lines = run(copy)
             if check == "not measured":   # a NOTE line for each warning, and no PASS that covers the slide

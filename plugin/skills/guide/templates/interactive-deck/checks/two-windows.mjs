@@ -45,14 +45,15 @@
                 in step, and P again opens no second one; a presenter tab opened first opens the
                 audience the same way with O; with pop-ups refused nothing opens and the notice keeps
                 the link, until a presenter tab opens
-   Then a copy of the deck with three slides planted after its own, for what goes wrong in the room:
+   Then a copy of the deck with four slides planted after its own, for what goes wrong in the room:
      clock      a presenter view opened after a rehearsal starts at 0:00, whatever is left in the
                 browser's storage or in a tab brought back later; one reloaded mid-talk keeps its time;
-                P from a tab that was the presenter view before starts at 0:00 too
+                P from a tab that was the presenter view before starts at 0:00 too; and with the room left
+                on a late slide it waits there for the first beat played
      piece keys typing in a live piece's field, or Cmd-F and Ctrl-H there, leaves the deck alone; the
                 arrows and a clicker's PageDown still drive it
      sound      a slide's video stops when the slide is left, in both windows, and the presenter's copy
-                of it is silent
+                of it is silent; in a window nobody has clicked it still plays, without its sound
      count      a number the count can't read one way arrives whole; one written 1,600 counts
      touch      on a touch screen a tap moves on and a swipe right goes back; a swipe down does nothing
      spoken     a screen reader's tree names each slide, and the line it is told changes with the slide
@@ -600,9 +601,9 @@ async function talk(port, beats) {
   await cdp('Target.closeTarget', { targetId: pres.targetId });
 }
 
-/* ---- in the room: a copy of the deck with three slides of its own at the end ----
+/* ---- in the room: a copy of the deck with four slides of its own at the end ----
    One holds a live piece with a text field, one a video with sound (a WAV written here: nothing to ship),
-   one the counts. Every window is on the copy, served from this machine. */
+   one the counts, and one has no heading. Every window is on the copy, served from this machine. */
 const PLANTED = `
 ;(() => {
   const n = [{ note: 'x' }];
@@ -611,13 +612,18 @@ const PLANTED = `
   DECK.slides.push(
     { id: 'room-piece', html: '<h1>A piece with a field</h1><div data-piece></div>', piece: { src: 'pieces/room-check.html', steps: 1 }, beats: [{ note: 'x' }, { note: 'x' }] },
     { id: 'room-sound', html: '<h1>A clip with sound</h1><video src="media/room-check.wav" data-play-at="1"></video><audio src="media/room-check.wav" autoplay loop></audio>', beats: n },
-    { id: 'room-count', html: '<h1>Counts</h1><b data-count>2,5%</b><b data-count>1 600</b><b data-count>Q3 2026: 40%</b><b data-count>1.600</b><b data-count>1,600</b>', beats: n });
+    { id: 'room-count', html: '<h1>Counts</h1><b data-count>2,5%</b><b data-count>1 600</b><b data-count>Q3 2026: 40%</b><b data-count>1.600</b><b data-count>.25</b><b data-count>2½</b><b data-count>1,600</b>', beats: n },
+    { id: 7, html: '<p>No heading, and a number for an id</p>', beats: n });
 })();
 `;
-/* a live piece that keeps the protocol block of pieces/placeholder.html as it is, with a field added */
+/* the live piece: the deck's own pieces/placeholder.html, so its protocol block is what gets checked, with a
+   field and a button added. A deck that has replaced it gets a bare stand-in, and its pieces' keys aren't checked */
 function fieldPiece() {
-  const from = readFileSync(join(DECK, 'pieces', 'placeholder.html'), 'utf8');
-  return from.replace('<div class="label">', '<input id="field" value=""><button id="button">Go</button><div class="label">').replace('const STEPS = 3', 'const STEPS = 1');
+  const file = join(DECK, 'pieces', 'placeholder.html');
+  const from = existsSync(file) ? readFileSync(file, 'utf8') : '';
+  const own = /<body[^>]*>/i.test(from) && from.includes('piece:key');
+  return { own, html: own ? from.replace(/<body[^>]*>/i, '$&<input id="field"><button id="button">Go</button>')
+    : "<!doctype html><title>Stand-in</title><body><p>Stand-in piece</p><script>parent.postMessage({ type: 'piece:ready', steps: 1 }, '*')</script>" };
 }
 function tone(seconds) {                 // a quiet mono WAV, 8-bit, 8000 samples a second
   const n = 8000 * seconds, b = Buffer.alloc(44 + n);
@@ -627,13 +633,14 @@ function tone(seconds) {                 // a quiet mono WAV, 8-bit, 8000 sample
   return b;
 }
 async function room(beats) {
-  if (!existsSync(join(DECK, 'pieces', 'placeholder.html'))) { lines.push('NOTE room: not checked: this deck no longer has pieces/placeholder.html, whose protocol block the check borrows'); return; }
+  const piece = fieldPiece();
   const copy = tempDir('deck-room-');
   cpSync(DECK, copy, { recursive: true });
   writeFileSync(join(copy, 'slides.js'), readFileSync(join(copy, 'slides.js'), 'utf8') + PLANTED);
   mkdirSync(join(copy, 'media'), { recursive: true });
   writeFileSync(join(copy, 'media', 'room-check.wav'), tone(20));
-  writeFileSync(join(copy, 'pieces', 'room-check.html'), fieldPiece());
+  mkdirSync(join(copy, 'pieces'), { recursive: true });
+  writeFileSync(join(copy, 'pieces', 'room-check.html'), piece.html);
   const server = http.createServer(async (req, res) => {
     if (req.url.includes('room-check.html')) await sleep(900);               // a piece slow to load, so a print that doesn't wait for it shows
     const { code, type, body } = fromFolder(copy, `http://127.0.0.1${req.url}`);
@@ -707,9 +714,34 @@ async function room(beats) {
       else fail('clock', `P from a tab that had been the presenter view opened a new one at ${c3} s`);
       await close(again);
     }
+    /* the room still on a late slide, as a rehearsal leaves it: the clock waits for the talk's first beat */
+    await ev(pres, `deck.go(${COUNT}, 1, 'rest'); true`);
+    seen = await ids();
+    await click(pres, 640, 8);
+    await ev(pres, `deck.go(${COUNT}, 1, 'rest'); true`);
+    await press(pres, 'p');
+    const after = await newPage(seen);
+    if (!after) fail('clock', 'P with the room on a late slide opened no window');
+    else {
+      await settle(2200);
+      const there = (await pos(after)).i + 1, w1 = await clock(after);
+      await ev(after, "deck.go(1, 1, 'rest'); true");
+      await settle(400);
+      const w2 = await clock(after);
+      await ev(after, 'deck.next(); true');
+      await settle(1500);
+      const w3 = await clock(after);
+      if (there === COUNT && w1 === 0 && w2 === 0 && w3 >= 1 && w3 < 5) pass('clock', 'opened with the room still on a late slide, it waited at 0:00 through the way back to slide 1, and the first beat played started it');
+      else fail('clock', `opened with the room on slide ${COUNT}, the presenter (on ${there}) read ${w1} s, ${w2} s back on slide 1, and ${w3} s after the first beat`);
+      await close(after);
+    }
     await close(pres);
 
+    if (piece.own) await pieceKeys();
+    else lines.push('NOTE piece keys: not checked: this deck no longer has pieces/placeholder.html with its protocol block. Type in each live piece\'s own fields and see that the deck stays put');
+
     /* piece keys: real key presses, with the focus in a live piece's field, then on its button */
+    async function pieceKeys() {
     const aud = await open(url + '#' + PIECE);
     const inPiece = (code) => ev(aud, `(() => { const d = document.querySelector('.slide.current iframe').contentDocument; return ${code}; })()`);
     await until(() => inPiece("!!d.getElementById('field')").catch(() => false));
@@ -748,6 +780,17 @@ async function room(beats) {
     if (byClicker && byArrow) pass('piece keys', 'a clicker\'s PageDown and the arrows, pressed inside the piece, still drove the deck');
     else fail('piece keys', `inside the piece, a clicker's PageDown ${byClicker ? 'worked' : 'did nothing'} and the left arrow ${byArrow ? 'worked' : 'did nothing'}`);
     await close(aud);
+    }
+
+    /* sound, refused: a window nobody has clicked, as after a reload mid-talk, plays the clip without its sound */
+    const cold = await open(url + '#' + PIECE + '.2');
+    await settle(400);
+    await ev(cold, 'deck.next(); true');
+    const clip = "document.querySelector('[data-slide=\"room-sound\"] video')";
+    const moves = await until(() => ev(cold, `${clip}.currentTime > 0.2`));
+    if (moves) pass('sound', `in a window nobody had clicked, the video still played (${await ev(cold, `${clip}.muted`) ? 'without its sound, which the browser refused' : 'with its sound'})`);
+    else fail('sound', 'in a window nobody had clicked, the video never moved');
+    await close(cold);
 
     /* sound: one slide's video and a looping sound, in both windows, then the slide after it */
     const a = await open(url + '#' + PIECE), p = await open(url + '#presenter-' + PIECE);
@@ -777,10 +820,10 @@ async function room(beats) {
       (function look() { document.querySelectorAll('[data-slide="room-count"] [data-count]').forEach((el, k) => __shown[k].add(el.classList.contains('counting') ? el.lastChild.textContent : el.innerText.trim())); requestAnimationFrame(look); })(); true`);
     await settle(1900);
     const shown = await ev(a, 'JSON.stringify(__shown.map((s) => [...s]))').then(JSON.parse);
-    const whole = ['2,5%', '1 600', 'Q3 2026: 40%', '1.600'];
+    const whole = ['2,5%', '1 600', 'Q3 2026: 40%', '1.600', '.25', '2½'], last = whole.length;
     const wrongs = whole.map((t, k) => shown[k].filter((x) => x !== t).slice(0, 3).map((x) => `"${x}" on the way to "${t}"`)).flat();
-    if (!wrongs.length && shown[4].length > 3 && shown[4].includes('1,600')) pass('count', `2,5%, 1 600, 1.600 and Q3 2026: 40% arrived whole; 1,600 counted up through ${shown[4].length} figures`);
-    else fail('count', wrongs.length ? `wrong figures shown: ${wrongs.join('; ')}` : `1,600 showed ${JSON.stringify(shown[4])}`);
+    if (!wrongs.length && shown[last].length > 3 && shown[last].includes('1,600')) pass('count', `${whole.join(', ')} arrived whole; 1,600 counted up through ${shown[last].length} figures`);
+    else fail('count', wrongs.length ? `wrong figures shown: ${wrongs.join('; ')}` : `1,600 showed ${JSON.stringify(shown[last])}`);
 
     /* touch: fingers, as the browser hears them */
     await cdp('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 }, a.sessionId);
@@ -814,8 +857,8 @@ async function room(beats) {
       const under = (n) => (n.childIds || []).map((id) => nodes.find((m) => m.nodeId === id)).filter(Boolean).map((m) => (m.role.value === 'StaticText' ? m.name.value : under(m))).join('');
       return { slides: read.filter((n) => prop(n, 'roledescription') === 'slide').map((n) => n.name.value), told: live ? under(live) : '(no live region)' };
     };
-    const all = beats.length + 3, heard = [];
-    for (const [n, title] of [[PIECE, 'A piece with a field'], [COUNT, 'Counts']]) {
+    const all = beats.length + 4, heard = [];
+    for (const [n, title] of [[PIECE, 'A piece with a field'], [COUNT + 1, '7'], [COUNT, 'Counts']]) {
       await ev(a, `deck.go(${n}, 1, 'rest'); true`);
       await settle(400);
       const s = await spoken(), want = `Slide ${n} of ${all}: ${title}`;
@@ -846,6 +889,7 @@ async function room(beats) {
     await ev(a, "deck.go(1, 1, 'rest'); true");
     await click(a, 640, 8);
     await printed(process.platform === 'darwin' ? 'Cmd-P' : 'Ctrl-P');
+    if (!piece.own) return;
     await ev(a, `deck.go(${PIECE}, 1, 'rest'); true`);
     await settle(400);
     await ev(a, "(() => { const d = document.querySelector('.slide.current iframe').contentDocument; d.getElementById('field').focus(); return true; })()");

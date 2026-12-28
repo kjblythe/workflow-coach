@@ -87,7 +87,7 @@
     const t = document.createElement('template');
     t.innerHTML = s.html || '';
     const h = t.content.querySelector('h1, h2');
-    return ((h && h.textContent) || s.id || '').replace(/\s+/g, ' ').trim();
+    return String((h && h.textContent) || s.id || '').replace(/\s+/g, ' ').trim();
   });
   const slideName = (i) => `Slide ${i + 1} of ${SLIDES.length}${titles[i] ? ': ' + titles[i] : ''}`;
 
@@ -108,12 +108,12 @@
   const SHAPES = 'path, line, polyline, polygon, circle, ellipse, rect';
   /* The one number in a data-count text, or null when there is none, more than one ("Q3 2026: 40%"),
      or one that could be read two ways: only 1,234.5 is read (commas between thousands, a point before
-     decimals), so "2,5%", "1 600" and "1.600" are not. The deck shows those whole, with no count, since a
+     decimals), so "2,5%", "1 600", "1.600", ".25" and "2½" are not. The deck shows those whole, with no count, since a
      count would pass through wrong figures; the checks fail on them. Keep in step with checks.js. */
   function readCount(text) {
     const found = text.match(/\d(?:[\d.,'’\s]*\d)?/g) || [];
     const n = found[0];
-    if (found.length !== 1 || !/^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d+)?$/.test(n) || /^[1-9]\d{0,2}\.\d{3}$/.test(n)) return null;
+    if (found.length !== 1 || /\p{No}/u.test(text) || /[.,]/.test(text[text.indexOf(n) - 1] || '') || !/^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d+)?$/.test(n) || /^[1-9]\d{0,2}\.\d{3}$/.test(n)) return null;
     const at = text.indexOf(n), minus = text[at - 1] === '-' ? 1 : 0;
     return { index: at - minus, raw: text.slice(at - minus, at + n.length) };
   }
@@ -212,6 +212,18 @@
     counting.delete(el);
     el.classList.remove('counting');
     if (el.lastChild) el.lastChild.textContent = '';
+  }
+
+  /* Play a video or a sound. A browser refuses sound in a window nobody has clicked or typed in (one
+     reloaded mid-talk and driven from the presenter view): then it plays without its sound rather than
+     stand still, and with it again once the window has been used. */
+  function playMedia(v) {
+    if (v.__hushed && navigator.userActivation && navigator.userActivation.hasBeenActive) { v.muted = false; v.__hushed = false; }
+    v.play().catch((e) => {
+      if (e.name !== 'NotAllowedError' || v.muted) return;           // paused again before it began, or no such file
+      v.muted = v.__hushed = true;
+      v.play().catch(() => {});
+    });
   }
 
   /* ------------------------------------------------------------------ the stage */
@@ -313,7 +325,7 @@
     quietOthers(sec) {
       this.sections.forEach((x) => x.querySelectorAll('video, audio').forEach((v) => {
         if (x === sec && (!v.autoplay || v.dataset.playAt)) return;
-        if (x === sec && this.live && !this.still) v.play().catch(() => {}); else v.pause();
+        if (x === sec && this.live && !this.still) playMedia(v); else v.pause();
       }));
     }
 
@@ -369,7 +381,7 @@
       sec.querySelectorAll('video[data-play-at]').forEach((v) => {
         const k = +v.dataset.playAt;
         v.pause();
-        if (b === k && play) { v.currentTime = 0; v.play().catch(() => {}); }
+        if (b === k && play) { v.currentTime = 0; playMedia(v); }
         else if (b >= k) { const end = () => { v.currentTime = Math.max(0, v.duration - 0.05); }; if (v.readyState >= 1) end(); else v.addEventListener('loadedmetadata', end, { once: true }); }
         else v.currentTime = 0;
       });
@@ -1034,11 +1046,11 @@
       still = v; now.still = v;
       $('[data-do="mirror"]').textContent = v ? 'Mirror: still' : 'Mirror: live';
       try { sessionStorage.setItem('deck-mirror', v ? 'still' : 'live'); } catch (e) { /* storage blocked */ }
-      if (now.i !== null) { now.show(state.i, state.b, state.mode === 'start' ? 'start' : 'rest'); }
+      if (now.i !== null) { now.show(state.i, state.b, state.mode === 'start' ? 'start' : 'rest'); now.quietOthers(now.sections[now.i]); }
     };
     setMirror(still);
 
-    /* the clock: starts on the first move, and is reset by hand only on a second click. It is kept in this
+    /* the clock: starts with the first beat played, and is reset by hand only on a second click. It is kept in this
        tab alone, so a reload keeps it and a presenter view opened anew starts at zero, whatever a rehearsal
        or another deck left. seen is when this view last ran: a tab the browser brings back long after
        (reopened, or restored with yesterday's windows) starts at zero too. */
@@ -1153,7 +1165,9 @@
       while (box.scrollHeight > box.clientHeight && size > 15) box.style.fontSize = (--size) + 'px';
     }
     onMove = () => {
-      if (!clock.start && state.at && (state.i > 0 || state.b > 1 || state.mode === 'play')) { clock.start = Date.now(); saveClock(); }
+      /* the first beat played starts the clock; arriving where the room stands, or a jump at rest, doesn't:
+         a view opened after a rehearsal, with the room still on the last slide, waits for the talk */
+      if (!clock.start && state.at && state.mode === 'play') { clock.start = Date.now(); saveClock(); }
       if (state.i !== slideShown) { slideShown = state.i; slideSince = Date.now(); }
       const n = beatsOf(state.i);
       $('.where').textContent = `Slide ${state.i + 1} of ${LAST + 1} · Beat ${state.b} of ${n}`;

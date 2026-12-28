@@ -54,7 +54,7 @@
     if (found.length > 1) return `holds more than one number (${found.join(' and ')}); put data-count on the one that counts, in an element of its own`;
     const n = found[0];
     if (/^[1-9]\d{0,2}\.\d{3}$/.test(n)) return `reads two ways (${n} is a decimal in some countries and thousands in others); write thousands with a comma, or a decimal to another number of places`;
-    if (!/^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d+)?$/.test(n)) return 'is not written the way a count reads it, so it would run through wrong figures: 1,234.5 is (commas between thousands, a point before decimals). Write it so, or drop data-count and it arrives whole';
+    if (/\p{No}/u.test(text) || /[.,]/.test(text[text.indexOf(n) - 1] || '') || !/^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d+)?$/.test(n)) return 'is not written the way a count reads it, so it would run through wrong figures: 1,234.5 is (commas between thousands, a point before decimals). Write it so, or drop data-count and it arrives whole';
     return '';
   }
   const name = (s, i) => `slide ${i + 1}${s.id ? ' (' + s.id + ')' : ''}`;
@@ -95,7 +95,7 @@
       const text = el.textContent.trim(), wrong = countProblem(text);
       if (wrong) fail('beats', `${name(s, i)}: data-count is on "${text}", which ${wrong}`);
       const from = el.getAttribute('data-count').trim();
-      if (from !== '' && (countProblem(from) || !/^-?[\d,.]+$/.test(from))) fail('beats', `${name(s, i)}: data-count="${from}" is not a number to count from, written as 1,234.5 is`);
+      if (from !== '' && (countProblem(from) || !/^-?\d(?:[\d,.]*\d)?$/.test(from))) fail('beats', `${name(s, i)}: data-count="${from}" is not a number to count from, written as 1,234.5 is`);
     });
     for (const m of String(s.css || '').matchAll(/\.at-(\d+)\b/g)) {
       if (Number(m[1]) > n) fail('beats', `${name(s, i)}: its css changes something at beat ${m[1]} (.at-${m[1]}), but the slide has ${n} beat${n > 1 ? 's' : ''}`);

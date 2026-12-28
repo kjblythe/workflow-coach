@@ -64,7 +64,8 @@ none), and finds the slide on screen by that name, so give every slide an `h1` o
    drawing it (see below); **Audience window gone** when it was closed.
 4. Either window can be reloaded mid-talk: it asks the other where the talk is and arrives there at
    rest. A window opened late never moves the others. The clock survives a reload, and starts at zero
-   each time the presenter view is opened, so a rehearsal never carries into the talk. When the talk
+   each time the presenter view is opened, so a rehearsal never carries into the talk; the first beat
+   played starts it. When the talk
    follows a rehearsal in the same presenter window, press **Reset clock** first (it asks for a second
    click). **Exit presenter** goes back to the audience view and ends the clock.
 
@@ -172,7 +173,8 @@ Add an entry to `beats`, then make that press do one thing, with the motion bloc
 something arrives, a list grows, a number counts, the object changes in place. A video plays with
 `<video src="media/clip.mp4" muted playsinline data-play-at="2"></video>`; at rest, and in print, it
 shows its last frame. It stops when its slide is left, and the presenter's copy is always silent, so a clip
-with sound (no `muted`) is heard once, from the audience window. The checks can't read the words drawn into its pictures: list each line that
+with sound (no `muted`) is heard once, from the audience window. Click that window once after opening or
+reloading it: a browser refuses sound until then, and the clip plays without it. The checks can't read the words drawn into its pictures: list each line that
 appears after its motion starts, with when, as `data-words='[{"at": 2000, "text": "18 people at week 6"}]'`
 (milliseconds from the press; `'[]'` when there are none). Without it, the slide's captions are reported
 as not measured.
@@ -189,7 +191,7 @@ number and a chart arrive) and use it on every slide, so no slide needs its moti
 | `data-in="rise"` | Its entrance. `rise` (a short move up and a fade), `fade`, `reveal` (a wipe from the left), `reveal-up` (a wipe from the bottom), `scale` (from 96%), `draw` (SVG strokes drawn on), `none` (appears, no motion) |
 | `data-stagger` | On a parent: its children enter one after another, in the order written, `--stagger` apart, on the parent's beat. Its `data-in` sets the children's entrance; set `--stagger` on the parent to change one interval |
 | `data-build` | On a list: the first item at beat 1 (or `data-build="2"`: from beat 2), then one item per beat. Earlier items step back to `--dim`; print shows them all at full strength |
-| `data-count` | A number counts up to the text written in the element, on that element's beat, and lands on that exact text: `1,600`, `100%`, `$12,345.50`, `-12.5%`, `40 ms`. `data-count="90"` counts from 90 (it can count down). Plain text only, holding one number written `1,234.5`: commas between thousands, a point before decimals. Any other form (`2,5%`, `1 600`, `1.600`, `Q3 2026: 40%`) fails the beats check and arrives whole, with no count; put `data-count` on the number alone when the line holds others |
+| `data-count` | A number counts up to the text written in the element, on that element's beat, and lands on that exact text: `1,600`, `100%`, `$12,345.50`, `-12.5%`, `40 ms`. `data-count="90"` counts from 90 (it can count down). Plain text only, holding one number written `1,234.5`: commas between thousands, a point before decimals. Any other form (`2,5%`, `1 600`, `1.600`, `.25`, `2½`, `Q3 2026: 40%`) fails the beats check and arrives whole, with no count; put `data-count` on the number alone when the line holds others |
 | `.at-k` | Change in place: a class on the slide for every beat up to the current one (pattern below) |
 
 | Token | Sets |
@@ -394,7 +396,7 @@ press that finishes a beat, the end card in the presenter's Next press box on th
 press by press or by a jump), quick presses with motion turned off, a window opened mid-talk, a reload,
 the presenter's notes showing the current note's first line on every move, a window that stops
 drawing (waiting up to 4.5 s for the chip to say so), one that closes, **F** starting full screen with
-no notice, and **P** opening the presenter view. Then, on a copy of the deck with three slides planted at its end,
+no notice, and **P** opening the presenter view. Then, on a copy of the deck with four slides planted at its end,
 what goes wrong in the room: a presenter view opened after a rehearsal starts at 0:00 and keeps its time
 through a reload; typing in a live piece's field, Cmd-F and Ctrl-H there leave the deck alone; a slide's
 video stops when it's left and plays its sound once; a number the count can't read arrives whole; a swipe
