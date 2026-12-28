@@ -2,6 +2,8 @@
 /* two-windows.mjs: the presenter view and the audience window, together, the way the talk runs.
 
      node checks/two-windows.mjs
+     node checks/two-windows.mjs --only room    one part: talk, room, preview, hosted or linked (each starts
+                                                a browser of its own, so parts can run side by side)
 
    Serves the deck over http on this machine only, opens both windows in a headless browser, drives
    the presenter with the keys' own functions and checks the audience follows:
@@ -29,7 +31,7 @@
                 step; the addresses the deck writes keep to letters, digits and hyphens
      keys       a line says a click gives the keys focus; that click doesn't move the deck; then a
                 real key press does
-     refused    P with pop-ups refused, F with full screen refused or never answered, E (print): each
+     refused    P with pop-ups refused, F with full screen refused or never answered, E or Ctrl-P (print): each
                 shows a notice saying what to do instead, and opens nothing; the P notice closes once a
                 presenter tab opens
      popup      P and the Presenter view button with pop-ups allowed still open no window (one opened
@@ -43,6 +45,22 @@
                 in step, and P again opens no second one; a presenter tab opened first opens the
                 audience the same way with O; with pop-ups refused nothing opens and the notice keeps
                 the link, until a presenter tab opens
+   Then a copy of the deck with four slides planted after its own, for what goes wrong in the room:
+     clock      a presenter view opened after a rehearsal starts at 0:00, whatever is left in the
+                browser's storage or in a tab brought back later; one reloaded mid-talk keeps its time;
+                P from a tab that was the presenter view before starts at 0:00 too; and with the room left
+                on a late slide it waits there for the first beat played, and measures pace from that beat
+     piece keys typing in a live piece's field, or Cmd-F and Ctrl-H there, leaves the deck alone; the
+                arrows and a clicker's PageDown still drive it, also after a slider there was set with the
+                mouse; a slider reached with Tab keeps its arrows
+     sound      a slide's video stops when the slide is left, in both windows, and the presenter's copy
+                of it is silent; in a window nobody has clicked it still plays, without its sound
+     count      a number the count can't read one way arrives whole; one written 1,600 counts
+     touch      on a touch screen a tap moves on and a swipe right goes back; a swipe down does
+                nothing, nor does a drag across something that scrolls sideways
+     spoken     a screen reader's tree names each slide, and the line it is told changes with the slide
+     print      Ctrl-P (Cmd-P on a Mac) in the audience window, and in a live piece, opens the print view
+                with every piece drawn and then its print dialog
    Last, cleanup: no temporary folder is left, which on Windows means no browser process outlived the stop.
    Each prints PASS or FAIL with the reason, after a line naming the browser. Needs Node 22 or later.
    The browser is CHROME=/path/to/browser when set, then Playwright's own Chromium (Chrome for Testing,
@@ -56,7 +74,7 @@
    temporary folder and is stopped, with the processes it started, by the process id this script
    holds, never by name. Runs on a Mac, Linux and Windows. */
 import { spawn, spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { delimiter, dirname, join, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -129,6 +147,9 @@ if (process.argv.includes('--which-browser')) {   // for tools/check.py and CI: 
   process.stdout.write(order.map((b) => b.exe).join('\n'));
   process.exit(order.length ? 0 : 1);
 }
+const PARTS = ['talk', 'room', 'preview', 'hosted', 'linked'];
+const ONLY = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1] : '';
+if (process.argv.includes('--only') && !PARTS.includes(ONLY)) { console.log(`FAIL run: --only takes one of ${PARTS.join(', ')}; nothing was checked`); process.exit(1); }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const lines = [];
 const failed = new Set();
@@ -154,7 +175,8 @@ function cleanup() {
 /* Ctrl-C, a stop, or the terminal closing leaves nothing running and no folder behind: the browser runs in a
    process group of its own, so it would outlive this script */
 for (const [sig, n] of [['SIGINT', 2], ['SIGTERM', 15], ['SIGHUP', 1]]) process.on(sig, () => { cleanup(); process.exit(128 + n); });
-const limit = setTimeout(() => { fail('run', 'did not finish within 240 s'); report(); }, 240000);
+const LIMIT_S = ONLY ? 240 : 480;      // the whole run takes about two and a half minutes on a quick machine
+const limit = setTimeout(() => { fail('run', `did not finish within ${LIMIT_S} s`); report(); }, LIMIT_S * 1000);
 function report() {
   clearTimeout(limit);
   cleanup();
@@ -308,17 +330,32 @@ async function main() {
     const d = JSON.parse(m.data);
     if (d.id && pending.has(d.id)) { const p = pending.get(d.id); pending.delete(d.id); d.error ? p.rej(new Error(d.error.message)) : p.res(d.result); }
     if (d.method === 'Target.attachedToTarget' && d.params.targetInfo.type === 'iframe') attached.push({ parent: d.sessionId, sessionId: d.params.sessionId, url: d.params.targetInfo.url });
+    if (d.method === 'Target.attachedToTarget' && d.params.targetInfo.type === 'page' && d.params.waitingForDebugger) onPrintTab(d.params).catch(() => {});
     if (d.method === 'Fetch.requestPaused' && onPaused) onPaused(d.params);
   };
   for (let k = 0; k < 50; k++) { try { await fetch(`http://127.0.0.1:${port}/index.html`); break; } catch (e) { await sleep(100); } }
 
+  const first = await openWindow(`http://127.0.0.1:${port}/index.html#1`);
+  if (!(await ready(first))) { fail('run', 'a window did not load the deck'); return report(); }
+  const beats = await ev(first, 'JSON.stringify(DECK.slides.map((s) => Math.max(1, (s.beats || []).length)))').then(JSON.parse);
+  await cdp('Target.closeTarget', { targetId: first.targetId });
+  const parts = { talk: () => talk(port, beats), room: () => room(beats), preview: () => preview(port), hosted: () => hosted(beats), linked };
+  for (const part of ONLY ? [ONLY] : PARTS) {
+    const before = lines.length;
+    await parts[part]();
+    if (lines.length === before) fail('run', `the ${part} part checked nothing`);
+  }
+  report();
+}
+
+/* ---- the talk: the presenter view and the audience window, from this machine's own server ---- */
+async function talk(port, beats) {
   const url = `http://127.0.0.1:${port}/index.html`;
   const aud = await openWindow(url + '#1');
   const pres = await openWindow(url + '?view=presenter#1');
-  if (!(await ready(aud)) || !(await ready(pres))) { fail('run', 'a window did not load the deck'); return report(); }
+  if (!(await ready(aud)) || !(await ready(pres))) { fail('run', 'a window did not load the deck'); return; }
   await settle(1200);
 
-  const beats = await ev(pres, 'JSON.stringify(DECK.slides.map((s) => Math.max(1, (s.beats || []).length)))').then(JSON.parse);
   const total = beats.reduce((a, n) => a + n, 0);
 
   /* start */
@@ -563,11 +600,357 @@ async function main() {
     await cdp('Target.closeTarget', { targetId: popup.targetId });
   }
   await cdp('Target.closeTarget', { targetId: solo.targetId });
+  await cdp('Target.closeTarget', { targetId: pres.targetId });
+}
 
-  await preview(port);
-  await hosted(beats);
-  await linked();
-  report();
+/* ---- in the room: a copy of the deck with four slides of its own at the end ----
+   One holds a live piece with a text field, one a video with sound (a WAV written here: nothing to ship),
+   one the counts, and one has no heading. Every window is on the copy, served from this machine. */
+const PLANTED = `
+;(() => {
+  const n = [{ note: 'x' }];
+  DECK.title = 'room check';
+  DECK.minutes = 3;
+  DECK.slides.push(
+    { id: 'room-piece', html: '<h1>A piece with a field</h1><div data-piece></div>', piece: { src: 'pieces/room-check.html', steps: 1 }, beats: [{ note: 'x' }, { note: 'x' }] },
+    { id: 'room-sound', html: '<h1>A clip<br>with <b>s</b>ound</h1><video src="media/room-check.wav" data-play-at="1"></video><audio src="media/room-check.wav" autoplay loop></audio>', beats: n },
+    { id: 'room-count', html: '<h1>Counts</h1><b data-count>2,5%</b><b data-count>1 600</b><b data-count>Q3 2026: 40%</b><b data-count>1.600</b><b data-count>.25</b><b data-count>2½</b><b data-count>1,600</b><b data-count>1,200 m²</b>', beats: n },
+    { id: 7, html: '<p>No heading, and a number for an id</p><div id="wide" style="width:600px;overflow-x:auto"><div style="width:3000px;height:200px">A wide table</div></div>', beats: n });
+})();
+`;
+/* the live piece: the deck's own pieces/placeholder.html, so its protocol block is what gets checked, with a
+   field and a button added. A deck that has replaced it gets a bare stand-in, and its pieces' keys aren't checked */
+function fieldPiece() {
+  const file = join(DECK, 'pieces', 'placeholder.html');
+  const from = existsSync(file) ? readFileSync(file, 'utf8') : '';
+  const own = /<body[^>]*>/i.test(from) && from.includes('piece:key');
+  return { own, html: own ? from.replace(/<body[^>]*>/i, '$&<div style="position:relative;z-index:9"><input id="field"><button id="button">Go</button><input id="slider" type="range" min="0" max="10" value="7"></div>')
+    : "<!doctype html><title>Stand-in</title><body><p>Stand-in piece</p><script>parent.postMessage({ type: 'piece:ready', steps: 1 }, '*')</script>" };
+}
+function tone(seconds) {                 // a quiet mono WAV, 8-bit, 8000 samples a second
+  const n = 8000 * seconds, b = Buffer.alloc(44 + n);
+  b.write('RIFF', 0); b.writeUInt32LE(36 + n, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22);
+  b.writeUInt32LE(8000, 24); b.writeUInt32LE(8000, 28); b.writeUInt16LE(1, 32); b.writeUInt16LE(8, 34); b.write('data', 36); b.writeUInt32LE(n, 40);
+  for (let k = 0; k < n; k++) b[44 + k] = 128 + Math.round(4 * Math.sin(k / 6));
+  return b;
+}
+async function room(beats) {
+  const piece = fieldPiece();
+  const copy = tempDir('deck-room-');
+  cpSync(DECK, copy, { recursive: true });
+  writeFileSync(join(copy, 'slides.js'), readFileSync(join(copy, 'slides.js'), 'utf8') + PLANTED);
+  mkdirSync(join(copy, 'media'), { recursive: true });
+  writeFileSync(join(copy, 'media', 'room-check.wav'), tone(20));
+  mkdirSync(join(copy, 'pieces'), { recursive: true });
+  writeFileSync(join(copy, 'pieces', 'room-check.html'), piece.html);
+  const server = http.createServer(async (req, res) => {
+    if (req.url.includes('room-check.html')) await sleep(900);               // a piece slow to load, so a print that doesn't wait for it shows
+    const { code, type, body } = fromFolder(copy, `http://127.0.0.1${req.url}`);
+    res.writeHead(code, { 'content-type': type, 'cache-control': 'no-store' });
+    res.end(body);
+  });
+  await new Promise((r, j) => { server.once('error', j); server.listen(0, '127.0.0.1', r); });
+  const url = `http://127.0.0.1:${server.address().port}/index.html`;
+  const PIECE = beats.length + 1, SOUND = PIECE + 1, COUNT = PIECE + 2;     // the planted slides, by number
+  const tabs = [];
+  /* motion on, whatever this machine is set to: with it off (as on GitHub's Windows machines) the deck rightly
+     shows every video and count at rest, and there would be nothing here to watch */
+  const moving = (w) => cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] }, w.sessionId);
+  const open = async (u, before) => {
+    if (!before) { const w = await openWindow(u); tabs.push(w); await moving(w); await ready(w); return w; }
+    const w = await openWindow('about:blank');                              // before: a script run ahead of the page's own
+    tabs.push(w);
+    await cdp('Page.enable', {}, w.sessionId);
+    const { identifier } = await cdp('Page.addScriptToEvaluateOnNewDocument', { source: before }, w.sessionId);
+    await cdp('Page.navigate', { url: u }, w.sessionId);
+    await settle(300);
+    await ready(w);
+    await cdp('Page.removeScriptToEvaluateOnNewDocument', { identifier }, w.sessionId);
+    return w;
+  };
+  const close = async (w) => { try { await cdp('Target.closeTarget', { targetId: w.targetId }); } catch (e) { /* gone */ } };
+  const until = async (test, ms = 3000) => { for (let t = 0; t < ms; t += 100) { if (await test()) return true; await sleep(100); } return false; };
+  const newPage = async (seen) => {
+    let t = null;
+    await until(async () => { t = (await pages()).find((x) => !seen.has(x.targetId)); return t; });
+    if (!t) return null;
+    const { sessionId } = await cdp('Target.attachToTarget', { targetId: t.targetId, flatten: true });
+    const w = { targetId: t.targetId, sessionId };
+    tabs.push(w);
+    await ready(w);
+    return w;
+  };
+  const ids = async () => new Set((await pages()).map((t) => t.targetId));
+  const keyIn = async (win, key, extra = {}) => {
+    for (const type of ['rawKeyDown', 'keyUp']) await cdp('Input.dispatchKeyEvent', Object.assign({ type, key }, extra), win.sessionId);
+  };
+  const clock = async (w) => { const m = (await ev(w, "document.querySelector('.clock').textContent")).match(/^(\d+):(\d+)/); return m ? m[1] * 60 + +m[2] : -1; };
+  try {
+    /* clock: a rehearsal an hour old, left where an earlier deck.js kept it and in this tab's own storage */
+    const hour = 'const t = Date.now() - 3600000; const c = JSON.stringify({ start: t, paused: 0, held: 0, seen: t }); ' +
+      "for (const s of [localStorage, sessionStorage]) for (const k of ['deck-clock:room check', 'deck-clock:' + location.pathname + ':room check']) if (location.protocol !== 'about:') s.setItem(k, c);";
+    const pres = await open(url + '#presenter-1', `try { ${hour} } catch (e) { /* about:blank */ }`);
+    await settle(400);
+    const c0 = await clock(pres);
+    await ev(pres, 'deck.go(1, 1, "play")');
+    await settle(2300);
+    const c1 = await clock(pres);
+    await cdp('Page.reload', {}, pres.sessionId);
+    await settle(300);
+    await ready(pres);
+    await settle(400);
+    const c2 = await clock(pres);
+    if (c0 === 0 && c1 >= 2 && c1 < 10) pass('clock', 'a presenter view opened with an hour-old rehearsal left behind started at 0:00');
+    else fail('clock', `with an hour-old rehearsal left behind, the presenter view opened at ${c0} s and read ${c1} s two seconds into the talk`);
+    if (c2 >= c1 && c2 < c1 + 10) pass('clock', `reloaded mid-talk, it kept its time (${c1} s, then ${c2} s)`);
+    else fail('clock', `reloaded mid-talk, the clock went from ${c1} s to ${c2} s`);
+    /* the same tab goes back to the audience view, then P: the new window starts with a copy of its storage */
+    await ev(pres, "document.querySelector('[data-do=\"exit\"]').click(); true").catch(() => {});
+    await until(() => ev(pres, "window.__deckReady === true && !document.body.classList.contains('presenter')").catch(() => false));
+    let seen = await ids();
+    await click(pres);
+    await press(pres, 'p');
+    const again = await newPage(seen);
+    if (!again) fail('clock', 'P from a tab that had been the presenter view opened no window');
+    else {
+      await settle(600);
+      const c3 = await clock(again);
+      if (c3 >= 0 && c3 < 2) pass('clock', 'P from a tab that had been the presenter view opened a new one at 0:00');
+      else fail('clock', `P from a tab that had been the presenter view opened a new one at ${c3} s`);
+      await close(again);
+    }
+    /* the room still on a late slide, as a rehearsal leaves it: the clock waits for the talk's first beat */
+    await ev(pres, `deck.go(${COUNT}, 1, 'rest'); true`);
+    seen = await ids();
+    await click(pres, 640, 8);
+    await ev(pres, `deck.go(${COUNT}, 1, 'rest'); true`);
+    await press(pres, 'p');
+    const after = await newPage(seen);
+    if (!after) fail('clock', 'P with the room on a late slide opened no window');
+    else {
+      await settle(2200);
+      const there = (await pos(after)).i + 1, w1 = await clock(after);
+      await ev(after, "deck.go(1, 1, 'rest'); true");
+      await settle(400);
+      const w2 = await clock(after);
+      await ev(after, 'deck.next(); true');
+      await settle(1500);
+      const w3 = await clock(after);
+      if (there === COUNT && w1 === 0 && w2 === 0 && w3 >= 1 && w3 < 5) pass('clock', 'opened with the room still on a late slide, it waited at 0:00 through the way back to slide 1, and the first beat played started it');
+      /* pace, as a presenter view opened again mid-talk has it: the clock starts at zero on a late slide */
+      await ev(after, `(() => { const b = document.querySelector('[data-do="reset"]'); b.click(); b.click(); deck.go(${PIECE}, 1, 'rest'); return true; })()`);
+      await settle(300);
+      await ev(after, 'deck.next(); true');
+      await settle(900);
+      const pace = await ev(after, "document.querySelector('.drift').textContent"), w4 = await clock(after);
+      if (pace === 'On pace' && w4 < 4) pass('clock', 'started from zero on a late slide, it measures pace from there: "On pace"');
+      else fail('clock', `started from zero on a late slide, at ${w4} s it says "${pace}"`);
+      if (!(there === COUNT && w1 === 0 && w2 === 0 && w3 >= 1 && w3 < 5)) fail('clock', `opened with the room on slide ${COUNT}, the presenter (on ${there}) read ${w1} s, ${w2} s back on slide 1, and ${w3} s after the first beat`);
+      await close(after);
+    }
+    await close(pres);
+
+    if (piece.own) await pieceKeys();
+    else lines.push('NOTE piece keys: not checked: this deck no longer has pieces/placeholder.html with its protocol block. Type in each live piece\'s own fields and see that the deck stays put');
+
+    /* piece keys: real key presses, with the focus in a live piece's field, then on its button */
+    async function pieceKeys() {
+    const aud = await open(url + '#' + PIECE);
+    const inPiece = (code) => ev(aud, `(() => { const d = document.querySelector('.slide.current iframe').contentDocument; return ${code}; })()`);
+    await until(() => inPiece("!!d.getElementById('field')").catch(() => false));
+    await settle(500);
+    await ev(aud, 'window.__asked = []; window.open = (u) => { __asked.push(u); return null; }; Element.prototype.requestFullscreen = () => { __asked.push("full screen"); return Promise.resolve(); }; true');
+    const calm = async (what) => {
+      await settle(250);
+      const s = await pos(aud), asked = await ev(aud, '__asked.splice(0).join(", ")');
+      const off = [s.i + 1 !== PIECE || s.b !== 1 ? `moved the deck to ${at(s)}` : '', s.c !== 'regular' ? 'switched high contrast' : '', asked ? `asked for ${asked}` : ''].filter(Boolean).join(' and ');
+      if (off) { keysOff.push(`${what} ${off}`); await ev(aud, `deck.go(${PIECE}, 1, 'rest'); if (deck.state.c !== 'regular') dispatchEvent(new KeyboardEvent('keydown', { key: 'h' })); true`); }
+    };
+    const keysOff = [];
+    await inPiece("(d.getElementById('field').focus(), true)");
+    for (const k of ['f', 'h', 'p', 'e']) await press(aud, k);
+    await press(aud, 'ArrowRight');
+    await keyIn(aud, ' ', { code: 'Space', windowsVirtualKeyCode: 32 });
+    await keyIn(aud, 'End', { code: 'End', windowsVirtualKeyCode: 35 });
+    const typed = await inPiece("d.getElementById('field').value");
+    await calm(`typing in the piece's field`);
+    if (!/^fhpe/.test(typed)) keysOff.push(`the field holds "${typed}", not what was typed`);
+    await inPiece("(d.getElementById('field').blur(), d.body.tabIndex = -1, d.body.focus(), true)");
+    await keyIn(aud, 'f', { code: 'KeyF', windowsVirtualKeyCode: 70, modifiers: 4 });
+    await keyIn(aud, 'h', { code: 'KeyH', windowsVirtualKeyCode: 72, modifiers: 2 });
+    await calm('Cmd-F or Ctrl-H in the piece');
+    await inPiece("(d.getElementById('button').focus(), true)");
+    await keyIn(aud, ' ', { code: 'Space', windowsVirtualKeyCode: 32 });
+    await calm("Space on the piece's button");
+    if (!keysOff.length) pass('piece keys', 'typing in a live piece\'s field, Cmd-F, Ctrl-H and Space on its button all left the deck alone');
+    else fail('piece keys', keysOff.join('; '));
+    await inPiece("(d.getElementById('field').focus(), true)");
+    await keyIn(aud, 'PageDown', { code: 'PageDown', windowsVirtualKeyCode: 34 });
+    const byClicker = await until(async () => (await pos(aud)).b === 2);
+    await inPiece("(d.getElementById('field').blur(), d.body.focus(), true)");
+    await press(aud, 'ArrowLeft');
+    const byArrow = await until(async () => (await pos(aud)).b === 1);
+    if (byClicker && byArrow) pass('piece keys', 'a clicker\'s PageDown and the arrows, pressed inside the piece, still drove the deck');
+    else fail('piece keys', `inside the piece, a clicker's PageDown ${byClicker ? 'worked' : 'did nothing'} and the left arrow ${byArrow ? 'worked' : 'did nothing'}`);
+    /* a slider set with the mouse, then the arrows: the talk goes on, and the slider stays where it was put */
+    await inPiece("(d.getElementById('slider').value = 7, true)");
+    const knob = await ev(aud, `(() => { const f = document.querySelector('.slide.current iframe'), F = f.getBoundingClientRect(), z = F.width / f.clientWidth, r = f.contentDocument.getElementById('slider').getBoundingClientRect(); return { x: F.left + (r.left + r.width * .7) * z, y: F.top + (r.top + r.height / 2) * z }; })()`);
+    await click(aud, knob.x, knob.y);
+    const put = await inPiece("d.activeElement.id + ' ' + d.getElementById('slider').value");
+    await press(aud, 'ArrowRight');
+    const on = await until(async () => (await pos(aud)).b === 2);
+    await press(aud, 'ArrowLeft');
+    const back = await until(async () => (await pos(aud)).b === 1);
+    const kept = await inPiece("d.activeElement.id + ' ' + d.getElementById('slider').value");
+    if (/^slider/.test(put) && on && back && kept === put) pass('piece keys', 'after a slider in the piece was set with the mouse, the arrows drove the deck and left the slider where it was put');
+    else fail('piece keys', `after a click on a slider (${put}), the right arrow ${on ? 'moved the deck on' : 'did nothing'} and the left ${back ? 'moved it back' : 'did not move it back'}; then ${kept}`);
+    /* the same slider reached with Tab is worked by its own keys */
+    await keyIn(aud, 'Tab', { code: 'Tab', windowsVirtualKeyCode: 9 });
+    await inPiece("(d.getElementById('slider').focus(), d.getElementById('slider').value = 5, true)");
+    await press(aud, 'ArrowRight');
+    await settle(250);
+    const byTab = await inPiece("d.getElementById('slider').value"), still = await pos(aud);
+    if (byTab === '6' && still.i + 1 === PIECE && still.b === 1) pass('piece keys', 'reached with Tab, the slider kept its arrows and the deck stayed put');
+    else fail('piece keys', `with the slider reached by Tab, the right arrow left it on ${byTab} (from 5) and the deck on ${at(still)}`);
+    await close(aud);
+    }
+
+    /* sound, refused: a window nobody has clicked, as after a reload mid-talk, plays the clip without its sound */
+    const cold = await open(url + '#' + PIECE + '.2');
+    await settle(400);
+    await ev(cold, 'deck.next(); true');
+    const clip = "document.querySelector('[data-slide=\"room-sound\"] video')";
+    const moves = await until(() => ev(cold, `${clip}.currentTime > 0.2`));
+    if (moves) pass('sound', `in a window nobody had clicked, the video still played (${await ev(cold, `${clip}.muted`) ? 'without its sound, which the browser refused' : 'with its sound'})`);
+    else fail('sound', 'in a window nobody had clicked, the video never moved');
+    await close(cold);
+
+    /* sound: one slide's video and a looping sound, in both windows, then the slide after it */
+    const a = await open(url + '#' + PIECE), p = await open(url + '#presenter-' + PIECE);
+    await settle(1200);
+    await click(a);                                                          // a press in the window lets it play sound
+    await ev(a, `deck.go(${PIECE}, 2, 'rest'); true`);
+    await settle(400);
+    const media = (w) => ev(w, "JSON.stringify([...document.querySelectorAll('[data-slide=\"room-sound\"] video, [data-slide=\"room-sound\"] audio')].map((v) => ({ on: !v.paused, muted: v.muted, video: v.tagName === 'VIDEO', next: !!v.closest('.pv-next') })))").then(JSON.parse);
+    const early = (await media(a)).some((v) => v.on);
+    await ev(a, 'deck.next(); true');
+    await until(async () => (await media(a)).every((v) => v.on));
+    /* the presenter's own video plays, silent; no browser starts a sound alone there, silent or not */
+    await until(async () => (await media(p)).filter((v) => !v.next && v.video).every((v) => v.on));
+    const ma = await media(a), mp = await media(p);
+    if (!early && ma.length === 2 && ma.every((v) => v.on && !v.muted) && mp.length === 4 && mp.every((v) => v.muted) && mp.filter((v) => !v.next && v.video).every((v) => v.on)) pass('sound', 'the room\'s window plays a slide\'s video with its sound; the presenter\'s copy plays silent');
+    else fail('sound', `before the slide ${early ? 'something was already playing' : 'nothing played'}; on it the room has ${JSON.stringify(ma)}, the presenter ${JSON.stringify(mp)}`);
+    await ev(a, `deck.go(${COUNT}, 1, 'play'); true`);
+    await settle(700);
+    const oa = await media(a), op = await media(p);
+    if (oa.length && !oa.some((v) => v.on) && !op.some((v) => v.on)) pass('sound', 'leaving the slide stopped it in both windows');
+    else fail('sound', `after the slide was left, still playing: ${oa.filter((v) => v.on).length} in the room, ${op.filter((v) => v.on).length} in the presenter view`);
+    await close(p);
+
+    /* count: every figure shown while the numbers arrive */
+    await ev(a, `window.__shown = [...document.querySelectorAll('[data-slide="room-count"] [data-count]')].map(() => new Set());
+      deck.go(${COUNT}, 1, 'play');
+      (function look() { document.querySelectorAll('[data-slide="room-count"] [data-count]').forEach((el, k) => __shown[k].add(el.classList.contains('counting') ? el.lastChild.textContent : el.innerText.trim())); requestAnimationFrame(look); })(); true`);
+    await settle(1900);
+    const shown = await ev(a, 'JSON.stringify(__shown.map((s) => [...s]))').then(JSON.parse);
+    const whole = ['2,5%', '1 600', 'Q3 2026: 40%', '1.600', '.25', '2½'], last = whole.length, unit = last + 1;
+    const wrongs = whole.map((t, k) => shown[k].filter((x) => x !== t).slice(0, 3).map((x) => `"${x}" on the way to "${t}"`)).flat();
+    if (!wrongs.length && shown[last].length > 3 && shown[last].includes('1,600') && shown[unit].length > 3 && shown[unit].every((x) => / m²$/.test(x))) pass('count', `${whole.join(', ')} arrived whole; 1,600 and 1,200 m² counted up`);
+    else fail('count', wrongs.length ? `wrong figures shown: ${wrongs.join('; ')}` : `1,600 showed ${JSON.stringify(shown[last])}, 1,200 m² ${JSON.stringify(shown[unit])}`);
+
+    /* touch: fingers, as the browser hears them */
+    await cdp('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 }, a.sessionId);
+    const finger = async (x0, y0, x1, y1) => {
+      const point = (x, y) => [{ x, y, id: 1 }];
+      await cdp('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: point(x0, y0) }, a.sessionId);
+      for (let k = 1; k <= 6 && (x0 !== x1 || y0 !== y1); k++) { await cdp('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: point(x0 + (x1 - x0) * k / 6, y0 + (y1 - y0) * k / 6) }, a.sessionId); await sleep(20); }
+      await cdp('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }, a.sessionId);
+      await settle(900);
+    };
+    await ev(a, `deck.go(${PIECE}, 2, 'rest'); true`);
+    await settle(200);
+    const went = [];
+    const y = 12;                                                            // a strip above the slide's own words and piece
+    for (const [what, args, want] of [['a swipe right', [500, y, 800, y + 6], `${PIECE}.1`], ['a tap', [500, y, 500, y], `${PIECE}.2`], ['a swipe down', [500, y, 520, 400], `${PIECE}.2`],
+      ['a second swipe right', [500, y, 800, y + 6], `${PIECE}.1`], ['a swipe left', [800, y, 500, y + 6], `${PIECE}.2`]]) {
+      await finger(...args);
+      const s = at(await pos(a));
+      if (s !== want) went.push(`${what} left the deck on ${s}, not ${want}`);
+    }
+    /* a drag across something wider than its box scrolls it, and leaves the deck alone */
+    await ev(a, `deck.go(${COUNT + 1}, 1, 'rest'); true`);
+    await settle(200);
+    const wide = await ev(a, "(() => { const r = document.getElementById('wide').getBoundingClientRect(); return { x: r.left + r.width * .8, y: r.top + 40, w: r.width * .6 }; })()");
+    for (const [what, from, to] of [['left', wide.x, wide.x - wide.w], ['right', wide.x - wide.w, wide.x]]) {
+      await finger(from, wide.y, to, wide.y + 2);
+      const s = at(await pos(a));
+      if (s !== `${COUNT + 1}.1`) went.push(`a drag ${what} across a wide table left the deck on ${s}`);
+      await ev(a, `deck.go(${COUNT + 1}, 1, 'rest'); true`);
+    }
+    if (!went.length) pass('touch', 'a tap or a swipe left moved on, a swipe right went back a beat, a swipe down did nothing, and a drag across a wide table left the deck alone');
+    else fail('touch', went.join('; '));
+    await cdp('Emulation.setTouchEmulationEnabled', { enabled: false }, a.sessionId);
+
+    /* spoken: the browser's own accessibility tree, which is what a screen reader is given */
+    await cdp('Accessibility.enable', {}, a.sessionId);
+    const spoken = async () => {
+      const { nodes } = await cdp('Accessibility.getFullAXTree', {}, a.sessionId);
+      const read = nodes.filter((n) => !n.ignored), prop = (n, name) => ((n.properties || []).find((q) => q.name === name) || { value: {} }).value.value;
+      const live = read.find((n) => prop(n, 'live') === 'polite' && n.role.value !== 'status');
+      const under = (n) => (n.childIds || []).map((id) => nodes.find((m) => m.nodeId === id)).filter(Boolean).map((m) => (m.role.value === 'StaticText' ? m.name.value : under(m))).join('');
+      return { slides: read.filter((n) => prop(n, 'roledescription') === 'slide').map((n) => n.name.value), told: live ? under(live) : '(no live region)' };
+    };
+    const all = beats.length + 4, heard = [];
+    for (const [n, title] of [[PIECE, 'A piece with a field'], [SOUND, 'A clip with sound'], [COUNT + 1, '7'], [COUNT, 'Counts']]) {
+      await ev(a, `deck.go(${n}, 1, 'rest'); true`);
+      await settle(400);
+      const s = await spoken(), want = `Slide ${n} of ${all}: ${title}`;
+      if (s.told !== want || s.slides.length !== 1 || s.slides[0] !== want) heard.push(`on slide ${n} the line told is "${s.told}" and the slides named are ${JSON.stringify(s.slides)}, not "${want}"`);
+    }
+    if (!heard.length) pass('spoken', `a screen reader is told "Slide ${COUNT} of ${all}: Counts" as the slide arrives, and finds only that slide, by the same name`);
+    else fail('spoken', heard.join('; '));
+
+    /* print: from the deck's first slide, where the planted piece near the end is not loaded */
+    const mod = process.platform === 'darwin' ? { modifiers: 4 } : { modifiers: 2 };
+    const printKey = Object.assign({ code: 'KeyP', windowsVirtualKeyCode: 80 }, mod);
+    /* the print dialog can't be seen headless, so each new page counts the calls that would open it */
+    await cdp('Target.setAutoAttach', { autoAttach: true, waitForDebuggerOnStart: true, flatten: true, filter: [{ type: 'page' }] });
+    const printed = async (how) => {
+      printTabs.length = 0;
+      await keyIn(a, 'p', printKey);
+      await until(() => printTabs.length, 4000);
+      const w = printTabs[0];
+      if (!w) { fail('print', `${how} opened no print view`); return; }
+      tabs.push(w);
+      await until(() => ev(w, 'window.__printReady === true').catch(() => false), 8000);
+      const r = JSON.parse(await ev(w, "JSON.stringify({ hash: location.hash, asked: window.__prints, slides: document.querySelectorAll('.slide').length, pieces: window.__drawn })"));
+      const want = await ev(a, 'DECK.slides.filter((s) => s.piece).length');
+      if (r.asked === 1 && r.slides === all && r.pieces.length === want && r.pieces.every(Boolean) && r.hash === '#print') pass('print', `${how} opened the print view: ${r.slides} slides, ${want} live piece${want === 1 ? '' : 's'} drawn, then the print dialog`);
+      else fail('print', `${how} opened ${r.hash} with ${r.slides} of ${all} slides, ${r.pieces.filter(Boolean).length} of ${want} live pieces drawn, and asked for the print dialog ${r.asked} time(s)`);
+      await close(w);
+    };
+    await ev(a, "deck.go(1, 1, 'rest'); true");
+    await click(a, 640, 8);
+    await printed(process.platform === 'darwin' ? 'Cmd-P' : 'Ctrl-P');
+    if (!piece.own) return;
+    await ev(a, `deck.go(${PIECE}, 1, 'rest'); true`);
+    await settle(400);
+    await ev(a, "(() => { const d = document.querySelector('.slide.current iframe').contentDocument; d.getElementById('field').focus(); return true; })()");
+    await printed('the same keys in a live piece');
+  } finally {
+    try { await cdp('Target.setAutoAttach', { autoAttach: false, waitForDebuggerOnStart: false, flatten: true }); } catch (e) { /* closed */ }
+    server.close();
+    for (const t of tabs) await close(t);
+    rmSync(copy, { recursive: true, force: true });
+  }
+}
+const printTabs = [];                   // print views opened by a key, stopped before their scripts so print() can be counted
+async function onPrintTab({ sessionId, targetInfo }) {
+  await cdp('Page.enable', {}, sessionId);
+  await cdp('Page.addScriptToEvaluateOnNewDocument', { source: `window.__prints = 0; window.__drawn = [];
+    window.print = () => { window.__prints++; window.__drawn = [...document.querySelectorAll('iframe')].map((f) => !!(f.contentDocument && f.contentDocument.body && f.contentDocument.body.children.length)); };` }, sessionId);
+  await cdp('Runtime.runIfWaitingForDebugger', {}, sessionId);
+  printTabs.push({ targetId: targetInfo.targetId, sessionId });
 }
 
 /* ---- the deck hosted, as a claude.ai Artifact shows it ----
@@ -675,6 +1058,12 @@ async function hosted(beats) {
     const tE = await toastText(af);
     if (/folder/.test(tE) && (await pages()).length === before) pass('refused', 'E says printing works from the deck\'s folder and opens nothing');
     else fail('refused', `E shows "${tE}"; pages ${before} before, ${(await pages()).length} after`);
+    await ev(af, "document.querySelector('.toast').classList.remove('open')");
+    for (const type of ['rawKeyDown', 'keyUp']) await cdp('Input.dispatchKeyEvent', { type, key: 'p', code: 'KeyP', windowsVirtualKeyCode: 80, modifiers: 2 }, audHost.sessionId);
+    await settle(400);
+    const tCP = await toastText(af);
+    if (/folder/.test(tCP) && (await pages()).length === before) pass('refused', 'Ctrl-P says the same and opens nothing');
+    else fail('refused', `Ctrl-P shows "${tCP}"; pages ${before} before, ${(await pages()).length} after`);
     const helpE = await ev(af, "document.querySelector('.help').textContent");
     if (/folder only/.test(helpE)) pass('refused', 'the key list says print is for the deck\'s folder');
     else fail('refused', 'the key list still offers print from a hosted link');

@@ -82,6 +82,16 @@
     return DECK.notes === 'slide' ? (s.note || '') : ((s.beats || [])[b - 1] || {}).note || '';
   };
 
+  /* A slide's title in words, for the presenter's list and for screen readers: its heading, or its id */
+  const titles = SLIDES.map((s) => {
+    const t = document.createElement('template');
+    t.innerHTML = s.html || '';
+    const h = t.content.querySelector('h1, h2');
+    if (h) h.querySelectorAll('br, div, p, li').forEach((x) => { x.before(' '); x.append(' '); });   // a line break reads as a space
+    return String((h && h.textContent) || s.id || '').replace(/\s+/g, ' ').trim();
+  });
+  const slideName = (i) => `Slide ${i + 1} of ${SLIDES.length}${titles[i] ? ': ' + titles[i] : ''}`;
+
   /* Each slide's own css, once per document */
   const style = document.createElement('style');
   style.textContent = SLIDES.map((s) => s.css || '').join('\n');
@@ -93,9 +103,22 @@
        data-build     child k (from 0) arrives at beat start + k
        data-in        an element with no data-beat arrives at beat 1, on arrival
        draw           every stroked shape inside gets pathLength="1", so one dash covers it
-       data-count     the final text is kept (it holds the space); a second line runs the count */
+       data-count     the final text is kept (it holds the space); a second line runs the count, when
+                      the text holds one number written the way readCount reads it */
   const ENTRANCES = ['rise', 'fade', 'reveal', 'reveal-up', 'scale', 'draw', 'none'];
   const SHAPES = 'path, line, polyline, polygon, circle, ellipse, rect';
+  /* The one number in a data-count text, or null when there is none, more than one ("Q3 2026: 40%"),
+     or one that could be read two ways: only 1,234.5 is read (commas between thousands, a point before
+     decimals), so "2,5%", "1 600", "1.600", ".25" and "2½" are not. Raised and lowered digits belong to a
+     unit ("1,200 m²", "40% less CO₂") and are left alone. The deck shows what it can't read whole, with no
+     count, since a count would pass through wrong figures; the checks fail on it. Keep in step with checks.js. */
+  function readCount(text) {
+    const found = text.match(/\d(?:[\d.,'’\s]*\d)?/g) || [];
+    const n = found[0];
+    if (found.length !== 1 || /[¼-¾⅐-⅟↉]/.test(text) || /[.,]/.test(text[text.indexOf(n) - 1] || '') || !/^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d+)?$/.test(n) || /^[1-9]\d{0,2}\.\d{3}$/.test(n)) return null;
+    const at = text.indexOf(n), minus = text[at - 1] === '-' ? 1 : 0;
+    return { index: at - minus, raw: text.slice(at - minus, at + n.length) };
+  }
   function prepare(sec) {
     sec.querySelectorAll('[data-stagger], [data-build]').forEach((host) => host.classList.add('motion-host'));
     sec.querySelectorAll('[data-stagger]').forEach((host) => {
@@ -127,12 +150,13 @@
     });
     sec.querySelectorAll('[data-count]').forEach((el) => {
       const text = el.textContent.trim();
-      const m = text.match(/-?\d[\d,]*(?:\.\d+)?/);
-      if (!m) return;
-      const raw = m[0];
+      const start = String(el.dataset.count).trim();
+      const m = readCount(text), from = start ? readCount(start) : { raw: '0' };
+      if (!m || !from || (start && from.raw !== start)) return;
+      const raw = m.raw;
       el.__count = {
         pre: text.slice(0, m.index), post: text.slice(m.index + raw.length),
-        from: parseFloat(String(el.dataset.count).replace(/,/g, '')) || 0,
+        from: parseFloat(from.raw.replace(/,/g, '')),
         to: parseFloat(raw.replace(/,/g, '')),
         dec: (raw.split('.')[1] || '').length, commas: raw.includes(','),
       };
@@ -192,6 +216,18 @@
     if (el.lastChild) el.lastChild.textContent = '';
   }
 
+  /* Play a video or a sound. A browser refuses sound in a window nobody has clicked or typed in (one
+     reloaded mid-talk and driven from the presenter view): then it plays without its sound rather than
+     stand still, and with it again once the window has been used. */
+  function playMedia(v) {
+    if (v.__hushed && navigator.userActivation && navigator.userActivation.hasBeenActive) { v.muted = false; v.__hushed = false; }
+    v.play().catch((e) => {
+      if (e.name !== 'NotAllowedError' || v.muted) return;           // paused again before it began, or no such file
+      v.muted = v.__hushed = true;
+      v.play().catch(() => {});
+    });
+  }
+
   /* ------------------------------------------------------------------ the stage */
   /* A Stage draws every slide into a box and scales the 1600 x 900 slide to fit it.
      live: false draws live pieces as an empty frame (the presenter's next-press preview). */
@@ -220,7 +256,12 @@
       sec.className = 'slide';
       sec.dataset.slide = s.id;
       sec.dataset.index = i;
+      sec.setAttribute('role', 'group');
+      sec.setAttribute('aria-roledescription', 'slide');
+      sec.setAttribute('aria-label', slideName(i));
       sec.innerHTML = s.html || '';
+      /* the presenter's copies of a slide are silent: the room's window plays the sound */
+      if (ROLE === 'presenter') sec.querySelectorAll('video, audio').forEach((v) => { v.muted = true; });
       if (s.layout) sec.classList.add('layout-' + s.layout);
       prepare(sec);
       const slot = sec.querySelector('[data-piece]');
@@ -266,6 +307,7 @@
         }
         this.i = i;
         this.loadNear(i);
+        this.quietOthers(sec);
       }
       if (mode === 'start') this.apply(sec, b - 1, false, false);
       else {
@@ -278,6 +320,15 @@
         this.pips.innerHTML = n > 1 ? Array.from({ length: n }, (_, k) =>
           `<i class="${k + 1 < b ? 'on' : k + 1 === b ? 'now' : ''}"></i>`).join('') : '';
       }
+    }
+
+    /* Only the slide on screen plays: a video or a sound stops as its slide is left, and one set to
+       autoplay starts as its slide arrives (data-play-at ones are played by their beat, in apply). */
+    quietOthers(sec) {
+      this.sections.forEach((x) => x.querySelectorAll('video, audio').forEach((v) => {
+        if (x === sec && (!v.autoplay || v.dataset.playAt)) return;
+        if (x === sec && this.live && !this.still) playMedia(v); else v.pause();
+      }));
     }
 
     endMove() {
@@ -332,7 +383,7 @@
       sec.querySelectorAll('video[data-play-at]').forEach((v) => {
         const k = +v.dataset.playAt;
         v.pause();
-        if (b === k && play) { v.currentTime = 0; v.play().catch(() => {}); }
+        if (b === k && play) { v.currentTime = 0; playMedia(v); }
         else if (b >= k) { const end = () => { v.currentTime = Math.max(0, v.duration - 0.05); }; if (v.readyState >= 1) end(); else v.addEventListener('loadedmetadata', end, { once: true }); }
         else v.currentTime = 0;
       });
@@ -460,6 +511,7 @@
     if (ROLE !== 'print') { try { history.replaceState(null, '', hashFor(ROLE)); } catch (e) { /* the frame refused */ } }
     if (!remote) share();
     if (started) { dismissHint(); dismissHeld(); }                 // a move, from any window
+    if (said.textContent !== slideName(i)) said.textContent = slideName(i);
     onMove(mode);
   }
 
@@ -555,6 +607,12 @@
   });
   if (bc) bc.onmessage = (e) => onLink(e.data, null);
   if (window.opener && ROLE !== 'print') peers.add(window.opener);
+
+  /* What a screen reader is told: the slide, each time it changes (a beat on the same slide says nothing).
+     Read out, never seen; styled here, not in deck.css, so an older deck given this file never shows it. */
+  const said = document.createElement('div');
+  said.setAttribute('aria-live', 'polite');
+  said.style.cssText = 'position: fixed; left: 0; top: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap';
 
   /* a small notice at the foot of the window, for a few seconds; one that names a link to open stays
      until it is closed, with a button that copies the link (or selects it, where copying is refused) */
@@ -724,9 +782,14 @@
     if (fsAsk) { fsAsk.done = true; clearTimeout(fsAsk.timer); }
     if (toast.classList.contains('open') && toast.textContent === FS_TEXT) toast.classList.remove('open');
   });
-  function printView() {
-    if (HOSTED) notify('Printing to PDF works from the deck’s own folder, not from a hosted link: open index.html there and press E.');
-    else window.open(linkFor('print'), '_blank');
+  /* The print view, in a new tab. From Cmd-P or Ctrl-P (now) it opens the browser's print dialog itself
+     once every live piece is drawn: this window has only the pieces near the slide on screen loaded, so
+     printing it would leave the others blank. */
+  function printView(now) {
+    if (HOSTED) { notify('Printing to PDF works from the deck’s own folder, not from a hosted link: open index.html there and press E.'); return; }
+    let w = null;
+    try { w = window.open(linkFor('print') + (now ? '-now' : ''), '_blank'); } catch (e) { w = null; }
+    if (!w) notify('The browser blocked the print view. Allow pop-ups for this page, then press the key again.');
   }
 
   /* Hosted, the keys reach the deck only once the frame has focus, which takes a click. Until then a
@@ -751,7 +814,7 @@
   help.innerHTML = `<dl>
     <dt>→ Space PgDn</dt><dd>Play the waiting first beat, finish a beat still playing, or move on</dd>
     <dt>← PgUp</dt><dd>Back a beat, at rest</dd>
-    <dt>Click</dt><dd>Next (Shift-click: back)</dd>
+    <dt>Click, tap</dt><dd>Next (Shift-click, or swipe right: back)</dd>
     <dt>Home End</dt><dd>First or last slide</dd>
     <dt>F</dt><dd>Fullscreen</dd>
     <dt>P</dt><dd>${OWN_LINK ? 'Presenter view, in a new tab' : HOSTED ? 'Presenter view: says how to open it in a second tab (this link with #presenter)' : 'Presenter view, in a second window'}</dd>
@@ -759,18 +822,38 @@
     <dt>T</dt><dd>Start or pause the clock (presenter view)</dd>
     <dt>M</dt><dd>Presenter mirror: live or still</dd>
     <dt>H</dt><dd>High contrast</dd>
-    <dt>E</dt><dd>${HOSTED ? 'Print to PDF: from the deck’s own folder only' : 'Every slide, ready to print to PDF'}</dd>
+    <dt>E</dt><dd>${HOSTED ? 'Print to PDF: from the deck’s own folder only' : 'Every slide, ready to print to PDF (Cmd-P or Ctrl-P opens the print dialog too)'}</dd>
     <dt>?  Esc</dt><dd>This list, open or closed</dd></dl>`;
+
+  /* A key meant for the control on a slide that has the focus, not for the deck. Where text is typed, every
+     key is the field's. A slider, a choice or a button used with the mouse or a finger gives the keys straight
+     back, so the arrows still drive the talk; one reached with Tab keeps the keys that work it, for someone
+     working by keyboard. A clicker's PageDown and PageUp always drive the deck. (A live piece makes the same
+     choice itself before it passes a key on: pieces/placeholder.html, the protocol.) */
+  const TYPED = 'textarea, input:not([type="button"], [type="submit"], [type="reset"], [type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="image"])';
+  const PICKED = 'select, input[type="radio"], input[type="range"]';
+  let byPointer = false;                // the control in use was clicked or touched, not reached with Tab
+  addEventListener('pointerdown', () => { byPointer = true; }, true);
+  addEventListener('keydown', (e) => { if (e.key === 'Tab') byPointer = false; }, true);
+  function ownKey(e) {
+    const t = e.target;
+    if (!t || !t.closest || !t.closest('.slide')) return false;    // the presenter's own bar never holds the keys
+    if (e.key === 'PageDown' || e.key === 'PageUp') return false;
+    if (t.isContentEditable || t.matches(TYPED)) return true;
+    return !byPointer && (t.matches(PICKED) || (e.key === ' ' && t.matches('button, summary, input')));
+  }
 
   function onKey(e) {
     const k = e.key;
     if (help.classList.contains('open') && (k === 'Escape' || k === '?')) { help.classList.remove('open'); return; }
+    if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && (k === 'p' || k === 'P') && ROLE !== 'print') { e.preventDefault(); printView(true); return; }
     if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (ownKey(e)) return;
     if (ROLE === 'print') { if (k === '?') help.classList.add('open'); return; }   // the print view only scrolls
     if (k === 'ArrowRight' || k === ' ' || k === 'PageDown') { e.preventDefault(); next(); }
     else if (k === 'ArrowLeft' || k === 'PageUp') { e.preventDefault(); prev(); }
-    else if (k === 'Home') go(0, 1, 'rest');
-    else if (k === 'End') go(LAST, beatsOf(LAST), 'rest');
+    else if (k === 'Home') { e.preventDefault(); go(0, 1, 'rest'); }
+    else if (k === 'End') { e.preventDefault(); go(LAST, beatsOf(LAST), 'rest'); }
     else if (k === 'f' || k === 'F') toggleFullscreen();
     else if ((k === 'p' || k === 'P') && ROLE === 'audience') openPresenter();
     else if ((k === 'o' || k === 'O') && ROLE === 'presenter') openAudience();
@@ -789,6 +872,7 @@
   const piecesReady = new Set();
   function layOutForPrint(stage) {
     document.body.classList.add('printing');
+    said.hidden = true;                 // a fixed element adds a page
     stage.sections.forEach((sec, k) => {
       stage.loadPieces(k);
       stage.setBeat(sec, printBeatOf(k), false);
@@ -797,6 +881,7 @@
   }
   function restoreFromPrint(stage) {
     document.body.classList.remove('printing');
+    said.hidden = false;
     stage.i = null;
     go(state.i, state.b, state.mode === 'start' ? 'start' : 'rest', { remote: true, move: false, play: state.play, fin: state.fin });
   }
@@ -807,6 +892,11 @@
   const startB = +hash[3] || 1;
   if (matchMedia('(prefers-contrast: more)').matches) document.documentElement.dataset.contrast = state.c = 'high';
 
+  /* The presenter's clock, for this deck in this tab. Leaving the presenter view ends it: a window opened
+     from a tab starts with a copy of what that tab kept, so an old clock must not be there to copy. */
+  const CLOCK_KEY = 'deck-clock:' + (HOSTED ? '' : location.pathname + ':') + (DECK.title || 'deck');
+  if (ROLE !== 'presenter') { try { sessionStorage.removeItem(CLOCK_KEY); } catch (e) { /* storage blocked */ } }
+
   if (ROLE === 'print') {
     const stage = new Stage(document.body);
     stages.push(stage);
@@ -815,11 +905,16 @@
     if (HOSTED) notify('Printing to PDF works from the deck’s own folder, not from a hosted link. This page shows every slide at its print beat.');
     const expected = SLIDES.filter((s) => s.piece).length;
     const started = Date.now();
+    const now = /^#print-now/.test(location.hash) && !HOSTED;      // opened by Cmd-P or Ctrl-P
+    if (now) history.replaceState(null, '', '#print');             // once: a reload doesn't open the dialog again
     (function wait() {
       if (piecesReady.size >= expected || Date.now() - started > 4000) {
         setTimeout(() => {
           window.__printReady = true;
           document.title = 'PRINT-READY · ' + (DECK.title || 'deck');
+          const blank = expected - piecesReady.size;
+          if (blank > 0) notify(`${blank} live piece${blank > 1 ? 's' : ''} did not say ${blank > 1 ? 'they were' : 'it was'} ready, so ${blank > 1 ? 'they' : 'it'} may print blank. Look down the page, then print it with Cmd-P or Ctrl-P.`, { hold: true });
+          else if (now) window.print();
         }, 300);
       } else setTimeout(wait, 100);
     })();
@@ -828,9 +923,33 @@
   if (ROLE === 'audience') {
     const stage = new Stage(document.body, { pips: true });
     stages.push(stage);
-    document.body.append(help, toast);
+    document.body.append(help, toast, said);
+    const OWN_CLICKS = 'a, button, input, select, textarea, [data-no-advance]';   // these keep their own clicks and swipes
+    /* a touch screen: a tap is a click (next); a swipe to the right goes back, to the left moves on.
+       Not while the page is zoomed in, when a drag moves the view, nor with a second finger down, nor on
+       something wider than its box, such as a wide table, which the drag scrolls. */
+    let touch = null;
+    const scrollsSideways = (el) => {
+      for (let x = el; x && x !== stage.el; x = x.parentElement) if (x.scrollWidth > x.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(x).overflowX)) return true;
+      return false;
+    };
+    stage.el.addEventListener('touchstart', (e) => {
+      const zoomed = window.visualViewport && visualViewport.scale > 1.05;
+      const t = e.touches[0];
+      touch = e.touches.length === 1 && !zoomed && !e.target.closest(OWN_CLICKS) && !scrollsSideways(e.target) ? { x: t.clientX, y: t.clientY, at: Date.now() } : null;
+    }, { passive: true });
+    stage.el.addEventListener('touchcancel', () => { touch = null; });
+    stage.el.addEventListener('touchend', (e) => {
+      const from = touch, t = e.changedTouches[0];
+      touch = null;
+      if (!from || Date.now() - from.at > 800) return;
+      const dx = t.clientX - from.x, dy = t.clientY - from.y;
+      if (Math.abs(dx) < 50 || Math.abs(dx) < 1.5 * Math.abs(dy)) return;
+      if (e.cancelable) e.preventDefault();                        // no click after it
+      if (dx > 0) prev(); else next();
+    });
     stage.el.addEventListener('click', (e) => {
-      if (e.target.closest('a, button, input, select, textarea, [data-no-advance]')) return;
+      if (e.target.closest(OWN_CLICKS)) return;
       if (!focusedAtPress) { focusedAtPress = true; dismissHint(); return; }   // hosted: this click gave the keys focus
       if (e.shiftKey) prev(); else next();
     });
@@ -862,8 +981,17 @@
     };
     addEventListener('mousemove', wake);
     if (HOSTED) wake();                 // the hosted controls fade on their own if the pointer never moves
-    addEventListener('beforeprint', () => layOutForPrint(stage));
-    addEventListener('afterprint', () => restoreFromPrint(stage));
+    /* printed from the browser's own menu, which the deck can't catch in time to load every live piece:
+       it says so, rather than leave blank frames in the PDF unexplained */
+    let blankPieces = false;
+    addEventListener('beforeprint', () => {
+      blankPieces = piecesReady.size < SLIDES.filter((s) => s.piece).length;
+      layOutForPrint(stage);
+    });
+    addEventListener('afterprint', () => {
+      restoreFromPrint(stage);
+      if (blankPieces && !HOSTED) notify('Some live pieces had not loaded, so they print blank from here. Press Cmd-P or Ctrl-P, or E, to print every one.');
+    });
     /* drawing detection: stamp each frame; the first frame after a gap sends the position at once */
     (function frame() {
       const now = Date.now();
@@ -888,12 +1016,7 @@
     document.body.classList.add('presenter');
     document.title = 'Presenter · ' + (DECK.title || 'deck');
     const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-    const titleOf = (k) => {
-      const t = document.createElement('template');
-      t.innerHTML = SLIDES[k].html || '';
-      const h = t.content.querySelector('h1, h2');
-      return (h ? h.textContent : SLIDES[k].id || '').replace(/\s+/g, ' ').trim();
-    };
+    const titleOf = (k) => titles[k];
     const pv = document.createElement('div');
     pv.className = 'pv';
     pv.innerHTML = `
@@ -918,7 +1041,7 @@
         <div class="pv-upnext"></div>
         <div class="pv-notes"></div>
       </div>`;
-    document.body.append(pv, help, toast);
+    document.body.append(pv, help, toast, said);
     const now = new Stage(pv.querySelector('.pv-now'));
     now.snap = true;                    // the presenter's slide cuts between slides; the room has the move
     const nextStage = new Stage(pv.querySelector('.pv-next'), { live: false });
@@ -937,18 +1060,26 @@
       still = v; now.still = v;
       $('[data-do="mirror"]').textContent = v ? 'Mirror: still' : 'Mirror: live';
       try { sessionStorage.setItem('deck-mirror', v ? 'still' : 'live'); } catch (e) { /* storage blocked */ }
-      if (now.i !== null) { now.show(state.i, state.b, state.mode === 'start' ? 'start' : 'rest'); }
+      if (now.i !== null) { now.show(state.i, state.b, state.mode === 'start' ? 'start' : 'rest'); now.quietOthers(now.sections[now.i]); }
     };
     setMirror(still);
 
-    /* the clock: starts on the first move, kept across a reload, reset only on a second click */
-    const CLOCK_KEY = 'deck-clock:' + (DECK.title || 'deck');
-    let clock = { start: 0, paused: 0, held: 0 };
-    try { clock = JSON.parse(localStorage.getItem(CLOCK_KEY)) || clock; } catch (e) { /* none */ }
-    const saveClock = () => { try { localStorage.setItem(CLOCK_KEY, JSON.stringify(clock)); } catch (e) { /* blocked */ } };
+    /* the clock: starts with the first beat played, and is reset by hand only on a second click. It is kept in this
+       tab alone, so a reload keeps it and a presenter view opened anew starts at zero, whatever a rehearsal
+       or another deck left. seen is when this view last ran: a tab the browser brings back long after
+       (reopened, or restored with yesterday's windows) starts at zero too. */
+    let clock = { start: 0, paused: 0, held: 0, base: 0 };       // base: the notes' words before the beat it started on
+    try {
+      const kept = JSON.parse(sessionStorage.getItem(CLOCK_KEY));
+      if (kept && Date.now() - kept.seen < 10 * 60000) clock = kept;
+    } catch (e) { /* none */ }
+    const saveClock = () => { clock.seen = Date.now(); try { sessionStorage.setItem(CLOCK_KEY, JSON.stringify(clock)); } catch (e) { /* blocked */ } };
+    setInterval(saveClock, 5000);
+    addEventListener('pagehide', saveClock);
     const elapsed = () => !clock.start ? 0 : ((clock.paused || Date.now()) - clock.start - clock.held);
+    const startClock = () => { clock.start = Date.now(); clock.base = wordsBefore(state.i, state.b); saveClock(); };
     const toggleClock = () => {
-      if (!clock.start) clock.start = Date.now();
+      if (!clock.start) startClock();
       else if (clock.paused) { clock.held += Date.now() - clock.paused; clock.paused = 0; }
       else clock.paused = Date.now();
       saveClock();
@@ -963,7 +1094,7 @@
         return;
       }
       resetArmed = 0;
-      clock = { start: 0, paused: 0, held: 0 };
+      clock = { start: 0, paused: 0, held: 0, base: 0 };
       saveClock();
       btn.textContent = 'Reset clock';
     };
@@ -1008,7 +1139,9 @@
       $('.slide-time').textContent = 'This slide ' + mmss(Date.now() - slideSince);
       const drift = $('.drift');
       if (plan && totalWords && clock.start) {
-        const d = t - plan * wordsBefore(state.i, state.b) / totalWords;
+        /* from the beat the clock started on, so a presenter view opened again mid-talk isn't told it is
+           minutes ahead of a clock that began at zero there */
+        const d = t - plan * (wordsBefore(state.i, state.b) - (clock.base || 0)) / totalWords;
         drift.textContent = Math.abs(d) < 30000 ? 'On pace' : mmss(d) + (d > 0 ? ' behind' : ' ahead');
         drift.className = 'drift ' + (Math.abs(d) < 30000 ? 'ok' : d > 0 ? 'warn' : 'ok');
       } else drift.textContent = '';
@@ -1049,7 +1182,9 @@
       while (box.scrollHeight > box.clientHeight && size > 15) box.style.fontSize = (--size) + 'px';
     }
     onMove = () => {
-      if (!clock.start && state.at && (state.i > 0 || state.b > 1 || state.mode === 'play')) { clock.start = Date.now(); saveClock(); }
+      /* the first beat played starts the clock; arriving where the room stands, or a jump at rest, doesn't:
+         a view opened after a rehearsal, with the room still on the last slide, waits for the talk */
+      if (!clock.start && state.at && state.mode === 'play') startClock();
       if (state.i !== slideShown) { slideShown = state.i; slideSince = Date.now(); }
       const n = beatsOf(state.i);
       $('.where').textContent = `Slide ${state.i + 1} of ${LAST + 1} · Beat ${state.b} of ${n}`;

@@ -4,10 +4,10 @@
            element, a build-up list's last item, a change in place under .at-k in its css, a video's
            data-play-at, the print beat, a live piece's steps) asks for a beat the slide doesn't
            have; every data-in names an entrance, every draw has a shape to draw, every data-count
-           holds a number
+           holds one number, written so it reads only one way (1,234.5)
    notes   every beat has a speaker note (or every slide, when DECK.notes is 'slide')
    timing  the notes, spoken, fit the planned length (DECK.minutes): not over, not well short
-   fonts   (run.py) no font is loaded from outside the deck's folder
+   offline (run.py) nothing is fetched from outside the deck's folder
    print   (run.py) the print view prints to a PDF with exactly one page per slide; the page
            lists the slide count (SLIDES: n) for it
 
@@ -47,6 +47,16 @@
   const beatsOf = (s) => Array.isArray(s.beats) ? s.beats.length : 0;
   const ENTRANCES = ['rise', 'fade', 'reveal', 'reveal-up', 'scale', 'draw', 'none'];
   const SHAPES = 'path, line, polyline, polygon, circle, ellipse, rect';
+  /* the one number a count can run to: deck.js reads it the same way (readCount), so keep them in step */
+  function countProblem(text) {
+    const found = text.match(/\d(?:[\d.,'’\s]*\d)?/g) || [];
+    if (!found.length) return 'holds no number to count to';
+    if (found.length > 1) return `holds more than one number (${found.join(' and ')}); put data-count on the one that counts, in an element of its own`;
+    const n = found[0];
+    if (/^[1-9]\d{0,2}\.\d{3}$/.test(n)) return `reads two ways (${n} is a decimal in some countries and thousands in others); write thousands with a comma, or a decimal to another number of places`;
+    if (/[¼-¾⅐-⅟↉]/.test(text) || /[.,]/.test(text[text.indexOf(n) - 1] || '') || !/^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d+)?$/.test(n)) return 'is not written the way a count reads it, so it would run through wrong figures: 1,234.5 is (commas between thousands, a point before decimals). Write it so, or drop data-count and it arrives whole';
+    return '';
+  }
   const name = (s, i) => `slide ${i + 1}${s.id ? ' (' + s.id + ')' : ''}`;
 
   /* ---- beats ---- */
@@ -82,9 +92,10 @@
       else if (last > n) fail('beats', `${name(s, i)}: a build-up list of ${items} item${items > 1 ? 's' : ''} from beat ${start} needs beat ${last}, but the slide has ${n} beat${n > 1 ? 's' : ''}`);
     });
     t.content.querySelectorAll('[data-count]').forEach((el) => {
-      if (!/\d/.test(el.textContent)) fail('beats', `${name(s, i)}: data-count is on "${el.textContent.trim()}", which holds no number to count to`);
-      const from = el.getAttribute('data-count');
-      if (from !== '' && !Number.isFinite(Number(from.replace(/,/g, '')))) fail('beats', `${name(s, i)}: data-count="${from}" is not a number to count from`);
+      const text = el.textContent.trim(), wrong = countProblem(text);
+      if (wrong) fail('beats', `${name(s, i)}: data-count is on "${text}", which ${wrong}`);
+      const from = el.getAttribute('data-count').trim();
+      if (from !== '' && (countProblem(from) || !/^-?\d(?:[\d,.]*\d)?$/.test(from))) fail('beats', `${name(s, i)}: data-count="${from}" is not a number to count from, written as 1,234.5 is`);
     });
     for (const m of String(s.css || '').matchAll(/\.at-(\d+)\b/g)) {
       if (Number(m[1]) > n) fail('beats', `${name(s, i)}: its css changes something at beat ${m[1]} (.at-${m[1]}), but the slide has ${n} beat${n > 1 ? 's' : ''}`);

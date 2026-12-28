@@ -9,7 +9,7 @@
                   data-in="rise"     its entrance: rise | fade | reveal | reveal-up | scale | draw | none
                   data-stagger       on a parent: its children enter one after another
                   data-build="k"     on a list: one item per beat from beat k; earlier items dim
-                  data-count         a number that counts up to its own text on its beat
+                  data-count         a number, written 1,234.5, that counts up to its own text on its beat
      css        optional; what only this slide has. Start each rule with [data-slide="<id>"].
                 A change in place goes under the slide's .at-k class: [data-slide="<id>"].at-2 .bar
      beats      one entry per press the slide takes, in order. beats[0] is what shows on arrival

@@ -78,9 +78,28 @@
       if (d.type === 'deck:step') setStep(d.step, d.mode);
       /* d.type === 'deck:visible': pause any loop while d.visible is false */
     });
-    /* keys pressed while focus is inside the piece go back to the deck */
+    /* keys pressed while focus is inside the piece go back to the deck, except the piece's own: one it
+       has handled (preventDefault), and anything typed in a field. A slider, a choice or a button used with
+       the mouse or a finger gives the keys straight back, so the arrows still drive the talk (and leave the
+       slider where it was put); one reached with Tab keeps the keys that work it. A clicker's PageDown and
+       PageUp always go. The modifiers go too, so Cmd-F or Ctrl-H never reads as F or H; Cmd-P and Ctrl-P
+       are the deck's, which prints every slide and piece. */
+    const TYPED = 'textarea, input:not([type="button"], [type="submit"], [type="reset"], [type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="image"])';
+    const PICKED = 'select, input[type="radio"], input[type="range"]';
+    const DECK_KEYS = [' ', 'ArrowLeft', 'ArrowRight', 'Home', 'End', 'PageDown', 'PageUp'];
+    let byPointer = false;
+    addEventListener('pointerdown', () => { byPointer = true; }, true);
+    addEventListener('keydown', (e) => { if (e.key === 'Tab') byPointer = false; }, true);
     addEventListener('keydown', (e) => {
-      window.parent.postMessage({ type: 'piece:key', key: e.key, shiftKey: e.shiftKey }, '*');
+      const t = e.composedPath()[0], el = t && t.matches ? t : document.body;
+      if (e.defaultPrevented) return;
+      const print = (e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'p';
+      const clicker = e.key === 'PageDown' || e.key === 'PageUp';
+      const typed = el.isContentEditable || el.matches(TYPED);
+      const worked = !byPointer && (el.matches(PICKED) || (e.key === ' ' && el.matches('button, summary, input')));
+      if ((typed || worked) && !clicker && !print) return;
+      if (print || (!typed && DECK_KEYS.includes(e.key) && el.matches('button, summary, input, select'))) e.preventDefault();
+      window.parent.postMessage({ type: 'piece:key', key: e.key, shiftKey: e.shiftKey, metaKey: e.metaKey, ctrlKey: e.ctrlKey, altKey: e.altKey }, '*');
     });
   } else {
     /* opened on its own: the arrows step it, for building and checking the piece alone */
