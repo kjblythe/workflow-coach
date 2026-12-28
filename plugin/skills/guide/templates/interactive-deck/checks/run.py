@@ -3,12 +3,13 @@
 
     python3 checks/run.py           run the checks; exit 1 if any fails
     python3 checks/run.py --prove   plant a fault for each check in a copy of the deck and confirm
-                                    each one is caught; exit 1 if a check misses its fault
+                                    each one is caught, then good decks that look a little like a
+                                    fault, which must pass; exit 1 if a check gets either wrong
 
 The checks themselves live in checks.js and run against slides.js in a real browser, so they see
 the slides exactly as the deck builds them. Two run here instead: offline fails when the deck fetches
 anything from outside its folder (a font, a script, an image, data), since it must run with no network. It
-reads the files, and the browser's own record of what the deck and its live pieces asked for while every
+reads the files the deck reaches from index.html, and the browser's own record of what the deck and its live pieces asked for while every
 beat played, with every outside address refused, so nothing leaves the machine; print prints the deck's
 print view to a PDF and fails unless it has exactly one page per slide (a stray element,
 such as a hidden notice fixed to the window, adds a blank page). The browser is CHROME=/path/to/browser
@@ -36,6 +37,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from urllib.parse import unquote
 
 HERE = Path(__file__).resolve().parent
 DECK = HERE.parent
@@ -137,10 +139,40 @@ FAULTS = [
     ("overflow", "words cut off on the first beat only, and gone by the last",
      "DECK.slides[0].beats.push({ note: 'x' }); DECK.slides[0].html += '<p class=\"planted-early\" style=\"position:absolute;bottom:-30px\">Cut off early</p>';"
      " DECK.slides[0].css = (DECK.slides[0].css || '') + ' .at-2 .planted-early { visibility: hidden; }';"),
+    ("overflow", "words cut at the slide's edge by a full-slide wrapper that clips",
+     "DECK.slides[0].html += '<div style=\"position:absolute;inset:0;overflow:hidden\"><p style=\"position:absolute;bottom:-30px\">Cut by the edge</p></div>';"),
+    ("overflow", "a panel that slides in but stops with its words half off the slide",
+     "DECK.slides[0].html += '<p class=\"planted-panel\">A panel that stops short of the slide</p>'; if (DECK.slides[0].beats.length < 2) DECK.slides[0].beats.push({ note: 'x' });"
+     " DECK.slides[0].css = (DECK.slides[0].css || '') + ' .planted-panel { position: absolute; top: 0; right: 0; margin: 0; width: 300px; transform: translateX(400px); }"
+     " .at-2 .planted-panel { transform: translateX(150px); }';"),
+    ("overflow", "a panel parked off the slide that never comes on",
+     "DECK.slides[0].html += '<p style=\"position:absolute;top:0;right:-400px;width:300px\">Never seen</p>';"),
     ("craft", "a measuring page with no deck to measure",
      "window.DECK = { title: 'x', slides: [] };"),
 ]
 WARNINGS = {"loops", "captions"}
+
+# Good decks that look a little like a fault: (the check that must not fail, what it is, the JavaScript
+# appended to a copy of slides.js, files added to the copy). A check that fails one of these cries wolf.
+GOOD = [
+    ("beats", "counts beside units with raised and lowered digits",
+     "DECK.slides[0].html += '<b data-count>1,200 m²</b><b data-count>40% less CO₂</b><b data-count>1,200 tCO₂e</b>';", {}),
+    ("offline", "a saved page beside the deck that no slide opens",
+     "", {"references/saved.html": '<!doctype html><script src="https://cdn.example.invalid/a.js"></script>',
+          "references/index.html": '<!doctype html><img src="https://cdn.example.invalid/a.png">'}),
+    ("offline", "code shown as words on a slide",
+     "DECK.slides[0].html += '<p style=\"position:absolute;top:0;font-size:9px\">&lt;script src=\"https://cdn.example.invalid/a.js\"&gt;</p>"
+     "<pre style=\"position:absolute;top:20px;font-size:9px\"><code>&lt;script&gt;fetch(\"https://api.example.invalid/x\")&lt;/script&gt;</code></pre>';", {}),
+    ("overflow", "a panel parked off the slide that slides in at beat 2",
+     "DECK.slides[0].html += '<p class=\"planted-panel\">A panel that slides in</p>'; if (DECK.slides[0].beats.length < 2) DECK.slides[0].beats.push({ note: 'x' });"
+     " DECK.slides[0].css = (DECK.slides[0].css || '') + ' .planted-panel { position: absolute; top: 0; right: 0; margin: 0; width: 300px; transform: translateX(400px); }"
+     " .at-2 .planted-panel { transform: none; }';", {}),
+    ("overflow", "a one-line label cut short with an ellipsis in a box of its own",
+     "DECK.slides[0].html += '<p style=\"position:absolute;top:0;right:20px;width:200px;margin:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis\">'"
+     " + 'a label far longer than its box '.repeat(9) + '</p>';", {}),
+    ("overflow", "a long list in a frame of its own that clips it",
+     "DECK.slides[0].html += '<div style=\"position:absolute;top:20px;right:20px;width:200px;height:200px;overflow:hidden\"><ul>' + '<li>One more line</li>'.repeat(60) + '</ul></div>';", {}),
+]
 
 # An outside address (another site's; this machine's own is not the network), and the places in a file
 # that fetch one: a tag that loads (never an ordinary link, nor a <link> that only names a page), a url()
@@ -161,23 +193,60 @@ FETCHES = [re.compile(p, re.I) for p in (
 )]
 NAMES_ONLY = re.compile(r"\brel\s*=\s*\\?['\"]?(?:canonical|alternate|author|license|me|help)\b", re.I)
 COMMENTS = re.compile(r"<!--.*?-->|^[ \t]*/\*.*?\*/|^[ \t]*//[^\n]*", re.S | re.M)   # a comment that starts its own line
+SHOWN_TAG = re.compile(r"&(?:lt|#60|#x3c);/?[a-z!][^<>]*?&(?:gt|#62|#x3e);", re.I)      # a tag written out as words: &lt;script ...&gt;
+SHOWN_CODE = re.compile(r"<(pre|code|samp|kbd)\b[^<>]*>.*?</\1>", re.I | re.S)          # code set as words on a slide
+LOADED = (".css", ".html", ".htm", ".js", ".mjs", ".svg")   # the files that can fetch something themselves
+MENTION = re.compile(r"[^\s'\"`()<>=,;]+\.(?:html?|css|m?js|svg)\b|(?<=['\"`(])[^'\"`()<>\n]+\.(?:html?|css|m?js|svg)\b", re.I)
 
 
-def written_fetches(deck_dir):
-    """[(file, address)] for every outside address a file of the deck fetches, as written in it."""
-    deck_dir = Path(deck_dir)
+def as_run(path):
+    """A file's text without what the browser never runs: comments, and markup or code shown as words. A real
+    tag inside a <pre> or <code> stays."""
+    text = COMMENTS.sub(" ", path.read_text("utf-8", "replace"))
+    text = SHOWN_CODE.sub(lambda m: re.sub(r">[^<>]*", "> ", m.group(0)), text)
+    return SHOWN_TAG.sub(" ", text)
+
+
+def deck_files(deck_dir):
+    """(the files the deck reaches, the rest), as paths. Reached: index.html, and every page, style, script and
+    drawing named in a file already reached, from that file's folder or the deck's. A name with a part filled in
+    as it runs (pieces/${id}.html) reaches every file it could be."""
+    root = Path(deck_dir).resolve()
+    every = {p.resolve(): p for p in root.rglob("*") if p.is_file() and p.suffix.lower() in LOADED
+             and p.relative_to(root).parts[0] not in ("checks", "exports")}
+    reached, todo = [], [p for p in every if p == root / "index.html"]
+    while todo:
+        p = todo.pop()
+        reached.append(p)
+        for name in {unquote(m) for m in MENTION.findall(as_run(p).replace("\\", ""))}:
+            for base in (p.parent, root):
+                if "${" in name:
+                    parts = [re.escape(x) for x in re.split(r"\$\{[^}]*\}", name.lstrip("./"))]
+                    like = re.compile(".*".join(parts))
+                    found = [f for f in every if f.is_relative_to(base) and like.fullmatch(f.relative_to(base).as_posix())]
+                else:
+                    try:
+                        found = [f for f in [(base / name).resolve()] if f in every]
+                    except (OSError, ValueError):
+                        found = []
+                todo += [f for f in found if f not in reached and f not in todo]
+    if not reached:                        # no index.html to start from: leave nothing out
+        reached = list(every)
+    return sorted(reached), sorted(f for f in every if f not in reached)
+
+
+def written_fetches(deck_dir, files):
+    """[(file, address)] for every outside address these files of the deck fetch, as written in them."""
+    root = Path(deck_dir).resolve()
     hits = []
-    for p in sorted(deck_dir.rglob("*")):
-        rel = p.relative_to(deck_dir)
-        if (not p.is_file() or p.suffix.lower() not in (".css", ".html", ".htm", ".js", ".mjs", ".svg")
-                or rel.parts[0] in ("checks", "exports")):
-            continue
-        text = COMMENTS.sub(" ", p.read_text("utf-8", "replace"))
+    for p in files:
+        rel = p.relative_to(root).as_posix()
+        text = as_run(p)
         for pattern in FETCHES:
             for m in pattern.finditer(text):
                 tag = text[m.start():(text.find(">", m.end()) + 1 or len(text))] if m.group(0).lower().startswith("<link") else ""
-                if not NAMES_ONLY.search(tag) and (str(rel), m.group(1)) not in hits:
-                    hits.append((str(rel), m.group(1)))
+                if not NAMES_ONLY.search(tag) and (rel, m.group(1)) not in hits:
+                    hits.append((rel, m.group(1)))
     return hits
 
 
@@ -201,8 +270,18 @@ def asked_for(log):
 
 
 def offline(deck_dir, asked):
-    """asked: what asked_for returned, None when the browser's record could not be read."""
-    hits = [f"{address[:70]} ({rel})" for rel, address in written_fetches(deck_dir)]
+    """The offline lines: the verdict, then a NOTE naming files that fetch from outside but that nothing the
+    check can follow opens. asked: what asked_for returned, None when the browser's record could not be read."""
+    reached, rest = deck_files(deck_dir)
+    spare = sorted({rel for rel, _ in written_fetches(deck_dir, rest)})
+    note = [f"NOTE offline: {', '.join(spare[:3])}{f' (and {len(spare) - 3} more)' if len(spare) > 3 else ''} would fetch from outside "
+            f"the deck's folder, but no slide, piece or style names {'them' if len(spare) > 1 else 'it'}, so the deck was not failed for "
+            f"{'them' if len(spare) > 1 else 'it'}. If a script opens {'one' if len(spare) > 1 else 'it'} by a name it builds, fix it too"] if spare else []
+    return [offline_verdict(written_fetches(deck_dir, reached), asked)] + note
+
+
+def offline_verdict(written, asked):
+    hits = [f"{address[:70]} ({rel})" for rel, address in written]
     hits += [f"{u[:70]} (asked for while the deck played)" for u in asked or [] if not any(u[:70].rstrip("/") in h for h in hits)]
     if hits:
         more = f" (and {len(hits) - 3} more)" if len(hits) > 3 else ""
@@ -374,7 +453,7 @@ def run(deck_dir):
     slides = int(counted[0].split()[1]) if counted and counted[0].split()[1].isdigit() else None
     lines = [l for l in lines if not l.startswith(("RESULT:", "SLIDES: "))]
     asked, measured = craft_record(deck_dir)
-    lines += [offline(deck_dir, asked), print_pages(deck_dir, slides)] + measured
+    lines += offline(deck_dir, asked) + [print_pages(deck_dir, slides)] + measured
     failed = sorted({l.split(":")[0][5:] for l in lines if l.startswith("FAIL ")})
     warned = sorted({l.split(":")[0][5:] for l in lines if l.startswith("WARN ")})
     note = f" with warnings ({', '.join(warned)})" if warned else ""
@@ -449,7 +528,7 @@ def film(deck_dir, place, out_dir):
 def prove():
     stopped = prove_stop()
     print(("caught " if stopped else "MISSED ") + "time limit: a browser that hangs, with no process groups (as on Windows)")
-    unread = offline(DECK, asked_for(Path(tempfile.gettempdir()) / "deck-no-such-record.json")).startswith("FAIL offline: no outside")
+    unread = offline_verdict([], asked_for(Path(tempfile.gettempdir()) / "deck-no-such-record.json")).startswith("FAIL offline: no outside")
     print(("caught " if unread else "MISSED ") + "offline: a browser that kept no record of what the deck asked for")
     if not unread:
         return 1
@@ -458,21 +537,29 @@ def prove():
         return 1
     ok, lines = run(DECK)
     # the starter draws no number by length, so its scale check has nothing to hold: that NOTE is expected,
-    # and so is overflow's on a deck whose every slide is one live piece, with no words of its own
-    if not ok or any(l.startswith(("WARN ", "NOTE ")) and not l.startswith(("NOTE scale:", "NOTE overflow:")) for l in lines):
+    # and so is overflow's on a deck whose every slide is one live piece, with no words of its own, and offline's
+    # on a file kept beside the deck
+    if not ok or any(l.startswith(("WARN ", "NOTE ")) and not l.startswith(("NOTE scale:", "NOTE overflow:", "NOTE offline:")) for l in lines):
         print("The deck must pass its checks, with no warnings and every slide measured, before the checks can be proven:")
         print("\n".join("  " + l for l in lines))
         return 1
     missed = 0
-    for check, what, js in FAULTS:
+    for check, what, js, files in [(*f, {}) for f in FAULTS] + GOOD:
+        good = (check, what, js, files) in GOOD
         tmp = Path(tempfile.mkdtemp(prefix="deck-prove-"))
         try:
             copy = tmp / "deck"
             shutil.copytree(DECK, copy, ignore=shutil.ignore_patterns(".git", "exports", "*.pdf"))
             with open(copy / "slides.js", "a", encoding="utf-8") as fh:
-                fh.write("\n/* planted fault */\n" + js + "\n")
+                fh.write("\n/* planted */\n" + js + "\n")
+            for rel, text in files.items():
+                (copy / rel).parent.mkdir(parents=True, exist_ok=True)
+                (copy / rel).write_text(text, "utf-8")
             ok, lines = run(copy)
-            if check == "not measured":   # a NOTE line for each warning, and no PASS that covers the slide
+            if good:                      # judged, and passed: the check ran, and has no FAIL to its name
+                caught = (any(l.startswith("PASS " + check + ":") for l in lines)
+                          and not any(l.startswith("FAIL " + check + ":") for l in lines))
+            elif check == "not measured":   # a NOTE line for each warning, and no PASS that covers the slide
                 caught = (all(any(l.startswith(f"NOTE {w}: slide 1 ") for l in lines) for w in WARNINGS)
                           and not any(l.startswith(tuple(f"PASS {w}:" for w in WARNINGS)) and "measured" not in l
                                       for l in lines))
@@ -481,11 +568,12 @@ def prove():
                 caught = any(l.startswith(kind + check + ":") for l in lines)
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
-        print(("caught " if caught else "MISSED ") + check + ": " + what)
+        print((("passed " if caught else "WRONGLY FAILED ") if good else ("caught " if caught else "MISSED ")) + check + ": " + what)
         if not caught:
             missed += 1
             print("\n".join("  " + l for l in lines))
-    print("every check caught its planted fault" if not missed else str(missed) + " check(s) missed a planted fault")
+    print("every check caught its planted fault, and passed every good deck" if not missed
+          else str(missed) + " check(s) missed a planted fault or failed a good deck")
     return 1 if missed else 0
 
 

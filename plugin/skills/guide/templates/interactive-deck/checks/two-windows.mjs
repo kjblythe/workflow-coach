@@ -49,13 +49,15 @@
      clock      a presenter view opened after a rehearsal starts at 0:00, whatever is left in the
                 browser's storage or in a tab brought back later; one reloaded mid-talk keeps its time;
                 P from a tab that was the presenter view before starts at 0:00 too; and with the room left
-                on a late slide it waits there for the first beat played
+                on a late slide it waits there for the first beat played, and measures pace from that beat
      piece keys typing in a live piece's field, or Cmd-F and Ctrl-H there, leaves the deck alone; the
-                arrows and a clicker's PageDown still drive it
+                arrows and a clicker's PageDown still drive it, also after a slider there was set with the
+                mouse; a slider reached with Tab keeps its arrows
      sound      a slide's video stops when the slide is left, in both windows, and the presenter's copy
                 of it is silent; in a window nobody has clicked it still plays, without its sound
      count      a number the count can't read one way arrives whole; one written 1,600 counts
-     touch      on a touch screen a tap moves on and a swipe right goes back; a swipe down does nothing
+     touch      on a touch screen a tap moves on and a swipe right goes back; a swipe down does
+                nothing, nor does a drag across something that scrolls sideways
      spoken     a screen reader's tree names each slide, and the line it is told changes with the slide
      print      Ctrl-P (Cmd-P on a Mac) in the audience window, and in a live piece, opens the print view
                 with every piece drawn and then its print dialog
@@ -611,9 +613,9 @@ const PLANTED = `
   DECK.minutes = 3;
   DECK.slides.push(
     { id: 'room-piece', html: '<h1>A piece with a field</h1><div data-piece></div>', piece: { src: 'pieces/room-check.html', steps: 1 }, beats: [{ note: 'x' }, { note: 'x' }] },
-    { id: 'room-sound', html: '<h1>A clip with sound</h1><video src="media/room-check.wav" data-play-at="1"></video><audio src="media/room-check.wav" autoplay loop></audio>', beats: n },
-    { id: 'room-count', html: '<h1>Counts</h1><b data-count>2,5%</b><b data-count>1 600</b><b data-count>Q3 2026: 40%</b><b data-count>1.600</b><b data-count>.25</b><b data-count>2½</b><b data-count>1,600</b>', beats: n },
-    { id: 7, html: '<p>No heading, and a number for an id</p>', beats: n });
+    { id: 'room-sound', html: '<h1>A clip<br>with <b>s</b>ound</h1><video src="media/room-check.wav" data-play-at="1"></video><audio src="media/room-check.wav" autoplay loop></audio>', beats: n },
+    { id: 'room-count', html: '<h1>Counts</h1><b data-count>2,5%</b><b data-count>1 600</b><b data-count>Q3 2026: 40%</b><b data-count>1.600</b><b data-count>.25</b><b data-count>2½</b><b data-count>1,600</b><b data-count>1,200 m²</b>', beats: n },
+    { id: 7, html: '<p>No heading, and a number for an id</p><div id="wide" style="width:600px;overflow-x:auto"><div style="width:3000px;height:200px">A wide table</div></div>', beats: n });
 })();
 `;
 /* the live piece: the deck's own pieces/placeholder.html, so its protocol block is what gets checked, with a
@@ -622,7 +624,7 @@ function fieldPiece() {
   const file = join(DECK, 'pieces', 'placeholder.html');
   const from = existsSync(file) ? readFileSync(file, 'utf8') : '';
   const own = /<body[^>]*>/i.test(from) && from.includes('piece:key');
-  return { own, html: own ? from.replace(/<body[^>]*>/i, '$&<input id="field"><button id="button">Go</button>')
+  return { own, html: own ? from.replace(/<body[^>]*>/i, '$&<div style="position:relative;z-index:9"><input id="field"><button id="button">Go</button><input id="slider" type="range" min="0" max="10" value="7"></div>')
     : "<!doctype html><title>Stand-in</title><body><p>Stand-in piece</p><script>parent.postMessage({ type: 'piece:ready', steps: 1 }, '*')</script>" };
 }
 function tone(seconds) {                 // a quiet mono WAV, 8-bit, 8000 samples a second
@@ -735,7 +737,15 @@ async function room(beats) {
       await settle(1500);
       const w3 = await clock(after);
       if (there === COUNT && w1 === 0 && w2 === 0 && w3 >= 1 && w3 < 5) pass('clock', 'opened with the room still on a late slide, it waited at 0:00 through the way back to slide 1, and the first beat played started it');
-      else fail('clock', `opened with the room on slide ${COUNT}, the presenter (on ${there}) read ${w1} s, ${w2} s back on slide 1, and ${w3} s after the first beat`);
+      /* pace, as a presenter view opened again mid-talk has it: the clock starts at zero on a late slide */
+      await ev(after, `(() => { const b = document.querySelector('[data-do="reset"]'); b.click(); b.click(); deck.go(${PIECE}, 1, 'rest'); return true; })()`);
+      await settle(300);
+      await ev(after, 'deck.next(); true');
+      await settle(900);
+      const pace = await ev(after, "document.querySelector('.drift').textContent"), w4 = await clock(after);
+      if (pace === 'On pace' && w4 < 4) pass('clock', 'started from zero on a late slide, it measures pace from there: "On pace"');
+      else fail('clock', `started from zero on a late slide, at ${w4} s it says "${pace}"`);
+      if (!(there === COUNT && w1 === 0 && w2 === 0 && w3 >= 1 && w3 < 5)) fail('clock', `opened with the room on slide ${COUNT}, the presenter (on ${there}) read ${w1} s, ${w2} s back on slide 1, and ${w3} s after the first beat`);
       await close(after);
     }
     await close(pres);
@@ -782,6 +792,26 @@ async function room(beats) {
     const byArrow = await until(async () => (await pos(aud)).b === 1);
     if (byClicker && byArrow) pass('piece keys', 'a clicker\'s PageDown and the arrows, pressed inside the piece, still drove the deck');
     else fail('piece keys', `inside the piece, a clicker's PageDown ${byClicker ? 'worked' : 'did nothing'} and the left arrow ${byArrow ? 'worked' : 'did nothing'}`);
+    /* a slider set with the mouse, then the arrows: the talk goes on, and the slider stays where it was put */
+    await inPiece("(d.getElementById('slider').value = 7, true)");
+    const knob = await ev(aud, `(() => { const f = document.querySelector('.slide.current iframe'), F = f.getBoundingClientRect(), z = F.width / f.clientWidth, r = f.contentDocument.getElementById('slider').getBoundingClientRect(); return { x: F.left + (r.left + r.width * .7) * z, y: F.top + (r.top + r.height / 2) * z }; })()`);
+    await click(aud, knob.x, knob.y);
+    const put = await inPiece("d.activeElement.id + ' ' + d.getElementById('slider').value");
+    await press(aud, 'ArrowRight');
+    const on = await until(async () => (await pos(aud)).b === 2);
+    await press(aud, 'ArrowLeft');
+    const back = await until(async () => (await pos(aud)).b === 1);
+    const kept = await inPiece("d.activeElement.id + ' ' + d.getElementById('slider').value");
+    if (/^slider/.test(put) && on && back && kept === put) pass('piece keys', 'after a slider in the piece was set with the mouse, the arrows drove the deck and left the slider where it was put');
+    else fail('piece keys', `after a click on a slider (${put}), the right arrow ${on ? 'moved the deck on' : 'did nothing'} and the left ${back ? 'moved it back' : 'did not move it back'}; then ${kept}`);
+    /* the same slider reached with Tab is worked by its own keys */
+    await keyIn(aud, 'Tab', { code: 'Tab', windowsVirtualKeyCode: 9 });
+    await inPiece("(d.getElementById('slider').focus(), d.getElementById('slider').value = 5, true)");
+    await press(aud, 'ArrowRight');
+    await settle(250);
+    const byTab = await inPiece("d.getElementById('slider').value"), still = await pos(aud);
+    if (byTab === '6' && still.i + 1 === PIECE && still.b === 1) pass('piece keys', 'reached with Tab, the slider kept its arrows and the deck stayed put');
+    else fail('piece keys', `with the slider reached by Tab, the right arrow left it on ${byTab} (from 5) and the deck on ${at(still)}`);
     await close(aud);
     }
 
@@ -823,10 +853,10 @@ async function room(beats) {
       (function look() { document.querySelectorAll('[data-slide="room-count"] [data-count]').forEach((el, k) => __shown[k].add(el.classList.contains('counting') ? el.lastChild.textContent : el.innerText.trim())); requestAnimationFrame(look); })(); true`);
     await settle(1900);
     const shown = await ev(a, 'JSON.stringify(__shown.map((s) => [...s]))').then(JSON.parse);
-    const whole = ['2,5%', '1 600', 'Q3 2026: 40%', '1.600', '.25', '2½'], last = whole.length;
+    const whole = ['2,5%', '1 600', 'Q3 2026: 40%', '1.600', '.25', '2½'], last = whole.length, unit = last + 1;
     const wrongs = whole.map((t, k) => shown[k].filter((x) => x !== t).slice(0, 3).map((x) => `"${x}" on the way to "${t}"`)).flat();
-    if (!wrongs.length && shown[last].length > 3 && shown[last].includes('1,600')) pass('count', `${whole.join(', ')} arrived whole; 1,600 counted up through ${shown[last].length} figures`);
-    else fail('count', wrongs.length ? `wrong figures shown: ${wrongs.join('; ')}` : `1,600 showed ${JSON.stringify(shown[last])}`);
+    if (!wrongs.length && shown[last].length > 3 && shown[last].includes('1,600') && shown[unit].length > 3 && shown[unit].every((x) => / m²$/.test(x))) pass('count', `${whole.join(', ')} arrived whole; 1,600 and 1,200 m² counted up`);
+    else fail('count', wrongs.length ? `wrong figures shown: ${wrongs.join('; ')}` : `1,600 showed ${JSON.stringify(shown[last])}, 1,200 m² ${JSON.stringify(shown[unit])}`);
 
     /* touch: fingers, as the browser hears them */
     await cdp('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 }, a.sessionId);
@@ -847,7 +877,17 @@ async function room(beats) {
       const s = at(await pos(a));
       if (s !== want) went.push(`${what} left the deck on ${s}, not ${want}`);
     }
-    if (!went.length) pass('touch', 'a tap or a swipe left moved on, a swipe right went back a beat, a swipe down did nothing');
+    /* a drag across something wider than its box scrolls it, and leaves the deck alone */
+    await ev(a, `deck.go(${COUNT + 1}, 1, 'rest'); true`);
+    await settle(200);
+    const wide = await ev(a, "(() => { const r = document.getElementById('wide').getBoundingClientRect(); return { x: r.left + r.width * .8, y: r.top + 40, w: r.width * .6 }; })()");
+    for (const [what, from, to] of [['left', wide.x, wide.x - wide.w], ['right', wide.x - wide.w, wide.x]]) {
+      await finger(from, wide.y, to, wide.y + 2);
+      const s = at(await pos(a));
+      if (s !== `${COUNT + 1}.1`) went.push(`a drag ${what} across a wide table left the deck on ${s}`);
+      await ev(a, `deck.go(${COUNT + 1}, 1, 'rest'); true`);
+    }
+    if (!went.length) pass('touch', 'a tap or a swipe left moved on, a swipe right went back a beat, a swipe down did nothing, and a drag across a wide table left the deck alone');
     else fail('touch', went.join('; '));
     await cdp('Emulation.setTouchEmulationEnabled', { enabled: false }, a.sessionId);
 
@@ -861,7 +901,7 @@ async function room(beats) {
       return { slides: read.filter((n) => prop(n, 'roledescription') === 'slide').map((n) => n.name.value), told: live ? under(live) : '(no live region)' };
     };
     const all = beats.length + 4, heard = [];
-    for (const [n, title] of [[PIECE, 'A piece with a field'], [COUNT + 1, '7'], [COUNT, 'Counts']]) {
+    for (const [n, title] of [[PIECE, 'A piece with a field'], [SOUND, 'A clip with sound'], [COUNT + 1, '7'], [COUNT, 'Counts']]) {
       await ev(a, `deck.go(${n}, 1, 'rest'); true`);
       await settle(400);
       const s = await spoken(), want = `Slide ${n} of ${all}: ${title}`;

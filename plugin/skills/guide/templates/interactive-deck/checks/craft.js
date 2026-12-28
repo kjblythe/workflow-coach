@@ -13,8 +13,11 @@
    scale     (a FAIL, not a warning) a mark with data-value is drawn longer or shorter than its number
              on its chart's scale, or sits outside any data-scale (README, Drawn to scale)
    overflow  (a FAIL, not a warning) words on a slide run past its edge, where they are cut off. Held on
-             every beat, at rest, for the words that beat shows; data-bleed on an element says its words
-             are meant to run off. A picture or a shape may cross the edge: only words are held
+             every beat, at rest, for the words that beat shows. Words cut by a box of their own inside the
+             slide (a label ending in an ellipsis, a list in a frame) are that box's, not the slide's, and
+             words parked wholly off the slide on one beat are fine when another beat brings them on.
+             data-bleed on an element says its words are meant to run off. A picture or a shape may cross
+             the edge: only words are held
    A live piece or a video moves inside itself, out of this page's sight, so it reports itself
    (README, "A live piece"). A piece's piece:ready message carries motion (ms per step, from the press
    until it rests; Infinity, or loops: true, when something never stops) and words (each line that
@@ -157,6 +160,23 @@
     for (let x = el; x && x !== sec; x = x.parentElement) if (x.offsetWidth <= 2 && x.offsetHeight <= 2 && getComputedStyle(x).overflow !== 'visible') return true;
     return false;
   };
+  /* the boxes around an element, inside the slide, that clip what runs past them, as rectangles. One that
+     clips at the slide's own edge or beyond is no frame of its own: words cut there are cut by the slide */
+  function framesOf(el, sec) {
+    const frames = [];
+    let out = false;                       // past an absolute element: only its containing block and up clip it
+    for (let x = el; x && x !== sec; x = x.parentElement) {
+      const s = getComputedStyle(x);
+      if (out && (s.position !== 'static' || s.transform !== 'none')) out = false;
+      if (!out && s.display !== 'inline') {
+        const r = x.getBoundingClientRect(), all = [-Infinity, Infinity];
+        const [left, right] = s.overflowX === 'visible' ? all : [r.left, r.right], [top, bottom] = s.overflowY === 'visible' ? all : [r.top, r.bottom];
+        if (s.overflowX !== 'visible' || s.overflowY !== 'visible') frames.push({ left, right, top, bottom });
+      }
+      if (s.position === 'absolute') out = true;
+    }
+    return frames;
+  }
   function offTheSlide(sec, res) {
     const box = sec.getBoundingClientRect(), zoom = box.width / (sec.offsetWidth || 1) || 1;
     const walk = document.createTreeWalker(sec, NodeFilter.SHOW_TEXT);
@@ -168,13 +188,23 @@
       if (res.cut.has(t)) continue;
       range.selectNodeContents(t);
       const over = { bottom: 0, right: 0, top: 0, left: 0 };
+      const edge = EDGE_PX * zoom, frames = framesOf(el, sec);
+      /* does a frame of the words' own, ending inside the slide on this side, clip them first? */
+      const framed = (side) => frames.some((f) => (side === 'bottom' || side === 'right' ? f[side] < box[side] - edge : f[side] > box[side] + edge));
+      let lines = 0, away = 0;             // the lines of these words, and those wholly off the slide
       for (const r of range.getClientRects()) {
         if (!r.width || !r.height) continue;
+        lines++;
+        if (r.top >= box.bottom - edge || r.left >= box.right - edge || r.bottom <= box.top + edge || r.right <= box.left + edge) away++;
         over.bottom = Math.max(over.bottom, r.bottom - box.bottom); over.right = Math.max(over.right, r.right - box.right);
         over.top = Math.max(over.top, box.top - r.top); over.left = Math.max(over.left, box.left - r.left);
       }
+      for (const k in over) if (framed(k)) over[k] = 0;
       const side = Object.keys(over).reduce((a, k) => (over[k] > over[a] ? k : a));
-      if (over[side] / zoom > EDGE_PX) res.cut.set(t, `"${t.data.trim().replace(/\s+/g, ' ').slice(0, 50)}" runs ${Math.ceil(over[side] / zoom)} px past the ${side} edge`);
+      if (!lines) continue;
+      if (over[side] <= edge) { res.on.add(t); continue; }
+      const said = `"${t.data.trim().replace(/\s+/g, ' ').slice(0, 50)}" runs ${Math.ceil(over[side] / zoom)} px past the ${side} edge`;
+      if (away === lines) res.away.set(t, said); else res.cut.set(t, said);
     }
   }
 
@@ -248,8 +278,9 @@
       }
       deck.go(i + 1, n, 'rest');
       const scale = drawnToScale(sec);
-      const edge = { read: new Set(), cut: new Map() };
+      const edge = { read: new Set(), on: new Set(), away: new Map(), cut: new Map() };
       for (let b = 1; b <= n; b++) { deck.go(i + 1, b, 'rest'); offTheSlide(sec, edge); }
+      edge.away.forEach((said, t) => { if (!edge.on.has(t) && !edge.cut.has(t)) edge.cut.set(t, said); });   // off on every beat that shows them
       /* a video's words on a beat other than its own: judged by the beat the video plays at */
       videoWords.forEach((x) => { if (isSentence(x.text)) captions.push(`beat ${x.step}, "${x.text.trim().replace(/\s+/g, ' ').slice(0, 60)}"`); });
       rows.push({ s, i, motion: Math.round(clock), loops, captions,

@@ -87,6 +87,7 @@
     const t = document.createElement('template');
     t.innerHTML = s.html || '';
     const h = t.content.querySelector('h1, h2');
+    if (h) h.querySelectorAll('br, div, p, li').forEach((x) => { x.before(' '); x.append(' '); });   // a line break reads as a space
     return String((h && h.textContent) || s.id || '').replace(/\s+/g, ' ').trim();
   });
   const slideName = (i) => `Slide ${i + 1} of ${SLIDES.length}${titles[i] ? ': ' + titles[i] : ''}`;
@@ -108,12 +109,13 @@
   const SHAPES = 'path, line, polyline, polygon, circle, ellipse, rect';
   /* The one number in a data-count text, or null when there is none, more than one ("Q3 2026: 40%"),
      or one that could be read two ways: only 1,234.5 is read (commas between thousands, a point before
-     decimals), so "2,5%", "1 600", "1.600", ".25" and "2½" are not. The deck shows those whole, with no count, since a
-     count would pass through wrong figures; the checks fail on them. Keep in step with checks.js. */
+     decimals), so "2,5%", "1 600", "1.600", ".25" and "2½" are not. Raised and lowered digits belong to a
+     unit ("1,200 m²", "40% less CO₂") and are left alone. The deck shows what it can't read whole, with no
+     count, since a count would pass through wrong figures; the checks fail on it. Keep in step with checks.js. */
   function readCount(text) {
     const found = text.match(/\d(?:[\d.,'’\s]*\d)?/g) || [];
     const n = found[0];
-    if (found.length !== 1 || /\p{No}/u.test(text) || /[.,]/.test(text[text.indexOf(n) - 1] || '') || !/^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d+)?$/.test(n) || /^[1-9]\d{0,2}\.\d{3}$/.test(n)) return null;
+    if (found.length !== 1 || /[¼-¾⅐-⅟↉]/.test(text) || /[.,]/.test(text[text.indexOf(n) - 1] || '') || !/^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d+)?$/.test(n) || /^[1-9]\d{0,2}\.\d{3}$/.test(n)) return null;
     const at = text.indexOf(n), minus = text[at - 1] === '-' ? 1 : 0;
     return { index: at - minus, raw: text.slice(at - minus, at + n.length) };
   }
@@ -823,15 +825,22 @@
     <dt>E</dt><dd>${HOSTED ? 'Print to PDF: from the deck’s own folder only' : 'Every slide, ready to print to PDF (Cmd-P or Ctrl-P opens the print dialog too)'}</dd>
     <dt>?  Esc</dt><dd>This list, open or closed</dd></dl>`;
 
-  /* A key meant for the field or button on a slide that has the focus, not for the deck: anything typed in a field,
-     and Space on a button. A clicker's PageDown and PageUp still drive the deck. (A live piece makes the
-     same choice itself before it passes a key on: pieces/placeholder.html, the protocol.) */
-  const FIELD = 'input:not([type="button"], [type="submit"], [type="reset"], [type="checkbox"], [type="file"], [type="color"], [type="image"]), textarea, select';
+  /* A key meant for the control on a slide that has the focus, not for the deck. Where text is typed, every
+     key is the field's. A slider, a choice or a button used with the mouse or a finger gives the keys straight
+     back, so the arrows still drive the talk; one reached with Tab keeps the keys that work it, for someone
+     working by keyboard. A clicker's PageDown and PageUp always drive the deck. (A live piece makes the same
+     choice itself before it passes a key on: pieces/placeholder.html, the protocol.) */
+  const TYPED = 'textarea, input:not([type="button"], [type="submit"], [type="reset"], [type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="image"])';
+  const PICKED = 'select, input[type="radio"], input[type="range"]';
+  let byPointer = false;                // the control in use was clicked or touched, not reached with Tab
+  addEventListener('pointerdown', () => { byPointer = true; }, true);
+  addEventListener('keydown', (e) => { if (e.key === 'Tab') byPointer = false; }, true);
   function ownKey(e) {
     const t = e.target;
     if (!t || !t.closest || !t.closest('.slide')) return false;    // the presenter's own bar never holds the keys
-    if (e.key === ' ' && t.matches('button, summary, input')) return true;
-    return (t.isContentEditable || t.matches(FIELD)) && e.key !== 'PageDown' && e.key !== 'PageUp';
+    if (e.key === 'PageDown' || e.key === 'PageUp') return false;
+    if (t.isContentEditable || t.matches(TYPED)) return true;
+    return !byPointer && (t.matches(PICKED) || (e.key === ' ' && t.matches('button, summary, input')));
   }
 
   function onKey(e) {
@@ -843,8 +852,8 @@
     if (ROLE === 'print') { if (k === '?') help.classList.add('open'); return; }   // the print view only scrolls
     if (k === 'ArrowRight' || k === ' ' || k === 'PageDown') { e.preventDefault(); next(); }
     else if (k === 'ArrowLeft' || k === 'PageUp') { e.preventDefault(); prev(); }
-    else if (k === 'Home') go(0, 1, 'rest');
-    else if (k === 'End') go(LAST, beatsOf(LAST), 'rest');
+    else if (k === 'Home') { e.preventDefault(); go(0, 1, 'rest'); }
+    else if (k === 'End') { e.preventDefault(); go(LAST, beatsOf(LAST), 'rest'); }
     else if (k === 'f' || k === 'F') toggleFullscreen();
     else if ((k === 'p' || k === 'P') && ROLE === 'audience') openPresenter();
     else if ((k === 'o' || k === 'O') && ROLE === 'presenter') openAudience();
@@ -917,12 +926,17 @@
     document.body.append(help, toast, said);
     const OWN_CLICKS = 'a, button, input, select, textarea, [data-no-advance]';   // these keep their own clicks and swipes
     /* a touch screen: a tap is a click (next); a swipe to the right goes back, to the left moves on.
-       Not while the page is zoomed in, when a drag moves the view, nor with a second finger down. */
+       Not while the page is zoomed in, when a drag moves the view, nor with a second finger down, nor on
+       something wider than its box, such as a wide table, which the drag scrolls. */
     let touch = null;
+    const scrollsSideways = (el) => {
+      for (let x = el; x && x !== stage.el; x = x.parentElement) if (x.scrollWidth > x.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(x).overflowX)) return true;
+      return false;
+    };
     stage.el.addEventListener('touchstart', (e) => {
       const zoomed = window.visualViewport && visualViewport.scale > 1.05;
       const t = e.touches[0];
-      touch = e.touches.length === 1 && !zoomed && !e.target.closest(OWN_CLICKS) ? { x: t.clientX, y: t.clientY, at: Date.now() } : null;
+      touch = e.touches.length === 1 && !zoomed && !e.target.closest(OWN_CLICKS) && !scrollsSideways(e.target) ? { x: t.clientX, y: t.clientY, at: Date.now() } : null;
     }, { passive: true });
     stage.el.addEventListener('touchcancel', () => { touch = null; });
     stage.el.addEventListener('touchend', (e) => {
@@ -1054,7 +1068,7 @@
        tab alone, so a reload keeps it and a presenter view opened anew starts at zero, whatever a rehearsal
        or another deck left. seen is when this view last ran: a tab the browser brings back long after
        (reopened, or restored with yesterday's windows) starts at zero too. */
-    let clock = { start: 0, paused: 0, held: 0 };
+    let clock = { start: 0, paused: 0, held: 0, base: 0 };       // base: the notes' words before the beat it started on
     try {
       const kept = JSON.parse(sessionStorage.getItem(CLOCK_KEY));
       if (kept && Date.now() - kept.seen < 10 * 60000) clock = kept;
@@ -1063,8 +1077,9 @@
     setInterval(saveClock, 5000);
     addEventListener('pagehide', saveClock);
     const elapsed = () => !clock.start ? 0 : ((clock.paused || Date.now()) - clock.start - clock.held);
+    const startClock = () => { clock.start = Date.now(); clock.base = wordsBefore(state.i, state.b); saveClock(); };
     const toggleClock = () => {
-      if (!clock.start) clock.start = Date.now();
+      if (!clock.start) startClock();
       else if (clock.paused) { clock.held += Date.now() - clock.paused; clock.paused = 0; }
       else clock.paused = Date.now();
       saveClock();
@@ -1079,7 +1094,7 @@
         return;
       }
       resetArmed = 0;
-      clock = { start: 0, paused: 0, held: 0 };
+      clock = { start: 0, paused: 0, held: 0, base: 0 };
       saveClock();
       btn.textContent = 'Reset clock';
     };
@@ -1124,7 +1139,9 @@
       $('.slide-time').textContent = 'This slide ' + mmss(Date.now() - slideSince);
       const drift = $('.drift');
       if (plan && totalWords && clock.start) {
-        const d = t - plan * wordsBefore(state.i, state.b) / totalWords;
+        /* from the beat the clock started on, so a presenter view opened again mid-talk isn't told it is
+           minutes ahead of a clock that began at zero there */
+        const d = t - plan * (wordsBefore(state.i, state.b) - (clock.base || 0)) / totalWords;
         drift.textContent = Math.abs(d) < 30000 ? 'On pace' : mmss(d) + (d > 0 ? ' behind' : ' ahead');
         drift.className = 'drift ' + (Math.abs(d) < 30000 ? 'ok' : d > 0 ? 'warn' : 'ok');
       } else drift.textContent = '';
@@ -1167,7 +1184,7 @@
     onMove = () => {
       /* the first beat played starts the clock; arriving where the room stands, or a jump at rest, doesn't:
          a view opened after a rehearsal, with the room still on the last slide, waits for the talk */
-      if (!clock.start && state.at && state.mode === 'play') { clock.start = Date.now(); saveClock(); }
+      if (!clock.start && state.at && state.mode === 'play') startClock();
       if (state.i !== slideShown) { slideShown = state.i; slideSince = Date.now(); }
       const n = beatsOf(state.i);
       $('.where').textContent = `Slide ${state.i + 1} of ${LAST + 1} · Beat ${state.b} of ${n}`;

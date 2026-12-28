@@ -65,7 +65,7 @@ none), and finds the slide on screen by that name, so give every slide an `h1` o
 4. Either window can be reloaded mid-talk: it asks the other where the talk is and arrives there at
    rest. A window opened late never moves the others. The clock survives a reload, and starts at zero
    each time the presenter view is opened, so a rehearsal never carries into the talk; the first beat
-   played starts it. When the talk
+   played starts it. Opened again mid-talk it starts at zero there too, and measures pace from that beat. When the talk
    follows a rehearsal in the same presenter window, press **Reset clock** first (it asks for a second
    click). **Exit presenter** goes back to the audience view and ends the clock.
 
@@ -191,7 +191,7 @@ number and a chart arrive) and use it on every slide, so no slide needs its moti
 | `data-in="rise"` | Its entrance. `rise` (a short move up and a fade), `fade`, `reveal` (a wipe from the left), `reveal-up` (a wipe from the bottom), `scale` (from 96%), `draw` (SVG strokes drawn on), `none` (appears, no motion) |
 | `data-stagger` | On a parent: its children enter one after another, in the order written, `--stagger` apart, on the parent's beat. Its `data-in` sets the children's entrance; set `--stagger` on the parent to change one interval |
 | `data-build` | On a list: the first item at beat 1 (or `data-build="2"`: from beat 2), then one item per beat. Earlier items step back to `--dim`; print shows them all at full strength |
-| `data-count` | A number counts up to the text written in the element, on that element's beat, and lands on that exact text: `1,600`, `100%`, `$12,345.50`, `-12.5%`, `40 ms`. `data-count="90"` counts from 90 (it can count down). Plain text only, holding one number written `1,234.5`: commas between thousands, a point before decimals. Any other form (`2,5%`, `1 600`, `1.600`, `.25`, `2½`, `Q3 2026: 40%`) fails the beats check and arrives whole, with no count; put `data-count` on the number alone when the line holds others |
+| `data-count` | A number counts up to the text written in the element, on that element's beat, and lands on that exact text: `1,600`, `100%`, `$12,345.50`, `-12.5%`, `40 ms`. `data-count="90"` counts from 90 (it can count down). Plain text only, holding one number written `1,234.5`: commas between thousands, a point before decimals. Any other form (`2,5%`, `1 600`, `1.600`, `.25`, `2½`, `Q3 2026: 40%`) fails the beats check and arrives whole, with no count (raised or lowered digits in a unit, as in `1,200 m²`, are fine); put `data-count` on the number alone when the line holds others |
 | `.at-k` | Change in place: a class on the slide for every beat up to the current one (pattern below) |
 
 | Token | Sets |
@@ -298,7 +298,7 @@ frame on the slide, and the deck's presses step it, so the slide's words and the
 | `{ type: 'piece:ready', steps, motion, loops, words }` | piece to deck | Loaded; how many steps it has; and, for the craft warnings, how long each step moves (`motion: [ms, ms, ...]`, from the press until it rests), whether something never stops (`loops: true`, or `false`; a `motion` list is enough when nothing loops), and each line of words that arrives after its marks start moving (`words: [{ step, at, text }]`, `at` in ms from the press; `[]` when none). Leave out `words`, or both `motion` and `loops`, and that slide is reported as not measured |
 | `{ type: 'deck:step', step, mode }` | deck to piece | Show step `step` (the slide's beat). `mode` is `'play'` or `'rest'` |
 | `{ type: 'deck:visible', visible }` | deck to piece | Pause any loop while `visible` is false |
-| `{ type: 'piece:key', key, shiftKey, metaKey, ctrlKey, altKey }` | piece to deck | A key pressed inside the piece, so the arrows keep working. The block keeps back the piece's own keys: anything typed in a field (a clicker's PageDown and PageUp still go), Space on a button, and any key the piece handled itself (`preventDefault`) |
+| `{ type: 'piece:key', key, shiftKey, metaKey, ctrlKey, altKey }` | piece to deck | A key pressed inside the piece, so the arrows keep working. The block keeps back the piece's own keys: anything typed in a field, and any key the piece handled itself (`preventDefault`). A slider, a dropdown or a button used with the mouse or a finger gives the keys straight back, so the next arrow moves the talk on and leaves the slider where you put it; reached with Tab, it keeps the arrows and Space that work it, so it can still be used by keyboard. A clicker's PageDown and PageUp always go |
 
 Things that bite:
 - **Print sends the piece its print step at rest.** The piece must draw that step without animating,
@@ -347,7 +347,8 @@ before sharing it.
 
 ```bash
 python3 checks/run.py           # run the checks
-python3 checks/run.py --prove   # plant a fault for each check in a copy, confirm each one fails
+python3 checks/run.py --prove   # plant a fault for each check in a copy, confirm each one fails,
+                                # and that good decks which look a little like a fault still pass
 ```
 
 | Check | Fails when |
@@ -355,10 +356,10 @@ python3 checks/run.py --prove   # plant a fault for each check in a copy, confir
 | beats | Two slides share an id, a slide has no beats, or anything on a slide (a `data-beat`, a `data-build` list's last item, an `.at-k` in its `css`, a video's `data-play-at`, `printBeat`, a piece's steps) asks for a beat the slide doesn't have; a `data-in` names no entrance, a `draw` has no shape, a `data-count` holds no number, more than one, or one that isn't written `1,234.5`; or a piece doesn't load |
 | notes | A beat (or slide) has no note |
 | timing | The notes, spoken at a quick pace, run past `DECK.minutes`, or at a careful pace fall short of 85% of it |
-| offline | Anything is fetched from outside this folder: a font, script, style, image, clip, frame or data. It reads the files for outside addresses that load something (a link to click is fine), and the browser's own record of what the deck and its live pieces asked for while every beat played, so an address a script builds is caught too; what only a click inside a piece would fetch is caught only when its address is written out. Outside requests are refused while it runs, so nothing leaves the machine. This machine's own address (`localhost`) is let through |
+| offline | Anything is fetched from outside this folder: a font, script, style, image, clip, frame or data. It reads `index.html` and every page, style, script and drawing reached from it, for outside addresses that load something (a link to click is fine, and so is code shown as words on a slide), and the browser's own record of what the deck and its live pieces asked for while every beat played, so an address a script builds is caught too; what only a click inside a piece would fetch is caught only when its address is written out. Outside requests are refused while it runs, so nothing leaves the machine. This machine's own address (`localhost`) is let through. A file beside the deck that nothing names, such as a saved page kept for reference, gets a NOTE when it would fetch from outside, not a FAIL |
 | print | The print view, printed to a PDF in headless Chrome, doesn't have exactly one page per slide (something outside the slides prints, such as a hidden notice fixed to the window) |
 | scale | A mark with `data-value` is drawn longer or shorter than its number on its chart's scale (by more than 3% or 2 px), or sits outside any `data-scale` (Drawn to scale). Measured on the slide at its last beat, in `craft.js`. A deck with no `data-value` marks gets a NOTE: nothing was held against its number |
-| overflow | Words on a slide run past its edge on any beat, where the slide cuts them off. Only words are held: a picture or shape may cross the edge. Words meant to run off carry `data-bleed`. Words inside a live piece aren't read. Measured in `craft.js` |
+| overflow | Words on a slide run past its edge on any beat, where the slide cuts them off. Only words are held: a picture or shape may cross the edge. A label or list cut by a box of its own inside the slide isn't, nor is a panel parked off the slide on one beat and wholly on it on another. Words meant to run off carry `data-bleed`. Words inside a live piece aren't read. Measured in `craft.js` |
 
 Then two craft warnings, measured on the deck itself (`checks/craft.html` plays every beat of every
 slide and reads what moves from the browser's own list of animations). A warning prints WARN and never fails
@@ -388,7 +389,7 @@ it they use Playwright's headless shell when it's installed, so no browser shows
 `checks/check.html` in a browser to read them there. Run them after every change to `slides.js` and before every rehearsal. The offline check and the print check
 are in `run.py`; the scale and overflow checks and the warnings are in `craft.js`; the rest run in `checks.js`. A new
 check goes in `checks.js`, with a planted fault for it in `run.py`'s `FAULTS`, so `--prove` shows it
-catches what it should; `--prove` needs the starter to pass with no warnings and every slide measured first.
+catches what it should, and a good deck close to that fault in `GOOD`, so it fails nothing else; `--prove` needs the starter to pass with no warnings and every slide measured first.
 
 **The two-window check** runs the presenter view and the audience window together, served over http
 on this machine only, and checks they stay in step: slide 1 waiting, every press forward and back, a
@@ -398,7 +399,8 @@ the presenter's notes showing the current note's first line on every move, a win
 drawing (waiting up to 4.5 s for the chip to say so), one that closes, **F** starting full screen with
 no notice, and **P** opening the presenter view. Then, on a copy of the deck with four slides planted at its end,
 what goes wrong in the room: a presenter view opened after a rehearsal starts at 0:00 and keeps its time
-through a reload; typing in a live piece's field, Cmd-F and Ctrl-H there leave the deck alone; a slide's
+through a reload; typing in a live piece's field, Cmd-F and Ctrl-H there leave the deck alone, and after a slider
+is set with the mouse the arrows still drive it; a slide's
 video stops when it's left and plays its sound once; a number the count can't read arrives whole; a swipe
 goes back on a touch screen; the browser's accessibility tree names the slide; and Cmd-P or Ctrl-P opens
 the print dialog with every piece drawn. Then it frames the deck the way an editor's or an
